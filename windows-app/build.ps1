@@ -59,14 +59,15 @@ function Get-PackageLines([string]$stage, [string[]]$files, [string]$inno) {
 
 $version = (Select-Xml -Path (Join-Path $here 'Directory.Build.props') -XPath '//Version').Node.InnerText
 if ($version -notmatch '^\d+\.\d+\.\d+$') { Stop-Build "no valid <Version> in Directory.Build.props: '$version'" }
-$iscc = $null
+# Not named $iscc: PowerShell variable names ignore case, so that would overwrite the parameter -Iscc.
+$compilerExe = $null
 $inno = $null
 if (-not $PackageOnly -or $WriteFingerprint) {
     if ($Iscc -and -not (Test-Path $Iscc)) { Stop-Build "-Iscc: no file $Iscc" }
-    $iscc = Find-Iscc
-    if (-not $iscc) { Stop-Build 'Inno Setup 6 (ISCC.exe) not found - pass -Iscc <path>' }
-    $inno = Get-InnoVersion $iscc
-    Write-Host "Inno Setup $inno ($iscc)"
+    $compilerExe = Find-Iscc
+    if (-not $compilerExe) { Stop-Build 'Inno Setup 6 (ISCC.exe) not found - pass -Iscc <path>' }
+    $inno = Get-InnoVersion $compilerExe
+    Write-Host "Inno Setup $inno ($compilerExe)"
 }
 # A Setup.exe of the tested package needs the Inno Setup it was tested with: checked before anything is built.
 if ($Fingerprint -and -not $PackageOnly) {
@@ -123,7 +124,7 @@ try {
     # The content list goes into the program folder as medientagger.files: an update removes exactly the files of the
     # previous version that the new one no longer has.
     [IO.File]::WriteAllText($list, (($files -join "`r`n") + "`r`n"))
-    & $iscc '/Q' "/DAppVersion=$version" "/DAppFiles=$stage" "/DFileListSource=$list" "/DOutputDir=$OutputDir" (Join-Path $here 'installer\Medientagger.iss')
+    & $compilerExe '/Q' "/DAppVersion=$version" "/DAppFiles=$stage" "/DFileListSource=$list" "/DOutputDir=$OutputDir" (Join-Path $here 'installer\Medientagger.iss')
     if ($LASTEXITCODE -ne 0) { Stop-Build "ISCC ended with $LASTEXITCODE" }
     $setup = Join-Path $OutputDir "Medientagger-Setup-$version.exe"
     Write-Host "Installer: $setup ($([math]::Round((Get-Item $setup).Length / 1MB, 1)) MB)"
