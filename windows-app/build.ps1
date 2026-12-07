@@ -8,6 +8,7 @@
 #                      versions)
 #   -PackageOnly       publish and check the package, no Setup.exe
 # Inno Setup: -Iscc <path to ISCC.exe>, else the usual install folders, else ISCC.exe on PATH.
+# .NET SDK: the one windows-app\global.json names, wherever the script is started from.
 param([string]$OutputDir = (Join-Path $PSScriptRoot 'out'), [string]$Fingerprint, [string]$WriteFingerprint,
     [switch]$PackageOnly, [string]$Iscc)
 
@@ -19,6 +20,13 @@ $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'
 $here = $PSScriptRoot
 
 function Stop-Build([string]$message) { Write-Host "BUILD FAILED: $message"; exit 1 }
+
+# dotnet takes global.json (the .NET SDK of the tested package) from its working folder and the folders above it, not
+# from the project file, so it always runs in this folder - also when the script is started from somewhere else.
+function Invoke-Dotnet {
+    Push-Location $here
+    try { & dotnet @args } finally { Pop-Location }
+}
 
 function Find-Iscc {
     $candidates = @($Iscc, (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'))
@@ -46,8 +54,7 @@ function Get-InnoVersion([string]$compiler) {
 
 # SHA-256 of every file of the package, sorted by path, plus the SDK version that built it (the same sources give the
 # same files only with the same compiler) and the Inno Setup version that wraps it into the Setup.exe.
-function Get-PackageLines([string]$stage, [string[]]$files, [string]$inno) {
-    $sdk = (& dotnet --version).Trim()
+function Get-PackageLines([string]$stage, [string[]]$files, [string]$inno, [string]$sdk) {
     $lines = @("# sdk $sdk")
     if ($inno) { $lines += "# inno $inno" }
     foreach ($f in $files) {
@@ -59,6 +66,17 @@ function Get-PackageLines([string]$stage, [string[]]$files, [string]$inno) {
 
 $version = (Select-Xml -Path (Join-Path $here 'Directory.Build.props') -XPath '//Version').Node.InnerText
 if ($version -notmatch '^\d+\.\d+\.\d+$') { Stop-Build "no valid <Version> in Directory.Build.props: '$version'" }
+# The .NET SDK that builds the package: the one global.json names; checked against the tested package before building.
+$sdkOut = (Invoke-Dotnet --version 2>&1 | ForEach-Object { "$_" } | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or $sdkOut -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { Stop-Build "no .NET SDK as named in windows-app\global.json:`n$sdkOut" }
+$sdk = $sdkOut
+Write-Host ".NET SDK $sdk"
+if ($Fingerprint) {
+    $testedSdk = @([IO.File]::ReadAllLines($Fingerprint) | Where-Object { $_ -like '# sdk *' })
+    if ($testedSdk -notcontains "# sdk $sdk") {
+        Stop-Build ".NET SDK $sdk, but the tested package names $(if ($testedSdk) { $testedSdk -join ', ' } else { 'no .NET SDK version' })"
+    }
+}
 # Not named $iscc: PowerShell variable names ignore case, so that would overwrite the parameter -Iscc.
 $compilerExe = $null
 $inno = $null
@@ -87,7 +105,7 @@ try {
     # RestoreLockedMode: a lock file that drifted from the project files stops the build (NU1004).
     $publishArgs = @((Join-Path $here 'src\Medientagger.App\Medientagger.App.csproj'), '-c', 'Release', '-r', 'win-x64',
         '--self-contained', 'true', '-o', $stage, '-p:DebugType=none', '-p:DebugSymbols=false', '-p:RestoreLockedMode=true')
-    & dotnet publish @publishArgs | Out-Host
+    Invoke-Dotnet publish @publishArgs | Out-Host
     if ($LASTEXITCODE -ne 0) { Stop-Build "dotnet publish ended with $LASTEXITCODE" }
 
     $files = @(Get-ChildItem $stage -Recurse -File | ForEach-Object { $_.FullName.Substring($stage.Length + 1).Replace('\', '/') } | Sort-Object)
@@ -102,7 +120,7 @@ try {
         Stop-Build ("package differs from publish-manifest.txt:`n" + ($lines -join "`n"))
     }
 
-    $package = Get-PackageLines $stage $files $inno
+    $package = Get-PackageLines $stage $files $inno $sdk
     if ($WriteFingerprint) {
         [IO.File]::WriteAllText($WriteFingerprint, (($package -join "`n") + "`n"))
         Write-Host "Fingerprint written: $WriteFingerprint ($($files.Count) files)"
