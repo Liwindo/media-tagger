@@ -8,7 +8,7 @@
     <InternalsVisibleTo Include="Medientagger.Core.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
     <!-- UI texts (English neutral + satellites "de" = Du, "de-DE" = Sie). MSBuild generates the public class Strings
