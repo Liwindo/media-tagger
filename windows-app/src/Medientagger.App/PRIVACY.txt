@@ -1,0 +1,61 @@
+Media Tagger - privacy notice
+=============================
+
+Media Tagger runs on your PC. Its authors receive no data from it: no telemetry, no usage statistics, no crash
+reports, no account with the authors.
+
+What goes where:
+
+- Your own Nextcloud server (the one you set up): the tags, the text read from images and the paths of the analysed
+  files, sent with the token you created there. While that token has no name, Media Tagger also sends the name of
+  this PC (its Windows computer name) as the token's name; you can rename it there. The server app keeps them per user
+  in your Nextcloud's database and sends nothing elsewhere. Media Tagger does not send the photos and videos
+  themselves - your Nextcloud client syncs them as before.
+
+- Ollama on this PC: the photos and videos to be analysed. Media Tagger talks to Ollama only on this PC (127.0.0.1);
+  nothing leaves it.
+
+- GitHub, at most once a week, while the update check is on: one request for the newest versions of Media Tagger and
+  Ollama. GitHub sees your IP address and the program version, nothing else. You can switch this off when installing
+  and at any time under Setup > Updates. GitHub's privacy statement applies.
+
+- Only when you click a button: the list of popular meme templates from imgflip, the Ollama installer from GitHub, the
+  AI models from Ollama, pages of the Microsoft Store and the donation page on Ko-fi in your browser. These services
+  see your IP address; their own privacy statements apply.
+
+Kept on this PC: the database with the analysis state and its backups, the logs and the settings in the data folder
+of Media Tagger, and the token in the Windows Credential Manager. Uninstalling asks whether to delete them.
+
+Donations go to the payment services directly; Media Tagger never sees payment data.
+
+
+Medientagger - Datenschutzhinweis
+=================================
+
+Der Medientagger läuft auf Ihrem PC. Seine Entwickler erhalten keine Daten von ihm: keine Telemetrie, keine
+Nutzungsstatistik, keine Absturzberichte, kein Konto bei den Entwicklern.
+
+Was wohin geht:
+
+- Ihr eigener Nextcloud-Server (den Sie eingerichtet haben): die Tags, der aus Bildern gelesene Text und die Pfade der
+  analysierten Dateien, gesendet mit dem Token, den Sie dort erstellt haben. Solange dieser Token keinen Namen hat,
+  sendet der Medientagger außerdem den Namen dieses PCs (seinen Windows-Computernamen) als Namen des Tokens; Sie können
+  ihn dort ändern. Die Server-App speichert sie je Benutzer in der Datenbank Ihrer Nextcloud und sendet nichts weiter.
+  Die Fotos und Videos selbst sendet der Medientagger nicht; die synchronisiert Ihr Nextcloud-Client wie bisher.
+
+- Ollama auf diesem PC: die zu analysierenden Fotos und Videos. Der Medientagger spricht mit Ollama nur auf diesem PC
+  (127.0.0.1); nichts verlässt ihn.
+
+- GitHub, höchstens einmal pro Woche, solange die Update-Prüfung an ist: eine Anfrage nach den neuesten Versionen von
+  Medientagger und Ollama. GitHub sieht dabei Ihre IP-Adresse und die Programmversion, sonst nichts. Abschaltbar bei
+  der Installation und jederzeit unter Einrichtung > Updates. Es gilt die Datenschutzerklärung von GitHub.
+
+- Nur wenn Sie einen Knopf drücken: die Liste beliebter Meme-Vorlagen von imgflip, der Ollama-Installer von GitHub, die
+  KI-Modelle von Ollama, Seiten des Microsoft Store und die Spendenseite bei Ko-fi in Ihrem Browser. Diese Dienste
+  sehen Ihre IP-Adresse; es gelten deren eigene Datenschutzerklärungen.
+
+Auf diesem PC bleiben: die Datenbank mit dem Analysestand und ihre Sicherungen, die Protokolle und die Einstellungen im
+Datenordner des Medientaggers sowie der Token in der Windows-Anmeldeinformationsverwaltung. Die Deinstallation fragt,
+ob sie gelöscht werden sollen.
+
+Spenden gehen direkt an die Zahlungsdienste; der Medientagger sieht keine Zahlungsdaten.

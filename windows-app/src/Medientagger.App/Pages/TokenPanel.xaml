@@ -1,0 +1,29 @@
+<UserControl x:Class="Medientagger.App.Pages.TokenPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core">
+    <!-- The token of the server app: where it comes from, save (checked once against the server), remove. Used in the
+         setup (card "Token") and in the setup assistant. Only stored in the Windows credential store.
+         The hint in short parts (where to create it; the command for administrators in the code font;
+         what happens on saving) instead of one block of 262 characters; the state and every outcome as a box. -->
+    <StackPanel>
+        <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,0" Text="{x:Static s:Strings.Setup_TokenWhere}" />
+        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0">
+            <Run Text="{x:Static s:Strings.Setup_TokenAdmin}" /><Run FontFamily="Cascadia Mono, Consolas" Text="{x:Static s:Strings.Setup_TokenCommand}" />
+        </TextBlock>
+        <DockPanel Margin="0,12,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="SaveTokenButton" Content="{x:Static s:Strings.Setup_TokenSave}" Style="{DynamicResource AccentButtonStyle}" Margin="8,0,0,0"
+                        Click="SaveToken_Click" AutomationProperties.AutomationId="SaveTokenButton" />
+                <Button x:Name="DeleteTokenButton" Content="{x:Static s:Strings.Setup_TokenDelete}" Margin="8,0,0,0" Click="DeleteToken_Click"
+                        AutomationProperties.AutomationId="DeleteTokenButton" />
+            </StackPanel>
+            <PasswordBox x:Name="TokenBox" ToolTip="{x:Static s:Strings.Setup_TokenBoxTip}" AutomationProperties.AutomationId="TokenBox"
+                         AutomationProperties.Name="{x:Static s:Strings.Setup_Token}" />
+        </DockPanel>
+        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{x:Static s:Strings.Setup_TokenSafe}" />
+        <Border x:Name="TokenStatusBox" Style="{StaticResource InfoBox}" Margin="0,12,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="TokenStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="TokenStatus" />
+        </Border>
+    </StackPanel>
+</UserControl>

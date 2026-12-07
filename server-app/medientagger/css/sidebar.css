@@ -1,0 +1,80 @@
+/* Media Tagger - tab in the Files sidebar. Nextcloud's own variables, so light/dark themes and contrast apply. */
+medientagger-files-sidebar-tab {
+	display: block;
+}
+
+.medientagger-tab {
+	padding: 8px 0;
+}
+
+.medientagger-tab .medientagger-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 8px;
+	padding: 0;
+	list-style: none;
+}
+
+.medientagger-tab .medientagger-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 4px 2px 10px;
+	border: 1px solid var(--color-border-dark);
+	border-radius: var(--border-radius-pill, 16px);
+	background: var(--color-background-hover);
+	max-width: 100%;
+}
+
+.medientagger-tab .medientagger-chip-text {
+	overflow-wrap: anywhere;
+}
+
+.medientagger-tab .medientagger-chip-mark {
+	font-size: 0.8em;
+	padding: 0 6px;
+	border-radius: var(--border-radius-pill, 16px);
+	background: var(--color-primary-element-light, var(--color-background-dark));
+	color: var(--color-primary-element-light-text, var(--color-main-text));
+}
+
+.medientagger-tab .medientagger-chip-remove {
+	min-height: 0;
+	min-width: 0;
+	margin: 0;
+	padding: 2px 6px;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+}
+
+.medientagger-tab .medientagger-add {
+	display: flex;
+	gap: 6px;
+	margin: 8px 0;
+}
+
+.medientagger-tab .medientagger-add input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.medientagger-tab .medientagger-hint {
+	color: var(--color-text-maxcontrast);
+	font-size: 0.9em;
+}
+
+.medientagger-tab .medientagger-message:empty {
+	display: none;
+}
+
+.medientagger-tab .medientagger-text h3 {
+	margin: 12px 0 4px;
+	font-weight: bold;
+}
+
+.medientagger-tab .medientagger-text-body {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}

@@ -1,0 +1,3057 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI texts: Strings.resx = English (neutral), Strings.de.resx = German informal (Du, Nextcloud "de"),
+     Strings.de-DE.resx = German formal (Sie, Nextcloud "de_DE"; only entries that differ - the rest falls back to "de").
+     The log stays English and is not translated. Tests: Medientagger.Core.Tests/TextsTests.cs. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog_Install" xml:space="preserve">
+    <value>Installieren</value>
+  </data>
+  <data name="Dialog_Update" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Dialog_DrawSample" xml:space="preserve">
+    <value>Neue Stichprobe ziehen</value>
+  </data>
+  <data name="Dialog_Change" xml:space="preserve">
+    <value>Ändern</value>
+  </data>
+  <data name="Dialog_ApproveAll" xml:space="preserve">
+    <value>Alle freigeben</value>
+  </data>
+  <data name="Dialog_RaiseLimit" xml:space="preserve">
+    <value>Grenze anheben</value>
+  </data>
+  <data name="Dialog_LowerLimit" xml:space="preserve">
+    <value>Grenze senken</value>
+  </data>
+  <data name="Dialog_ChangeLanguage" xml:space="preserve">
+    <value>Sprache wechseln</value>
+  </data>
+  <data name="Dialog_Block" xml:space="preserve">
+    <value>Begriffe sperren</value>
+  </data>
+  <data name="Dialog_Upload" xml:space="preserve">
+    <value>Hochladen</value>
+  </data>
+  <data name="Dialog_RemoveAiTags" xml:space="preserve">
+    <value>KI-Tags entfernen</value>
+  </data>
+  <data name="Dialog_UseExisting" xml:space="preserve">
+    <value>Vorhandene verwenden</value>
+  </data>
+  <data name="Dialog_Replace" xml:space="preserve">
+    <value>Ersetzen</value>
+  </data>
+  <data name="Dialog_UseFolder" xml:space="preserve">
+    <value>Ordner verwenden</value>
+  </data>
+  <data name="Dialog_MoveRestart" xml:space="preserve">
+    <value>Verschieben und neu starten</value>
+  </data>
+  <data name="Dialog_Move" xml:space="preserve">
+    <value>Verschieben</value>
+  </data>
+  <data name="Dialog_DontMove" xml:space="preserve">
+    <value>Nicht verschieben</value>
+  </data>
+  <data name="Dialog_RemoveToken" xml:space="preserve">
+    <value>Token entfernen</value>
+  </data>
+  <data name="Dialog_Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="App_MoveTitle" xml:space="preserve">
+    <value>Lokale Daten verschieben</value>
+  </data>
+  <data name="Common_Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Common_OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="Common_Copy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Main_Nav_Setup" xml:space="preserve">
+    <value>Einrichtung</value>
+  </data>
+  <data name="Main_Nav_Overview" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
+  <data name="Main_Nav_Folders" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Main_Nav_Analysis" xml:space="preserve">
+    <value>Analyse</value>
+  </data>
+  <data name="Main_Nav_Review" xml:space="preserve">
+    <value>Prüf-Ansicht</value>
+  </data>
+  <data name="Main_Nav_Approvals" xml:space="preserve">
+    <value>Freigaben</value>
+  </data>
+  <data name="Main_Nav_Diagnose" xml:space="preserve">
+    <value>Diagnose</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Medientagger öffnen</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="App_MoveFailed" xml:space="preserve">
+    <value>Die lokalen Daten konnten nicht an den neuen Ort verschoben werden (Einzelheiten stehen im Protokoll).
+
+Die Daten bleiben am bisherigen Ort. Der Medientagger wird jetzt beendet – starte ihn bitte neu und wähle den neuen Ort in der Einrichtung noch einmal.</value>
+  </data>
+  <data name="App_MoveIncomplete" xml:space="preserve">
+    <value>Nicht alle lokalen Daten konnten an den neuen Ort verschoben werden (Einzelheiten stehen im Protokoll).
+
+Der Medientagger wird jetzt beendet; der Rest wird beim nächsten Start verschoben.</value>
+  </data>
+  <data name="App_ErrorTitle" xml:space="preserve">
+    <value>Medientagger – Fehler</value>
+  </data>
+  <data name="App_ErrorText" xml:space="preserve">
+    <value>{0}: {1}
+
+Details: Diagnose → Protokoll</value>
+  </data>
+  <data name="Diagnose_Title" xml:space="preserve">
+    <value>Diagnose</value>
+  </data>
+  <data name="Diagnose_Subtitle" xml:space="preserve">
+    <value>Das Protokoll der App und Tests für Verbindung, Tag-Regeln und KI-Modelle – die Tests sind nur bei Problemen oder nach Updates nötig.</value>
+  </data>
+  <data name="Diagnose_CheckButton" xml:space="preserve">
+    <value>Verbindung testen</value>
+  </data>
+  <data name="Diagnose_WithOllama" xml:space="preserve">
+    <value>Auch die KI-Modelle testen</value>
+  </data>
+  <data name="Diagnose_CheckTitle" xml:space="preserve">
+    <value>Verbindung und Regeln</value>
+  </data>
+  <data name="Diagnose_CheckText" xml:space="preserve">
+    <value>Testet Token, Server-App und Tag-Regeln (z. B. darf die KI deine eigenen Tags nicht löschen).</value>
+  </data>
+  <data name="Diagnose_OllamaText" xml:space="preserve">
+    <value>Prüft beide KI-Modelle an einem Testbild und gibt danach den Grafikspeicher wieder frei.</value>
+  </data>
+  <data name="Diagnose_Passed" xml:space="preserve">
+    <value>✓ Alle Tests bestanden.</value>
+  </data>
+  <data name="Diagnose_Failed" xml:space="preserve">
+    <value>✗ Nicht bestanden – siehe die mit ✗ markierten Zeilen.</value>
+  </data>
+  <data name="Diagnose_Copied" xml:space="preserve">
+    <value>✓ Kopiert.</value>
+  </data>
+  <data name="Diagnose_CopyFailed" xml:space="preserve">
+    <value>✗ Nicht kopiert – die Zwischenablage ist belegt. Den Text im Feld markieren und kopieren.</value>
+  </data>
+  <data name="Diagnose_ResultsTab" xml:space="preserve">
+    <value>Testergebnis</value>
+  </data>
+  <data name="Diagnose_NoResult" xml:space="preserve">
+    <value>Noch kein Ergebnis – oben einen Test starten.</value>
+  </data>
+  <data name="Diagnose_LogTab" xml:space="preserve">
+    <value>Protokoll</value>
+  </data>
+  <data name="Diagnose_LogAll" xml:space="preserve">
+    <value>Alle Einträge</value>
+  </data>
+  <data name="Diagnose_LogWarnings" xml:space="preserve">
+    <value>Warnungen und Fehler</value>
+  </data>
+  <data name="Diagnose_LogErrors" xml:space="preserve">
+    <value>Nur Fehler</value>
+  </data>
+  <data name="Diagnose_LogEmpty" xml:space="preserve">
+    <value>Keine Einträge.</value>
+  </data>
+  <data name="Diagnose_LogDetailHint" xml:space="preserve">
+    <value>Eintrag auswählen, um alle Einzelheiten (z. B. die Fehlerursache) zu sehen.</value>
+  </data>
+  <data name="Diagnose_LevelError" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="Diagnose_LevelWarning" xml:space="preserve">
+    <value>Warnung</value>
+  </data>
+  <data name="Diagnose_LevelInfo" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Diagnose_NoConfig" xml:space="preserve">
+    <value>Nicht eingerichtet</value>
+  </data>
+  <data name="Diagnose_Cancelled" xml:space="preserve">
+    <value>Abgebrochen.</value>
+  </data>
+  <data name="Diagnose_StoppedError" xml:space="preserve">
+    <value>✗ Wegen eines Fehlers beendet – Einzelheiten stehen im Protokoll.</value>
+  </data>
+  <data name="Diagnose_LogCount_One" xml:space="preserve">
+    <value>{0:N0} Eintrag</value>
+  </data>
+  <data name="Diagnose_LogCount_Other" xml:space="preserve">
+    <value>{0:N0} Einträge</value>
+  </data>
+  <data name="Diagnose_LogNewest" xml:space="preserve">
+    <value>{0} (neueste) · werden {1} Tage aufbewahrt</value>
+  </data>
+  <data name="Diagnose_LogAllShown" xml:space="preserve">
+    <value>{0} · werden {1} Tage aufbewahrt</value>
+  </data>
+  <data name="Diagnose_LogFolderTip" xml:space="preserve">
+    <value>Protokollordner: {0}</value>
+  </data>
+  <data name="Diagnose_ErrorBadge_One" xml:space="preserve">
+    <value>{0} Fehler (24 h)</value>
+  </data>
+  <data name="Diagnose_ErrorBadge_Other" xml:space="preserve">
+    <value>{0} Fehler (24 h)</value>
+  </data>
+  <data name="Check_Account" xml:space="preserve">
+    <value>Konto {0} @ {1} ({2} Sync-Ordner)</value>
+  </data>
+  <data name="Check_NoToken" xml:space="preserve">
+    <value>Kein Token gespeichert – bitte unter „Einrichtung“ eintragen</value>
+  </data>
+  <data name="Check_TokenValid" xml:space="preserve">
+    <value>Token gültig: Benutzer {0}, Server-App {1}</value>
+  </data>
+  <data name="Check_NoSyncedFile" xml:space="preserve">
+    <value>Keine synchronisierte Datei zum Prüfen gefunden</value>
+  </data>
+  <data name="Check_PathResolved" xml:space="preserve">
+    <value>Datei auf dem Server gefunden: {0} (Datei-ID {1})</value>
+  </data>
+  <data name="Check_BadPathsEmpty" xml:space="preserve">
+    <value>Zu fehlenden und unzulässigen Pfaden gibt der Server nichts heraus</value>
+  </data>
+  <data name="Check_ManualTagSet" xml:space="preserve">
+    <value>Eigenen Tag „{0}“ gesetzt und gelesen</value>
+  </data>
+  <data name="Check_AiCannotRemove" xml:space="preserve">
+    <value>Ein KI-Lauf kann den eigenen Tag NICHT entfernen</value>
+  </data>
+  <data name="Check_ManualRemove" xml:space="preserve">
+    <value>Eigenen Tag entfernen funktioniert (Testtag wieder weg)</value>
+  </data>
+  <data name="Check_TestTagLeft" xml:space="preserve">
+    <value>Der Testtag „{0}“ konnte nicht wieder entfernt werden – er steht noch an {1} (in Nextcloud in der Seitenleiste der Datei entfernen)</value>
+  </data>
+  <data name="Check_Inaccessible" xml:space="preserve">
+    <value>Dateien ohne Zugriffsrecht lassen sich nicht taggen</value>
+  </data>
+  <data name="Check_ModelPresent" xml:space="preserve">
+    <value>Ollama-Modell vorhanden: {0}</value>
+  </data>
+  <data name="Check_NoTestImage" xml:space="preserve">
+    <value>Kein Testbild gefunden</value>
+  </data>
+  <data name="Check_TestImage" xml:space="preserve">
+    <value>Testbild: {0}</value>
+  </data>
+  <data name="Check_JudgeYourself" xml:space="preserve">
+    <value>Sprache und Qualität bitte selbst beurteilen – das ist kein automatischer Test.</value>
+  </data>
+  <data name="Check_CouldNotUnload" xml:space="preserve">
+    <value>Konnte {0} nicht entladen</value>
+  </data>
+  <data name="Session_ConfigInvalid" xml:space="preserve">
+    <value>Die Einstellungen sind ungültig – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Session_NoAccount" xml:space="preserve">
+    <value>Kein Nextcloud-Konto gefunden: Der Medientagger nutzt das Konto des Nextcloud-Clients. Installiere den Client und melde dich dort an.</value>
+  </data>
+  <data name="Overview_Title" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
+  <data name="Overview_ChangeFolders" xml:space="preserve">
+    <value>Ordner ändern</value>
+  </data>
+  <data name="Overview_InCatalog" xml:space="preserve">
+    <value>In deiner Auswahl</value>
+  </data>
+  <data name="Overview_Tagged" xml:space="preserve">
+    <value>Getaggt</value>
+  </data>
+  <data name="Overview_Pending" xml:space="preserve">
+    <value>Warten auf Analyse</value>
+  </data>
+  <data name="Overview_Skipped" xml:space="preserve">
+    <value>Übersprungen / Fehler</value>
+  </data>
+  <data name="Overview_ToAnalysis" xml:space="preserve">
+    <value>Zur Analyse</value>
+  </data>
+  <data name="Overview_NextSetupTitle" xml:space="preserve">
+    <value>Einrichtung abschließen</value>
+  </data>
+  <data name="Overview_NextSetupText" xml:space="preserve">
+    <value>Der Einrichtungs-Assistent führt Schritt für Schritt durch alles Nötige.</value>
+  </data>
+  <data name="Overview_ToWizard" xml:space="preserve">
+    <value>Zum Einrichtungs-Assistenten</value>
+  </data>
+  <data name="Overview_NextTrialTitle" xml:space="preserve">
+    <value>Nächster Schritt: Probelauf</value>
+  </data>
+  <data name="Overview_NextTrialText" xml:space="preserve">
+    <value>Der Probelauf taggt eine Stichprobe von etwa 50 Dateien aus deiner Auswahl. Hochgeladen wird dabei noch nichts.</value>
+  </data>
+  <data name="Overview_NextReviewTitle" xml:space="preserve">
+    <value>Nächster Schritt: Stichprobe prüfen</value>
+  </data>
+  <data name="Overview_NextReviewText" xml:space="preserve">
+    <value>In der Prüf-Ansicht klickst du die falschen Tags an. Daraus ergibt sich die Fehlerquote, die über den vollständigen Lauf entscheidet.</value>
+  </data>
+  <data name="Overview_ToReview" xml:space="preserve">
+    <value>Zur Prüf-Ansicht</value>
+  </data>
+  <data name="Overview_NextAssistantTitle" xml:space="preserve">
+    <value>Nächster Schritt: Fehlerquote senken</value>
+  </data>
+  <data name="Overview_NextAssistantText" xml:space="preserve">
+    <value>Die Stichprobe hat zu viele falsche Tags. Der Lösungs-Assistent in der Prüf-Ansicht zeigt, was hilft.</value>
+  </data>
+  <data name="Overview_NextFullRunTitle" xml:space="preserve">
+    <value>Nächster Schritt: vollständiger Lauf</value>
+  </data>
+  <data name="Overview_NextFullRunText" xml:space="preserve">
+    <value>Die Stichprobe hat bestanden. Der vollständige Lauf taggt alle wartenden Dateien und lädt die Tags nach und nach hoch.</value>
+  </data>
+  <data name="Overview_NextContinueTitle" xml:space="preserve">
+    <value>Nächster Schritt: Lauf fortsetzen</value>
+  </data>
+  <data name="Overview_NextContinueText" xml:space="preserve">
+    <value>Der vollständige Lauf setzt genau dort fort, wo er aufgehört hat.</value>
+  </data>
+  <data name="Overview_NextRunningTitle" xml:space="preserve">
+    <value>Eine Analyse läuft</value>
+  </data>
+  <data name="Overview_NextRunningText" xml:space="preserve">
+    <value>Auf der Seite „Analyse“ kannst du sie verfolgen und pausieren.</value>
+  </data>
+  <data name="Overview_NextDoneTitle" xml:space="preserve">
+    <value>Alle Dateien sind getaggt</value>
+  </data>
+  <data name="Overview_NextDoneText" xml:space="preserve">
+    <value>Neue Dateien aus deiner Auswahl kommen beim nächsten Lauf dazu. Wann er läuft, stellst du unter Einrichtung → Neue Fotos ein.</value>
+  </data>
+  <data name="Overview_Sample" xml:space="preserve">
+    <value>Stichprobe</value>
+  </data>
+  <data name="Overview_GateLocked" xml:space="preserve">
+    <value>Noch keine Stichprobe geprüft.</value>
+  </data>
+  <data name="Overview_GatePassed" xml:space="preserve">
+    <value>Bestanden: Die Fehlerquote liegt unter {0}.</value>
+  </data>
+  <data name="Overview_GateOverride" xml:space="preserve">
+    <value>Trotzdem gestartet, obwohl die Fehlerquote nicht unter {0} liegt.</value>
+  </data>
+  <data name="Overview_GateComplete" xml:space="preserve">
+    <value>Nicht bestanden: Die Fehlerquote liegt nicht unter {0}.</value>
+  </data>
+  <data name="Overview_GateRemaining_One" xml:space="preserve">
+    <value>Noch {0} Datei zu prüfen.</value>
+  </data>
+  <data name="Overview_GateRemaining_Other" xml:space="preserve">
+    <value>Noch {0} Dateien zu prüfen.</value>
+  </data>
+  <data name="Overview_Connections" xml:space="preserve">
+    <value>Verbindungen</value>
+  </data>
+  <data name="Overview_Local" xml:space="preserve">
+    <value>Lokal auf diesem PC</value>
+  </data>
+  <data name="Overview_SearchTitle" xml:space="preserve">
+    <value>So findest du deine Fotos</value>
+  </data>
+  <data name="Overview_SearchText" xml:space="preserve">
+    <value>In Nextcloud (Browser oder App) oben die Suche öffnen und einen Tag eingeben – die Treffer stehen im Abschnitt „{0}“.</value>
+  </data>
+  <data name="Overview_SearchExamples" xml:space="preserve">
+    <value>Tags aus deiner Sammlung: {0}</value>
+  </data>
+  <data name="Overview_SearchNoTags" xml:space="preserve">
+    <value>Sobald Tags hochgeladen sind, stehen hier Beispiele aus deiner Sammlung.</value>
+  </data>
+  <data name="Overview_OpenNextcloud" xml:space="preserve">
+    <value>Nextcloud öffnen</value>
+  </data>
+  <data name="Overview_LocalData" xml:space="preserve">
+    <value>Lokale Daten (nicht synchronisiert)</value>
+  </data>
+  <data name="Overview_NoAccount" xml:space="preserve">
+    <value>Kein Konto gefunden</value>
+  </data>
+  <data name="Overview_AccountLine" xml:space="preserve">
+    <value>{0} @ {1} · {2}, {3}</value>
+  </data>
+  <data name="Overview_Folders_One" xml:space="preserve">
+    <value>{0} Ordner ausgewählt</value>
+  </data>
+  <data name="Overview_Folders_Other" xml:space="preserve">
+    <value>{0} Ordner ausgewählt</value>
+  </data>
+  <data name="Overview_Exclusions_One" xml:space="preserve">
+    <value>{0} Ausnahme</value>
+  </data>
+  <data name="Overview_Exclusions_Other" xml:space="preserve">
+    <value>{0} Ausnahmen</value>
+  </data>
+  <data name="Overview_Images_One" xml:space="preserve">
+    <value>{0:N0} Foto</value>
+  </data>
+  <data name="Overview_Images_Other" xml:space="preserve">
+    <value>{0:N0} Fotos</value>
+  </data>
+  <data name="Overview_Videos_One" xml:space="preserve">
+    <value>{0:N0} Video</value>
+  </data>
+  <data name="Overview_Videos_Other" xml:space="preserve">
+    <value>{0:N0} Videos</value>
+  </data>
+  <data name="Overview_NoRunYet" xml:space="preserve">
+    <value>noch kein Lauf</value>
+  </data>
+  <data name="Overview_SkippedSub" xml:space="preserve">
+    <value>z. B. nicht lesbare Formate</value>
+  </data>
+  <data name="Overview_DbUnreadable" xml:space="preserve">
+    <value>Die Datenbank ist nicht lesbar – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Overview_NoConfig" xml:space="preserve">
+    <value>nicht verbunden</value>
+  </data>
+  <data name="Overview_Server" xml:space="preserve">
+    <value>Nextcloud-Server</value>
+  </data>
+  <data name="Overview_NoToken" xml:space="preserve">
+    <value>kein Token – siehe Einrichtung</value>
+  </data>
+  <data name="Overview_ServerApp" xml:space="preserve">
+    <value>Server-App {0}</value>
+  </data>
+  <data name="Overview_Unreachable" xml:space="preserve">
+    <value>nicht erreichbar</value>
+  </data>
+  <data name="Overview_Ollama" xml:space="preserve">
+    <value>Ollama (lokale KI)</value>
+  </data>
+  <data name="Overview_OllamaRunning" xml:space="preserve">
+    <value>läuft</value>
+  </data>
+  <data name="Overview_OllamaStarted" xml:space="preserve">
+    <value>vom Medientagger gestartet</value>
+  </data>
+  <data name="Overview_OllamaNotInstalled" xml:space="preserve">
+    <value>nicht installiert</value>
+  </data>
+  <data name="Overview_OllamaFailed" xml:space="preserve">
+    <value>Start fehlgeschlagen</value>
+  </data>
+  <data name="Overview_OllamaChecking" xml:space="preserve">
+    <value>wird geprüft …</value>
+  </data>
+  <data name="Overview_ModelsPresent" xml:space="preserve">
+    <value>{0} · beide Modelle vorhanden</value>
+  </data>
+  <data name="Overview_ModelsMissing" xml:space="preserve">
+    <value>{0} · fehlt: {1}</value>
+  </data>
+  <data name="Overview_NoAnswer" xml:space="preserve">
+    <value>{0} · keine Antwort</value>
+  </data>
+  <data name="Folders_Title" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Folders_Subtitle" xml:space="preserve">
+    <value>Ein Haken schließt alle Unterordner ein; einzelne Unterordner lassen sich wieder abwählen.</value>
+  </data>
+  <data name="Folders_FormatsNote" xml:space="preserve">
+    <value>Gezählt werden nur die Dateiformate, die unter Einrichtung → Dateiformate eingeschaltet sind.</value>
+  </data>
+  <data name="Folders_Reload" xml:space="preserve">
+    <value>Neu einlesen</value>
+  </data>
+  <data name="Folders_Save" xml:space="preserve">
+    <value>Auswahl speichern</value>
+  </data>
+  <data name="Folders_Reading" xml:space="preserve">
+    <value>Ordner werden eingelesen …</value>
+  </data>
+  <data name="Folders_Suggestion" xml:space="preserve">
+    <value>Vorschlag: alle Ordner außer Cache-, Vorschau- und Spielordnern. Noch nicht gespeichert – bitte prüfen und auf „Auswahl speichern“ klicken.</value>
+  </data>
+  <data name="Folders_ReadFailed" xml:space="preserve">
+    <value>✗ Die Ordner konnten nicht eingelesen werden – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Folders_Selected" xml:space="preserve">
+    <value>Ausgewählt: {0}, {1}</value>
+  </data>
+  <data name="Folders_Unsaved" xml:space="preserve">
+    <value>Nicht gespeicherte Änderungen</value>
+  </data>
+  <data name="Folders_SavedEverywhere" xml:space="preserve">
+    <value>Gespeichert · gilt auf jedem PC</value>
+  </data>
+  <data name="Folders_Saved" xml:space="preserve">
+    <value>Gespeichert</value>
+  </data>
+  <data name="Folders_Saving" xml:space="preserve">
+    <value>Wird gespeichert …</value>
+  </data>
+  <data name="Folders_SavedResult" xml:space="preserve">
+    <value>✓ Gespeichert: {0}, {1}.
+{2:N0} Dateien in der Auswahl – {3:N0} neu, {4:N0} geändert, {5:N0} nicht mehr vorhanden.</value>
+  </data>
+  <data name="Folders_Count_One" xml:space="preserve">
+    <value>{0} Ordner</value>
+  </data>
+  <data name="Folders_Count_Other" xml:space="preserve">
+    <value>{0} Ordner</value>
+  </data>
+  <data name="Folders_Label" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Folders_Counts" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Folders_CountsOnline" xml:space="preserve">
+    <value>{0} · {1:N0} nur online</value>
+  </data>
+  <data name="Folders_OnlineHint_One" xml:space="preserve">
+    <value>{0:N0} Datei in deiner Auswahl liegt nur online und wird nicht analysiert.
+So holst du sie auf den PC: im Explorer Rechtsklick auf den Ordner → „Immer auf diesem Gerät beibehalten“, dann hier „Neu einlesen“.
+Danach werden dort auch neue Fotos analysiert.</value>
+  </data>
+  <data name="Folders_OnlineHint_Other" xml:space="preserve">
+    <value>{0:N0} Dateien in deiner Auswahl liegen nur online und werden nicht analysiert.
+So holst du sie auf den PC: im Explorer Rechtsklick auf den Ordner → „Immer auf diesem Gerät beibehalten“, dann hier „Neu einlesen“.
+Danach werden dort auch neue Fotos analysiert.</value>
+  </data>
+  <data name="Common_Images_One" xml:space="preserve">
+    <value>{0:N0} Foto</value>
+  </data>
+  <data name="Common_Images_Other" xml:space="preserve">
+    <value>{0:N0} Fotos</value>
+  </data>
+  <data name="Common_Videos_One" xml:space="preserve">
+    <value>{0:N0} Video</value>
+  </data>
+  <data name="Common_Videos_Other" xml:space="preserve">
+    <value>{0:N0} Videos</value>
+  </data>
+  <data name="Common_NoConfig" xml:space="preserve">
+    <value>Nicht eingerichtet</value>
+  </data>
+  <data name="Common_PleaseWait" xml:space="preserve">
+    <value>Bitte warten – {0}.</value>
+  </data>
+  <data name="Common_Files_One" xml:space="preserve">
+    <value>{0:N0} Datei</value>
+  </data>
+  <data name="Common_Files_Other" xml:space="preserve">
+    <value>{0:N0} Dateien</value>
+  </data>
+  <data name="Bg_ManualOnly" xml:space="preserve">
+    <value>nur von Hand</value>
+  </data>
+  <data name="Bg_NotStarted" xml:space="preserve">
+    <value>der vollständige Lauf wurde noch nicht von Hand gestartet</value>
+  </data>
+  <data name="Bg_RunActive" xml:space="preserve">
+    <value>ein Lauf läuft bereits</value>
+  </data>
+  <data name="Bg_NotReleased" xml:space="preserve">
+    <value>die Stichprobe hat die Prüfung noch nicht bestanden</value>
+  </data>
+  <data name="Bg_NoOllama" xml:space="preserve">
+    <value>Ollama läuft nicht</value>
+  </data>
+  <data name="Bg_NoToken" xml:space="preserve">
+    <value>kein Token gespeichert</value>
+  </data>
+  <data name="Bg_Battery" xml:space="preserve">
+    <value>Akkubetrieb</value>
+  </data>
+  <data name="Bg_DisplayHeld" xml:space="preserve">
+    <value>ein Programm hält den Bildschirm eingeschaltet (z. B. ein Video)</value>
+  </data>
+  <data name="Bg_Idle" xml:space="preserve">
+    <value>PC wird nicht benutzt</value>
+  </data>
+  <data name="Bg_InUse" xml:space="preserve">
+    <value>PC wird benutzt</value>
+  </data>
+  <data name="Bg_DoneToday" xml:space="preserve">
+    <value>heute schon gelaufen</value>
+  </data>
+  <data name="Bg_Time" xml:space="preserve">
+    <value>Uhrzeit {0}</value>
+  </data>
+  <data name="Bg_WaitsFor" xml:space="preserve">
+    <value>wartet auf {0} Uhr</value>
+  </data>
+  <data name="Bg_Waits" xml:space="preserve">
+    <value>wartet ({0})</value>
+  </data>
+  <data name="Bg_Running" xml:space="preserve">
+    <value>läuft gerade</value>
+  </data>
+  <data name="Bg_NextCheck" xml:space="preserve">
+    <value>nächster Versuch ab {0:HH:mm} Uhr</value>
+  </data>
+  <data name="Bg_RunningBecause" xml:space="preserve">
+    <value>läuft ({0})</value>
+  </data>
+  <data name="Bg_Paused" xml:space="preserve">
+    <value>pausiert ({0})</value>
+  </data>
+  <data name="Bg_ByHand" xml:space="preserve">
+    <value>von Hand</value>
+  </data>
+  <data name="Bg_SettingManual" xml:space="preserve">
+    <value>Einstellung „nur von Hand“</value>
+  </data>
+  <data name="Bg_NotChecked" xml:space="preserve">
+    <value>noch nicht geprüft</value>
+  </data>
+  <data name="Estimate_UnderMinute" xml:space="preserve">
+    <value>unter einer Minute</value>
+  </data>
+  <data name="Estimate_Minutes" xml:space="preserve">
+    <value>etwa {0:0} Minuten</value>
+  </data>
+  <data name="Estimate_Hours" xml:space="preserve">
+    <value>etwa {0:0} Stunden</value>
+  </data>
+  <data name="Estimate_Days" xml:space="preserve">
+    <value>etwa {0:0.#} Tage ({1:0} Stunden)</value>
+  </data>
+  <data name="Estimate_TileDays" xml:space="preserve">
+    <value>{0:0.#} Tage</value>
+  </data>
+  <data name="Reserve_Upload" xml:space="preserve">
+    <value>Tags werden hochgeladen</value>
+  </data>
+  <data name="Reserve_Removal" xml:space="preserve">
+    <value>KI-Tags werden vom Server entfernt</value>
+  </data>
+  <data name="Reserve_Folders" xml:space="preserve">
+    <value>Ordnerauswahl wird gespeichert</value>
+  </data>
+  <data name="Reserve_Vocabulary" xml:space="preserve">
+    <value>Begriffsliste wird geändert</value>
+  </data>
+  <data name="Reserve_Sample" xml:space="preserve">
+    <value>Stichprobe wird gezogen</value>
+  </data>
+  <data name="Reserve_Retry" xml:space="preserve">
+    <value>fehlerhafte Dateien werden zurückgesetzt</value>
+  </data>
+  <data name="Reserve_Block" xml:space="preserve">
+    <value>Begriffe werden gesperrt</value>
+  </data>
+  <data name="Reserve_Models" xml:space="preserve">
+    <value>KI-Modelle werden verschoben</value>
+  </data>
+  <data name="Reserve_Settings" xml:space="preserve">
+    <value>Einstellungen werden gespeichert</value>
+  </data>
+  <data name="Run_AlreadyRunning" xml:space="preserve">
+    <value>Es läuft bereits ein Lauf.</value>
+  </data>
+  <data name="Run_OllamaStarting" xml:space="preserve">
+    <value>Ollama wird noch gestartet – bitte in ein paar Sekunden noch einmal starten.</value>
+  </data>
+  <data name="Run_CheckingOllama" xml:space="preserve">
+    <value>Ollama wird geprüft – antwortet es nicht, wird es gestartet …</value>
+  </data>
+  <data name="Run_OllamaDown" xml:space="preserve">
+    <value>✗ Ollama läuft nicht – siehe Übersicht bzw. Diagnose.</value>
+  </data>
+  <data name="Run_NoToken" xml:space="preserve">
+    <value>✗ Kein Token gespeichert – der vollständige Lauf lädt die Tags laufend nach Nextcloud hoch. Token unter „Einrichtung“ eintragen.</value>
+  </data>
+  <data name="Run_NothingNew" xml:space="preserve">
+    <value>Hintergrund: nichts Neues zu analysieren.</value>
+  </data>
+  <data name="Run_CatchUp" xml:space="preserve">
+    <value>Bereits analysierte Dateien werden mit dem Server abgeglichen …</value>
+  </data>
+  <data name="Run_NoFilesFull" xml:space="preserve">
+    <value>✗ Keine Dateien in den ausgewählten Ordnern – Seite „Ordner“ prüfen.</value>
+  </data>
+  <data name="Run_NoFilesTrial" xml:space="preserve">
+    <value>✗ Keine Dateien für die Stichprobe – auf der Seite „Ordner“ die Ordner mit deinen Fotos auswählen und speichern.</value>
+  </data>
+  <data name="Run_Uploaded" xml:space="preserve">
+    <value>Hochgeladen: {0}, {1}, {2:N0} entfernt.</value>
+  </data>
+  <data name="Run_UploadPending_One" xml:space="preserve">
+    <value>{0:N0} Datei konnte nicht hochgeladen werden – sie wird beim nächsten Hochladen nachgeholt.</value>
+  </data>
+  <data name="Run_UploadPending_Other" xml:space="preserve">
+    <value>{0:N0} Dateien konnten nicht hochgeladen werden – sie werden beim nächsten Hochladen nachgeholt.</value>
+  </data>
+  <data name="Run_NotSyncedYet_One" xml:space="preserve">
+    <value>{0:N0} Datei ist noch nicht in Nextcloud (wird noch synchronisiert) – ihre Tags folgen mit einem späteren Lauf.</value>
+  </data>
+  <data name="Run_NotSyncedYet_Other" xml:space="preserve">
+    <value>{0:N0} Dateien sind noch nicht in Nextcloud (werden noch synchronisiert) – ihre Tags folgen mit einem späteren Lauf.</value>
+  </data>
+  <data name="Run_InBackground" xml:space="preserve">
+    <value>Hintergrund: {0}</value>
+  </data>
+  <data name="Run_PausedFull" xml:space="preserve">
+    <value>Pausiert nach {0}{1} – „Lauf starten / fortsetzen“ macht an derselben Stelle weiter.</value>
+  </data>
+  <data name="Run_CancelledTrial" xml:space="preserve">
+    <value>Abgebrochen nach {0} – ein erneuter Start macht weiter.</value>
+  </data>
+  <data name="Run_DoneFull" xml:space="preserve">
+    <value>✓ Lauf fertig: {0:N0} analysiert, {1:N0} übersprungen, {2:N0} Fehler in {3}.</value>
+  </data>
+  <data name="Run_DoneTrial" xml:space="preserve">
+    <value>✓ Fertig: {0} analysiert, {1} übersprungen, {2} Fehler in {3}. Als Nächstes: die Tags in der Prüf-Ansicht prüfen.</value>
+  </data>
+  <data name="Run_AbortModelErrors" xml:space="preserve">
+    <value>{0} KI-Fehler hintereinander – läuft Ollama? (Diagnose → Protokoll)</value>
+  </data>
+  <data name="Run_AbortUnexpectedErrors" xml:space="preserve">
+    <value>{0} unerwartete Fehler hintereinander – Lauf angehalten. (Diagnose → Protokoll)</value>
+  </data>
+  <data name="Run_AbortOllamaGone" xml:space="preserve">
+    <value>Ollama antwortet nicht – Lauf angehalten. Keine Datei wurde als fehlerhaft gezählt. Der nächste Lauf versucht, Ollama neu zu starten. (Diagnose → Protokoll)</value>
+  </data>
+  <data name="Run_AbortVocabularyMissing" xml:space="preserve">
+    <value>In der Begriffsliste fehlen Begriffe – kein Lauf, bis in der Übersicht „Übernehmen“ oder „Wieder eintragen“ gewählt ist.</value>
+  </data>
+  <data name="Run_Stopped" xml:space="preserve">
+    <value>✗ Der Lauf wurde wegen eines Fehlers beendet – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Run_VocabularyUnreadable" xml:space="preserve">
+    <value>✗ Die Begriffsliste ist nicht lesbar – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Upload_LockedRate" xml:space="preserve">
+    <value>Hochladen gesperrt: Fehlerquote {0:P2} liegt nicht unter {1}.</value>
+  </data>
+  <data name="Upload_LockedIncomplete" xml:space="preserve">
+    <value>Hochladen gesperrt: Die aktuelle Stichprobe ist noch nicht vollständig geprüft.</value>
+  </data>
+  <data name="Upload_LockedOutdated" xml:space="preserve">
+    <value>Hochladen gesperrt: Die Einstellungen der Analyse haben sich geändert (z. B. Strenge, Tag-Sprache). Starte den Probelauf und prüfe die neuen Tags.</value>
+  </data>
+  <data name="Upload_LockedModels" xml:space="preserve">
+    <value>Hochladen gesperrt: Die KI-Modelle haben sich seit der Prüfung geändert. Ziehe auf der Seite „Analyse“ eine neue Stichprobe und prüfe sie.</value>
+  </data>
+  <data name="Run_ModelsMissing" xml:space="preserve">
+    <value>✗ In Ollama fehlt das Modell {0}. Herunterladen im Einrichtungs-Assistenten (Schritt „KI &amp; Hardware“).</value>
+  </data>
+  <data name="Image_VideoTooLarge" xml:space="preserve">
+    <value>Video größer als {0} MB</value>
+  </data>
+  <data name="Image_FileTooLarge" xml:space="preserve">
+    <value>Datei größer als {0} MB</value>
+  </data>
+  <data name="Image_FolderNotSynced" xml:space="preserve">
+    <value>Ordner ist nicht (mehr) synchronisiert</value>
+  </data>
+  <data name="Image_FileGone" xml:space="preserve">
+    <value>Datei nicht mehr vorhanden</value>
+  </data>
+  <data name="Image_NotLocal" xml:space="preserve">
+    <value>Verknüpfung oder nur online verfügbar – nicht geöffnet</value>
+  </data>
+  <data name="Image_TooSmall" xml:space="preserve">
+    <value>zu klein ({0}×{1} Pixel)</value>
+  </data>
+  <data name="Image_Unsupported" xml:space="preserve">
+    <value>Format nicht unterstützt oder Datei beschädigt ({0})</value>
+  </data>
+  <data name="Image_TooLarge" xml:space="preserve">
+    <value>Foto zu groß ({0}×{1} Pixel)</value>
+  </data>
+  <data name="Video_Timeout" xml:space="preserve">
+    <value>Video: Zeitlimit überschritten ({0:F0} s)</value>
+  </data>
+  <data name="Video_Unreadable" xml:space="preserve">
+    <value>Video nicht lesbar ({0}: 0x{1:X8})</value>
+  </data>
+  <data name="Video_FormatUnsupported" xml:space="preserve">
+    <value>Videoformat nicht unterstützt (0x{0:X8})</value>
+  </data>
+  <data name="Video_NoDecoder" xml:space="preserve">
+    <value>Kein passender Video-Decoder (0x{0:X8})</value>
+  </data>
+  <data name="Video_BadSize" xml:space="preserve">
+    <value>Ungültige Videogröße {0}x{1}</value>
+  </data>
+  <data name="Video_NoFrame" xml:space="preserve">
+    <value>Im Video ist kein Einzelbild lesbar</value>
+  </data>
+  <data name="Video_UnexpectedFormat" xml:space="preserve">
+    <value>Unerwartetes Videobild-Format</value>
+  </data>
+  <data name="Vocab_InvalidTag" xml:space="preserve">
+    <value>„{0}“ ist kein gültiger Tag (nur Buchstaben, Ziffern, Leerzeichen, Bindestrich; höchstens {1} Zeichen)</value>
+  </data>
+  <data name="Vocab_AlreadyThere" xml:space="preserve">
+    <value>„{0}“ steht schon in der Begriffsliste ({1})</value>
+  </data>
+  <data name="Vocab_Twice" xml:space="preserve">
+    <value>„{0}“ kommt doppelt vor</value>
+  </data>
+  <data name="Vocab_NotSaved" xml:space="preserve">
+    <value>Die Begriffsliste konnte nicht sicher gespeichert werden</value>
+  </data>
+  <data name="Config_NotSaved" xml:space="preserve">
+    <value>Die Einstellungen konnten nicht sicher gespeichert werden</value>
+  </data>
+  <data name="Json_Unreadable" xml:space="preserve">
+    <value>Datei hat keinen lesbaren JSON-Inhalt</value>
+  </data>
+  <data name="Places_FullPath" xml:space="preserve">
+    <value>Bitte einen vollständigen Ordnerpfad wählen.</value>
+  </data>
+  <data name="Places_Network" xml:space="preserve">
+    <value>Netzwerkpfade werden nicht unterstützt – bitte einen Ordner auf diesem PC wählen.</value>
+  </data>
+  <data name="Places_Synced" xml:space="preserve">
+    <value>Dieser Ordner wird synchronisiert ({0}). Die Datenbank darf nicht in einem synchronisierten Ordner liegen.</value>
+  </data>
+  <data name="Places_NotWritable" xml:space="preserve">
+    <value>In diesen Ordner kann nicht geschrieben werden – bitte einen anderen wählen.</value>
+  </data>
+  <data name="Places_ModelsThere" xml:space="preserve">
+    <value>Am neuen Ort liegen schon Modelle – sie werden verwendet, nichts wird verschoben.</value>
+  </data>
+  <data name="Places_DatabaseThere" xml:space="preserve">
+    <value>Am neuen Ort liegt schon eine Medientagger-Datenbank – bitte einen leeren Ordner wählen.</value>
+  </data>
+  <data name="Imgflip_TooLarge" xml:space="preserve">
+    <value>imgflip: Antwort zu groß</value>
+  </data>
+  <data name="Imgflip_Unexpected" xml:space="preserve">
+    <value>imgflip: unerwartete Antwort</value>
+  </data>
+  <data name="Analysis_Title" xml:space="preserve">
+    <value>Analyse</value>
+  </data>
+  <data name="Analysis_Subtitle" xml:space="preserve">
+    <value>Fotos und Videos werden auf diesem PC analysiert und verlassen ihn nicht. Zu Nextcloud gehen nur Tags und gelesene Texte – beim vollständigen Lauf.</value>
+  </data>
+  <data name="Analysis_ModeTrial" xml:space="preserve">
+    <value>Probelauf · ~50 Dateien</value>
+  </data>
+  <data name="Analysis_ModeFull" xml:space="preserve">
+    <value>Vollständiger Lauf</value>
+  </data>
+  <data name="Analysis_OpenAssistant" xml:space="preserve">
+    <value>Lösungs-Assistent öffnen</value>
+  </data>
+  <data name="Analysis_FullLocked" xml:space="preserve">
+    <value>Der vollständige Lauf kann starten, sobald die Stichprobe geprüft ist und ihre Fehlerquote unter {0} liegt.</value>
+  </data>
+  <data name="Analysis_FullLockedAssistant" xml:space="preserve">
+    <value>Die Stichprobe ist geprüft, aber die Fehlerquote liegt nicht unter {0}. Der Lösungs-Assistent zeigt, was du tun kannst.</value>
+  </data>
+  <data name="Analysis_Ollama" xml:space="preserve">
+    <value>Ollama</value>
+  </data>
+  <data name="Analysis_Models" xml:space="preserve">
+    <value>Modelle</value>
+  </data>
+  <data name="Analysis_NewSample" xml:space="preserve">
+    <value>Neue Stichprobe</value>
+  </data>
+  <data name="Analysis_NewSampleTip" xml:space="preserve">
+    <value>Neue Dateien ziehen, die noch in keiner Stichprobe waren – damit die Fehlerquote nach Änderungen ehrlich bleibt</value>
+  </data>
+  <data name="Analysis_StartTrial" xml:space="preserve">
+    <value>Probelauf starten</value>
+  </data>
+  <data name="Analysis_StartFull" xml:space="preserve">
+    <value>Lauf starten / fortsetzen</value>
+  </data>
+  <data name="Analysis_Pause" xml:space="preserve">
+    <value>Pausieren</value>
+  </data>
+  <data name="Analysis_TrialTitle" xml:space="preserve">
+    <value>Probelauf</value>
+  </data>
+  <data name="Analysis_TrialTitleRound" xml:space="preserve">
+    <value>Probelauf · Stichprobe {0}</value>
+  </data>
+  <data name="Analysis_FullTitle" xml:space="preserve">
+    <value>Vollständiger Lauf</value>
+  </data>
+  <data name="Analysis_Analysed" xml:space="preserve">
+    <value>analysiert</value>
+  </data>
+  <data name="Analysis_TagsTotal" xml:space="preserve">
+    <value>Tags gesamt</value>
+  </data>
+  <data name="Analysis_SkippedErrors" xml:space="preserve">
+    <value>übersprungen / Fehler</value>
+  </data>
+  <data name="Analysis_Time" xml:space="preserve">
+    <value>Zeit</value>
+  </data>
+  <data name="Analysis_TimeLeft" xml:space="preserve">
+    <value>Restzeit (geschätzt)</value>
+  </data>
+  <data name="Analysis_PerFile" xml:space="preserve">
+    <value>pro Datei (Ø)</value>
+  </data>
+  <data name="Analysis_NoResults" xml:space="preserve">
+    <value>Noch keine Ergebnisse.</value>
+  </data>
+  <data name="Analysis_ResultsTrial" xml:space="preserve">
+    <value>Ergebnisse</value>
+  </data>
+  <data name="Analysis_ResultsFull" xml:space="preserve">
+    <value>Zuletzt analysiert</value>
+  </data>
+  <data name="Analysis_RunningBackground" xml:space="preserve">
+    <value>Läuft im Hintergrund …</value>
+  </data>
+  <data name="Analysis_Starting" xml:space="preserve">
+    <value>Wird gestartet …</value>
+  </data>
+  <data name="Analysis_HintIdle_One" xml:space="preserve">
+    <value>Offene und neue Dateien analysiert der Medientagger im Hintergrund, sobald der PC eine Minute nicht benutzt wird (Einrichtung → Neue Fotos).</value>
+  </data>
+  <data name="Analysis_HintIdle_Other" xml:space="preserve">
+    <value>Offene und neue Dateien analysiert der Medientagger im Hintergrund, sobald der PC {0:0} Minuten nicht benutzt wird (Einrichtung → Neue Fotos).</value>
+  </data>
+  <data name="Analysis_HintTime" xml:space="preserve">
+    <value>Offene und neue Dateien analysiert der Medientagger täglich um {0} Uhr (Einrichtung → Neue Fotos).</value>
+  </data>
+  <data name="Analysis_FullInfo" xml:space="preserve">
+    <value>{0:N0} Dateien in den ausgewählten Ordnern, davon {1:N0} analysiert, {2:N0} offen.</value>
+  </data>
+  <data name="Analysis_FullInfoRequeued" xml:space="preserve">
+    <value>{0:N0} Dateien in den ausgewählten Ordnern, davon {1:N0} analysiert, {2:N0} offen (darunter {3:N0} neu wegen der geänderten Begriffsliste).</value>
+  </data>
+  <data name="Analysis_TimeLeftInfo" xml:space="preserve">
+    <value>Geschätzte Restzeit: {0} (gemessen: {1:0.0} s je Datei).</value>
+  </data>
+  <data name="Analysis_FullHowTo" xml:space="preserve">
+    <value>Der Lauf geht Ordner für Ordner vor und lädt die Tags laufend hoch; der PC geht währenddessen nicht in den Standby.
+„Pausieren“ hält sofort an (eine angefangene Datei wird später neu analysiert); „Lauf starten / fortsetzen“ macht an derselben Stelle weiter.</value>
+  </data>
+  <data name="Analysis_SampleConfigured" xml:space="preserve">
+    <value>Die Stichprobe wird beim ersten Start gezogen: Memes aus dem Meme-Ordner, Fotos und einige Videos aus den eingestellten Foto-Ordnern (config.json → trial).</value>
+  </data>
+  <data name="Analysis_SampleAuto" xml:space="preserve">
+    <value>Die Stichprobe wird beim ersten Start gezogen: etwa {0} Dateien aus deinen ausgewählten Ordnern ({1}, {2}). Danach prüfst du ihre Tags in der Prüf-Ansicht.</value>
+  </data>
+  <data name="Analysis_SampleInfo" xml:space="preserve">
+    <value>Stichprobe {0}: {1} ({2}).</value>
+  </data>
+  <data name="Analysis_SampleAgain" xml:space="preserve">
+    <value>{0} davon werden mit den geänderten Einstellungen neu analysiert – „Probelauf starten“. Deine Markierungen bleiben.</value>
+  </data>
+  <data name="Analysis_SampleRestart" xml:space="preserve">
+    <value>Ein erneuter Start analysiert nur, was noch offen ist.</value>
+  </data>
+  <data name="Analysis_DbUnreadable" xml:space="preserve">
+    <value>✗ Die Datenbank ist nicht lesbar – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Analysis_KindVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Analysis_KindImage" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Analysis_NoSureTags" xml:space="preserve">
+    <value>(keine sicheren Tags)</value>
+  </data>
+  <data name="Analysis_TextInImage" xml:space="preserve">
+    <value>Text: „{0}“</value>
+  </data>
+  <data name="Analysis_Skipped" xml:space="preserve">
+    <value>übersprungen: {0}</value>
+  </data>
+  <data name="Analysis_Error" xml:space="preserve">
+    <value>Fehler: {0}</value>
+  </data>
+  <data name="Analysis_Open" xml:space="preserve">
+    <value>offen</value>
+  </data>
+  <data name="Analysis_NewSampleDialog" xml:space="preserve">
+    <value>Es werden neue Dateien gezogen, die in keiner bisherigen Stichprobe waren ({0}, {1}).
+
+Die bisherige Stichprobe bleibt mit deinen Markierungen gespeichert. Prüf-Ansicht und Fehlerquote zeigen danach nur die neue Stichprobe.
+
+Danach: Probelauf starten und die neuen Dateien in der Prüf-Ansicht prüfen.</value>
+  </data>
+  <data name="Analysis_NewSampleMemesPhotos" xml:space="preserve">
+    <value>{0} Memes, {1} Fotos</value>
+  </data>
+  <data name="Analysis_NewSampleTitle" xml:space="preserve">
+    <value>Neue Stichprobe ziehen?</value>
+  </data>
+  <data name="Analysis_NoMoreFiles" xml:space="preserve">
+    <value>✗ Keine weiteren Dateien für eine neue Stichprobe – alle passenden Dateien waren schon in einer Stichprobe.</value>
+  </data>
+  <data name="Analysis_DrawFailed" xml:space="preserve">
+    <value>✗ Keine Stichprobe gezogen – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Analysis_NewSampleDone" xml:space="preserve">
+    <value>✓ Neue Stichprobe {0}: {1} ({2}). Als Nächstes: „Probelauf starten“.</value>
+  </data>
+  <data name="Analysis_Cancelling" xml:space="preserve">
+    <value>Wird abgebrochen …</value>
+  </data>
+  <data name="Analysis_Pausing" xml:space="preserve">
+    <value>Wird pausiert …</value>
+  </data>
+  <data name="Analysis_Analysing" xml:space="preserve">
+    <value>Analysiere {0} …</value>
+  </data>
+  <data name="Analysis_Finishing" xml:space="preserve">
+    <value>Wird abgeschlossen …</value>
+  </data>
+  <data name="Labels_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Labels_Strict" xml:space="preserve">
+    <value>Streng</value>
+  </data>
+  <data name="Labels_VeryStrict" xml:space="preserve">
+    <value>Sehr streng</value>
+  </data>
+  <data name="Labels_NormalText" xml:space="preserve">
+    <value>Ein Tag braucht 95 % Sicherheit, und das andere Modell darf widersprechen. Empfohlen.</value>
+  </data>
+  <data name="Labels_StrictText" xml:space="preserve">
+    <value>Beide Modelle müssen sicherer sein (ab 98 %). Weniger, aber noch sicherere Tags.</value>
+  </data>
+  <data name="Labels_VeryStrictText" xml:space="preserve">
+    <value>Beide Modelle ab 99 %, höchstens 5 Tags je Datei. Deutlich weniger Tags.</value>
+  </data>
+  <data name="Labels_Celebrities" xml:space="preserve">
+    <value>Prominente erkennen (nur in Memes und Screenshots)</value>
+  </data>
+  <data name="Labels_Franchises" xml:space="preserve">
+    <value>Serien, Filme und Spiele erkennen</value>
+  </data>
+  <data name="Labels_Templates" xml:space="preserve">
+    <value>Meme-Vorlagen erkennen</value>
+  </data>
+  <data name="Labels_Topics" xml:space="preserve">
+    <value>Themen von Memes und Comics</value>
+  </data>
+  <data name="Labels_Greetings" xml:space="preserve">
+    <value>Grüße aus Text in Fotos („Gute Nacht“ …)</value>
+  </data>
+  <data name="Labels_ImageTypes" xml:space="preserve">
+    <value>Bildtyp als Tag (Meme, Screenshot, Grafik …)</value>
+  </data>
+  <data name="Labels_CelebritiesBrief" xml:space="preserve">
+    <value>Prominente</value>
+  </data>
+  <data name="Labels_FranchisesBrief" xml:space="preserve">
+    <value>Serien/Filme/Spiele</value>
+  </data>
+  <data name="Labels_TemplatesBrief" xml:space="preserve">
+    <value>Meme-Vorlagen</value>
+  </data>
+  <data name="Labels_TopicsBrief" xml:space="preserve">
+    <value>Meme-Themen</value>
+  </data>
+  <data name="Labels_GreetingsBrief" xml:space="preserve">
+    <value>Grüße</value>
+  </data>
+  <data name="Labels_ImageTypesBrief" xml:space="preserve">
+    <value>Bildtyp-Tags</value>
+  </data>
+  <data name="Settings_Strictness" xml:space="preserve">
+    <value>Strenge</value>
+  </data>
+  <data name="Settings_WhatIsRecognised" xml:space="preserve">
+    <value>Was erkannt wird</value>
+  </data>
+  <data name="Settings_AreasHint" xml:space="preserve">
+    <value>Abgeschaltete Bereiche werden nicht mehr erkannt; ihre Tags verschwinden sofort, beim nächsten Hochladen auch vom Server. Deine eigenen Tags bleiben.</value>
+  </data>
+  <data name="Settings_Apply" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="Settings_WrongMarked" xml:space="preserve">
+    <value>{0}  ·  {1} falsch markiert</value>
+  </data>
+  <data name="Settings_NotWhileRunning" xml:space="preserve">
+    <value>✗ Während ein Lauf läuft, nicht möglich – erst pausieren.</value>
+  </data>
+  <data name="Settings_NoChange" xml:space="preserve">
+    <value>Keine Änderung.</value>
+  </data>
+  <data name="Settings_StrictnessChange_One" xml:space="preserve">
+    <value>Strenge „{0}“: {1:N0} schon analysierte Datei wird beim nächsten Start neu analysiert (vor dem vollständigen Lauf ist das nur die Stichprobe, etwa 10 Minuten). Deine Markierungen bleiben.</value>
+  </data>
+  <data name="Settings_StrictnessChange_Other" xml:space="preserve">
+    <value>Strenge „{0}“: {1:N0} schon analysierte Dateien werden beim nächsten Start neu analysiert (vor dem vollständigen Lauf ist das nur die Stichprobe, etwa 10 Minuten). Deine Markierungen bleiben.</value>
+  </data>
+  <data name="Settings_SavedAnalysed" xml:space="preserve">
+    <value>✓ Gespeichert. Die Dateien sind schon mit dieser Strenge analysiert – nichts wird neu analysiert.</value>
+  </data>
+  <data name="Settings_SwitchOff" xml:space="preserve">
+    <value>Abschalten: {0} – deren Tags verschwinden sofort, beim nächsten Hochladen auch vom Server.</value>
+  </data>
+  <data name="Settings_SwitchOn" xml:space="preserve">
+    <value>Wieder einschalten: {0} – Dateien, bei denen das etwas ändern kann, werden neu analysiert.</value>
+  </data>
+  <data name="Settings_ChangeTitle" xml:space="preserve">
+    <value>Analyse-Einstellungen ändern?</value>
+  </data>
+  <data name="Settings_NothingChanged" xml:space="preserve">
+    <value>Nichts geändert.</value>
+  </data>
+  <data name="Settings_SavedReanalyse" xml:space="preserve">
+    <value>✓ Gespeichert. Als Nächstes: auf der Seite „Analyse“ den Probelauf starten – er analysiert die betroffenen Dateien neu.</value>
+  </data>
+  <data name="Settings_SavedRemoved" xml:space="preserve">
+    <value>✓ Gespeichert. Die Tags der abgeschalteten Bereiche sind entfernt.</value>
+  </data>
+  <data name="Review_Title" xml:space="preserve">
+    <value>Prüf-Ansicht</value>
+  </data>
+  <data name="Review_Subtitle" xml:space="preserve">
+    <value>Falsche Tags anklicken, dann „Geprüft, weiter“. Nicht angeklickte Tags gelten als richtig.</value>
+  </data>
+  <data name="Review_Keys" xml:space="preserve">
+    <value>Tasten: 1–9 klickt einen Tag an, Enter = geprüft, weiter, ← → blättert. Die Vorschau bleibt auf diesem PC.</value>
+  </data>
+  <data name="Review_ListSplitter" xml:space="preserve">
+    <value>Ziehen, um die Breite der Dateiliste zu ändern</value>
+  </data>
+  <data name="Review_NothingYet" xml:space="preserve">
+    <value>Noch nichts zu prüfen</value>
+  </data>
+  <data name="Review_EmptyText" xml:space="preserve">
+    <value>Sobald der Probelauf fertig ist, erscheinen hier die Dateien mit ihren Tags. Liegt die Fehlerquote unter {0}, kann der vollständige Lauf starten.</value>
+  </data>
+  <data name="Review_EmptyNoneDone" xml:space="preserve">
+    <value>Der Probelauf hat noch keine Datei fertig analysiert – auf der Seite „Analyse“ starten oder fortsetzen.</value>
+  </data>
+  <data name="Review_FilesReviewed" xml:space="preserve">
+    <value>Dateien geprüft</value>
+  </data>
+  <data name="Review_FilesReviewedOptional" xml:space="preserve">
+    <value>Dateien mit Tags geprüft · {0} ohne Tags (freiwillig)</value>
+  </data>
+  <data name="Review_TagsWrong" xml:space="preserve">
+    <value>Tags falsch (von geprüften)</value>
+  </data>
+  <data name="Review_RateTarget" xml:space="preserve">
+    <value>Fehlerquote · Grenze {0}</value>
+  </data>
+  <data name="Review_Assistant" xml:space="preserve">
+    <value>Lösungs-Assistent</value>
+  </data>
+  <data name="Review_ToReview" xml:space="preserve">
+    <value>Zur Prüfung</value>
+  </data>
+  <data name="Review_Upload" xml:space="preserve">
+    <value>Tags hochladen</value>
+  </data>
+  <data name="Review_UploadTip" xml:space="preserve">
+    <value>Geprüfte Tags auf deinen Nextcloud-Server laden (abgelehnte nie, von dir ergänzte als eigene Tags)</value>
+  </data>
+  <data name="Review_AssistantIntro" xml:space="preserve">
+    <value>Die Stichprobe ist fertig geprüft, aber zu viele Tags sind falsch. Diese Schritte helfen, am besten der Reihe nach.</value>
+  </data>
+  <data name="Review_AssistantAfterEach" xml:space="preserve">
+    <value>Nach jedem Schritt: auf der Seite „Analyse“ den Probelauf starten und hier erneut prüfen.</value>
+  </data>
+  <data name="Review_Step1" xml:space="preserve">
+    <value>1 · Falsch erkannte Begriffe sperren</value>
+  </data>
+  <data name="Review_Step1Text" xml:space="preserve">
+    <value>Gesperrte Begriffe werden nie mehr vergeben, schon vergebene verschwinden sofort. Danach kommt eine neue Stichprobe, damit die Fehlerquote ehrlich bleibt.</value>
+  </data>
+  <data name="Review_Step1Undo" xml:space="preserve">
+    <value>Gesperrte Begriffe kannst du auf der Seite „Freigaben“ wieder zulassen.</value>
+  </data>
+  <data name="Review_NoBlockable" xml:space="preserve">
+    <value>Kein falsch markierter Begriff kann gesperrt werden.</value>
+  </data>
+  <data name="Review_BlockButton" xml:space="preserve">
+    <value>Ausgewählte sperren und neue Stichprobe ziehen</value>
+  </data>
+  <data name="Review_Step23" xml:space="preserve">
+    <value>2 · Strenger taggen  ·  3 · Bereiche abschalten</value>
+  </data>
+  <data name="Review_Step23Text" xml:space="preserve">
+    <value>Strenger heißt: weniger, aber sicherere Tags. Die Stichprobe wird danach neu analysiert, deine Markierungen bleiben gültig.</value>
+  </data>
+  <data name="Review_Step4" xml:space="preserve">
+    <value>4 · Grenze anheben</value>
+  </data>
+  <data name="Review_Prev" xml:space="preserve">
+    <value>← Zurück</value>
+  </data>
+  <data name="Review_Next" xml:space="preserve">
+    <value>Geprüft, weiter →</value>
+  </data>
+  <data name="Review_NoTags" xml:space="preserve">
+    <value>Keine sicheren Tags vergeben.</value>
+  </data>
+  <data name="Review_MissingQuestion" xml:space="preserve">
+    <value>Fehlt ein Tag?</value>
+  </data>
+  <data name="Review_MissingTip" xml:space="preserve">
+    <value>Begriff aus der Begriffsliste wählen oder frei eingeben, Enter fügt hinzu</value>
+  </data>
+  <data name="Review_MissingName" xml:space="preserve">
+    <value>Fehlender Tag</value>
+  </data>
+  <data name="Review_Add" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="Review_RowNoTags" xml:space="preserve">
+    <value>ohne Tags</value>
+  </data>
+  <data name="Review_RowWrong" xml:space="preserve">
+    <value>{0} falsch</value>
+  </data>
+  <data name="Review_RowMissing" xml:space="preserve">
+    <value>{0} fehlt</value>
+  </data>
+  <data name="Review_DbUnreadable" xml:space="preserve">
+    <value>✗ Die Datenbank ist nicht lesbar – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Review_GatePassed" xml:space="preserve">
+    <value>Unter der Grenze: Der vollständige Lauf kann starten, die geprüften Tags können hochgeladen werden.</value>
+  </data>
+  <data name="Review_GateOverride" xml:space="preserve">
+    <value>Bei {0} trotzdem gestartet: Die geprüften Tags können hochgeladen werden.</value>
+  </data>
+  <data name="Review_GateComplete" xml:space="preserve">
+    <value>Alle geprüft, aber die Fehlerquote liegt nicht unter der Grenze. Der Lösungs-Assistent zeigt, was du tun kannst.</value>
+  </data>
+  <data name="Review_GateRemaining_One" xml:space="preserve">
+    <value>Hochladen gesperrt: noch {0} Datei prüfen.</value>
+  </data>
+  <data name="Review_GateRemaining_Other" xml:space="preserve">
+    <value>Hochladen gesperrt: noch {0} Dateien prüfen.</value>
+  </data>
+  <data name="Review_WrongTerms" xml:space="preserve">
+    <value>Falsch markiert: {0}</value>
+  </data>
+  <data name="Review_WrongTermCount" xml:space="preserve">
+    <value>{0} ({1} von {2})</value>
+  </data>
+  <data name="Review_MissingTerms" xml:space="preserve">
+    <value>Als fehlend eingetragen: {0}</value>
+  </data>
+  <data name="Review_Held_One" xml:space="preserve">
+    <value>1 Datei hat seit der Prüfung neue Tags (Begriffsliste geändert). Die Stichprobe bleibt bestanden; die neuen Tags zählen, sobald sie geprüft sind.</value>
+  </data>
+  <data name="Review_Held_Other" xml:space="preserve">
+    <value>{0} Dateien haben seit der Prüfung neue Tags (Begriffsliste geändert). Die Stichprobe bleibt bestanden; die neuen Tags zählen, sobald sie geprüft sind.</value>
+  </data>
+  <data name="Review_NoToken" xml:space="preserve">
+    <value>✗ Kein Token gespeichert – unter „Einrichtung“ eintragen.</value>
+  </data>
+  <data name="Review_RunGoing" xml:space="preserve">
+    <value>✗ Gerade läuft ein Analyse-Lauf (er lädt selbst hoch) – danach noch einmal versuchen.</value>
+  </data>
+  <data name="Review_Comparing" xml:space="preserve">
+    <value>Wird mit dem Server abgeglichen …</value>
+  </data>
+  <data name="Review_NothingToUpload" xml:space="preserve">
+    <value>✓ Nichts hochzuladen – der Server ist auf dem Stand der Prüfung.</value>
+  </data>
+  <data name="Review_UploadQuestion" xml:space="preserve">
+    <value>Hochgeladen werden {0} und {1} (von dir ergänzt) für {2}.</value>
+  </data>
+  <data name="Review_UploadRemove" xml:space="preserve">
+    <value>{0} früher hochgeladene KI-Tags werden entfernt (inzwischen abgelehnt oder nicht mehr erkannt).</value>
+  </data>
+  <data name="Review_UploadRules" xml:space="preserve">
+    <value>Abgelehnte Tags werden nie hochgeladen, deine eigenen Tags nie entfernt.</value>
+  </data>
+  <data name="Review_UploadTitle" xml:space="preserve">
+    <value>Tags hochladen?</value>
+  </data>
+  <data name="Review_NothingUploaded" xml:space="preserve">
+    <value>Nichts hochgeladen.</value>
+  </data>
+  <data name="Review_Uploading" xml:space="preserve">
+    <value>Wird hochgeladen …</value>
+  </data>
+  <data name="Review_UploadSummary" xml:space="preserve">
+    <value>{0} und {1} hochgeladen, {2} entfernt ({3})</value>
+  </data>
+  <data name="Review_UploadGone" xml:space="preserve">
+    <value>, {0} von dir auf dem Server gelöscht (werden nicht wieder gesetzt)</value>
+  </data>
+  <data name="Review_UploadRejected" xml:space="preserve">
+    <value>, {0} vom Server abgewiesen</value>
+  </data>
+  <data name="Review_UploadSearch" xml:space="preserve">
+    <value>Zum Testen im Browser oder in der Nextcloud-App nach einem Tag suchen.</value>
+  </data>
+  <data name="Review_TokenRejected" xml:space="preserve">
+    <value>✗ Der Server lehnt den Token ab – unter „Einrichtung“ neu eintragen.</value>
+  </data>
+  <data name="Review_UploadFailed" xml:space="preserve">
+    <value>✗ Hochladen fehlgeschlagen – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Review_ServerUnreachable" xml:space="preserve">
+    <value>✗ Der Server ist nicht erreichbar – später noch einmal versuchen.</value>
+  </data>
+  <data name="Review_TokenUnreadable" xml:space="preserve">
+    <value>✗ Der gespeicherte Token ist nicht lesbar – unter „Einrichtung“ neu eintragen.</value>
+  </data>
+  <data name="Review_NotOnServer_One" xml:space="preserve">
+    <value>{0} Datei ist (noch) nicht auf dem Server – sie folgt beim nächsten Hochladen.</value>
+  </data>
+  <data name="Review_NotOnServer_Other" xml:space="preserve">
+    <value>{0} Dateien sind (noch) nicht auf dem Server – sie folgen beim nächsten Hochladen.</value>
+  </data>
+  <data name="Review_Position" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="Review_PositionReviewed" xml:space="preserve">
+    <value>{0} von {1} · geprüft</value>
+  </data>
+  <data name="Review_PositionAllDone" xml:space="preserve">
+    <value>{0} von {1} · alle geprüft</value>
+  </data>
+  <data name="Review_TypeVideo" xml:space="preserve">
+    <value>Video ({0} Standbilder)</value>
+  </data>
+  <data name="Review_TypeImage" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="Review_Meta" xml:space="preserve">
+    <value>{0} · erkannter Bildtyp: {1} · {2}</value>
+  </data>
+  <data name="Review_TypeUnclear" xml:space="preserve">
+    <value>unklar</value>
+  </data>
+  <data name="Review_ReadText" xml:space="preserve">
+    <value>Gelesener Text: „{0}“</value>
+  </data>
+  <data name="Review_LoadingPreview" xml:space="preserve">
+    <value>Vorschau wird geladen …</value>
+  </data>
+  <data name="Review_NoPreview" xml:space="preserve">
+    <value>Keine Vorschau: {0}</value>
+  </data>
+  <data name="Review_PreviewUnreadable" xml:space="preserve">
+    <value>Datei nicht lesbar (Einzelheiten im Protokoll)</value>
+  </data>
+  <data name="Review_NoAccount" xml:space="preserve">
+    <value>kein Nextcloud-Konto</value>
+  </data>
+  <data name="Review_New" xml:space="preserve">
+    <value>neu</value>
+  </data>
+  <data name="Review_ChipTip" xml:space="preserve">
+    <value>Anklicken = dieser Tag ist falsch</value>
+  </data>
+  <data name="Review_MissingChipTip" xml:space="preserve">
+    <value>Als fehlend eingetragen – Klick entfernt</value>
+  </data>
+  <data name="Review_InvalidTag" xml:space="preserve">
+    <value>„{0}“ ist kein gültiger Tag (nur Buchstaben, Ziffern, Leerzeichen, Bindestrich; höchstens {1} Zeichen).</value>
+  </data>
+  <data name="Review_AlreadyAssigned" xml:space="preserve">
+    <value>„{0}“ ist schon vergeben.</value>
+  </data>
+  <data name="Review_AlreadyEntered" xml:space="preserve">
+    <value>„{0}“ ist schon eingetragen.</value>
+  </data>
+  <data name="Review_NotInVocabulary" xml:space="preserve">
+    <value>„{0}“ steht nicht in der Begriffsliste: Er wird als dein eigener Tag hochgeladen, die KI vergibt ihn nicht.</value>
+  </data>
+  <data name="Assistant_Title" xml:space="preserve">
+    <value>Lösungs-Assistent: Fehlerquote {0}, Grenze {1}</value>
+  </data>
+  <data name="Assistant_TermWrong" xml:space="preserve">
+    <value>{0} ({1} von {2} falsch)</value>
+  </data>
+  <data name="Assistant_BlockName" xml:space="preserve">
+    <value>Sperren {0}</value>
+  </data>
+  <data name="Assistant_EveryNth" xml:space="preserve">
+    <value> – im ganzen Bestand wäre also etwa jeder {0:0}. Tag falsch</value>
+  </data>
+  <data name="Assistant_NotWhileRunning" xml:space="preserve">
+    <value>✗ Während ein Lauf läuft, nicht möglich – erst pausieren.</value>
+  </data>
+  <data name="Assistant_NoneSelected" xml:space="preserve">
+    <value>Kein Begriff ausgewählt.</value>
+  </data>
+  <data name="Assistant_BlockQuestion" xml:space="preserve">
+    <value>Gesperrt werden: {0}.
+
+Diese Begriffe werden nie mehr vergeben; schon vergebene Tags verschwinden, beim nächsten Hochladen auch vom Server. Deine eigenen Tags bleiben.
+
+Danach kommt eine neue Stichprobe mit etwa {1} Dateien.</value>
+  </data>
+  <data name="Assistant_BlockTitle" xml:space="preserve">
+    <value>Begriffe sperren?</value>
+  </data>
+  <data name="Assistant_Blocked" xml:space="preserve">
+    <value>✓ Gesperrt: {0}.</value>
+  </data>
+  <data name="Assistant_BlockedNewSample" xml:space="preserve">
+    <value>Neue Stichprobe {0} mit {1} gezogen – als Nächstes auf der Seite „Analyse“ den Probelauf starten, danach hier prüfen.</value>
+  </data>
+  <data name="Assistant_BlockedNoSample" xml:space="preserve">
+    <value>Für eine neue Stichprobe gibt es keine Dateien mehr, die noch in keiner Stichprobe waren – die bisherige gilt weiter.</value>
+  </data>
+  <data name="Assistant_BlockFailed" xml:space="preserve">
+    <value>✗ Begriffe nicht gesperrt – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Common_Percent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Approvals_Title" xml:space="preserve">
+    <value>Freigaben</value>
+  </data>
+  <data name="Approvals_Subtitle" xml:space="preserve">
+    <value>Namen, die die KI auf Memes und Screenshots erkannt hat, aber noch nicht kennt. Getaggt werden sie erst, wenn du sie freigibst.</value>
+  </data>
+  <data name="Approvals_NameTip" xml:space="preserve">
+    <value>Schreibweise anpassen, bevor du freigibst – so erscheint der Name als Tag</value>
+  </data>
+  <data name="Approvals_KindFranchise" xml:space="preserve">
+    <value>Serie / Film / Spiel</value>
+  </data>
+  <data name="Approvals_KindCelebrity" xml:space="preserve">
+    <value>Prominente Person</value>
+  </data>
+  <data name="Approvals_KindTemplate" xml:space="preserve">
+    <value>Meme-Vorlage</value>
+  </data>
+  <data name="Approvals_Approve" xml:space="preserve">
+    <value>Freigeben</value>
+  </data>
+  <data name="Approvals_Decline" xml:space="preserve">
+    <value>Ablehnen</value>
+  </data>
+  <data name="Approvals_NewNames" xml:space="preserve">
+    <value>Neue Namen aus der Analyse</value>
+  </data>
+  <data name="Approvals_Blocked" xml:space="preserve">
+    <value>Gesperrte Begriffe</value>
+  </data>
+  <data name="Approvals_Unblock" xml:space="preserve">
+    <value>Wieder zulassen</value>
+  </data>
+  <data name="Approvals_ImgflipAll" xml:space="preserve">
+    <value>Alle übrigen freigeben</value>
+  </data>
+  <data name="Approvals_ImgflipFetch" xml:space="preserve">
+    <value>Liste abrufen</value>
+  </data>
+  <data name="Approvals_ImgflipTitle" xml:space="preserve">
+    <value>Meme-Vorlagen von imgflip</value>
+  </data>
+  <data name="Approvals_ImgflipText" xml:space="preserve">
+    <value>Die 100 beliebtesten Vorlagen von api.imgflip.com – abgerufen wird nur diese öffentliche Liste und erst, wenn du klickst.
+Von dir wird nichts gesendet; erkannt wird weiterhin nur lokal.</value>
+  </data>
+  <data name="Approvals_NoPending" xml:space="preserve">
+    <value>Keine offenen Namen. Neue erscheinen hier, sobald die Analyse auf Memes oder Screenshots Namen findet, die nicht in der Begriffsliste stehen.</value>
+  </data>
+  <data name="Approvals_Pending" xml:space="preserve">
+    <value>{0} Namen warten auf deine Entscheidung – die meistgenannten zuerst. Art und Schreibweise kannst du vor der Freigabe ändern.</value>
+  </data>
+  <data name="Approvals_NamesHow" xml:space="preserve">
+    <value>Freigeben: Die Dateien, in denen ein Modell den Namen genannt hat, werden beim nächsten Lauf neu analysiert. Ablehnen: Der Name erscheint hier nicht mehr.</value>
+  </data>
+  <data name="Approvals_NamedIn_One" xml:space="preserve">
+    <value>in {0:N0} Datei genannt</value>
+  </data>
+  <data name="Approvals_NamedIn_Other" xml:space="preserve">
+    <value>in {0:N0} Dateien genannt</value>
+  </data>
+  <data name="Approvals_SwitchedOff" xml:space="preserve">
+    <value>Abgeschaltet (Einrichtung → Analyse): {0}.</value>
+  </data>
+  <data name="Approvals_NoBlocked" xml:space="preserve">
+    <value>Keine. Begriffe, die in der Stichprobe falsch erkannt wurden, kannst du im Lösungs-Assistenten der Prüf-Ansicht sperren.</value>
+  </data>
+  <data name="Approvals_BlockedCount" xml:space="preserve">
+    <value>{0} Begriffe werden nie vergeben.
+Wieder zulassen: Die Dateien, bei denen der Begriff passen kann, werden beim nächsten Lauf neu analysiert.</value>
+  </data>
+  <data name="Approvals_NotFetched" xml:space="preserve">
+    <value>Noch nicht abgerufen.</value>
+  </data>
+  <data name="Approvals_TemplatesOff" xml:space="preserve">
+    <value>Meme-Vorlagen sind abgeschaltet (Einrichtung → Analyse).</value>
+  </data>
+  <data name="Approvals_FetchedAllDecided" xml:space="preserve">
+    <value>{0} Vorlagen abgerufen – alle schon entschieden.</value>
+  </data>
+  <data name="Approvals_Fetched" xml:space="preserve">
+    <value>{0} Vorlagen abgerufen, {1} davon noch nicht entschieden.</value>
+  </data>
+  <data name="Approvals_RequeuedNone" xml:space="preserve">
+    <value>Keine bereits analysierte Datei betroffen.</value>
+  </data>
+  <data name="Approvals_Requeued_One" xml:space="preserve">
+    <value>{0:N0} Datei wird beim nächsten Lauf neu analysiert.</value>
+  </data>
+  <data name="Approvals_Requeued_Other" xml:space="preserve">
+    <value>{0:N0} Dateien werden beim nächsten Lauf neu analysiert.</value>
+  </data>
+  <data name="Approvals_QueuedTotal" xml:space="preserve">
+    <value>Insgesamt zur Neuanalyse vorgemerkt: {0:N0}.</value>
+  </data>
+  <data name="Approvals_Approved" xml:space="preserve">
+    <value>„{0}“ freigegeben ({1}).</value>
+  </data>
+  <data name="Approvals_Allowed" xml:space="preserve">
+    <value>„{0}“ wieder zugelassen.</value>
+  </data>
+  <data name="Approvals_Declined" xml:space="preserve">
+    <value>„{0}“ abgelehnt – erscheint hier nicht mehr.</value>
+  </data>
+  <data name="Approvals_Fetching" xml:space="preserve">
+    <value>Wird abgerufen …</value>
+  </data>
+  <data name="Approvals_FetchFailed" xml:space="preserve">
+    <value>✗ Die Liste konnte nicht abgerufen werden – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Approvals_Unreadable" xml:space="preserve">
+    <value>✗ Die Freigaben sind nicht lesbar – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Approvals_AllQuestion" xml:space="preserve">
+    <value>{0} Meme-Vorlagen kommen in die Begriffsliste.
+
+Getaggt werden sie nur, wenn eine Datei als Meme bestätigt ist und beide Modelle sehr sicher sind (≥ 98 %).</value>
+  </data>
+  <data name="Approvals_AllTitle" xml:space="preserve">
+    <value>Vorlagen freigeben?</value>
+  </data>
+  <data name="Approvals_AllDone" xml:space="preserve">
+    <value>{0} Vorlagen freigegeben.</value>
+  </data>
+  <data name="Setup_Title" xml:space="preserve">
+    <value>Einrichtung</value>
+  </data>
+  <data name="Setup_Subtitle" xml:space="preserve">
+    <value>Konto und Sync-Ordner kommen automatisch aus dem Nextcloud-Client.</value>
+  </data>
+  <data name="Setup_Account" xml:space="preserve">
+    <value>Nextcloud-Konto</value>
+  </data>
+  <data name="Setup_Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Setup_User" xml:space="preserve">
+    <value>Benutzer</value>
+  </data>
+  <data name="Setup_SyncFolders" xml:space="preserve">
+    <value>Sync-Ordner</value>
+  </data>
+  <data name="Setup_FolderPaused" xml:space="preserve">
+    <value>pausiert</value>
+  </data>
+  <data name="Setup_FolderVirtual" xml:space="preserve">
+    <value>Dateien teils nur online</value>
+  </data>
+  <data name="Setup_FolderActive" xml:space="preserve">
+    <value>aktiv</value>
+  </data>
+  <data name="Setup_FolderLine" xml:space="preserve">
+    <value>→ {0} · {1}</value>
+  </data>
+  <data name="Setup_Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Setup_LanguageAuto" xml:space="preserve">
+    <value>Wie mein Nextcloud-Konto ({0})</value>
+  </data>
+  <data name="Setup_LanguageAutoUnknown" xml:space="preserve">
+    <value>noch unbekannt – wie Windows</value>
+  </data>
+  <data name="Setup_LanguageHint" xml:space="preserve">
+    <value>Wirkt sofort. Das Protokoll bleibt englisch.</value>
+  </data>
+  <data name="Setup_LanguageBusy" xml:space="preserve">
+    <value>✗ Bitte warten, bis {0} – dann die Sprache ändern.</value>
+  </data>
+  <data name="Setup_Token" xml:space="preserve">
+    <value>Token</value>
+  </data>
+  <data name="Setup_TokenCommand" xml:space="preserve">
+    <value>occ medientagger:token &lt;benutzer&gt; --create</value>
+  </data>
+  <data name="Setup_TokenSave" xml:space="preserve">
+    <value>Prüfen und speichern</value>
+  </data>
+  <data name="Setup_TokenDelete" xml:space="preserve">
+    <value>Token entfernen</value>
+  </data>
+  <data name="Setup_TokenBoxTip" xml:space="preserve">
+    <value>Neuen Token einfügen</value>
+  </data>
+  <data name="Setup_TokenStored" xml:space="preserve">
+    <value>✓ Ein Token ist für diesen Server gespeichert.</value>
+  </data>
+  <data name="Setup_TokenNone" xml:space="preserve">
+    <value>Noch kein Token gespeichert.</value>
+  </data>
+  <data name="Setup_TokenFormat" xml:space="preserve">
+    <value>✗ Falsches Format. Erwartet: medientagger_ gefolgt von 43 Zeichen.</value>
+  </data>
+  <data name="Setup_TokenWhere" xml:space="preserve">
+    <value>Erzeugen in Nextcloud: Persönliche Einstellungen → Medientagger → Token erstellen.</value>
+  </data>
+  <data name="Setup_TokenAdmin" xml:space="preserve">
+    <value>Administratoren auch mit: </value>
+  </data>
+  <data name="Setup_TokenSafe" xml:space="preserve">
+    <value>Der Token wird geprüft und verschlüsselt im Windows-Anmeldeinformationsspeicher abgelegt – nur auf diesem PC.</value>
+  </data>
+  <data name="Setup_TokenWrongUser" xml:space="preserve">
+    <value>✗ Token gehört zu „{0}“, erwartet „{1}“. Nichts gespeichert.</value>
+  </data>
+  <data name="Setup_TokenChecked" xml:space="preserve">
+    <value>Geprüft: Benutzer {0}, Server-App {1}.</value>
+  </data>
+  <data name="Setup_TokenRejected" xml:space="preserve">
+    <value>✗ Der Server lehnt den Token ab. Nichts gespeichert.</value>
+  </data>
+  <data name="Setup_TokenError" xml:space="preserve">
+    <value>✗ Nichts gespeichert: Der Token ließ sich nicht prüfen oder ablegen – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Setup_TokenUnreadable" xml:space="preserve">
+    <value>✗ Der gespeicherte Token ist nicht lesbar – bitte neu eintragen und speichern.</value>
+  </data>
+  <data name="Setup_TokenDeleteQuestion" xml:space="preserve">
+    <value>Gespeicherten Token von diesem PC entfernen?</value>
+  </data>
+  <data name="Setup_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Setup_Autostart" xml:space="preserve">
+    <value>Mit Windows starten</value>
+  </data>
+  <data name="Setup_AutostartUnavailable" xml:space="preserve">
+    <value>Nicht verfügbar: Der Medientagger wurde nicht aus seiner Installation gestartet.</value>
+  </data>
+  <data name="Setup_AutostartInfo" xml:space="preserve">
+    <value>Nur für dein Windows-Konto, ohne Administratorrechte. Startet versteckt im Infobereich – oder minimiert, wenn das Weiterlaufen im Hintergrund aus ist.</value>
+  </data>
+  <data name="Setup_AutostartOn" xml:space="preserve">
+    <value>✓ Startet ab der nächsten Anmeldung automatisch im Hintergrund.</value>
+  </data>
+  <data name="Setup_AutostartOff" xml:space="preserve">
+    <value>✓ Startet nicht mehr automatisch.</value>
+  </data>
+  <data name="Setup_NotSavedUntilExit" xml:space="preserve">
+    <value>✗ Nicht gespeichert, gilt nur bis zum Beenden – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Setup_Tray" xml:space="preserve">
+    <value>Beim Schließen im Hintergrund weiterlaufen (Symbol im Infobereich)</value>
+  </data>
+  <data name="Setup_TrayOn" xml:space="preserve">
+    <value>Das X versteckt das Fenster; das Symbol unten rechts (eventuell unter ^) öffnet es wieder. Beenden: Rechtsklick aufs Symbol → Beenden.</value>
+  </data>
+  <data name="Setup_TrayOff" xml:space="preserve">
+    <value>Das X beendet den Medientagger (ein von ihm gestartetes Ollama endet mit, wenn es an ihn gebunden ist).</value>
+  </data>
+  <data name="Setup_NewPhotos" xml:space="preserve">
+    <value>Neue Fotos</value>
+  </data>
+  <data name="Setup_NewPhotosText" xml:space="preserve">
+    <value>Wann der Medientagger ohne Klick neue Fotos analysiert und einen unterbrochenen vollständigen Lauf fortsetzt.
+Während eines Laufs geht der PC nicht in den Standby (der Bildschirm darf aus).</value>
+  </data>
+  <data name="Setup_NewPhotosIdle" xml:space="preserve">
+    <value>Im Hintergrund, wenn der PC nicht benutzt wird (empfohlen)</value>
+  </data>
+  <data name="Setup_StartsAfter" xml:space="preserve">
+    <value>Startet nach</value>
+  </data>
+  <data name="Setup_IdleMinutesName" xml:space="preserve">
+    <value>Minuten ohne Benutzung</value>
+  </data>
+  <data name="Setup_IdleMinutesText" xml:space="preserve">
+    <value>Minuten ohne Maus und Tastatur; pausiert sofort, wenn du den PC wieder benutzt.</value>
+  </data>
+  <data name="Setup_NewPhotosTime" xml:space="preserve">
+    <value>Täglich zu einer festen Uhrzeit</value>
+  </data>
+  <data name="Setup_At" xml:space="preserve">
+    <value>Um</value>
+  </data>
+  <data name="Setup_AtName" xml:space="preserve">
+    <value>Uhrzeit</value>
+  </data>
+  <data name="Setup_AtText" xml:space="preserve">
+    <value>Uhr (bis zu 2 Stunden später, falls der PC dann erst läuft); läuft, bis alles erledigt ist.</value>
+  </data>
+  <data name="Setup_NewPhotosManual" xml:space="preserve">
+    <value>Nur von Hand (Seite „Analyse“ → „Lauf starten / fortsetzen“)</value>
+  </data>
+  <data name="Setup_NotActiveYet" xml:space="preserve">
+    <value>Noch nicht aktiv: Starte den vollständigen Lauf einmal selbst (Seite „Analyse“), danach übernimmt der Medientagger.</value>
+  </data>
+  <data name="Setup_OnlyWhileRunning" xml:space="preserve">
+    <value>Läuft nur, solange der Medientagger läuft (auch versteckt im Infobereich).</value>
+  </data>
+  <data name="Setup_OnlyWhileRunningAutostart" xml:space="preserve">
+    <value>Läuft nur, solange der Medientagger läuft (auch versteckt im Infobereich) – dafür oben „Mit Windows starten“ einschalten.</value>
+  </data>
+  <data name="Setup_NewPhotosStatus" xml:space="preserve">
+    <value>Stand {0:HH:mm} Uhr: {1}</value>
+  </data>
+  <data name="Setup_IdleInvalid" xml:space="preserve">
+    <value>✗ Bitte eine ganze Zahl von {0} bis {1} Minuten eingeben.</value>
+  </data>
+  <data name="Setup_AtInvalid" xml:space="preserve">
+    <value>✗ Bitte eine Uhrzeit wie 03:00 eingeben.</value>
+  </data>
+  <data name="Setup_Ollama" xml:space="preserve">
+    <value>Lokale KI (Ollama)</value>
+  </data>
+  <data name="Setup_Stage1" xml:space="preserve">
+    <value>Vorschlags-Modell</value>
+  </data>
+  <data name="Setup_Stage2" xml:space="preserve">
+    <value>Bestätigungs-Modell</value>
+  </data>
+  <data name="Setup_Address" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="Setup_ThisPcOnly" xml:space="preserve">
+    <value>{0} · nur dieser PC</value>
+  </data>
+  <data name="Setup_OllamaStarted" xml:space="preserve">
+    <value>Vom Medientagger gestartet.</value>
+  </data>
+  <data name="Setup_OllamaAlready" xml:space="preserve">
+    <value>Lief bereits. Der Medientagger startet Ollama selbst, falls es nicht läuft – Ollamas eigener Autostart ist dafür nicht nötig.</value>
+  </data>
+  <data name="Setup_OllamaMissing" xml:space="preserve">
+    <value>Ollama ist nicht installiert – „Ollama installieren …“ in der Karte „Updates“.</value>
+  </data>
+  <data name="Setup_OllamaFailed" xml:space="preserve">
+    <value>Start fehlgeschlagen – siehe Seite „Diagnose“.</value>
+  </data>
+  <data name="Setup_BindOllama" xml:space="preserve">
+    <value>Ollama an den Medientagger binden</value>
+  </data>
+  <data name="Setup_BindOn" xml:space="preserve">
+    <value>Ein vom Medientagger gestartetes Ollama endet mit ihm – beim Beenden und auch bei einem Absturz (gibt den Grafikspeicher frei).</value>
+  </data>
+  <data name="Setup_BindOff" xml:space="preserve">
+    <value>Ein vom Medientagger gestartetes Ollama läuft nach dem Beenden weiter (für andere Programme nutzbar, belegt aber Grafikspeicher, bis du es beendest).</value>
+  </data>
+  <data name="Setup_OllamaNote" xml:space="preserve">
+    <value>Nur Adressen auf diesem PC sind erlaubt, Cloud-Modelle werden abgelehnt.</value>
+  </data>
+  <data name="Setup_ExpertMode" xml:space="preserve">
+    <value>Expertenmodus: KI-Modelle selbst wählen</value>
+  </data>
+  <data name="Setup_ExpertModeText" xml:space="preserve">
+    <value>Aus: Der Medientagger nutzt seine eigenen, auf Genauigkeit geprüften Modelle.
+An: Du wählst andere lokale Modelle. Hochladen braucht dann eine neue, von dir geprüfte Stichprobe.</value>
+  </data>
+  <data name="Setup_ExpertOnTitle" xml:space="preserve">
+    <value>Expertenmodus einschalten?</value>
+  </data>
+  <data name="Setup_ExpertOnQuestion" xml:space="preserve">
+    <value>Andere Modelle taggen womöglich ungenauer.
+
+Wechselst du die Modelle, wird jede Datei neu analysiert, und nichts wird hochgeladen, bis du eine neue Stichprobe geprüft hast.</value>
+  </data>
+  <data name="Setup_ExpertOnSaved" xml:space="preserve">
+    <value>✓ Expertenmodus an. Wähle unten die Modelle – bis du sie übernimmst, ändert sich nichts.</value>
+  </data>
+  <data name="Setup_ExpertOffTitle" xml:space="preserve">
+    <value>Expertenmodus ausschalten?</value>
+  </data>
+  <data name="Setup_ExpertOffQuestion" xml:space="preserve">
+    <value>Der Medientagger nutzt wieder seine eigenen Modelle: {0} und {1}.
+
+Mit anderen Modellen analysierte Dateien werden neu analysiert. Ob vorher eine neue Stichprobe nötig ist, zeigt die Seite „Analyse“.</value>
+  </data>
+  <data name="Setup_ExpertOffSaved" xml:space="preserve">
+    <value>✓ Expertenmodus aus – der Medientagger nutzt wieder seine eigenen Modelle.</value>
+  </data>
+  <data name="Setup_ExpertSave" xml:space="preserve">
+    <value>Modelle übernehmen</value>
+  </data>
+  <data name="Setup_ExpertModelsTitle" xml:space="preserve">
+    <value>KI-Modelle wechseln?</value>
+  </data>
+  <data name="Setup_ExpertModelsQuestion" xml:space="preserve">
+    <value>Neue Modelle: {0} schlägt vor, {1} bestätigt.
+
+Neu analysiert werden: {2}. Hochgeladen wird erst wieder, wenn du auf der Seite „Analyse“ eine neue Stichprobe gezogen und geprüft hast.</value>
+  </data>
+  <data name="Setup_ExpertModelsSaved" xml:space="preserve">
+    <value>✓ Gespeichert: {0} schlägt vor, {1} bestätigt. Als Nächstes auf der Seite „Analyse“ eine neue Stichprobe ziehen.</value>
+  </data>
+  <data name="Setup_ExpertNoOllama" xml:space="preserve">
+    <value>Ollama antwortet nicht, die Liste zeigt nur die aktuellen Modelle. Starte Ollama und öffne die Seite erneut.</value>
+  </data>
+  <data name="Dialog_ExpertOn" xml:space="preserve">
+    <value>Einschalten</value>
+  </data>
+  <data name="Dialog_ExpertOff" xml:space="preserve">
+    <value>Ausschalten</value>
+  </data>
+  <data name="Dialog_ChangeModels" xml:space="preserve">
+    <value>Modelle wechseln</value>
+  </data>
+  <data name="Setup_Analysis" xml:space="preserve">
+    <value>Analyse</value>
+  </data>
+  <data name="Setup_AnalysisText" xml:space="preserve">
+    <value>Wie sicher die Modelle sein müssen und was erkannt wird. Gesperrte einzelne Begriffe stehen auf der Seite „Freigaben“.</value>
+  </data>
+  <data name="Setup_Places" xml:space="preserve">
+    <value>Speicherorte</value>
+  </data>
+  <data name="Setup_PlaceConfig" xml:space="preserve">
+    <value>Einstellungen und Begriffsliste</value>
+  </data>
+  <data name="Setup_PlaceData" xml:space="preserve">
+    <value>Lokale Daten</value>
+  </data>
+  <data name="Setup_PlaceModels" xml:space="preserve">
+    <value>KI-Modelle</value>
+  </data>
+  <data name="Setup_Open" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Setup_Change" xml:space="preserve">
+    <value>Ändern …</value>
+  </data>
+  <data name="Setup_PlacesHint" xml:space="preserve">
+    <value>Einstellungen und Begriffsliste dürfen in einem Nextcloud-Ordner liegen – dann nutzen mehrere PCs dieselben.
+Die lokalen Daten (Datenbank, Protokolle) nie: Ein synchronisierter Ordner wird abgelehnt. Zum Umziehen der lokalen Daten startet der Medientagger neu.</value>
+  </data>
+  <data name="Setup_OllamaDefault" xml:space="preserve">
+    <value>{0} (Standard von Ollama)</value>
+  </data>
+  <data name="Setup_PlacesWhileRunning" xml:space="preserve">
+    <value>Während eines Laufs lassen sich die Speicherorte nicht ändern – bitte erst pausieren.</value>
+  </data>
+  <data name="Setup_PlaceSame" xml:space="preserve">
+    <value>Das ist schon der aktuelle Ort.</value>
+  </data>
+  <data name="Setup_PlaceMissing" xml:space="preserve">
+    <value>Diesen Ordner gibt es noch nicht – er entsteht, sobald dort etwas gespeichert wird (die KI-Modelle beim ersten Download).</value>
+  </data>
+  <data name="Setup_PlaceNotChanged" xml:space="preserve">
+    <value>Nicht geändert – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Setup_UseExistingQuestion" xml:space="preserve">
+    <value>Am neuen Ort liegen schon Einstellungen oder eine Begriffsliste (z. B. von einem anderen PC).
+
+Werden sie durch die Einstellungen dieses PCs ersetzt, bleiben die vorhandenen als Sicherung erhalten.</value>
+  </data>
+  <data name="Setup_UseExistingTitle" xml:space="preserve">
+    <value>Einstellungen übernehmen?</value>
+  </data>
+  <data name="Setup_ConfigMoved" xml:space="preserve">
+    <value>Einstellungen und Begriffsliste liegen jetzt am neuen Ort.</value>
+  </data>
+  <data name="Setup_DataMoveQuestion" xml:space="preserve">
+    <value>Die lokalen Daten (Datenbank und ihre Sicherungen, Protokolle, Fenster-Einstellungen) ziehen nach
+{0}
+
+Dafür startet der Medientagger neu. Fortfahren?</value>
+  </data>
+  <data name="Setup_DataMoveTitle" xml:space="preserve">
+    <value>Lokale Daten umziehen?</value>
+  </data>
+  <data name="Setup_DataForeignQuestion" xml:space="preserve">
+    <value>Der Ordner
+{0}
+ist nicht leer und enthält keine Medientagger-Daten. Trotzdem für die lokalen Daten verwenden?
+
+Was dort schon liegt, bleibt unberührt; beim Deinstallieren löscht der Medientagger nur seine eigenen Dateien.</value>
+  </data>
+  <data name="Setup_DataForeignTitle" xml:space="preserve">
+    <value>Diesen Ordner verwenden?</value>
+  </data>
+  <data name="Analysis_GivenUp_One" xml:space="preserve">
+    <value>{0} Datei ließ sich in {1} Versuchen nicht analysieren und bleibt liegen, bis sie sich ändert (Gründe: Diagnose → Protokoll).</value>
+  </data>
+  <data name="Analysis_GivenUp_Other" xml:space="preserve">
+    <value>{0} Dateien ließen sich in {1} Versuchen nicht analysieren und bleiben liegen, bis sie sich ändern (Gründe: Diagnose → Protokoll).</value>
+  </data>
+  <data name="Analysis_RetryFailed" xml:space="preserve">
+    <value>Fehlerhafte Dateien erneut versuchen</value>
+  </data>
+  <data name="Analysis_RetryFailedDone_One" xml:space="preserve">
+    <value>{0} Datei wird beim nächsten Lauf erneut versucht.</value>
+  </data>
+  <data name="Analysis_RetryFailedDone_Other" xml:space="preserve">
+    <value>{0} Dateien werden beim nächsten Lauf erneut versucht.</value>
+  </data>
+  <data name="Overview_SkippedSubGivenUp" xml:space="preserve">
+    <value>davon {0} nach {1} Fehlversuchen zurückgestellt</value>
+  </data>
+  <data name="Setup_ModelsTitle" xml:space="preserve">
+    <value>KI-Modelle</value>
+  </data>
+  <data name="Setup_ModelsMoveQuestion" xml:space="preserve">
+    <value>Die vorhandenen Modelle ({0:F1} GB) dorthin verschieben?
+
+Das Verschieben dauert je nach Laufwerk einige Minuten. Ohne Verschieben fehlen die Modelle am neuen Ort.</value>
+  </data>
+  <data name="Setup_ModelsMoveTitle" xml:space="preserve">
+    <value>KI-Modelle verschieben?</value>
+  </data>
+  <data name="Setup_ForeignOllama" xml:space="preserve">
+    <value>Ollama läuft außerhalb des Medientaggers und nutzt die Modelle. Bitte Ollama beenden (Symbol im Infobereich) und erneut versuchen.</value>
+  </data>
+  <data name="Setup_ModelsMoving" xml:space="preserve">
+    <value>Modelle werden verschoben ({0:F1} GB) …</value>
+  </data>
+  <data name="Setup_ModelsMovingProgress" xml:space="preserve">
+    <value>Modelle werden verschoben … {0:F1} von {1:F1} GB</value>
+  </data>
+  <data name="Setup_ModelsMoved" xml:space="preserve">
+    <value>Modelle verschoben; Ollama nutzt den neuen Ort.</value>
+  </data>
+  <data name="Setup_ModelsNextStart" xml:space="preserve">
+    <value>Neuer Ort gilt ab dem nächsten Start von Ollama (beim nächsten Programmstart).</value>
+  </data>
+  <data name="Setup_ModelsWhenStarted" xml:space="preserve">
+    <value>Neuer Ort gilt, sobald der Medientagger Ollama startet.</value>
+  </data>
+  <data name="Setup_RemoveTitle" xml:space="preserve">
+    <value>KI-Tags vom Server entfernen</value>
+  </data>
+  <data name="Setup_RemoveButton" xml:space="preserve">
+    <value>Alle KI-Tags entfernen …</value>
+  </data>
+  <data name="Setup_RemoveText" xml:space="preserve">
+    <value>Entfernt alle KI-Tags und gelesenen Bildtexte, die der Medientagger auf deinen Nextcloud-Server geladen hat – z. B. wenn du ihn nicht mehr nutzen willst.
+Deine eigenen Tags bleiben – auch KI-Tags, die du in Nextcloud selbst vergeben hast, und die in der Prüf-Ansicht ergänzten. Die Analysen bleiben auf diesem PC.</value>
+  </data>
+  <data name="Setup_RemoveNoToken" xml:space="preserve">
+    <value>✗ Kein Token gespeichert – oben unter „Token“ eintragen.</value>
+  </data>
+  <data name="Setup_RemoveRunGoing" xml:space="preserve">
+    <value>✗ Gerade läuft ein Analyse-Lauf – erst auf der Seite „Analyse“ pausieren, dann noch einmal.</value>
+  </data>
+  <data name="Setup_RemoveNone" xml:space="preserve">
+    <value>Auf dem Server liegen keine KI-Tags, die der Medientagger (von diesem PC aus) hochgeladen hat.</value>
+  </data>
+  <data name="Setup_RemoveQuestion" xml:space="preserve">
+    <value>Vom Server entfernt werden: {0} auf {1}, die der Medientagger hochgeladen hat.{2}
+
+Bleiben: deine eigenen Tags – auch KI-Tags, die du in Nextcloud selbst vergeben hast, und die in der Prüf-Ansicht ergänzten. Die Analysen bleiben auf diesem PC.
+
+Danach analysiert und lädt der Medientagger nichts mehr im Hintergrund. Startest du den vollständigen Lauf später wieder selbst, kommen die Tags zurück (außer denen, die du auf dem Server gelöscht hast).
+
+Jetzt entfernen?</value>
+  </data>
+  <data name="Setup_RemoveQuestionTitle" xml:space="preserve">
+    <value>Alle KI-Tags entfernen?</value>
+  </data>
+  <data name="Setup_RemoveNothing" xml:space="preserve">
+    <value>Nichts entfernt.</value>
+  </data>
+  <data name="Setup_Removing" xml:space="preserve">
+    <value>Wird entfernt …</value>
+  </data>
+  <data name="Setup_RemovingProgress" xml:space="preserve">
+    <value>Wird entfernt … {0:N0} / {1}</value>
+  </data>
+  <data name="Setup_RemoveSummary" xml:space="preserve">
+    <value>{0} von {1} entfernt</value>
+  </data>
+  <data name="Setup_RemoveKept" xml:space="preserve">
+    <value>; {0:N0} hattest du schon selbst vergeben oder gelöscht – sie bleiben, wie sie sind</value>
+  </data>
+  <data name="Setup_RemoveNotAccessible" xml:space="preserve">
+    <value>; {0} nicht erreichbar (gelöscht oder nicht mehr geteilt) – ein erneuter Klick versucht es noch einmal</value>
+  </data>
+  <data name="Setup_RemoveErrors" xml:space="preserve">
+    <value>; {0:N0} Fehler</value>
+  </data>
+  <data name="Setup_RemoveDone" xml:space="preserve">
+    <value>. Im Hintergrund wird erst wieder analysiert, wenn du den vollständigen Lauf selbst startest.</value>
+  </data>
+  <data name="Setup_RemoveTokenRejected" xml:space="preserve">
+    <value>✗ Der Server lehnt den Token ab – oben neu eintragen.</value>
+  </data>
+  <data name="Setup_RemoveAborted" xml:space="preserve">
+    <value>✗ Abgebrochen – schon entfernte Tags bleiben entfernt, ein erneuter Klick macht mit dem Rest weiter. Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Setup_PickConfig" xml:space="preserve">
+    <value>Ordner für Einstellungen und Begriffsliste</value>
+  </data>
+  <data name="Setup_PickData" xml:space="preserve">
+    <value>Ordner für die lokalen Daten</value>
+  </data>
+  <data name="Setup_PickModels" xml:space="preserve">
+    <value>Ordner für die KI-Modelle</value>
+  </data>
+  <data name="Common_AiTags_One" xml:space="preserve">
+    <value>{0:N0} KI-Tag</value>
+  </data>
+  <data name="Common_AiTags_Other" xml:space="preserve">
+    <value>{0:N0} KI-Tags</value>
+  </data>
+  <data name="Common_ManualTags_One" xml:space="preserve">
+    <value>{0:N0} eigener Tag</value>
+  </data>
+  <data name="Common_ManualTags_Other" xml:space="preserve">
+    <value>{0:N0} eigene Tags</value>
+  </data>
+  <data name="App_Name" xml:space="preserve">
+    <value>Medientagger</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Über den Medientagger</value>
+  </data>
+  <data name="About_License" xml:space="preserve">
+    <value>Freie Software unter der GNU Affero General Public License (AGPL), Version 3 oder neuer.</value>
+  </data>
+  <data name="About_LicenseHint" xml:space="preserve">
+    <value>Im Ordner stehen auch die Lizenzen der mitgelieferten Teile, von Ollama und den KI-Modellen.</value>
+  </data>
+  <data name="About_OpenLicenses" xml:space="preserve">
+    <value>Lizenzordner öffnen</value>
+  </data>
+  <data name="About_LicensesMissing" xml:space="preserve">
+    <value>✗ Der Lizenzordner fehlt. Eine neue Installation des Medientaggers stellt ihn wieder her.</value>
+  </data>
+  <data name="About_Support" xml:space="preserve">
+    <value>Der Medientagger ist kostenlos. Wenn er dir hilft, kannst du seine Entwicklung unterstützen.</value>
+  </data>
+  <data name="About_SupportButton" xml:space="preserve">
+    <value>Spendenseite öffnen</value>
+  </data>
+  <data name="About_LicensesFailed" xml:space="preserve">
+    <value>✗ Der Lizenzordner ließ sich nicht öffnen – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="About_SupportFailed" xml:space="preserve">
+    <value>✗ Der Browser hat die Spendenseite nicht geöffnet. Du findest sie unter {0}</value>
+  </data>
+  <data name="Approvals_NameFor" xml:space="preserve">
+    <value>Name {0}</value>
+  </data>
+  <data name="Approvals_KindFor" xml:space="preserve">
+    <value>Art {0}</value>
+  </data>
+  <data name="Approvals_ApproveFor" xml:space="preserve">
+    <value>Freigeben {0}</value>
+  </data>
+  <data name="Approvals_DeclineFor" xml:space="preserve">
+    <value>Ablehnen {0}</value>
+  </data>
+  <data name="Approvals_UnblockFor" xml:space="preserve">
+    <value>Wieder zulassen {0}</value>
+  </data>
+  <data name="Setup_TagLanguage" xml:space="preserve">
+    <value>Sprache der Tags</value>
+  </data>
+  <data name="Setup_TagLanguageHint" xml:space="preserve">
+    <value>In dieser Sprache vergibt die KI ihre Tags. Eigene Tags bleiben, wie sie sind.</value>
+  </data>
+  <data name="Setup_TagLanguageTitle" xml:space="preserve">
+    <value>Sprache der Tags wechseln</value>
+  </data>
+  <data name="Setup_TagLanguageConfirm_One" xml:space="preserve">
+    <value>Neue Sprache der Tags: {0}
+
+• {1:N0} analysierte Datei wird neu analysiert.
+• Danach musst du die Stichprobe neu prüfen. Bis dahin werden keine Tags hochgeladen.
+• Dann ersetzt das Hochladen die KI-Tags auf dem Server.
+• Eigene Tags bleiben, wie sie sind.
+
+Sprache der Tags wechseln?</value>
+  </data>
+  <data name="Setup_TagLanguageConfirm_Other" xml:space="preserve">
+    <value>Neue Sprache der Tags: {0}
+
+• {1:N0} analysierte Dateien werden neu analysiert.
+• Danach musst du die Stichprobe neu prüfen. Bis dahin werden keine Tags hochgeladen.
+• Dann ersetzt das Hochladen die KI-Tags auf dem Server.
+• Eigene Tags bleiben, wie sie sind.
+
+Sprache der Tags wechseln?</value>
+  </data>
+  <data name="Setup_TagLanguageSavedAnalysed" xml:space="preserve">
+    <value>✓ Gespeichert: Tags auf {0}. Die Dateien sind schon in dieser Sprache analysiert – nichts wird neu analysiert.</value>
+  </data>
+  <data name="Setup_TagLanguageSaved" xml:space="preserve">
+    <value>✓ Gespeichert: Tags auf {0}. Der nächste Lauf analysiert die Dateien neu.</value>
+  </data>
+  <data name="Main_Nav_Files" xml:space="preserve">
+    <value>Dateien</value>
+  </data>
+  <data name="Files_Title" xml:space="preserve">
+    <value>Dateien</value>
+  </data>
+  <data name="Files_Subtitle" xml:space="preserve">
+    <value>Finde ein Foto oder Video und vergib eigene Tags – sie gehen sofort zu Nextcloud.</value>
+  </data>
+  <data name="Files_SearchName" xml:space="preserve">
+    <value>Dateien suchen</value>
+  </data>
+  <data name="Files_SearchTip" xml:space="preserve">
+    <value>Name, Ordner oder Tag. Mehrere Wörter: alle müssen passen.</value>
+  </data>
+  <data name="Files_OnlyMine" xml:space="preserve">
+    <value>Nur Dateien mit eigenen Tags</value>
+  </data>
+  <data name="Files_Count" xml:space="preserve">
+    <value>Angezeigt: {0:N0} von {1:N0}</value>
+  </data>
+  <data name="Files_Loading" xml:space="preserve">
+    <value>Dateien werden gelesen …</value>
+  </data>
+  <data name="Files_EmptyTitle" xml:space="preserve">
+    <value>Noch keine Dateien</value>
+  </data>
+  <data name="Files_Kind" xml:space="preserve">
+    <value>{0} · erkannter Bildtyp: {1}</value>
+  </data>
+  <data name="Files_KindNew" xml:space="preserve">
+    <value>{0} · noch nicht analysiert</value>
+  </data>
+  <data name="Files_EmptyText" xml:space="preserve">
+    <value>Wähle zuerst unter „Ordner“ deine Ordner – dann erscheinen hier deren Fotos und Videos.</value>
+  </data>
+  <data name="Files_NothingFound" xml:space="preserve">
+    <value>Keine Datei passt.</value>
+  </data>
+  <data name="Files_ChooseFile" xml:space="preserve">
+    <value>Wähle links eine Datei.</value>
+  </data>
+  <data name="Files_ClearChoice" xml:space="preserve">
+    <value>Auswahl aufheben (Esc)</value>
+  </data>
+  <data name="Files_GroupAi" xml:space="preserve">
+    <value>Von der KI</value>
+  </data>
+  <data name="Files_GroupAiWaits" xml:space="preserve">
+    <value>Von der KI – noch nicht hochgeladen</value>
+  </data>
+  <data name="Files_GroupManual" xml:space="preserve">
+    <value>Eigene Tags</value>
+  </data>
+  <data name="Files_GroupPending" xml:space="preserve">
+    <value>Eigene Tags – warten auf den Server</value>
+  </data>
+  <data name="Files_GroupElsewhere" xml:space="preserve">
+    <value>In Nextcloud gesetzt</value>
+  </data>
+  <data name="Files_RowManual_One" xml:space="preserve">
+    <value>{0} eigener Tag</value>
+  </data>
+  <data name="Files_RowManual_Other" xml:space="preserve">
+    <value>{0} eigene Tags</value>
+  </data>
+  <data name="Files_NoTags" xml:space="preserve">
+    <value>Noch keine Tags.</value>
+  </data>
+  <data name="Files_AddLabel" xml:space="preserve">
+    <value>Eigenen Tag hinzufügen</value>
+  </data>
+  <data name="Files_AddName" xml:space="preserve">
+    <value>Neuer Tag</value>
+  </data>
+  <data name="Files_AddTip" xml:space="preserve">
+    <value>Eigenes Wort oder ein Begriff aus der Liste. Geht als eigener Tag zu Nextcloud; der Medientagger entfernt ihn nie von selbst.</value>
+  </data>
+  <data name="Files_Add" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="Files_AlreadyThere" xml:space="preserve">
+    <value>„{0}“ ist schon ein Tag dieser Datei.</value>
+  </data>
+  <data name="Files_Uploaded" xml:space="preserve">
+    <value>✓ „{0}“ ist in Nextcloud – über die Suche findbar.</value>
+  </data>
+  <data name="Files_Pending" xml:space="preserve">
+    <value>✓ „{0}“ gespeichert – geht zu Nextcloud, sobald der Server erreichbar und die Datei synchronisiert ist.</value>
+  </data>
+  <data name="Files_Removed" xml:space="preserve">
+    <value>✓ „{0}“ entfernt.</value>
+  </data>
+  <data name="Files_NotUploaded" xml:space="preserve">
+    <value>✓ „{0}“ entfernt – wird für diese Datei nie hochgeladen.</value>
+  </data>
+  <data name="Files_TakenOver" xml:space="preserve">
+    <value>„{0}“ ist inzwischen dein eigener Tag in Nextcloud und bleibt – bei Bedarf dort entfernen.</value>
+  </data>
+  <data name="Files_NotOurs" xml:space="preserve">
+    <value>„{0}“ hat nicht der Medientagger gesetzt – in Nextcloud entfernen.</value>
+  </data>
+  <data name="Files_RemoveFailed" xml:space="preserve">
+    <value>✗ „{0}“ nicht entfernt – der Server ist nicht erreichbar.</value>
+  </data>
+  <data name="Files_RemoveNoToken" xml:space="preserve">
+    <value>✗ „{0}“ nicht entfernt – kein Token gespeichert. Token unter „Einrichtung“ eintragen.</value>
+  </data>
+  <data name="Files_RemoveName" xml:space="preserve">
+    <value>{0} entfernen</value>
+  </data>
+  <data name="Files_TipAi" xml:space="preserve">
+    <value>Von der Analyse gesetzt. ✕ entfernt ihn; für diese Datei wird er nie wieder gesetzt.</value>
+  </data>
+  <data name="Files_TipAiWaits" xml:space="preserve">
+    <value>Geht mit dem vollständigen Lauf zu Nextcloud. ✕: für diese Datei nie hochladen.</value>
+  </data>
+  <data name="Files_TipManual" xml:space="preserve">
+    <value>Dein Tag in Nextcloud. ✕ entfernt ihn dort.</value>
+  </data>
+  <data name="Files_TipPending" xml:space="preserve">
+    <value>Noch nicht in Nextcloud (Server nicht erreichbar oder Datei nicht synchronisiert) – wird automatisch hochgeladen.</value>
+  </data>
+  <data name="Files_TipElsewhere" xml:space="preserve">
+    <value>In Nextcloud oder auf einem anderen PC gesetzt – nur dort entfernbar.</value>
+  </data>
+  <data name="Files_ServerLoading" xml:space="preserve">
+    <value>Server wird gefragt …</value>
+  </data>
+  <data name="Files_ServerNoToken" xml:space="preserve">
+    <value>Kein Token gespeichert – Tags nach Stand dieses PCs. Token unter „Einrichtung“ eintragen.</value>
+  </data>
+  <data name="Files_ServerNotSynced" xml:space="preserve">
+    <value>Noch nicht in Nextcloud (Datei nicht synchronisiert). Eigene Tags gehen später hoch.</value>
+  </data>
+  <data name="Files_ServerUnreachable" xml:space="preserve">
+    <value>Server nicht erreichbar – Tags nach Stand dieses PCs.</value>
+  </data>
+  <data name="Files_ServerTokenRejected" xml:space="preserve">
+    <value>Der Server hat den Token abgelehnt – unter „Einrichtung“ neu eintragen.</value>
+  </data>
+  <data name="Files_Pending_One" xml:space="preserve">
+    <value>{0:N0} eigener Tag ist noch nicht in Nextcloud – er wird automatisch hochgeladen.</value>
+  </data>
+  <data name="Files_Pending_Other" xml:space="preserve">
+    <value>{0:N0} eigene Tags sind noch nicht in Nextcloud – sie werden automatisch hochgeladen.</value>
+  </data>
+  <data name="Common_Gb" xml:space="preserve">
+    <value>{0:F1} GB</value>
+  </data>
+  <data name="Setup_WizardTitle" xml:space="preserve">
+    <value>Einrichtungs-Assistent</value>
+  </data>
+  <data name="Setup_WizardText" xml:space="preserve">
+    <value>Führt dich Schritt für Schritt durch alles, was der Medientagger braucht: Sprache, Nextcloud-Konto, Token, KI-Modelle, Ordner und Probelauf.</value>
+  </data>
+  <data name="Setup_WizardButton" xml:space="preserve">
+    <value>Assistent starten</value>
+  </data>
+  <data name="Setup_WizardContinue" xml:space="preserve">
+    <value>Assistent fortsetzen (Schritt {0} von {1})</value>
+  </data>
+  <data name="Setup_WizardPlacesHint" xml:space="preserve">
+    <value>Wähle hier, wo KI-Modelle und Daten liegen, und geh dann zurück zum Assistenten. Nach einem Neustart macht er beim selben Schritt weiter.</value>
+  </data>
+  <data name="Wizard_StepOf" xml:space="preserve">
+    <value>Schritt {0} von {1}</value>
+  </data>
+  <data name="Wizard_StepItem" xml:space="preserve">
+    <value>{0} {1}. {2}</value>
+  </data>
+  <data name="Wizard_Step_Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Wizard_Step_Account" xml:space="preserve">
+    <value>Nextcloud-Konto</value>
+  </data>
+  <data name="Wizard_Step_Token" xml:space="preserve">
+    <value>Token</value>
+  </data>
+  <data name="Wizard_Step_Ai" xml:space="preserve">
+    <value>KI &amp; Hardware</value>
+  </data>
+  <data name="Wizard_Step_Folders" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Wizard_Step_Sample" xml:space="preserve">
+    <value>Probelauf</value>
+  </data>
+  <data name="Wizard_Intro_Language" xml:space="preserve">
+    <value>Wähle die Sprache des Fensters und der Tags. Nach diesen Tags suchst du später in Nextcloud.</value>
+  </data>
+  <data name="Wizard_Intro_Account" xml:space="preserve">
+    <value>Der Medientagger nutzt das Konto des Nextcloud-Clients auf diesem PC. Er liest nur, welche Ordner wohin synchronisiert werden.</value>
+  </data>
+  <data name="Wizard_AccountFound" xml:space="preserve">
+    <value>✓ {0} auf {1} – {2}</value>
+  </data>
+  <data name="Wizard_SyncFolders_One" xml:space="preserve">
+    <value>{0} synchronisierter Ordner</value>
+  </data>
+  <data name="Wizard_SyncFolders_Other" xml:space="preserve">
+    <value>{0} synchronisierte Ordner</value>
+  </data>
+  <data name="Wizard_AccountMissing" xml:space="preserve">
+    <value>✗ Kein Nextcloud-Konto gefunden.
+Installiere den Nextcloud-Client für Windows, melde dich an und synchronisiere deine Fotoordner. Prüfe dann erneut.</value>
+  </data>
+  <data name="Wizard_Recheck" xml:space="preserve">
+    <value>Erneut prüfen</value>
+  </data>
+  <data name="Wizard_Return" xml:space="preserve">
+    <value>Zurück zum Einrichtungs-Assistenten</value>
+  </data>
+  <data name="Wizard_Intro_Token" xml:space="preserve">
+    <value>Mit dem Token speichert der Medientagger Tags und gelesene Texte in deiner Nextcloud. Dateien kann er damit weder lesen noch ändern.</value>
+  </data>
+  <data name="Wizard_AccountFirst" xml:space="preserve">
+    <value>Zuerst braucht der Medientagger das Nextcloud-Konto (Schritt 2).</value>
+  </data>
+  <data name="Wizard_Intro_Ai" xml:space="preserve">
+    <value>Ollama führt auf diesem PC zwei KI-Modelle aus: Beide schlagen Tags für deine Fotos vor, und ein Tag bleibt nur, wenn beide Modelle ihn für richtig halten.
+Die Fotos werden nur hier analysiert. Zu deinem Nextcloud-Server gehen nur die Tags und Text, der in den Fotos gelesen wurde.</value>
+  </data>
+  <data name="Wizard_Checking" xml:space="preserve">
+    <value>Wird geprüft …</value>
+  </data>
+  <data name="Wizard_OllamaRunning" xml:space="preserve">
+    <value>✓ Ollama (führt die KI-Modelle aus) läuft</value>
+  </data>
+  <data name="Wizard_OllamaStarting" xml:space="preserve">
+    <value>… Ollama wird gestartet – gleich erneut prüfen</value>
+  </data>
+  <data name="Wizard_OllamaMissing" xml:space="preserve">
+    <value>✗ Ollama ist nicht installiert. Der Assistent kann es für dich installieren – aus der offiziellen Veröffentlichung von Ollama, vor dem Start geprüft.</value>
+  </data>
+  <data name="Wizard_OllamaNoAnswer" xml:space="preserve">
+    <value>✗ Ollama antwortet nicht. Starte den Medientagger neu; hilft das nicht, führe den Installer erneut aus.</value>
+  </data>
+  <data name="Wizard_ModelPresent" xml:space="preserve">
+    <value>✓ Modell {0} ist installiert</value>
+  </data>
+  <data name="Wizard_ModelMissing" xml:space="preserve">
+    <value>✗ Modell {0} fehlt ({1})</value>
+  </data>
+  <data name="Wizard_About" xml:space="preserve">
+    <value>etwa {0}</value>
+  </data>
+  <data name="Wizard_SizeUnknown" xml:space="preserve">
+    <value>Größe unbekannt</value>
+  </data>
+  <data name="Wizard_Download" xml:space="preserve">
+    <value>Fehlende Modelle herunterladen</value>
+  </data>
+  <data name="Wizard_DownloadTitle" xml:space="preserve">
+    <value>KI-Modelle herunterladen?</value>
+  </data>
+  <data name="Wizard_DownloadQuestion" xml:space="preserve">
+    <value>Ollama lädt diese Modelle aus seinem offiziellen Verzeichnis:
+
+{0}
+
+Gespeichert in: {1}
+
+Von dir und deinen Fotos wird nichts gesendet. Je nach Verbindung dauert das eine Weile; du kannst abbrechen.
+
+Jetzt herunterladen?</value>
+  </data>
+  <data name="Wizard_DownloadItem" xml:space="preserve">
+    <value>• {0} ({1})</value>
+  </data>
+  <data name="Wizard_Downloading" xml:space="preserve">
+    <value>Wird heruntergeladen: {0} – {1}</value>
+  </data>
+  <data name="Wizard_DownloadPercent" xml:space="preserve">
+    <value>{0:P0} von {1}</value>
+  </data>
+  <data name="Wizard_DownloadDone" xml:space="preserve">
+    <value>✓ Modelle heruntergeladen.</value>
+  </data>
+  <data name="Wizard_DownloadNothing" xml:space="preserve">
+    <value>Nichts heruntergeladen.</value>
+  </data>
+  <data name="Wizard_DownloadFailed" xml:space="preserve">
+    <value>✗ Herunterladen abgebrochen – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Wizard_DownloadCancelled" xml:space="preserve">
+    <value>Download abgebrochen.</value>
+  </data>
+  <data name="Reserve_Download" xml:space="preserve">
+    <value>KI-Modelle werden heruntergeladen</value>
+  </data>
+  <data name="Wizard_GpuSuitable" xml:space="preserve">
+    <value>✓ Grafikkarte: {0} ({1}) – geeignet</value>
+  </data>
+  <data name="Wizard_GpuSlower" xml:space="preserve">
+    <value>⚠ Grafikkarte: {0} ({1}) – erfüllt die Mindestanforderung von 16 GB, ist aber deutlich langsamer als mit 20 GB oder mehr</value>
+  </data>
+  <data name="Wizard_GpuVerySlow" xml:space="preserve">
+    <value>⚠ Grafikkarte: {0} ({1}) – unter der Mindestanforderung von 16 GB: die Analyse wird sehr langsam</value>
+  </data>
+  <data name="Wizard_NoGpu" xml:space="preserve">
+    <value>⚠ Keine Grafikkarte mit eigenem Speicher gefunden – der Medientagger braucht mindestens 16 GB; die Analyse wird sehr langsam</value>
+  </data>
+  <data name="Wizard_Ram" xml:space="preserve">
+    <value>Arbeitsspeicher: {0}</value>
+  </data>
+  <data name="Wizard_Space" xml:space="preserve">
+    <value>✓ Freier Platz für die Modelle: {0} ({1})</value>
+  </data>
+  <data name="Wizard_SpaceLow" xml:space="preserve">
+    <value>✗ Zu wenig Platz für die Modelle: {0} frei, etwa {1} nötig ({2})</value>
+  </data>
+  <data name="Wizard_SpaceUnknown" xml:space="preserve">
+    <value>Freier Platz für die Modelle unbekannt ({0})</value>
+  </data>
+  <data name="Wizard_TimeHint" xml:space="preserve">
+    <value>Wie lange der vollständige Lauf dauert, misst der Probelauf (Schritt 6).</value>
+  </data>
+  <data name="Wizard_Places" xml:space="preserve">
+    <value>Speicherorte ändern</value>
+  </data>
+  <data name="Wizard_Intro_Folders" xml:space="preserve">
+    <value>Wähle die synchronisierten Ordner, deren Fotos und Videos Tags bekommen sollen.</value>
+  </data>
+  <data name="Wizard_FoldersNone" xml:space="preserve">
+    <value>Noch kein Ordner gewählt.</value>
+  </data>
+  <data name="Wizard_FoldersChosen_One" xml:space="preserve">
+    <value>✓ {0} Ordner gewählt</value>
+  </data>
+  <data name="Wizard_FoldersChosen_Other" xml:space="preserve">
+    <value>✓ {0} Ordner gewählt</value>
+  </data>
+  <data name="Wizard_ChooseFolders" xml:space="preserve">
+    <value>Ordner auswählen</value>
+  </data>
+  <data name="Wizard_Intro_Sample" xml:space="preserve">
+    <value>Bevor alle deine Fotos Tags bekommen, analysiert ein Probelauf etwa 50 Dateien deiner Auswahl.
+Danach prüfst du die Tags in der Prüf-Ansicht: Erst wenn die Fehlerquote unter deiner Grenze liegt, kann der vollständige Lauf starten.</value>
+  </data>
+  <data name="Wizard_SampleOpen" xml:space="preserve">
+    <value>Der Probelauf ist noch nicht gelaufen. Mit geeigneter Grafikkarte dauert er etwa 10 Minuten.</value>
+  </data>
+  <data name="Wizard_SampleDone" xml:space="preserve">
+    <value>✓ Probelauf: {0} analysiert. Als Nächstes prüfst du die Tags in der Prüf-Ansicht.</value>
+  </data>
+  <data name="Wizard_Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Wizard_Next" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="Wizard_Skip" xml:space="preserve">
+    <value>Assistent schließen</value>
+  </data>
+  <data name="Wizard_SkipTip" xml:space="preserve">
+    <value>Du kannst ihn in der Einrichtung erneut starten.</value>
+  </data>
+  <data name="Wizard_ToSample" xml:space="preserve">
+    <value>Zum Probelauf</value>
+  </data>
+  <data name="Wizard_ToReview" xml:space="preserve">
+    <value>Zur Prüf-Ansicht</value>
+  </data>
+  <data name="Folders_WizardHint" xml:space="preserve">
+    <value>Wähle hier deine Ordner, speichere sie und geh dann zurück zum Assistenten.</value>
+  </data>
+  <data name="Common_ImageTexts_One" xml:space="preserve">
+    <value>{0:N0} Bildtext</value>
+  </data>
+  <data name="Common_ImageTexts_Other" xml:space="preserve">
+    <value>{0:N0} Bildtexte</value>
+  </data>
+  <data name="Common_TextsOldServer" xml:space="preserve">
+    <value> Bildtexte wurden nicht hochgeladen: Die Server-App ist älter als 0.4.0 (die Tags betrifft das nicht).</value>
+  </data>
+  <data name="Review_UploadTexts" xml:space="preserve">
+    <value>Außerdem {0} (in den Fotos gelesener Text, für die Suche).</value>
+  </data>
+  <data name="Review_UploadTextsDone" xml:space="preserve">
+    <value>, {0} aktualisiert</value>
+  </data>
+  <data name="Setup_RemoveTexts" xml:space="preserve">
+    <value> Außerdem {0} (in den Fotos gelesener Text, für die Suche).</value>
+  </data>
+  <data name="Setup_RemoveTextsDone" xml:space="preserve">
+    <value>; {0} entfernt</value>
+  </data>
+  <data name="Setup_RemoveTextsOldServer" xml:space="preserve">
+    <value>; Bildtexte nicht entfernt – die Server-App ist älter als 0.4.0</value>
+  </data>
+  <data name="Assistant_RaiseText" xml:space="preserve">
+    <value>Gemessen: {0} von {1} Tags falsch ({2}){3}.</value>
+  </data>
+  <data name="Assistant_RaiseIntro" xml:space="preserve">
+    <value>Wenn nichts davon reicht, kannst du eine höhere Fehlerquote akzeptieren.</value>
+  </data>
+  <data name="Assistant_RaiseLimit" xml:space="preserve">
+    <value>Diese Stichprobe besteht ab einer Grenze von {0}. Die Grenze gilt auch für spätere Stichproben und lässt sich jederzeit unter Einrichtung → Analyse ändern.</value>
+  </data>
+  <data name="Assistant_RaiseTooHigh" xml:space="preserve">
+    <value>Selbst die höchste Grenze von {0} reicht für diese Stichprobe nicht – sperre zuerst Begriffe, tagge strenger oder schalte Bereiche ab.</value>
+  </data>
+  <data name="ErrorLimit_Hint" xml:space="preserve">
+    <value>Der vollständige Lauf startet erst, wenn in der geprüften Stichprobe ein kleinerer Anteil der Tags falsch ist: 0,5 bis 20 %, Standard 2 %.</value>
+  </data>
+  <data name="ErrorLimit_HintLow" xml:space="preserve">
+    <value>Eine Grenze unter etwa 1 % lässt sich mit den 100–150 Tags einer Stichprobe kaum belegen.</value>
+  </data>
+  <data name="ErrorLimit_Invalid" xml:space="preserve">
+    <value>✗ Bitte eine Zahl von 0,5 bis 20 mit höchstens einer Nachkommastelle eingeben.</value>
+  </data>
+  <data name="ErrorLimit_Label" xml:space="preserve">
+    <value>Akzeptable Fehlerquote (in %)</value>
+  </data>
+  <data name="ErrorLimit_LowerQuestion" xml:space="preserve">
+    <value>Die geprüfte Stichprobe hat eine Fehlerquote von {0}, also nicht unter {1}.
+
+Bis wieder eine Stichprobe besteht, sind der vollständige Lauf und das Hochladen gesperrt.</value>
+  </data>
+  <data name="ErrorLimit_LowerTitle" xml:space="preserve">
+    <value>Akzeptable Fehlerquote senken?</value>
+  </data>
+  <data name="ErrorLimit_RaiseQuestion" xml:space="preserve">
+    <value>Gemessen: {0} ({1} von {2} Tags falsch). Mit der Grenze {3} besteht diese Stichprobe, und der vollständige Lauf kann starten.
+
+Im ganzen Bestand wäre dann etwa jeder {4:0}. KI-Tag falsch. Deine eigenen Tags bleiben unberührt.</value>
+  </data>
+  <data name="ErrorLimit_RaiseTitle" xml:space="preserve">
+    <value>Höhere Fehlerquote akzeptieren?</value>
+  </data>
+  <data name="ErrorLimit_Saved" xml:space="preserve">
+    <value>✓ Gespeichert: akzeptable Fehlerquote {0}.</value>
+  </data>
+  <data name="ErrorLimit_SavedLocked" xml:space="preserve">
+    <value>✓ Gespeichert: {0}. Die Stichprobe besteht nicht mehr – vollständiger Lauf und Hochladen sind gesperrt, bis wieder eine Stichprobe besteht.</value>
+  </data>
+  <data name="ErrorLimit_SavedReleased" xml:space="preserve">
+    <value>✓ Gespeichert: {0}. Die Stichprobe besteht – der vollständige Lauf kann starten.</value>
+  </data>
+  <data name="Codec_Intro" xml:space="preserve">
+    <value>Einige Dateien in deinen Ordnern kann Windows nur mit einer Erweiterung aus dem Microsoft Store lesen.</value>
+  </data>
+  <data name="Codec_IntroAll" xml:space="preserve">
+    <value>Erweiterungen von Windows für HEIC-Fotos, HEVC-Videos, WebP- und RAW-Dateien – es gibt sie im Microsoft Store.</value>
+  </data>
+  <data name="Codec_IntroSkip" xml:space="preserve">
+    <value>Ohne Erweiterung werden solche Dateien übersprungen und protokolliert.</value>
+  </data>
+  <data name="Codec_StoreFailed" xml:space="preserve">
+    <value>✗ Der Microsoft Store ließ sich nicht öffnen – suche dort nach „{0}“.</value>
+  </data>
+  <data name="Codec_Checked" xml:space="preserve">
+    <value>Geprüft um {0:HH:mm:ss} Uhr.</value>
+  </data>
+  <data name="Codec_Name_Heif" xml:space="preserve">
+    <value>HEIF-Bilderweiterungen</value>
+  </data>
+  <data name="Codec_Name_Hevc" xml:space="preserve">
+    <value>HEVC-Videoerweiterungen</value>
+  </data>
+  <data name="Codec_Name_Webp" xml:space="preserve">
+    <value>WebP-Bilderweiterungen</value>
+  </data>
+  <data name="Codec_Name_Raw" xml:space="preserve">
+    <value>Raw-Bilderweiterung</value>
+  </data>
+  <data name="Codec_Present" xml:space="preserve">
+    <value>✓ {0}: installiert</value>
+  </data>
+  <data name="Codec_Missing" xml:space="preserve">
+    <value>✗ {0}: nicht installiert – nötig für {1}.</value>
+  </data>
+  <data name="Codec_MissingPaid" xml:space="preserve">
+    <value>✗ {0}: nicht installiert – nötig für {1}. Im Store kostet diese Erweiterung meist 0,99 €.</value>
+  </data>
+  <data name="Codec_MissingUnused" xml:space="preserve">
+    <value>– {0}: nicht installiert (keine Datei in deinen Ordnern braucht sie)</value>
+  </data>
+  <data name="Codec_Files_One" xml:space="preserve">
+    <value>1 Datei in deinen Ordnern</value>
+  </data>
+  <data name="Codec_Files_Other" xml:space="preserve">
+    <value>{0} Dateien in deinen Ordnern</value>
+  </data>
+  <data name="Codec_Store" xml:space="preserve">
+    <value>Im Microsoft Store öffnen</value>
+  </data>
+  <data name="Codec_Recheck" xml:space="preserve">
+    <value>Erneut prüfen</value>
+  </data>
+  <data name="Diagnose_CodecTab" xml:space="preserve">
+    <value>Formate</value>
+  </data>
+  <data name="Ollama_InstallButton" xml:space="preserve">
+    <value>Ollama installieren …</value>
+  </data>
+  <data name="Ollama_UpdateButton" xml:space="preserve">
+    <value>Ollama auf {0} aktualisieren …</value>
+  </data>
+  <data name="Ollama_Looking" xml:space="preserve">
+    <value>Die neueste Ollama-Version wird gesucht …</value>
+  </data>
+  <data name="Ollama_Title" xml:space="preserve">
+    <value>Ollama</value>
+  </data>
+  <data name="Ollama_InstallQuestion" xml:space="preserve">
+    <value>Ollama {0} installieren?
+
+Quelle: die offizielle Veröffentlichung auf github.com/ollama/ollama
+Download: {1}
+Vor dem Start werden die dort veröffentlichte Prüfsumme und die Signatur von Ollama Inc. geprüft.
+
+Ollama installiert sich für dein Windows-Konto (ohne Administratorrechte), startet danach seine eigene App im Infobereich und richtet seinen eigenen Autostart ein. Von dir und deinen Fotos wird nichts gesendet.</value>
+  </data>
+  <data name="Ollama_UpdateQuestion" xml:space="preserve">
+    <value>Ollama von {2} auf {0} aktualisieren?
+
+Quelle: die offizielle Veröffentlichung auf github.com/ollama/ollama
+Download: {1}
+Vor dem Start werden die dort veröffentlichte Prüfsumme und die Signatur von Ollama Inc. geprüft.
+
+Der Installer beendet Ollama kurz; Läufe warten so lange. Deine Modelle bleiben.</value>
+  </data>
+  <data name="Ollama_Downloading" xml:space="preserve">
+    <value>Ollama {0} wird geladen: {1}</value>
+  </data>
+  <data name="Ollama_Installing" xml:space="preserve">
+    <value>Ollama {0} wird installiert … (das kann einige Minuten dauern)</value>
+  </data>
+  <data name="Ollama_Installed" xml:space="preserve">
+    <value>✓ Ollama {0} ist installiert.</value>
+  </data>
+  <data name="Ollama_Failed" xml:space="preserve">
+    <value>✗ Ollama wurde nicht installiert – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Ollama_Cancelled" xml:space="preserve">
+    <value>Abgebrochen – nichts wurde installiert.</value>
+  </data>
+  <data name="Ollama_Nothing" xml:space="preserve">
+    <value>Nichts wurde installiert.</value>
+  </data>
+  <data name="Reserve_OllamaInstall" xml:space="preserve">
+    <value>Ollama wird installiert</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Medientagger auf {0} aktualisieren …</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Medientagger aktualisieren</value>
+  </data>
+  <data name="Update_Question" xml:space="preserve">
+    <value>Medientagger {0} installieren (installiert: {2})?
+
+Das Setup ({1}) wird von der Veröffentlichungsseite geladen und mit seiner veröffentlichten Prüfsumme geprüft. Danach öffnet sich das Setup und beendet den Medientagger vor dem Kopieren – deine Einstellungen und Daten bleiben.</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Medientagger {0} wird geladen: {1}</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>✗ Das Update wurde nicht gestartet – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Update_Started" xml:space="preserve">
+    <value>✓ Das Setup von Medientagger {0} ist geöffnet – folge seinen Seiten.</value>
+  </data>
+  <data name="Common_Mb" xml:space="preserve">
+    <value>{0:N0} MB</value>
+  </data>
+  <data name="Setup_UpdatesTitle" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Setup_UpdateCheck" xml:space="preserve">
+    <value>Einmal pro Woche nach neuen Versionen von Medientagger und Ollama suchen</value>
+  </data>
+  <data name="Setup_UpdateHint" xml:space="preserve">
+    <value>Fragt nur die Veröffentlichungsseiten auf GitHub nach den neuesten Versionsnummern.
+GitHub sieht dabei deine IP-Adresse und die Programmversion – sonst wird nichts über dich oder deine Dateien gesendet.
+Installiert wird nur nach deiner Bestätigung.</value>
+  </data>
+  <data name="Setup_VersionValue" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Setup_OllamaVersionNone" xml:space="preserve">
+    <value>läuft gerade nicht</value>
+  </data>
+  <data name="Setup_LastCheck" xml:space="preserve">
+    <value>Zuletzt geprüft</value>
+  </data>
+  <data name="Setup_UpdateNever" xml:space="preserve">
+    <value>noch nicht</value>
+  </data>
+  <data name="Setup_UpdateFound" xml:space="preserve">
+    <value>Neu: {0} {1} (installiert: {2})</value>
+  </data>
+  <data name="Setup_UpdateFailed" xml:space="preserve">
+    <value>✗ Die letzte Prüfung ist fehlgeschlagen – Einzelheiten im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Setup_UpdateNow" xml:space="preserve">
+    <value>Jetzt prüfen</value>
+  </data>
+  <data name="Setup_UpdateChecking" xml:space="preserve">
+    <value>Wird geprüft …</value>
+  </data>
+  <data name="Setup_UpdateNone" xml:space="preserve">
+    <value>✓ Alles ist aktuell.</value>
+  </data>
+  <data name="Overview_UpdateText" xml:space="preserve">
+    <value>Eine neue Version ist verfügbar: {0}</value>
+  </data>
+  <data name="Overview_UpdateShow" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="Overview_VocabMissing_One" xml:space="preserve">
+    <value>In der Begriffsliste (vocabulary.json) fehlt 1 Begriff:</value>
+  </data>
+  <data name="Overview_VocabMissing_Other" xml:space="preserve">
+    <value>In der Begriffsliste (vocabulary.json) fehlen {0:N0} Begriffe:</value>
+  </data>
+  <data name="Overview_VocabMissingHold" xml:space="preserve">
+    <value>Bis zur Entscheidung wird nichts analysiert und kein Tag entfernt.</value>
+  </data>
+  <data name="Overview_VocabChoiceAccept" xml:space="preserve">
+    <value>Übernehmen: Beim nächsten Hochladen werden die KI-Tags dieser Begriffe aus Nextcloud entfernt.</value>
+  </data>
+  <data name="Overview_VocabChoiceRestore" xml:space="preserve">
+    <value>Wieder eintragen: Die Begriffe kommen zurück in die Begriffsliste.</value>
+  </data>
+  <data name="Overview_VocabAccept" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="Overview_VocabRestore" xml:space="preserve">
+    <value>Wieder eintragen</value>
+  </data>
+  <data name="Overview_VocabAcceptTitle" xml:space="preserve">
+    <value>Tags dieser Begriffe entfernen?</value>
+  </data>
+  <data name="Overview_VocabAcceptQuestion" xml:space="preserve">
+    <value>Beim nächsten Hochladen werden die KI-Tags von {0} aus Nextcloud entfernt. Von Hand vergebene Tags bleiben.</value>
+  </data>
+  <data name="Overview_VocabAccepted" xml:space="preserve">
+    <value>✓ Übernommen – die KI-Tags dieser Begriffe werden beim nächsten Hochladen entfernt.</value>
+  </data>
+  <data name="Overview_VocabRestored" xml:space="preserve">
+    <value>✓ Wieder in die Begriffsliste eingetragen.</value>
+  </data>
+  <data name="Overview_VocabNotRestored" xml:space="preserve">
+    <value>⚠ Nicht wieder eingetragen: {0} – Bildtypen oder Begriffe, die die Begriffsliste jetzt anders führt. vocabulary.json von Hand ändern oder „Übernehmen“ wählen.</value>
+  </data>
+  <data name="Overview_MemoryTitle" xml:space="preserve">
+    <value>Ollama läuft ohne Speicherbegrenzung</value>
+  </data>
+  <data name="Overview_MemoryText" xml:space="preserve">
+    <value>Ollama läuft außerhalb des Medientaggers und hebt frühere Anfragen im Arbeitsspeicher auf – bis zu 8 GB je Modell, das bremst den PC.</value>
+  </data>
+  <data name="Overview_MemoryEffect" xml:space="preserve">
+    <value>Die Begrenzung ändert kein Ergebnis. Sie gilt für jedes Ollama, das danach startet.</value>
+  </data>
+  <data name="Overview_MemoryLimit" xml:space="preserve">
+    <value>Speicher begrenzen</value>
+  </data>
+  <data name="Overview_MemoryQuestionTitle" xml:space="preserve">
+    <value>Speicher von Ollama begrenzen?</value>
+  </data>
+  <data name="Overview_MemoryQuestion" xml:space="preserve">
+    <value>Der Medientagger setzt LLAMA_ARG_CACHE_RAM für dein Windows-Konto auf 0. Das gilt für jedes Ollama, das danach startet. Rückgängig: in Windows unter „Umgebungsvariablen für dieses Konto bearbeiten“ den Eintrag löschen.</value>
+  </data>
+  <data name="Overview_MemorySet" xml:space="preserve">
+    <value>✓ Eingetragen. Es wirkt, sobald Ollama neu startet.</value>
+  </data>
+  <data name="Overview_MemoryRestart" xml:space="preserve">
+    <value>Läuft gerade eine Analyse, sie zuerst pausieren. Dann Ollama beenden (Symbol im Infobereich); der Medientagger startet es zum nächsten Lauf wieder.</value>
+  </data>
+  <data name="Setup_Formats" xml:space="preserve">
+    <value>Dateiformate</value>
+  </data>
+  <data name="Formats_Intro" xml:space="preserve">
+    <value>Getaggt werden nur Dateien der hier angehakten Formate. Dateien über ihrer Größengrenze werden übersprungen.</value>
+  </data>
+  <data name="Formats_Group_Photos" xml:space="preserve">
+    <value>Fotos</value>
+  </data>
+  <data name="Formats_Group_Gif" xml:space="preserve">
+    <value>GIFs</value>
+  </data>
+  <data name="Formats_Group_Videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Formats_Group_Raw" xml:space="preserve">
+    <value>RAW (Kamera-Originale)</value>
+  </data>
+  <data name="Formats_Single" xml:space="preserve">
+    <value>Einzelne Formate ({0})</value>
+  </data>
+  <data name="Formats_Limits" xml:space="preserve">
+    <value>Höchstgröße je Datei</value>
+  </data>
+  <data name="Formats_LimitPhotos" xml:space="preserve">
+    <value>Fotos und GIFs</value>
+  </data>
+  <data name="Formats_LimitRaw" xml:space="preserve">
+    <value>RAW</value>
+  </data>
+  <data name="Formats_LimitVideos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Formats_Mb" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Formats_LimitHint" xml:space="preserve">
+    <value>Leer = ohne Grenze.</value>
+  </data>
+  <data name="Formats_RawNote" xml:space="preserve">
+    <value>Der vollständige Lauf nimmt RAW-Dateien erst nach einer eigenen Prüfrunde: auf der Seite „Analyse“ eine RAW-Stichprobe ziehen, den Probelauf starten und prüfen.</value>
+  </data>
+  <data name="Formats_RawTwin" xml:space="preserve">
+    <value>Liegt neben einer RAW-Datei ein JPG oder HEIC gleichen Namens, wird nur dieses getaggt.</value>
+  </data>
+  <data name="Formats_RawCodecMissing" xml:space="preserve">
+    <value>Windows kann RAW-Dateien noch nicht lesen. Dafür braucht es die kostenlose Raw-Bilderweiterung aus dem Microsoft Store.</value>
+  </data>
+  <data name="Formats_NoneOn" xml:space="preserve">
+    <value>✗ Hake mindestens ein Format an.</value>
+  </data>
+  <data name="Formats_BadLimit" xml:space="preserve">
+    <value>✗ {0}: Gib eine ganze Zahl von 1 bis {1} ein oder lass das Feld leer.</value>
+  </data>
+  <data name="Formats_Scanning" xml:space="preserve">
+    <value>Die ausgewählten Ordner werden eingelesen …</value>
+  </data>
+  <data name="Formats_Saved" xml:space="preserve">
+    <value>✓ Gespeichert: {0} dieser Formate in den ausgewählten Ordnern.</value>
+  </data>
+  <data name="Analysis_TooLarge_One" xml:space="preserve">
+    <value>{0} Datei ist größer als ihre Grenze und wird übersprungen.</value>
+  </data>
+  <data name="Analysis_TooLarge_Other" xml:space="preserve">
+    <value>{0} Dateien sind größer als ihre Grenze und werden übersprungen.</value>
+  </data>
+  <data name="Analysis_RawTwins_One" xml:space="preserve">
+    <value>{0} RAW-Datei wird nicht getaggt, weil daneben ein JPG oder HEIC gleichen Namens liegt.</value>
+  </data>
+  <data name="Analysis_RawTwins_Other" xml:space="preserve">
+    <value>{0} RAW-Dateien werden nicht getaggt, weil daneben ein JPG oder HEIC gleichen Namens liegt.</value>
+  </data>
+  <data name="Analysis_RawWaiting_One" xml:space="preserve">
+    <value>{0} RAW-Datei wartet auf ihre Prüfrunde.</value>
+  </data>
+  <data name="Analysis_RawWaiting_Other" xml:space="preserve">
+    <value>{0} RAW-Dateien warten auf ihre Prüfrunde.</value>
+  </data>
+  <data name="Analysis_RawRoundNotRun" xml:space="preserve">
+    <value>RAW-Prüfrunde {0} ist gezogen: Starte den Probelauf.</value>
+  </data>
+  <data name="Analysis_RawRoundOpen" xml:space="preserve">
+    <value>RAW-Prüfrunde {0}: {1} von {2} Dateien geprüft.</value>
+  </data>
+  <data name="Analysis_RawRoundFailed" xml:space="preserve">
+    <value>RAW-Prüfrunde {0}: Fehlerquote {1}, nicht unter {2}. RAW-Dateien bleiben außen vor. Zieh eine neue RAW-Stichprobe oder schalte RAW in der Einrichtung aus.</value>
+  </data>
+  <data name="Analysis_RawReleased" xml:space="preserve">
+    <value>✓ RAW-Dateien haben ihre Prüfung bestanden und kommen in den vollständigen Lauf.</value>
+  </data>
+  <data name="Analysis_DrawRawSample" xml:space="preserve">
+    <value>RAW-Stichprobe ziehen</value>
+  </data>
+  <data name="Analysis_DrawRawTitle" xml:space="preserve">
+    <value>RAW-Stichprobe ziehen?</value>
+  </data>
+  <data name="Analysis_DrawRawQuestion" xml:space="preserve">
+    <value>{0} kommen in eine eigene Prüfrunde. Starte danach den Probelauf und prüfe sie. Die anderen Dateien betrifft das nicht.</value>
+  </data>
+  <data name="Analysis_RawDrawn" xml:space="preserve">
+    <value>✓ RAW-Prüfrunde {0} mit {1}. Starte jetzt den Probelauf.</value>
+  </data>
+  <data name="Analysis_RawNoneLeft" xml:space="preserve">
+    <value>Keine RAW-Datei mehr übrig, die noch in keiner Prüfrunde war.</value>
+  </data>
+  <data name="Analysis_RawAfterMain" xml:space="preserve">
+    <value>Die RAW-Prüfrunde gibt es erst, wenn die Stichprobe bestanden ist – zuerst die Stichprobe prüfen (Prüf-Ansicht).</value>
+  </data>
+  <data name="Common_RawFiles_One" xml:space="preserve">
+    <value>{0} RAW-Datei</value>
+  </data>
+  <data name="Common_RawFiles_Other" xml:space="preserve">
+    <value>{0} RAW-Dateien</value>
+  </data>
+  <data name="Dialog_Draw" xml:space="preserve">
+    <value>Ziehen</value>
+  </data>
+  <data name="Review_RawRateTarget" xml:space="preserve">
+    <value>RAW-Prüfrunde · Grenze {0}</value>
+  </data>
+  <data name="Review_RawPassed" xml:space="preserve">
+    <value>✓ RAW bestanden: Fehlerquote {0}, Grenze {1}. RAW-Dateien kommen in den vollständigen Lauf.</value>
+  </data>
+  <data name="Review_RawFailed" xml:space="preserve">
+    <value>RAW nicht bestanden: Fehlerquote {0}, Grenze {1}. RAW-Dateien bleiben außerhalb des vollständigen Laufs.</value>
+  </data>
+  <data name="Common_NotSaved" xml:space="preserve">
+    <value>✗ Nicht gespeichert – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Analysis_FreshSample" xml:space="preserve">
+    <value>Die KI-Modelle haben sich seit der Prüfung geändert, diese Stichprobe zählt nicht mehr. Ziehe eine neue mit „Neue Stichprobe“.</value>
+  </data>
+  <data name="Overview_NextFreshTitle" xml:space="preserve">
+    <value>Nächster Schritt: neue Stichprobe</value>
+  </data>
+  <data name="Overview_NextFreshText" xml:space="preserve">
+    <value>Die KI-Modelle haben sich geändert. Bis eine neue Stichprobe geprüft ist, wird nichts hochgeladen: Ziehe sie auf der Seite „Analyse“.</value>
+  </data>
+  <data name="Overview_NextTrialAgainText" xml:space="preserve">
+    <value>Die Einstellungen der Analyse haben sich geändert. Der vollständige Lauf wartet, bis der Probelauf die Stichprobe mit ihnen neu analysiert hat.</value>
+  </data>
+  <data name="Review_ModeSample" xml:space="preserve">
+    <value>Stichprobe</value>
+  </data>
+  <data name="Review_ModeAll" xml:space="preserve">
+    <value>Alle analysierten Dateien</value>
+  </data>
+  <data name="Review_AllSubtitle" xml:space="preserve">
+    <value>Alle analysierten Dateien der ausgewählten Ordner: falsche Tags anklicken, fehlende ergänzen, dann „Geprüft, weiter“. Die Fehlerquote misst nur die Stichprobe.</value>
+  </data>
+  <data name="Review_AllWrongLabel" xml:space="preserve">
+    <value>Tags als falsch markiert</value>
+  </data>
+  <data name="Review_AllAddedLabel" xml:space="preserve">
+    <value>Tags ergänzt</value>
+  </data>
+  <data name="Review_FilterFolder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Review_FilterTerm" xml:space="preserve">
+    <value>Begriff</value>
+  </data>
+  <data name="Review_FilterAllFolders" xml:space="preserve">
+    <value>Alle Ordner</value>
+  </data>
+  <data name="Review_FilterAllTerms" xml:space="preserve">
+    <value>Alle Begriffe</value>
+  </data>
+  <data name="Review_AllNote" xml:space="preserve">
+    <value>Nach „Geprüft, weiter“ verschwinden als falsch markierte Tags aus Nextcloud, ergänzte werden als eigene Tags hochgeladen.</value>
+  </data>
+  <data name="Review_AllPending_One" xml:space="preserve">
+    <value>{0:N0} Änderung ist noch nicht in Nextcloud – sie wird automatisch nachgeholt.</value>
+  </data>
+  <data name="Review_AllPending_Other" xml:space="preserve">
+    <value>{0:N0} Änderungen sind noch nicht in Nextcloud – sie werden automatisch nachgeholt.</value>
+  </data>
+  <data name="Review_SampleHint" xml:space="preserve">
+    <value>Diese Datei gehört zur Stichprobe: Was du hier markierst, ändert die gemessene Fehlerquote.</value>
+  </data>
+  <data name="Review_AllNone" xml:space="preserve">
+    <value>Noch keine Datei analysiert. Der vollständige Lauf auf der Seite „Analyse“ analysiert sie.</value>
+  </data>
+  <data name="Review_AllNoMatch" xml:space="preserve">
+    <value>Keine Datei passt zu diesen Filtern.</value>
+  </data>
+  <data name="Main_Support" xml:space="preserve">
+    <value>Unterstützen</value>
+  </data>
+  <data name="Setup_OpenPrivacy" xml:space="preserve">
+    <value>Datenschutzhinweis öffnen</value>
+  </data>
+  <data name="Setup_PrivacyMissing" xml:space="preserve">
+    <value>✗ Der Datenschutzhinweis fehlt. Eine neue Installation des Medientaggers stellt ihn wieder her.</value>
+  </data>
+  <data name="Setup_PrivacyFailed" xml:space="preserve">
+    <value>✗ Der Datenschutzhinweis ließ sich nicht öffnen – Einzelheiten stehen im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Overview_ThanksTitle" xml:space="preserve">
+    <value>Danke, dass du den Medientagger nutzt</value>
+  </data>
+  <data name="Overview_ThanksText_One" xml:space="preserve">
+    <value>{0:N0} Datei ist analysiert. Der Medientagger ist kostenlos – wenn er dir hilft, unterstützt eine Spende seine Weiterentwicklung.</value>
+  </data>
+  <data name="Overview_ThanksText_Other" xml:space="preserve">
+    <value>{0:N0} Dateien sind analysiert. Der Medientagger ist kostenlos – wenn er dir hilft, unterstützt eine Spende seine Weiterentwicklung.</value>
+  </data>
+  <data name="Overview_ThanksDonate" xml:space="preserve">
+    <value>Spenden</value>
+  </data>
+  <data name="Overview_ThanksLater" xml:space="preserve">
+    <value>Später</value>
+  </data>
+  <data name="Overview_ThanksNever" xml:space="preserve">
+    <value>Nicht mehr fragen</value>
+  </data>
+  <data name="Overview_YearTitle" xml:space="preserve">
+    <value>Ein Jahr mit dem Medientagger</value>
+  </data>
+  <data name="Overview_YearText_One" xml:space="preserve">
+    <value>Im letzten Jahr hat der Medientagger {0:N0} Datei für dich analysiert. Er ist kostenlos – wenn er dir hilft, hält deine Spende ihn am Laufen.</value>
+  </data>
+  <data name="Overview_YearText_Other" xml:space="preserve">
+    <value>Im letzten Jahr hat der Medientagger {0:N0} Dateien für dich analysiert. Er ist kostenlos – wenn er dir hilft, hält deine Spende ihn am Laufen.</value>
+  </data>
+  <data name="Common_DonationWhere" xml:space="preserve">
+    <value>Spenden gehen über Ko-fi an Liwindo, den Entwickler des Medientaggers.</value>
+  </data>
+  <data name="Bg_OtherPc" xml:space="preserve">
+    <value>ein anderer PC des Kontos analysiert ebenfalls (siehe Übersicht)</value>
+  </data>
+  <data name="Run_OtherPc" xml:space="preserve">
+    <value>✗ Nicht gestartet: KI-Tags für dieses Nextcloud-Konto kommen auch von {0} – siehe Übersicht.</value>
+  </data>
+  <data name="Overview_OtherPcTitle" xml:space="preserve">
+    <value>Ein anderer PC analysiert dieses Nextcloud-Konto</value>
+  </data>
+  <data name="Overview_OtherPcText" xml:space="preserve">
+    <value>KI-Tags für dieses Konto kommen auch von: {0}.</value>
+  </data>
+  <data name="Overview_OtherPcWhy" xml:space="preserve">
+    <value>Zwei analysierende PCs entfernen sich gegenseitig KI-Tags, deshalb warten die Läufe auf diesem PC.</value>
+  </data>
+  <data name="Overview_OtherPcRevoke" xml:space="preserve">
+    <value>Analysiert der andere PC nicht mehr? Dann widerrufe seinen Token in Nextcloud unter Persönliche Einstellungen → Medientagger.</value>
+  </data>
+  <data name="Overview_OtherPcAccept" xml:space="preserve">
+    <value>Trotzdem auf diesem PC analysieren</value>
+  </data>
+  <data name="Overview_OtherPcUnnamed" xml:space="preserve">
+    <value>ein PC ohne Namen</value>
+  </data>
+  <data name="Overview_OtherPcEntry" xml:space="preserve">
+    <value>{0} (zuletzt am {1})</value>
+  </data>
+  <data name="Overview_OtherPcAccepted" xml:space="preserve">
+    <value>Läufe auf diesem PC warten nicht mehr auf den anderen PC.</value>
+  </data>
+  <data name="Run_OtherPcQuestionTitle" xml:space="preserve">
+    <value>Auch auf diesem PC analysieren?</value>
+  </data>
+  <data name="Run_OtherPcQuestion" xml:space="preserve">
+    <value>KI-Tags für dieses Nextcloud-Konto kommen auch von: {0}. Zwei analysierende PCs entfernen sich gegenseitig KI-Tags. Analysiert der andere PC nicht mehr, widerrufe stattdessen seinen Token in Nextcloud.</value>
+  </data>
+</root>

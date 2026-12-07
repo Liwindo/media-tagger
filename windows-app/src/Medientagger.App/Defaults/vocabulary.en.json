@@ -1,0 +1,132 @@
+// Media Tagger vocabulary, ENGLISH tags - the ONLY words the AI may use as tags when the tag language is English ("en")
+// (config.json → analysis.tagLanguage); the German tags are in vocabulary.json of the same structure. Edit freely:
+// delete words you never want, add words you search for. Rules (checked by the program): letters, digits, spaces and hyphens only, at most
+// 64 characters, no duplicates anywhere in this file; singular nouns, as you would type them into the search.
+// Sections:
+//   imageTypes  - every image is classified as exactly one; all except "photo" also become a tag. The keys are fixed,
+//                 only the names may be changed
+//   sensitive   - content tags that need both models at the strict threshold
+//   aliases     - other words for a term
+//   categories  - general content tags (grouping is only for readability; the terms of the group named in
+//                 "greetingsGroup" are also found in the text written in the image)
+//   franchises  - series, films, games, comics: only tagged together with imageType Meme/Comic/Screenshot/Graphic
+//   celebrities - public figures: only tagged when imageType is Meme or Screenshot, NEVER on own photos
+//   memeTopics  - what a meme or comic is about; memeTemplates - well-known meme formats (Meme only)
+// Names (franchises, celebrities, meme templates) start empty: the names the AI finds in your memes and screenshots
+// appear on the approval page; approved names are added here and tagged from then on (also in files analysed before).
+{
+  "version": 1,
+  "language": "en",
+
+  "imageTypes": {
+    "photo": "Photo", "meme": "Meme", "screenshot": "Screenshot", "comic": "Comic", "graphic": "Graphic", "document": "Document"
+  },
+
+  "greetingsGroup": "Greetings",
+
+  // Sensitive tags: only set when BOTH models are very sure (>= 98 %) - occasions that would be embarrassing if wrong.
+  // All franchises, celebrities and meme templates are always treated as sensitive. Every entry must exist in "categories".
+  "sensitive": [
+    "Wedding", "Engagement", "Bachelor party", "Baptism", "First communion", "Confirmation", "First day of school",
+    "Graduation", "Anniversary", "Funeral", "Cemetery"
+  ],
+
+  // Other words for a term (any letter case): never a tag themselves, they stand for the term.
+  "aliases": {
+    "Kid": "Child", "Kids": "Child", "Soccer": "Football"
+  },
+
+  "categories": {
+    "People": [
+      "Person", "Group", "Family", "Couple", "Selfie", "Portrait", "Hand", "Baby", "Child"
+    ],
+
+    "Occasions and celebrations": [
+      "Wedding", "Engagement", "Bachelor party", "Birthday", "Baptism", "First communion", "Confirmation",
+      "First day of school", "Graduation", "Anniversary", "Funeral", "Christmas", "Advent", "Easter", "New Years Eve",
+      "Carnival", "Halloween", "Oktoberfest", "Party", "Barbecue", "Family celebration", "Concert", "Festival",
+      "Christmas market", "Funfair", "Fireworks", "Gift", "Candle", "Balloon"
+    ],
+
+    "Animals": [
+      "Animal", "Dog", "Cat", "Horse", "Cow", "Sheep", "Goat", "Pig", "Chicken", "Duck", "Goose", "Bird", "Pigeon",
+      "Seagull", "Swan", "Rabbit", "Guinea pig", "Hamster", "Fish", "Insect", "Butterfly", "Bee", "Spider", "Roe deer",
+      "Deer", "Fox", "Squirrel", "Hedgehog", "Bear", "Monkey", "Elephant", "Giraffe", "Lion", "Tiger", "Zebra",
+      "Penguin", "Seal", "Dolphin", "Turtle", "Snake", "Lizard", "Frog", "Zoo", "Aquarium"
+    ],
+
+    "Nature and landscape": [
+      "Landscape", "Mountain", "Mountain range", "Hill", "Valley", "Forest", "Tree", "Meadow", "Field", "Flower",
+      "Plant", "Garden", "Park", "Lake", "River", "Stream", "Waterfall", "Sea", "Beach", "Coast", "Island", "Dune",
+      "Rock", "Cave", "Desert", "Snow", "Ice", "Glacier", "Volcano", "Sky", "Cloud", "Rainbow", "Sunset", "Sunrise",
+      "Moon", "Stars", "Northern lights", "Autumn leaves"
+    ],
+
+    "Weather and time of day": [
+      "Sun", "Rain", "Thunderstorm", "Fog", "Storm", "Winter", "Spring", "Summer", "Autumn", "Night", "Dusk"
+    ],
+
+    "Places and buildings": [
+      "City", "Village", "Old town", "Street", "Square", "Market square", "Bridge", "House", "Apartment", "High-rise",
+      "Church", "Cathedral", "Monastery", "Mosque", "Temple", "Cemetery", "Castle", "Palace", "Ruins", "Tower",
+      "Lighthouse", "Windmill", "Monument", "Statue", "Fountain", "Museum", "Theater", "Stadium", "Train station",
+      "Airport", "Harbor", "Hotel", "Restaurant", "Cafe", "Bar", "Shop", "Supermarket", "School", "University",
+      "Hospital", "Office", "Factory", "Construction site", "Farm", "Campsite", "Playground", "Swimming pool",
+      "Amusement park", "Interior", "Kitchen", "Living room", "Bedroom", "Bathroom", "Stairs", "Window", "Door",
+      "Balcony", "Terrace", "Fence", "Wall", "Graffiti", "Street lamp", "Skyline"
+    ],
+
+    "Transport": [
+      "Car", "Classic car", "Truck", "Bus", "Tram", "Train", "Subway", "Motorcycle", "Bicycle", "Scooter", "Tractor",
+      "Airplane", "Helicopter", "Ship", "Boat", "Sailboat", "Ferry", "Cruise ship", "Highway", "Parking lot",
+      "Gas station", "Traffic light", "Traffic sign", "Light trails", "Traffic jam"
+    ],
+
+    "Food and drink": [
+      "Food", "Breakfast", "Lunch", "Dinner", "Cake", "Pastry", "Bread", "Pizza", "Burger", "Fries", "Pasta", "Salad",
+      "Soup", "Meat", "Grilled food", "Sausage", "Fish dish", "Seafood", "Sushi", "Fruit", "Vegetables", "Ice cream",
+      "Chocolate", "Candy", "Coffee", "Tea", "Beer", "Wine", "Cocktail", "Drink", "Picnic", "Buffet"
+    ],
+
+    "Sports and leisure": [
+      "Sports", "Football", "Handball", "Basketball", "Tennis", "Golf", "Running", "Cycling", "Hiking", "Climbing",
+      "Skiing", "Snowboarding", "Ice skating", "Swimming", "Diving", "Surfing", "Sailing", "Canoe", "Horse riding",
+      "Fishing", "Camping", "Fitness", "Yoga", "Dancing", "Game", "Board game", "Video game", "Music",
+      "Musical instrument", "Guitar", "Piano", "Crafts", "Reading", "Gardening", "Vacation", "Travel", "Day trip",
+      "Sightseeing"
+    ],
+
+    "Objects": [
+      "Book", "Glasses", "Clock", "Jewelry", "Clothing", "Shoe", "Hat", "Bag", "Suitcase", "Backpack", "Umbrella", "Toy",
+      "Doll", "Stuffed animal", "Lego", "Furniture", "Table", "Chair", "Sofa", "Bed", "Lamp", "Flower pot", "Tool",
+      "Flag", "Sign", "Poster", "Card", "Money", "Decoration", "Christmas tree", "Easter egg", "Pumpkin"
+    ],
+
+    "Technology": [
+      "Computer", "Laptop", "Smartphone", "Tablet", "TV", "Camera", "Drone", "Game console", "Headphones", "Screen",
+      "Robot", "Solar panel", "Wind turbine"
+    ],
+
+    "Art and media": [
+      "Art", "Painting", "Drawing", "Sculpture", "Exhibition", "Stage", "Movie", "TV series", "Cartoon", "Anime", "Text",
+      "Logo", "Diagram", "Map", "Invoice", "Ticket", "ID card", "Letter", "Note", "Chat", "Social Media"
+    ],
+
+    "Greetings": []
+  },
+
+  // Names start empty: approved on the approval page (suggested by the AI from your own memes and screenshots).
+  "franchises": [],
+  "celebrities": [],
+
+  "memeTopics": [
+    "Work", "Monday", "Weekend", "School days", "College", "Relationship", "Marriage", "Parents", "Childhood",
+    "Friendship", "Love", "Single", "Pets", "Finances", "Politics", "Covid", "Health", "Diet", "Alcohol", "Sleep",
+    "Tiredness", "Internet", "Programming", "Gaming", "Driving", "Heat", "Cold", "Holiday", "Getting older", "Nostalgia",
+    "Motivation", "Laziness", "Hunger", "Cooking", "Housework", "Cleaning", "Shopping", "Neighbors", "Bureaucracy",
+    "Taxes", "Weather"
+  ],
+
+  // Meme templates start empty: approved on the approval page, also from the public imgflip list (one click).
+  "memeTemplates": []
+}

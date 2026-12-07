@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>medientagger</id>
+    <name>Media Tagger</name>
+    <summary>Private media tags and image texts per user, searchable via unified search</summary>
+    <summary lang="de">Private Medien-Tags und Bildtexte pro Benutzer, durchsuchbar über die Nextcloud-Suche</summary>
+    <description><![CDATA[Stores private, per-user tags and image texts for files (e.g. generated locally by the Media Tagger desktop app)
+and makes them searchable through Nextcloud's unified search, including the mobile apps.
+An image text is the text the desktop app read in a photo on the user's PC.
+Tags and image texts are visible only to the user who owns them.]]></description>
+    <description lang="de"><![CDATA[Speichert private Tags und Bildtexte pro Benutzer zu Dateien (z. B. lokal erzeugt von der Desktop-App Medientagger)
+und macht sie über die Nextcloud-Suche auffindbar, auch in den Mobil-Apps.
+Ein Bildtext ist der Text, den die Desktop-App auf dem PC des Benutzers in einem Foto gelesen hat.
+Tags und Bildtexte sieht nur der Benutzer, dem sie gehören.]]></description>
+    <version>0.5.2</version>
+    <licence>AGPL-3.0-or-later</licence>
+    <author>Medientagger contributors</author>
+    <namespace>Medientagger</namespace>
+    <category>files</category>
+    <bugs>https://github.com/Liwindo/media-tagger/issues</bugs>
+    <repository type="git">https://github.com/Liwindo/media-tagger</repository>
+    <donation title="Ko-fi" type="other">https://ko-fi.com/liwindo</donation>
+    <dependencies>
+        <php min-version="8.3"/>
+        <nextcloud min-version="33" max-version="35"/>
+    </dependencies>
+    <background-jobs>
+        <job>OCA\Medientagger\BackgroundJob\CleanupJob</job>
+    </background-jobs>
+    <commands>
+        <command>OCA\Medientagger\Command\TagCommand</command>
+        <command>OCA\Medientagger\Command\TokenCommand</command>
+        <command>OCA\Medientagger\Command\PurgeCommand</command>
+    </commands>
+    <settings>
+        <personal>OCA\Medientagger\Settings\Personal</personal>
+        <personal-section>OCA\Medientagger\Settings\PersonalSection</personal-section>
+    </settings>
+</info>

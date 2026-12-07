@@ -1,0 +1,219 @@
+<UserControl x:Class="Medientagger.App.Pages.AnalysisPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
+             xmlns:app="clr-namespace:Medientagger.App">
+    <!-- The shared text styles (type ramp of Assets/Styles.xaml) and the 4 px grid; the mode switch has a row
+         of its own, the run's buttons wrap below its state instead of squeezing it, the figures wrap, the status cards sit
+         side by side or one below the other (CardColumns), messages are message boxes. The result list keeps at least
+         160 px; a lower window lets the page scroll (PageScroll), as on the review page. -->
+    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <Border Padding="36,28" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel>
+                    <TextBlock Text="{x:Static s:Strings.Analysis_Title}" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{x:Static s:Strings.Analysis_Subtitle}" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" />
+                </StackPanel>
+
+                <!-- trial run or full run -->
+                <Border Grid.Row="1" HorizontalAlignment="Left" Margin="0,16,0,0" Padding="4" CornerRadius="8"
+                        Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <WrapPanel>
+                        <RadioButton x:Name="ModeTrial" Content="{x:Static s:Strings.Analysis_ModeTrial}" GroupName="mode" IsChecked="True" Margin="8,0" Checked="Mode_Changed" />
+                        <RadioButton x:Name="ModeFull" Content="{x:Static s:Strings.Analysis_ModeFull}" GroupName="mode" Margin="8,0" Checked="Mode_Changed" />
+                    </WrapPanel>
+                </Border>
+
+                <!-- no account, invalid settings -->
+                <Border x:Name="ProblemBox" Grid.Row="2" Style="{StaticResource CriticalBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconError}" Stroke="{DynamicResource SystemFillColorCriticalBrush}"
+                              StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                        <TextBlock x:Name="ProblemText" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="ProblemText" />
+                    </Grid>
+                </Border>
+
+                <!-- the full run waits for the sample's release -->
+                <Border x:Name="FullLocked" Grid.Row="3" Style="{StaticResource CautionBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconLock}" Stroke="{DynamicResource SystemFillColorCautionBrush}"
+                              StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                        <TextBlock x:Name="FullLockedText" Grid.Column="1" Style="{StaticResource Body}" VerticalAlignment="Center"
+                                   AutomationProperties.AutomationId="FullLockedText" />
+                        <Button x:Name="AssistantButton" Grid.Column="2" Content="{x:Static s:Strings.Analysis_OpenAssistant}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                Visibility="Collapsed" Click="Assistant_Click" AutomationProperties.AutomationId="AssistantButton" />
+                    </Grid>
+                </Border>
+
+                <!-- Ollama and the models in effect -->
+                <app:CardColumns x:Name="InfoCards" Grid.Row="4" Margin="0,16,0,0" MaxColumns="3" MinColumnWidth="180">
+                    <Border Style="{StaticResource Card}" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static s:Strings.Analysis_Ollama}" Style="{StaticResource BodyStrong}" />
+                            <TextBlock x:Name="OllamaLine" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" AutomationProperties.AutomationId="OllamaLine" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static s:Strings.Analysis_Models}" Style="{StaticResource BodyStrong}" />
+                            <TextBlock x:Name="ModelsLine" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" AutomationProperties.AutomationId="ModelsLine" />
+                        </StackPanel>
+                    </Border>
+                </app:CardColumns>
+
+                <!-- the run: its state, its buttons, its figures -->
+                <Border Grid.Row="5" Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock x:Name="RunTitle" Text="{x:Static s:Strings.Analysis_TrialTitle}" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="RunInfo" Margin="0,8,0,0" AutomationProperties.AutomationId="RunInfo">
+                            <TextBlock.Style>
+                                <!-- empty without settings (the problem box says why): no blank line then -->
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Body}">
+                                    <Style.Triggers>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <WrapPanel Margin="0,16,0,0">
+                            <Button x:Name="StartButton" Content="{x:Static s:Strings.Analysis_StartTrial}" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,8"
+                                    Click="Start_Click" AutomationProperties.AutomationId="StartButton" />
+                            <Button x:Name="CancelButton" Content="{x:Static s:Strings.Common_Cancel}" Margin="0,0,8,8" IsEnabled="False" Click="Cancel_Click"
+                                    AutomationProperties.AutomationId="CancelRunButton" />
+                            <Button x:Name="NewSampleButton" Content="{x:Static s:Strings.Analysis_NewSample}" Margin="0,0,8,8" IsEnabled="False" Click="NewSample_Click"
+                                    ToolTip="{x:Static s:Strings.Analysis_NewSampleTip}" AutomationProperties.AutomationId="NewSampleButton" />
+                            <Button x:Name="RetryFailedButton" Content="{x:Static s:Strings.Analysis_RetryFailed}" Margin="0,0,8,8" Visibility="Collapsed"
+                                    Click="RetryFailed_Click" AutomationProperties.AutomationId="RetryFailedButton" />
+                        </WrapPanel>
+                        <!-- how the full run behaves (pause, continue, upload) -->
+                        <TextBlock x:Name="RunHelp" Text="{x:Static s:Strings.Analysis_FullHowTo}" Style="{StaticResource Caption}" Margin="0,4,0,0" Visibility="Collapsed"
+                                   AutomationProperties.AutomationId="RunHelp" />
+                        <ProgressBar x:Name="RunProgress" Height="4" Margin="0,12,0,0" Minimum="0" Maximum="1" Value="0" />
+                        <WrapPanel Margin="0,16,0,0">
+                            <StackPanel Style="{StaticResource Figure}">
+                                <TextBlock x:Name="StatDone" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatDone" />
+                                <TextBlock Text="{x:Static s:Strings.Analysis_Analysed}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel x:Name="TagsFigure" Style="{StaticResource Figure}">
+                                <TextBlock x:Name="StatTags" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatTags" />
+                                <TextBlock Text="{x:Static s:Strings.Analysis_TagsTotal}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Figure}">
+                                <TextBlock x:Name="StatSkipped" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatSkipped" />
+                                <TextBlock Text="{x:Static s:Strings.Analysis_SkippedErrors}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Figure}">
+                                <TextBlock x:Name="StatTime" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatTime" />
+                                <TextBlock x:Name="StatTimeLabel" Text="{x:Static s:Strings.Analysis_Time}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <!-- file formats: files over their limit, RAW files and their own review round -->
+                        <Border x:Name="FormatsBox" Style="{StaticResource InfoBox}" Margin="0,12,0,0" Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                      StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock x:Name="FormatsInfo" Style="{StaticResource Body}" AutomationProperties.AutomationId="FormatsInfo" />
+                                    <Button x:Name="DrawRawButton" Content="{x:Static s:Strings.Analysis_DrawRawSample}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="Collapsed" Click="DrawRaw_Click" AutomationProperties.AutomationId="DrawRawSampleButton" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- results: the sample's files, or the files the full run analysed last (newest on top) -->
+                <Border Grid.Row="6" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="4,16,4,4">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="ResultsTitle" Text="{x:Static s:Strings.Analysis_ResultsTrial}" Style="{StaticResource CardTitle}" Margin="12,0,12,8" />
+                        <app:FillDecorator Grid.Row="1" MinHeight="160">
+                            <Grid>
+                                <TextBlock Text="{x:Static s:Strings.Analysis_NoResults}" Margin="12,4" VerticalAlignment="Top" AutomationProperties.AutomationId="NoResults">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BodySecondary}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Items.Count, ElementName=ResultList}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <!-- rows as wide as the list: otherwise each row took the width of its content and the picture
+                                     type stood at another place in every row -->
+                                <ListBox x:Name="ResultList" BorderThickness="0" Background="Transparent" AutomationProperties.AutomationId="ResultList"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                            <Setter Property="Padding" Value="12,8" />
+                                            <Setter Property="MinHeight" Value="0" />
+                                            <Setter Property="Margin" Value="0" />
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <!-- name and picture type on the first line, the tags below, the text read in the picture
+                                                 on a line of its own; the whole path in the tool tip -->
+                                            <StackPanel ToolTip="{Binding Path}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Kind}" Style="{StaticResource Caption}" TextWrapping="NoWrap" Margin="12,2,0,0" />
+                                                </Grid>
+                                                <TextBlock Text="{Binding Tags}" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" />
+                                                <TextBlock Text="{Binding Text}" Margin="0,4,0,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                                            <Style.Triggers>
+                                                                <Trigger Property="Text" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </app:FillDecorator>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </ScrollViewer>
+</UserControl>

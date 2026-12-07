@@ -1,0 +1,285 @@
+<UserControl x:Class="Medientagger.App.Pages.OverviewPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
+             xmlns:app="clr-namespace:Medientagger.App">
+    <!-- What happens next first, then the numbers; every row wraps instead of keeping fixed columns -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="36,28">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{x:Static s:Strings.Overview_Title}" Style="{StaticResource PageTitle}" />
+                    <TextBlock x:Name="AccountLine" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" AutomationProperties.AutomationId="AccountLine" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{x:Static s:Strings.Overview_ChangeFolders}" Click="Folders_Click" VerticalAlignment="Bottom" Margin="16,0,0,0" />
+            </Grid>
+
+            <!-- no account, invalid settings, database not readable -->
+            <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconError}" Stroke="{DynamicResource SystemFillColorCriticalBrush}"
+                          StrokeThickness="1.8" Margin="0,0,12,0" VerticalAlignment="Top" />
+                    <TextBlock x:Name="ProblemText" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="ProblemText" />
+                </Grid>
+            </Border>
+
+            <!-- a newer version was found (update check) -->
+            <Border x:Name="UpdateBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,16,0,0" AutomationProperties.AutomationId="UpdateBox">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                          StrokeThickness="1.8" Margin="0,0,12,0" />
+                    <TextBlock x:Name="UpdateText" Grid.Column="1" Style="{StaticResource Body}" VerticalAlignment="Center"
+                               AutomationProperties.AutomationId="UpdateText" />
+                    <Button Grid.Column="2" Content="{x:Static s:Strings.Overview_UpdateShow}" Margin="12,0,0,0" VerticalAlignment="Center"
+                            Click="UpdateShow_Click" AutomationProperties.AutomationId="UpdateShowButton" />
+                </Grid>
+            </Border>
+
+            <!-- Terms went missing from the term list - nothing is applied (and no run starts) until the user decides -->
+            <Border x:Name="VocabBox" Style="{StaticResource CautionBox}" Visibility="Collapsed" Margin="0,16,0,0" AutomationProperties.AutomationId="VocabBox">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconWarning}" Stroke="{DynamicResource SystemFillColorCautionBrush}"
+                          StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="VocabTitle" Style="{StaticResource BodyStrong}" AutomationProperties.AutomationId="VocabTitle" />
+                        <TextBlock x:Name="VocabList" Style="{StaticResource Body}" Margin="0,4,0,0" AutomationProperties.AutomationId="VocabList" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_VocabMissingHold}" Style="{StaticResource Body}" Margin="0,8,0,0" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_VocabChoiceRestore}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_VocabChoiceAccept}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button x:Name="VocabRestoreButton" Content="{x:Static s:Strings.Overview_VocabRestore}" Style="{DynamicResource AccentButtonStyle}"
+                                    Margin="0,0,8,0" Click="VocabRestore_Click" AutomationProperties.AutomationId="VocabRestoreButton" />
+                            <Button x:Name="VocabAcceptButton" Content="{x:Static s:Strings.Overview_VocabAccept}"
+                                    Click="VocabAccept_Click" AutomationProperties.AutomationId="VocabAcceptButton" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border x:Name="VocabResultBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                <TextBlock x:Name="VocabResult" Style="{StaticResource Body}" AutomationProperties.AutomationId="VocabResult" />
+            </Border>
+
+            <!-- an Ollama started elsewhere keeps a prompt cache in RAM (up to 8 GB per model) -->
+            <Border x:Name="MemoryBox" Style="{StaticResource CautionBox}" Visibility="Collapsed" Margin="0,16,0,0" AutomationProperties.AutomationId="MemoryBox">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconWarning}" Stroke="{DynamicResource SystemFillColorCautionBrush}"
+                          StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{x:Static s:Strings.Overview_MemoryTitle}" Style="{StaticResource BodyStrong}" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_MemoryText}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_MemoryEffect}" Style="{StaticResource Body}" Margin="0,8,0,0" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button x:Name="MemoryLimitButton" Content="{x:Static s:Strings.Overview_MemoryLimit}"
+                                    Click="MemoryLimit_Click" AutomationProperties.AutomationId="MemoryLimitButton" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border x:Name="MemoryResultBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,16,0,0" AutomationProperties.AutomationId="MemoryResultBox">
+                <StackPanel>
+                    <TextBlock x:Name="MemoryResult" Style="{StaticResource Body}" AutomationProperties.AutomationId="MemoryResult" />
+                    <TextBlock x:Name="MemoryRestart" Text="{x:Static s:Strings.Overview_MemoryRestart}" Style="{StaticResource Body}" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- another PC of the Nextcloud account uploaded AI tags: runs on this PC wait until it is revoked or accepted -->
+            <Border x:Name="OtherPcBox" Style="{StaticResource CautionBox}" Visibility="Collapsed" Margin="0,16,0,0" AutomationProperties.AutomationId="OtherPcBox">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconWarning}" Stroke="{DynamicResource SystemFillColorCautionBrush}"
+                          StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{x:Static s:Strings.Overview_OtherPcTitle}" Style="{StaticResource BodyStrong}" />
+                        <TextBlock x:Name="OtherPcText" Style="{StaticResource Body}" Margin="0,4,0,0" AutomationProperties.AutomationId="OtherPcText" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_OtherPcWhy}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_OtherPcRevoke}" Style="{StaticResource Body}" Margin="0,8,0,0" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button x:Name="OtherPcAcceptButton" Content="{x:Static s:Strings.Overview_OtherPcAccept}"
+                                    Click="OtherPcAccept_Click" AutomationProperties.AutomationId="OtherPcAcceptButton" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border x:Name="OtherPcAcceptedBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,16,0,0" AutomationProperties.AutomationId="OtherPcAcceptedBox">
+                <TextBlock Text="{x:Static s:Strings.Overview_OtherPcAccepted}" Style="{StaticResource Body}" />
+            </Border>
+
+            <!-- the next step: depends on where the user is (setup, trial run, review, full run) -->
+            <Border x:Name="NextCard" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="32" Height="32" CornerRadius="16" VerticalAlignment="Top" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                        <Path x:Name="NextIcon" Style="{StaticResource Icon}" Data="{StaticResource IconPlay}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="16,4,0,0">
+                        <TextBlock x:Name="NextTitle" Style="{StaticResource CardTitle}" AutomationProperties.AutomationId="NextTitle" />
+                        <TextBlock x:Name="NextText" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" AutomationProperties.AutomationId="NextText" />
+                    </StackPanel>
+                    <Button x:Name="NextButton" Grid.Column="2" Style="{DynamicResource AccentButtonStyle}" Margin="16,0,0,0" VerticalAlignment="Center"
+                            Click="Next_Click" AutomationProperties.AutomationId="NextButton" />
+                </Grid>
+            </Border>
+
+            <!-- the request for support (DonationAsk): a thanks once after the first finished full run, then at most once a
+                 year; any button ends it; only once there is a donation page -->
+            <Border x:Name="ThanksBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,16,0,0" AutomationProperties.AutomationId="ThanksBox">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconHeart}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                          StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="ThanksTitle" Style="{StaticResource BodyStrong}" AutomationProperties.AutomationId="ThanksTitle" />
+                        <TextBlock x:Name="ThanksText" Style="{StaticResource Body}" Margin="0,4,0,0" AutomationProperties.AutomationId="ThanksText" />
+                        <TextBlock x:Name="ThanksWhere" Text="{x:Static s:Strings.Common_DonationWhere}" Style="{StaticResource Caption}"
+                                   Margin="0,4,0,0" AutomationProperties.AutomationId="ThanksWhere" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button x:Name="ThanksDonateButton" Content="{x:Static s:Strings.Overview_ThanksDonate}" Style="{DynamicResource AccentButtonStyle}"
+                                    Margin="0,0,8,0" Click="ThanksDonate_Click" AutomationProperties.AutomationId="ThanksDonateButton" />
+                            <Button x:Name="ThanksLaterButton" Content="{x:Static s:Strings.Overview_ThanksLater}" Margin="0,0,8,0"
+                                    Click="ThanksLater_Click" AutomationProperties.AutomationId="ThanksLaterButton" />
+                            <Button x:Name="ThanksNeverButton" Content="{x:Static s:Strings.Overview_ThanksNever}"
+                                    Click="ThanksNever_Click" AutomationProperties.AutomationId="ThanksNeverButton" />
+                        </WrapPanel>
+                        <TextBlock x:Name="ThanksFailed" Style="{StaticResource Body}" Margin="0,8,0,0" Visibility="Collapsed"
+                                   AutomationProperties.AutomationId="ThanksFailed" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- the files of the selection: what the full run takes (formats and size limits) -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,16,20,12">
+                <WrapPanel>
+                    <StackPanel Style="{StaticResource Figure}">
+                        <TextBlock x:Name="StatTotal" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatTotal" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_InCatalog}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                        <TextBlock x:Name="StatTotalSub" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Figure}">
+                        <TextBlock x:Name="StatDone" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatDone" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_Tagged}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                        <TextBlock x:Name="StatDoneSub" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Figure}">
+                        <TextBlock x:Name="StatPending" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatPending" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_Pending}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Figure}">
+                        <TextBlock x:Name="StatSkipped" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatSkipped" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_Skipped}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                        <TextBlock x:Name="StatSkippedSub" Style="{StaticResource Caption}" Margin="0,4,0,0" AutomationProperties.AutomationId="StatSkippedSub" />
+                    </StackPanel>
+                </WrapPanel>
+            </Border>
+
+            <app:CardColumns Margin="0,16,0,0">
+                <!-- the measured error rate of the trial sample: the same figures as on the review page -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static s:Strings.Overview_Sample}" Style="{StaticResource CardTitle}" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <StackPanel Style="{StaticResource Figure}">
+                                <TextBlock x:Name="SampleReviewed" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="SampleReviewed" />
+                                <TextBlock Text="{x:Static s:Strings.Review_FilesReviewed}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Figure}">
+                                <TextBlock x:Name="SampleWrong" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="SampleWrong" />
+                                <TextBlock Text="{x:Static s:Strings.Review_TagsWrong}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Figure}">
+                                <TextBlock x:Name="AccuracyValue" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="AccuracyValue" />
+                                <TextBlock x:Name="RateTarget" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <Border x:Name="AccuracyGate" Style="{StaticResource InfoBox}" Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path x:Name="AccuracyIcon" Style="{StaticResource Icon}" Data="{StaticResource IconLock}" StrokeThickness="1.8" Margin="0,0,12,0"
+                                      Stroke="{DynamicResource SystemFillColorCautionBrush}" />
+                                <TextBlock x:Name="AccuracyText" Grid.Column="1" Style="{StaticResource Body}" VerticalAlignment="Center"
+                                           AutomationProperties.AutomationId="AccuracyText" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static s:Strings.Overview_Connections}" Style="{StaticResource CardTitle}" Margin="0,0,0,8" />
+                        <ItemsControl x:Name="Connections" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Path Style="{StaticResource Icon}" Data="{Binding Icon}" Stroke="{Binding Brush}" Margin="0,2,12,0" VerticalAlignment="Top" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Label}" Style="{StaticResource Body}" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </app:CardColumns>
+
+            <app:CardColumns Margin="0,16,0,0">
+                <!-- Search help - where to search in Nextcloud, examples from the user's own uploaded tags -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static s:Strings.Overview_SearchTitle}" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="SearchText" Style="{StaticResource Body}" Margin="0,8,0,0" />
+                        <TextBlock x:Name="SearchExamples" Style="{StaticResource Caption}" Margin="0,8,0,0" AutomationProperties.AutomationId="SearchExamples" />
+                        <Button x:Name="OpenNextcloudButton" Content="{x:Static s:Strings.Overview_OpenNextcloud}" Click="OpenNextcloud_Click"
+                                HorizontalAlignment="Left" Margin="0,16,0,0" AutomationProperties.AutomationId="OpenNextcloudButton" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel x:Name="LocalLines">
+                        <TextBlock Text="{x:Static s:Strings.Overview_Local}" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_LocalData}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                        <TextBlock x:Name="LocalPath" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+            </app:CardColumns>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

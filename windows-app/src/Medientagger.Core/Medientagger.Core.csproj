@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- WPF imaging (WIC) is used for image decoding; no UI in this library. -->
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Medientagger.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Medientagger.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- UI texts (English neutral + satellites "de" = Du, "de-DE" = Sie). MSBuild generates the public class Strings
+         (no Visual Studio designer, no package); XAML uses it via {x:Static}. -->
+    <EmbeddedResource Update="Texts\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.g.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>Medientagger.Core.Texts</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Model prompts, one file per tag language (ModelPrompts): built into this DLL, never editable by users. A new
+         tag language is a new file here. WithCulture=false: ".de" is a language of the TAGS, not a UI satellite. -->
+    <EmbeddedResource Include="Prompts\prompts.*.json" WithCulture="false" LogicalName="Medientagger.Prompts.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

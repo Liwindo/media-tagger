@@ -1,0 +1,3058 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI texts: Strings.resx = English (neutral), Strings.de.resx = German informal (Du, Nextcloud "de"),
+     Strings.de-DE.resx = German formal (Sie, Nextcloud "de_DE"; only entries that differ - the rest falls back to "de").
+     The log stays English and is not translated. Tests: Medientagger.Core.Tests/TextsTests.cs. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <!-- Buttons of the app's own dialogs (AppDialog) say what they do -->
+  <data name="Dialog_Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Dialog_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Dialog_DrawSample" xml:space="preserve">
+    <value>Draw new sample</value>
+  </data>
+  <data name="Dialog_Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Dialog_ApproveAll" xml:space="preserve">
+    <value>Approve all</value>
+  </data>
+  <data name="Dialog_RaiseLimit" xml:space="preserve">
+    <value>Raise the limit</value>
+  </data>
+  <data name="Dialog_LowerLimit" xml:space="preserve">
+    <value>Lower the limit</value>
+  </data>
+  <data name="Dialog_ChangeLanguage" xml:space="preserve">
+    <value>Change language</value>
+  </data>
+  <data name="Dialog_Block" xml:space="preserve">
+    <value>Block terms</value>
+  </data>
+  <data name="Dialog_Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Dialog_RemoveAiTags" xml:space="preserve">
+    <value>Remove AI tags</value>
+  </data>
+  <data name="Dialog_UseExisting" xml:space="preserve">
+    <value>Use the existing ones</value>
+  </data>
+  <data name="Dialog_Replace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="Dialog_UseFolder" xml:space="preserve">
+    <value>Use this folder</value>
+  </data>
+  <data name="Dialog_MoveRestart" xml:space="preserve">
+    <value>Move and restart</value>
+  </data>
+  <data name="Dialog_Move" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="Dialog_DontMove" xml:space="preserve">
+    <value>Don't move</value>
+  </data>
+  <data name="Dialog_RemoveToken" xml:space="preserve">
+    <value>Remove token</value>
+  </data>
+  <data name="Dialog_Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="App_MoveTitle" xml:space="preserve">
+    <value>Moving the local data</value>
+  </data>
+  <data name="Common_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Common_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Common_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Main_Nav_Setup" xml:space="preserve">
+    <value>Setup</value>
+  </data>
+  <data name="Main_Nav_Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Main_Nav_Folders" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="Main_Nav_Analysis" xml:space="preserve">
+    <value>Analysis</value>
+  </data>
+  <data name="Main_Nav_Review" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="Main_Nav_Approvals" xml:space="preserve">
+    <value>Approvals</value>
+  </data>
+  <data name="Main_Nav_Diagnose" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open Media Tagger</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="App_MoveFailed" xml:space="preserve">
+    <value>The local data could not be moved to the new location (details are in the log).
+
+The data stays at its previous location. Media Tagger closes now – please start it again and choose the new location once more in Setup.</value>
+  </data>
+  <data name="App_MoveIncomplete" xml:space="preserve">
+    <value>Not all local data could be moved to the new location (details are in the log).
+
+Media Tagger closes now; the rest is moved at the next start.</value>
+  </data>
+  <data name="App_ErrorTitle" xml:space="preserve">
+    <value>Media Tagger – error</value>
+  </data>
+  <data name="App_ErrorText" xml:space="preserve">
+    <value>{0}: {1}
+
+Details: Diagnostics → Log</value>
+  </data>
+  <data name="Diagnose_Title" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Diagnose_Subtitle" xml:space="preserve">
+    <value>The app's log and tests for the connection, the tag rules and the AI models – the tests are only needed when there are problems or after updates.</value>
+  </data>
+  <data name="Diagnose_CheckButton" xml:space="preserve">
+    <value>Test connection</value>
+  </data>
+  <data name="Diagnose_WithOllama" xml:space="preserve">
+    <value>Also test the AI models</value>
+  </data>
+  <data name="Diagnose_CheckTitle" xml:space="preserve">
+    <value>Connection and rules</value>
+  </data>
+  <data name="Diagnose_CheckText" xml:space="preserve">
+    <value>Tests the token, the server app and the tag rules (e.g. the AI must not delete your own tags).</value>
+  </data>
+  <data name="Diagnose_OllamaText" xml:space="preserve">
+    <value>Tries both AI models on a test image and frees the graphics memory afterwards.</value>
+  </data>
+  <data name="Diagnose_Passed" xml:space="preserve">
+    <value>✓ All tests passed.</value>
+  </data>
+  <data name="Diagnose_Failed" xml:space="preserve">
+    <value>✗ Not passed – see the lines marked ✗.</value>
+  </data>
+  <data name="Diagnose_Copied" xml:space="preserve">
+    <value>✓ Copied.</value>
+  </data>
+  <data name="Diagnose_CopyFailed" xml:space="preserve">
+    <value>✗ Not copied – the clipboard is busy. Select the text in the box instead.</value>
+  </data>
+  <data name="Diagnose_ResultsTab" xml:space="preserve">
+    <value>Test result</value>
+  </data>
+  <data name="Diagnose_NoResult" xml:space="preserve">
+    <value>No result yet – start a test above.</value>
+  </data>
+  <data name="Diagnose_LogTab" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="Diagnose_LogAll" xml:space="preserve">
+    <value>All entries</value>
+  </data>
+  <data name="Diagnose_LogWarnings" xml:space="preserve">
+    <value>Warnings and errors</value>
+  </data>
+  <data name="Diagnose_LogErrors" xml:space="preserve">
+    <value>Errors only</value>
+  </data>
+  <data name="Diagnose_LogEmpty" xml:space="preserve">
+    <value>No entries.</value>
+  </data>
+  <data name="Diagnose_LogDetailHint" xml:space="preserve">
+    <value>Select an entry to see all details (e.g. the cause of an error).</value>
+  </data>
+  <data name="Diagnose_LevelError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Diagnose_LevelWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Diagnose_LevelInfo" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Diagnose_NoConfig" xml:space="preserve">
+    <value>Not set up</value>
+  </data>
+  <data name="Diagnose_Cancelled" xml:space="preserve">
+    <value>Cancelled.</value>
+  </data>
+  <data name="Diagnose_StoppedError" xml:space="preserve">
+    <value>✗ Stopped by an error – details are in the log.</value>
+  </data>
+  <data name="Diagnose_LogCount_One" xml:space="preserve">
+    <value>{0:N0} entry</value>
+  </data>
+  <data name="Diagnose_LogCount_Other" xml:space="preserve">
+    <value>{0:N0} entries</value>
+  </data>
+  <data name="Diagnose_LogNewest" xml:space="preserve">
+    <value>{0} (newest) · kept for {1} days</value>
+  </data>
+  <data name="Diagnose_LogAllShown" xml:space="preserve">
+    <value>{0} · kept for {1} days</value>
+  </data>
+  <data name="Diagnose_LogFolderTip" xml:space="preserve">
+    <value>Log folder: {0}</value>
+  </data>
+  <data name="Diagnose_ErrorBadge_One" xml:space="preserve">
+    <value>{0} error (24 h)</value>
+  </data>
+  <data name="Diagnose_ErrorBadge_Other" xml:space="preserve">
+    <value>{0} errors (24 h)</value>
+  </data>
+  <data name="Check_Account" xml:space="preserve">
+    <value>Account {0} @ {1} ({2} sync folders)</value>
+  </data>
+  <data name="Check_NoToken" xml:space="preserve">
+    <value>No token stored – please enter it under “Setup”</value>
+  </data>
+  <data name="Check_TokenValid" xml:space="preserve">
+    <value>Token valid: user {0}, server app {1}</value>
+  </data>
+  <data name="Check_NoSyncedFile" xml:space="preserve">
+    <value>No synchronised file found to check</value>
+  </data>
+  <data name="Check_PathResolved" xml:space="preserve">
+    <value>File found on the server: {0} (file ID {1})</value>
+  </data>
+  <data name="Check_BadPathsEmpty" xml:space="preserve">
+    <value>The server gives out nothing for missing or invalid paths</value>
+  </data>
+  <data name="Check_ManualTagSet" xml:space="preserve">
+    <value>Own tag “{0}” set and read</value>
+  </data>
+  <data name="Check_AiCannotRemove" xml:space="preserve">
+    <value>An AI run can NOT remove the own tag</value>
+  </data>
+  <data name="Check_ManualRemove" xml:space="preserve">
+    <value>Removing an own tag works (test tag gone again)</value>
+  </data>
+  <data name="Check_TestTagLeft" xml:space="preserve">
+    <value>The test tag “{0}” could not be removed again – it is still on {1} (remove it in Nextcloud in the file's sidebar)</value>
+  </data>
+  <data name="Check_Inaccessible" xml:space="preserve">
+    <value>Files without access rights cannot be tagged</value>
+  </data>
+  <data name="Check_ModelPresent" xml:space="preserve">
+    <value>Ollama model present: {0}</value>
+  </data>
+  <data name="Check_NoTestImage" xml:space="preserve">
+    <value>No test image found</value>
+  </data>
+  <data name="Check_TestImage" xml:space="preserve">
+    <value>Test image: {0}</value>
+  </data>
+  <data name="Check_JudgeYourself" xml:space="preserve">
+    <value>Please judge language and quality yourself – this is not an automatic test.</value>
+  </data>
+  <data name="Check_CouldNotUnload" xml:space="preserve">
+    <value>Could not unload {0}</value>
+  </data>
+  <data name="Session_ConfigInvalid" xml:space="preserve">
+    <value>The settings are invalid – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Session_NoAccount" xml:space="preserve">
+    <value>No Nextcloud account found: Media Tagger uses the account of the Nextcloud client. Install the client and sign in there.</value>
+  </data>
+  <data name="Overview_Title" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Overview_ChangeFolders" xml:space="preserve">
+    <value>Change folders</value>
+  </data>
+  <data name="Overview_InCatalog" xml:space="preserve">
+    <value>In your selection</value>
+  </data>
+  <data name="Overview_Tagged" xml:space="preserve">
+    <value>Tagged</value>
+  </data>
+  <data name="Overview_Pending" xml:space="preserve">
+    <value>Waiting for analysis</value>
+  </data>
+  <data name="Overview_Skipped" xml:space="preserve">
+    <value>Skipped / errors</value>
+  </data>
+  <data name="Overview_ToAnalysis" xml:space="preserve">
+    <value>Go to analysis</value>
+  </data>
+  <data name="Overview_NextSetupTitle" xml:space="preserve">
+    <value>Finish the setup</value>
+  </data>
+  <data name="Overview_NextSetupText" xml:space="preserve">
+    <value>The setup assistant guides you through everything step by step.</value>
+  </data>
+  <data name="Overview_ToWizard" xml:space="preserve">
+    <value>Open the setup assistant</value>
+  </data>
+  <data name="Overview_NextTrialTitle" xml:space="preserve">
+    <value>Next step: trial run</value>
+  </data>
+  <data name="Overview_NextTrialText" xml:space="preserve">
+    <value>The trial run tags a sample of about 50 files from your selection. Nothing is uploaded yet.</value>
+  </data>
+  <data name="Overview_NextReviewTitle" xml:space="preserve">
+    <value>Next step: review the sample</value>
+  </data>
+  <data name="Overview_NextReviewText" xml:space="preserve">
+    <value>On the review page you click the wrong tags. That gives the error rate, which decides on the full run.</value>
+  </data>
+  <data name="Overview_ToReview" xml:space="preserve">
+    <value>Go to the review</value>
+  </data>
+  <data name="Overview_NextAssistantTitle" xml:space="preserve">
+    <value>Next step: lower the error rate</value>
+  </data>
+  <data name="Overview_NextAssistantText" xml:space="preserve">
+    <value>The sample has too many wrong tags. The solution assistant on the review page shows what helps.</value>
+  </data>
+  <data name="Overview_NextFullRunTitle" xml:space="preserve">
+    <value>Next step: full run</value>
+  </data>
+  <data name="Overview_NextFullRunText" xml:space="preserve">
+    <value>The sample passed. The full run tags all waiting files and uploads the tags bit by bit.</value>
+  </data>
+  <data name="Overview_NextContinueTitle" xml:space="preserve">
+    <value>Next step: continue the full run</value>
+  </data>
+  <data name="Overview_NextContinueText" xml:space="preserve">
+    <value>The full run continues exactly where it stopped.</value>
+  </data>
+  <data name="Overview_NextRunningTitle" xml:space="preserve">
+    <value>An analysis is running</value>
+  </data>
+  <data name="Overview_NextRunningText" xml:space="preserve">
+    <value>You can follow and pause it on the “Analysis” page.</value>
+  </data>
+  <data name="Overview_NextDoneTitle" xml:space="preserve">
+    <value>All files are tagged</value>
+  </data>
+  <data name="Overview_NextDoneText" xml:space="preserve">
+    <value>New files in your selection are added at the next run. When it runs is set under Setup → New photos.</value>
+  </data>
+  <data name="Overview_Sample" xml:space="preserve">
+    <value>Sample</value>
+  </data>
+  <data name="Overview_GateLocked" xml:space="preserve">
+    <value>No sample reviewed yet.</value>
+  </data>
+  <data name="Overview_GatePassed" xml:space="preserve">
+    <value>Passed: the error rate is below {0}.</value>
+  </data>
+  <data name="Overview_GateOverride" xml:space="preserve">
+    <value>Started anyway, although the error rate is not below {0}.</value>
+  </data>
+  <data name="Overview_GateComplete" xml:space="preserve">
+    <value>Not passed: the error rate is not below {0}.</value>
+  </data>
+  <data name="Overview_GateRemaining_One" xml:space="preserve">
+    <value>{0} file still to review.</value>
+  </data>
+  <data name="Overview_GateRemaining_Other" xml:space="preserve">
+    <value>{0} files still to review.</value>
+  </data>
+  <data name="Overview_Connections" xml:space="preserve">
+    <value>Connections</value>
+  </data>
+  <data name="Overview_Local" xml:space="preserve">
+    <value>Local on this PC</value>
+  </data>
+  <data name="Overview_SearchTitle" xml:space="preserve">
+    <value>Finding your photos</value>
+  </data>
+  <data name="Overview_SearchText" xml:space="preserve">
+    <value>In Nextcloud (browser or app), open the search at the top and type a tag – the results are in the “{0}” section.</value>
+  </data>
+  <data name="Overview_SearchExamples" xml:space="preserve">
+    <value>Tags from your collection: {0}</value>
+  </data>
+  <data name="Overview_SearchNoTags" xml:space="preserve">
+    <value>Examples from your collection appear here once tags have been uploaded.</value>
+  </data>
+  <data name="Overview_OpenNextcloud" xml:space="preserve">
+    <value>Open Nextcloud</value>
+  </data>
+  <data name="Overview_LocalData" xml:space="preserve">
+    <value>Local data (not synchronised)</value>
+  </data>
+  <data name="Overview_NoAccount" xml:space="preserve">
+    <value>No account found</value>
+  </data>
+  <data name="Overview_AccountLine" xml:space="preserve">
+    <value>{0} @ {1} · {2}, {3}</value>
+  </data>
+  <data name="Overview_Folders_One" xml:space="preserve">
+    <value>{0} folder selected</value>
+  </data>
+  <data name="Overview_Folders_Other" xml:space="preserve">
+    <value>{0} folders selected</value>
+  </data>
+  <data name="Overview_Exclusions_One" xml:space="preserve">
+    <value>{0} exclusion</value>
+  </data>
+  <data name="Overview_Exclusions_Other" xml:space="preserve">
+    <value>{0} exclusions</value>
+  </data>
+  <data name="Overview_Images_One" xml:space="preserve">
+    <value>{0:N0} photo</value>
+  </data>
+  <data name="Overview_Images_Other" xml:space="preserve">
+    <value>{0:N0} photos</value>
+  </data>
+  <data name="Overview_Videos_One" xml:space="preserve">
+    <value>{0:N0} video</value>
+  </data>
+  <data name="Overview_Videos_Other" xml:space="preserve">
+    <value>{0:N0} videos</value>
+  </data>
+  <data name="Overview_NoRunYet" xml:space="preserve">
+    <value>no run yet</value>
+  </data>
+  <data name="Overview_SkippedSub" xml:space="preserve">
+    <value>e.g. unreadable formats</value>
+  </data>
+  <data name="Overview_DbUnreadable" xml:space="preserve">
+    <value>The database cannot be read – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Overview_NoConfig" xml:space="preserve">
+    <value>not connected</value>
+  </data>
+  <data name="Overview_Server" xml:space="preserve">
+    <value>Nextcloud server</value>
+  </data>
+  <data name="Overview_NoToken" xml:space="preserve">
+    <value>no token – see Setup</value>
+  </data>
+  <data name="Overview_ServerApp" xml:space="preserve">
+    <value>Server app {0}</value>
+  </data>
+  <data name="Overview_Unreachable" xml:space="preserve">
+    <value>not reachable</value>
+  </data>
+  <data name="Overview_Ollama" xml:space="preserve">
+    <value>Ollama (local AI)</value>
+  </data>
+  <data name="Overview_OllamaRunning" xml:space="preserve">
+    <value>running</value>
+  </data>
+  <data name="Overview_OllamaStarted" xml:space="preserve">
+    <value>started by Media Tagger</value>
+  </data>
+  <data name="Overview_OllamaNotInstalled" xml:space="preserve">
+    <value>not installed</value>
+  </data>
+  <data name="Overview_OllamaFailed" xml:space="preserve">
+    <value>start failed</value>
+  </data>
+  <data name="Overview_OllamaChecking" xml:space="preserve">
+    <value>checking …</value>
+  </data>
+  <data name="Overview_ModelsPresent" xml:space="preserve">
+    <value>{0} · both models present</value>
+  </data>
+  <data name="Overview_ModelsMissing" xml:space="preserve">
+    <value>{0} · missing: {1}</value>
+  </data>
+  <data name="Overview_NoAnswer" xml:space="preserve">
+    <value>{0} · no answer</value>
+  </data>
+  <data name="Folders_Title" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="Folders_Subtitle" xml:space="preserve">
+    <value>A tick includes all subfolders; single subfolders can be unticked again.</value>
+  </data>
+  <data name="Folders_FormatsNote" xml:space="preserve">
+    <value>The counts include only the file formats switched on under Setup → File formats.</value>
+  </data>
+  <data name="Folders_Reload" xml:space="preserve">
+    <value>Read again</value>
+  </data>
+  <data name="Folders_Save" xml:space="preserve">
+    <value>Save selection</value>
+  </data>
+  <data name="Folders_Reading" xml:space="preserve">
+    <value>Reading folders …</value>
+  </data>
+  <data name="Folders_Suggestion" xml:space="preserve">
+    <value>Suggestion: all folders except cache, thumbnail and game folders. Not saved yet – please check and click “Save selection”.</value>
+  </data>
+  <data name="Folders_ReadFailed" xml:space="preserve">
+    <value>✗ The folders could not be read – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Folders_Selected" xml:space="preserve">
+    <value>Selected: {0}, {1}</value>
+  </data>
+  <data name="Folders_Unsaved" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="Folders_SavedEverywhere" xml:space="preserve">
+    <value>Saved · applies on every PC</value>
+  </data>
+  <data name="Folders_Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Folders_Saving" xml:space="preserve">
+    <value>Saving …</value>
+  </data>
+  <data name="Folders_SavedResult" xml:space="preserve">
+    <value>✓ Saved: {0}, {1}.
+{2:N0} files in the selection – {3:N0} new, {4:N0} changed, {5:N0} no longer there.</value>
+  </data>
+  <data name="Folders_Count_One" xml:space="preserve">
+    <value>{0} folder</value>
+  </data>
+  <data name="Folders_Count_Other" xml:space="preserve">
+    <value>{0} folders</value>
+  </data>
+  <data name="Folders_Label" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Folders_Counts" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Folders_CountsOnline" xml:space="preserve">
+    <value>{0} · {1:N0} online only</value>
+  </data>
+  <data name="Folders_OnlineHint_One" xml:space="preserve">
+    <value>{0:N0} file in your selection is only online and is not analysed.
+To get it onto this PC: in Explorer, right-click the folder → “Always keep on this device”, then “Read again” here.
+New photos in that folder are then analysed too.</value>
+  </data>
+  <data name="Folders_OnlineHint_Other" xml:space="preserve">
+    <value>{0:N0} files in your selection are only online and are not analysed.
+To get them onto this PC: in Explorer, right-click the folder → “Always keep on this device”, then “Read again” here.
+New photos in that folder are then analysed too.</value>
+  </data>
+  <data name="Common_Images_One" xml:space="preserve">
+    <value>{0:N0} photo</value>
+  </data>
+  <data name="Common_Images_Other" xml:space="preserve">
+    <value>{0:N0} photos</value>
+  </data>
+  <data name="Common_Videos_One" xml:space="preserve">
+    <value>{0:N0} video</value>
+  </data>
+  <data name="Common_Videos_Other" xml:space="preserve">
+    <value>{0:N0} videos</value>
+  </data>
+  <data name="Common_NoConfig" xml:space="preserve">
+    <value>Not set up</value>
+  </data>
+  <data name="Common_PleaseWait" xml:space="preserve">
+    <value>Please wait – {0}.</value>
+  </data>
+  <data name="Common_Files_One" xml:space="preserve">
+    <value>{0:N0} file</value>
+  </data>
+  <data name="Common_Files_Other" xml:space="preserve">
+    <value>{0:N0} files</value>
+  </data>
+  <data name="Bg_ManualOnly" xml:space="preserve">
+    <value>only by hand</value>
+  </data>
+  <data name="Bg_NotStarted" xml:space="preserve">
+    <value>the full run has not been started by hand yet</value>
+  </data>
+  <data name="Bg_RunActive" xml:space="preserve">
+    <value>a run is already going</value>
+  </data>
+  <data name="Bg_NotReleased" xml:space="preserve">
+    <value>the sample has not passed the review yet</value>
+  </data>
+  <data name="Bg_NoOllama" xml:space="preserve">
+    <value>Ollama is not running</value>
+  </data>
+  <data name="Bg_NoToken" xml:space="preserve">
+    <value>no token stored</value>
+  </data>
+  <data name="Bg_Battery" xml:space="preserve">
+    <value>on battery</value>
+  </data>
+  <data name="Bg_DisplayHeld" xml:space="preserve">
+    <value>a program keeps the screen on (e.g. a video)</value>
+  </data>
+  <data name="Bg_Idle" xml:space="preserve">
+    <value>PC is not in use</value>
+  </data>
+  <data name="Bg_InUse" xml:space="preserve">
+    <value>PC is in use</value>
+  </data>
+  <data name="Bg_DoneToday" xml:space="preserve">
+    <value>already ran today</value>
+  </data>
+  <data name="Bg_Time" xml:space="preserve">
+    <value>time {0}</value>
+  </data>
+  <data name="Bg_WaitsFor" xml:space="preserve">
+    <value>waiting for {0}</value>
+  </data>
+  <data name="Bg_Waits" xml:space="preserve">
+    <value>waiting ({0})</value>
+  </data>
+  <data name="Bg_Running" xml:space="preserve">
+    <value>running</value>
+  </data>
+  <data name="Bg_NextCheck" xml:space="preserve">
+    <value>next try from {0:HH:mm}</value>
+  </data>
+  <data name="Bg_RunningBecause" xml:space="preserve">
+    <value>running ({0})</value>
+  </data>
+  <data name="Bg_Paused" xml:space="preserve">
+    <value>paused ({0})</value>
+  </data>
+  <data name="Bg_ByHand" xml:space="preserve">
+    <value>by hand</value>
+  </data>
+  <data name="Bg_SettingManual" xml:space="preserve">
+    <value>setting “only by hand”</value>
+  </data>
+  <data name="Bg_NotChecked" xml:space="preserve">
+    <value>not checked yet</value>
+  </data>
+  <data name="Estimate_UnderMinute" xml:space="preserve">
+    <value>under a minute</value>
+  </data>
+  <data name="Estimate_Minutes" xml:space="preserve">
+    <value>about {0:0} minutes</value>
+  </data>
+  <data name="Estimate_Hours" xml:space="preserve">
+    <value>about {0:0} hours</value>
+  </data>
+  <data name="Estimate_Days" xml:space="preserve">
+    <value>about {0:0.#} days ({1:0} hours)</value>
+  </data>
+  <data name="Estimate_TileDays" xml:space="preserve">
+    <value>{0:0.#} days</value>
+  </data>
+  <data name="Reserve_Upload" xml:space="preserve">
+    <value>tags are being uploaded</value>
+  </data>
+  <data name="Reserve_Removal" xml:space="preserve">
+    <value>AI tags are being removed from the server</value>
+  </data>
+  <data name="Reserve_Folders" xml:space="preserve">
+    <value>the folder selection is being saved</value>
+  </data>
+  <data name="Reserve_Vocabulary" xml:space="preserve">
+    <value>the term list is being changed</value>
+  </data>
+  <data name="Reserve_Sample" xml:space="preserve">
+    <value>a sample is being drawn</value>
+  </data>
+  <data name="Reserve_Retry" xml:space="preserve">
+    <value>failed files are being reset</value>
+  </data>
+  <data name="Reserve_Block" xml:space="preserve">
+    <value>terms are being blocked</value>
+  </data>
+  <data name="Reserve_Models" xml:space="preserve">
+    <value>the AI models are being moved</value>
+  </data>
+  <data name="Reserve_Settings" xml:space="preserve">
+    <value>settings are being saved</value>
+  </data>
+  <data name="Run_AlreadyRunning" xml:space="preserve">
+    <value>A run is already going.</value>
+  </data>
+  <data name="Run_OllamaStarting" xml:space="preserve">
+    <value>Ollama is still starting – please start again in a few seconds.</value>
+  </data>
+  <data name="Run_CheckingOllama" xml:space="preserve">
+    <value>Checking Ollama – it is started if it does not answer …</value>
+  </data>
+  <data name="Run_OllamaDown" xml:space="preserve">
+    <value>✗ Ollama is not running – see Overview or Diagnostics.</value>
+  </data>
+  <data name="Run_NoToken" xml:space="preserve">
+    <value>✗ No token stored – the full run uploads the tags to Nextcloud as it goes. Enter the token under “Setup”.</value>
+  </data>
+  <data name="Run_NothingNew" xml:space="preserve">
+    <value>Background: nothing new to analyse.</value>
+  </data>
+  <data name="Run_CatchUp" xml:space="preserve">
+    <value>Comparing already analysed files with the server …</value>
+  </data>
+  <data name="Run_NoFilesFull" xml:space="preserve">
+    <value>✗ No files in the selected folders – check the “Folders” page.</value>
+  </data>
+  <data name="Run_NoFilesTrial" xml:space="preserve">
+    <value>✗ No files for the sample – select and save the folders with your photos on the “Folders” page.</value>
+  </data>
+  <data name="Run_Uploaded" xml:space="preserve">
+    <value>Uploaded: {0}, {1}, {2:N0} removed.</value>
+  </data>
+  <data name="Run_UploadPending_One" xml:space="preserve">
+    <value>{0:N0} file could not be uploaded – it is caught up at the next upload.</value>
+  </data>
+  <data name="Run_UploadPending_Other" xml:space="preserve">
+    <value>{0:N0} files could not be uploaded – they are caught up at the next upload.</value>
+  </data>
+  <data name="Run_NotSyncedYet_One" xml:space="preserve">
+    <value>{0:N0} file is not in Nextcloud yet (still being synchronised) – its tags follow with a later run.</value>
+  </data>
+  <data name="Run_NotSyncedYet_Other" xml:space="preserve">
+    <value>{0:N0} files are not in Nextcloud yet (still being synchronised) – their tags follow with a later run.</value>
+  </data>
+  <data name="Run_InBackground" xml:space="preserve">
+    <value>Background: {0}</value>
+  </data>
+  <data name="Run_PausedFull" xml:space="preserve">
+    <value>Paused after {0}{1} – “Start / continue run” continues at the same place.</value>
+  </data>
+  <data name="Run_CancelledTrial" xml:space="preserve">
+    <value>Cancelled after {0} – starting again continues.</value>
+  </data>
+  <data name="Run_DoneFull" xml:space="preserve">
+    <value>✓ Run finished: {0:N0} analysed, {1:N0} skipped, {2:N0} errors in {3}.</value>
+  </data>
+  <data name="Run_DoneTrial" xml:space="preserve">
+    <value>✓ Done: {0} analysed, {1} skipped, {2} errors in {3}. Next: review the tags on the review page.</value>
+  </data>
+  <data name="Run_AbortModelErrors" xml:space="preserve">
+    <value>{0} AI errors in a row – is Ollama running? (Diagnostics → Log)</value>
+  </data>
+  <data name="Run_AbortUnexpectedErrors" xml:space="preserve">
+    <value>{0} unexpected errors in a row – run stopped. (Diagnostics → Log)</value>
+  </data>
+  <data name="Run_AbortOllamaGone" xml:space="preserve">
+    <value>Ollama does not answer – run stopped. No file was counted as failed. The next run tries to start Ollama again. (Diagnostics → Log)</value>
+  </data>
+  <data name="Run_AbortVocabularyMissing" xml:space="preserve">
+    <value>Terms are missing from the term list – no run until “Accept” or “Add back” is chosen on the Overview.</value>
+  </data>
+  <data name="Run_Stopped" xml:space="preserve">
+    <value>✗ The run stopped because of an error – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Run_VocabularyUnreadable" xml:space="preserve">
+    <value>✗ The term list cannot be read – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Upload_LockedRate" xml:space="preserve">
+    <value>Upload locked: the error rate {0:P2} is not below {1}.</value>
+  </data>
+  <data name="Upload_LockedIncomplete" xml:space="preserve">
+    <value>Upload locked: the current sample is not completely reviewed yet.</value>
+  </data>
+  <data name="Upload_LockedOutdated" xml:space="preserve">
+    <value>Upload locked: the analysis settings have changed (e.g. strictness, tag language). Start the trial run and review the new tags.</value>
+  </data>
+  <data name="Upload_LockedModels" xml:space="preserve">
+    <value>Upload locked: the AI models have changed since the review. Draw a new sample on the “Analysis” page and review it.</value>
+  </data>
+  <data name="Run_ModelsMissing" xml:space="preserve">
+    <value>✗ Ollama does not have this model: {0}. Download it in the setup assistant (step “AI &amp; hardware”).</value>
+  </data>
+  <data name="Image_VideoTooLarge" xml:space="preserve">
+    <value>Video larger than {0} MB</value>
+  </data>
+  <data name="Image_FileTooLarge" xml:space="preserve">
+    <value>File larger than {0} MB</value>
+  </data>
+  <data name="Image_FolderNotSynced" xml:space="preserve">
+    <value>The folder is not synchronised (any more)</value>
+  </data>
+  <data name="Image_FileGone" xml:space="preserve">
+    <value>The file no longer exists</value>
+  </data>
+  <data name="Image_NotLocal" xml:space="preserve">
+    <value>Link or available online only – not opened</value>
+  </data>
+  <data name="Image_TooSmall" xml:space="preserve">
+    <value>too small ({0}×{1} pixels)</value>
+  </data>
+  <data name="Image_Unsupported" xml:space="preserve">
+    <value>Format not supported or file damaged ({0})</value>
+  </data>
+  <data name="Image_TooLarge" xml:space="preserve">
+    <value>Photo too large ({0}×{1} pixels)</value>
+  </data>
+  <data name="Video_Timeout" xml:space="preserve">
+    <value>Video: time limit exceeded ({0:F0} s)</value>
+  </data>
+  <data name="Video_Unreadable" xml:space="preserve">
+    <value>Video not readable ({0}: 0x{1:X8})</value>
+  </data>
+  <data name="Video_FormatUnsupported" xml:space="preserve">
+    <value>Video format not supported (0x{0:X8})</value>
+  </data>
+  <data name="Video_NoDecoder" xml:space="preserve">
+    <value>No suitable video decoder (0x{0:X8})</value>
+  </data>
+  <data name="Video_BadSize" xml:space="preserve">
+    <value>Invalid video size {0}x{1}</value>
+  </data>
+  <data name="Video_NoFrame" xml:space="preserve">
+    <value>No frame of the video is readable</value>
+  </data>
+  <data name="Video_UnexpectedFormat" xml:space="preserve">
+    <value>Unexpected video frame format</value>
+  </data>
+  <data name="Vocab_InvalidTag" xml:space="preserve">
+    <value>“{0}” is not a valid tag (only letters, digits, spaces, hyphens; at most {1} characters)</value>
+  </data>
+  <data name="Vocab_AlreadyThere" xml:space="preserve">
+    <value>“{0}” is already in the term list ({1})</value>
+  </data>
+  <data name="Vocab_Twice" xml:space="preserve">
+    <value>“{0}” occurs twice</value>
+  </data>
+  <data name="Vocab_NotSaved" xml:space="preserve">
+    <value>The term list could not be saved safely</value>
+  </data>
+  <data name="Config_NotSaved" xml:space="preserve">
+    <value>The settings could not be saved safely</value>
+  </data>
+  <data name="Json_Unreadable" xml:space="preserve">
+    <value>The file has no readable JSON content</value>
+  </data>
+  <data name="Places_FullPath" xml:space="preserve">
+    <value>Please choose a complete folder path.</value>
+  </data>
+  <data name="Places_Network" xml:space="preserve">
+    <value>Network paths are not supported – please choose a folder on this PC.</value>
+  </data>
+  <data name="Places_Synced" xml:space="preserve">
+    <value>This folder is synchronised ({0}). The database must not be in a synchronised folder.</value>
+  </data>
+  <data name="Places_NotWritable" xml:space="preserve">
+    <value>This folder cannot be written to – please choose another one.</value>
+  </data>
+  <data name="Places_ModelsThere" xml:space="preserve">
+    <value>There are already models at the new location – they are used, nothing is moved.</value>
+  </data>
+  <data name="Places_DatabaseThere" xml:space="preserve">
+    <value>There is already a Media Tagger database at the new location – please choose an empty folder.</value>
+  </data>
+  <data name="Imgflip_TooLarge" xml:space="preserve">
+    <value>imgflip: answer too large</value>
+  </data>
+  <data name="Imgflip_Unexpected" xml:space="preserve">
+    <value>imgflip: unexpected answer</value>
+  </data>
+  <data name="Analysis_Title" xml:space="preserve">
+    <value>Analysis</value>
+  </data>
+  <data name="Analysis_Subtitle" xml:space="preserve">
+    <value>Photos and videos are analysed on this PC and never leave it. Only tags and text read in them go to Nextcloud – during the full run.</value>
+  </data>
+  <data name="Analysis_ModeTrial" xml:space="preserve">
+    <value>Trial run · ~50 files</value>
+  </data>
+  <data name="Analysis_ModeFull" xml:space="preserve">
+    <value>Full run</value>
+  </data>
+  <data name="Analysis_OpenAssistant" xml:space="preserve">
+    <value>Open solution assistant</value>
+  </data>
+  <data name="Analysis_FullLocked" xml:space="preserve">
+    <value>The full run can start as soon as the sample is reviewed and its error rate is below {0}.</value>
+  </data>
+  <data name="Analysis_FullLockedAssistant" xml:space="preserve">
+    <value>The sample is reviewed, but the error rate is not below {0}. The solution assistant shows what you can do.</value>
+  </data>
+  <data name="Analysis_Ollama" xml:space="preserve">
+    <value>Ollama</value>
+  </data>
+  <data name="Analysis_Models" xml:space="preserve">
+    <value>Models</value>
+  </data>
+  <data name="Analysis_NewSample" xml:space="preserve">
+    <value>New sample</value>
+  </data>
+  <data name="Analysis_NewSampleTip" xml:space="preserve">
+    <value>Draw new files that were in no sample yet – so that the error rate stays honest after changes</value>
+  </data>
+  <data name="Analysis_StartTrial" xml:space="preserve">
+    <value>Start trial run</value>
+  </data>
+  <data name="Analysis_StartFull" xml:space="preserve">
+    <value>Start / continue run</value>
+  </data>
+  <data name="Analysis_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Analysis_TrialTitle" xml:space="preserve">
+    <value>Trial run</value>
+  </data>
+  <data name="Analysis_TrialTitleRound" xml:space="preserve">
+    <value>Trial run · sample {0}</value>
+  </data>
+  <data name="Analysis_FullTitle" xml:space="preserve">
+    <value>Full run</value>
+  </data>
+  <data name="Analysis_Analysed" xml:space="preserve">
+    <value>analysed</value>
+  </data>
+  <data name="Analysis_TagsTotal" xml:space="preserve">
+    <value>tags in total</value>
+  </data>
+  <data name="Analysis_SkippedErrors" xml:space="preserve">
+    <value>skipped / errors</value>
+  </data>
+  <data name="Analysis_Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Analysis_TimeLeft" xml:space="preserve">
+    <value>Time left (estimated)</value>
+  </data>
+  <data name="Analysis_PerFile" xml:space="preserve">
+    <value>per file (avg.)</value>
+  </data>
+  <data name="Analysis_NoResults" xml:space="preserve">
+    <value>No results yet.</value>
+  </data>
+  <data name="Analysis_ResultsTrial" xml:space="preserve">
+    <value>Results</value>
+  </data>
+  <data name="Analysis_ResultsFull" xml:space="preserve">
+    <value>Analysed last</value>
+  </data>
+  <data name="Analysis_RunningBackground" xml:space="preserve">
+    <value>Running in the background …</value>
+  </data>
+  <data name="Analysis_Starting" xml:space="preserve">
+    <value>Starting …</value>
+  </data>
+  <data name="Analysis_HintIdle_One" xml:space="preserve">
+    <value>Open and new files are analysed by Media Tagger in the background as soon as the PC has not been used for one minute (Setup → New photos).</value>
+  </data>
+  <data name="Analysis_HintIdle_Other" xml:space="preserve">
+    <value>Open and new files are analysed by Media Tagger in the background as soon as the PC has not been used for {0:0} minutes (Setup → New photos).</value>
+  </data>
+  <data name="Analysis_HintTime" xml:space="preserve">
+    <value>Open and new files are analysed by Media Tagger daily at {0} (Setup → New photos).</value>
+  </data>
+  <data name="Analysis_FullInfo" xml:space="preserve">
+    <value>{0:N0} files in the selected folders, {1:N0} of them analysed, {2:N0} open.</value>
+  </data>
+  <data name="Analysis_FullInfoRequeued" xml:space="preserve">
+    <value>{0:N0} files in the selected folders, {1:N0} of them analysed, {2:N0} open (among them {3:N0} again because the term list changed).</value>
+  </data>
+  <data name="Analysis_TimeLeftInfo" xml:space="preserve">
+    <value>Estimated time left: {0} (measured: {1:0.0} s per file).</value>
+  </data>
+  <data name="Analysis_FullHowTo" xml:space="preserve">
+    <value>The run goes folder by folder and uploads the tags continuously; the PC does not go to standby meanwhile.
+“Pause” stops at once (a file in progress is analysed again later); “Start / continue run” continues at the same place.</value>
+  </data>
+  <data name="Analysis_SampleConfigured" xml:space="preserve">
+    <value>The sample is drawn at the first start: memes from the meme folder, photos and a few videos from the configured photo folders (config.json → trial).</value>
+  </data>
+  <data name="Analysis_SampleAuto" xml:space="preserve">
+    <value>The sample is drawn at the first start: about {0} files from your selected folders ({1}, {2}). Afterwards you review their tags on the review page.</value>
+  </data>
+  <data name="Analysis_SampleInfo" xml:space="preserve">
+    <value>Sample {0}: {1} ({2}).</value>
+  </data>
+  <data name="Analysis_SampleAgain" xml:space="preserve">
+    <value>{0} of them are analysed again with the changed settings – “Start trial run”. Your marks stay.</value>
+  </data>
+  <data name="Analysis_SampleRestart" xml:space="preserve">
+    <value>Starting again only analyses what is still open.</value>
+  </data>
+  <data name="Analysis_DbUnreadable" xml:space="preserve">
+    <value>✗ The database cannot be read – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Analysis_KindVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Analysis_KindImage" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Analysis_NoSureTags" xml:space="preserve">
+    <value>(no certain tags)</value>
+  </data>
+  <data name="Analysis_TextInImage" xml:space="preserve">
+    <value>Text: “{0}”</value>
+  </data>
+  <data name="Analysis_Skipped" xml:space="preserve">
+    <value>skipped: {0}</value>
+  </data>
+  <data name="Analysis_Error" xml:space="preserve">
+    <value>error: {0}</value>
+  </data>
+  <data name="Analysis_Open" xml:space="preserve">
+    <value>open</value>
+  </data>
+  <data name="Analysis_NewSampleDialog" xml:space="preserve">
+    <value>New files are drawn that were in no earlier sample ({0}, {1}).
+
+The earlier sample stays stored with your marks. Afterwards the review and the error rate only show the new sample.
+
+Next: start the trial run and review the new files on the review page.</value>
+  </data>
+  <data name="Analysis_NewSampleMemesPhotos" xml:space="preserve">
+    <value>{0} memes, {1} photos</value>
+  </data>
+  <data name="Analysis_NewSampleTitle" xml:space="preserve">
+    <value>Draw a new sample?</value>
+  </data>
+  <data name="Analysis_NoMoreFiles" xml:space="preserve">
+    <value>✗ No further files for a new sample – all suitable files were in a sample already.</value>
+  </data>
+  <data name="Analysis_DrawFailed" xml:space="preserve">
+    <value>✗ No sample drawn – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Analysis_NewSampleDone" xml:space="preserve">
+    <value>✓ New sample {0}: {1} ({2}). Next: “Start trial run”.</value>
+  </data>
+  <data name="Analysis_Cancelling" xml:space="preserve">
+    <value>Cancelling …</value>
+  </data>
+  <data name="Analysis_Pausing" xml:space="preserve">
+    <value>Pausing …</value>
+  </data>
+  <data name="Analysis_Analysing" xml:space="preserve">
+    <value>Analysing {0} …</value>
+  </data>
+  <data name="Analysis_Finishing" xml:space="preserve">
+    <value>Finishing …</value>
+  </data>
+  <data name="Labels_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Labels_Strict" xml:space="preserve">
+    <value>Strict</value>
+  </data>
+  <data name="Labels_VeryStrict" xml:space="preserve">
+    <value>Very strict</value>
+  </data>
+  <data name="Labels_NormalText" xml:space="preserve">
+    <value>A tag needs 95% certainty, and the other model may object. Recommended.</value>
+  </data>
+  <data name="Labels_StrictText" xml:space="preserve">
+    <value>Both models must be more certain (from 98%). Fewer, but even more certain tags.</value>
+  </data>
+  <data name="Labels_VeryStrictText" xml:space="preserve">
+    <value>Both models from 99%, at most 5 tags per file. Clearly fewer tags.</value>
+  </data>
+  <data name="Labels_Celebrities" xml:space="preserve">
+    <value>Recognise celebrities (only in memes and screenshots)</value>
+  </data>
+  <data name="Labels_Franchises" xml:space="preserve">
+    <value>Recognise series, films and games</value>
+  </data>
+  <data name="Labels_Templates" xml:space="preserve">
+    <value>Recognise meme templates</value>
+  </data>
+  <data name="Labels_Topics" xml:space="preserve">
+    <value>Topics of memes and comics</value>
+  </data>
+  <data name="Labels_Greetings" xml:space="preserve">
+    <value>Greetings from text in photos (“Good night” …)</value>
+  </data>
+  <data name="Labels_ImageTypes" xml:space="preserve">
+    <value>Picture type as a tag (meme, screenshot, graphic …)</value>
+  </data>
+  <data name="Labels_CelebritiesBrief" xml:space="preserve">
+    <value>Celebrities</value>
+  </data>
+  <data name="Labels_FranchisesBrief" xml:space="preserve">
+    <value>Series/films/games</value>
+  </data>
+  <data name="Labels_TemplatesBrief" xml:space="preserve">
+    <value>Meme templates</value>
+  </data>
+  <data name="Labels_TopicsBrief" xml:space="preserve">
+    <value>Meme topics</value>
+  </data>
+  <data name="Labels_GreetingsBrief" xml:space="preserve">
+    <value>Greetings</value>
+  </data>
+  <data name="Labels_ImageTypesBrief" xml:space="preserve">
+    <value>Picture type tags</value>
+  </data>
+  <data name="Settings_Strictness" xml:space="preserve">
+    <value>Strictness</value>
+  </data>
+  <data name="Settings_WhatIsRecognised" xml:space="preserve">
+    <value>What is recognised</value>
+  </data>
+  <data name="Settings_AreasHint" xml:space="preserve">
+    <value>Areas switched off are no longer recognised; their tags disappear at once, at the next upload also from the server. Your own tags stay.</value>
+  </data>
+  <data name="Settings_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Settings_WrongMarked" xml:space="preserve">
+    <value>{0}  ·  {1} marked wrong</value>
+  </data>
+  <data name="Settings_NotWhileRunning" xml:space="preserve">
+    <value>✗ Not possible while a run is going – pause it first.</value>
+  </data>
+  <data name="Settings_NoChange" xml:space="preserve">
+    <value>No change.</value>
+  </data>
+  <data name="Settings_StrictnessChange_One" xml:space="preserve">
+    <value>Strictness “{0}”: {1:N0} file analysed so far is analysed again at the next start (before the full run this is only the sample, about 10 minutes). Your marks stay.</value>
+  </data>
+  <data name="Settings_StrictnessChange_Other" xml:space="preserve">
+    <value>Strictness “{0}”: {1:N0} files analysed so far are analysed again at the next start (before the full run this is only the sample, about 10 minutes). Your marks stay.</value>
+  </data>
+  <data name="Settings_SavedAnalysed" xml:space="preserve">
+    <value>✓ Saved. The files are already analysed with this strictness – nothing is analysed again.</value>
+  </data>
+  <data name="Settings_SwitchOff" xml:space="preserve">
+    <value>Switch off: {0} – their tags disappear at once, at the next upload also from the server.</value>
+  </data>
+  <data name="Settings_SwitchOn" xml:space="preserve">
+    <value>Switch on again: {0} – files where this can change something are analysed again.</value>
+  </data>
+  <data name="Settings_ChangeTitle" xml:space="preserve">
+    <value>Change the analysis settings?</value>
+  </data>
+  <data name="Settings_NothingChanged" xml:space="preserve">
+    <value>Nothing changed.</value>
+  </data>
+  <data name="Settings_SavedReanalyse" xml:space="preserve">
+    <value>✓ Saved. Next: start the trial run on the “Analysis” page – it analyses the affected files again.</value>
+  </data>
+  <data name="Settings_SavedRemoved" xml:space="preserve">
+    <value>✓ Saved. The tags of the switched-off areas are removed.</value>
+  </data>
+  <data name="Review_Title" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="Review_Subtitle" xml:space="preserve">
+    <value>Click the wrong tags, then “Reviewed, next”. Tags you do not click count as correct.</value>
+  </data>
+  <data name="Review_Keys" xml:space="preserve">
+    <value>Keys: 1–9 clicks a tag, Enter = reviewed, next, ← → moves between files. The previews stay on this PC.</value>
+  </data>
+  <data name="Review_ListSplitter" xml:space="preserve">
+    <value>Drag to change the width of the file list</value>
+  </data>
+  <data name="Review_NothingYet" xml:space="preserve">
+    <value>Nothing to review yet</value>
+  </data>
+  <data name="Review_EmptyText" xml:space="preserve">
+    <value>As soon as the trial run is finished, the files appear here with their tags. If the error rate is below {0}, the full run can start.</value>
+  </data>
+  <data name="Review_EmptyNoneDone" xml:space="preserve">
+    <value>The trial run has not finished any file yet – start or continue it on the “Analysis” page.</value>
+  </data>
+  <data name="Review_FilesReviewed" xml:space="preserve">
+    <value>files reviewed</value>
+  </data>
+  <data name="Review_FilesReviewedOptional" xml:space="preserve">
+    <value>files with tags reviewed · {0} without tags (optional)</value>
+  </data>
+  <data name="Review_TagsWrong" xml:space="preserve">
+    <value>tags wrong (of reviewed)</value>
+  </data>
+  <data name="Review_RateTarget" xml:space="preserve">
+    <value>error rate · limit {0}</value>
+  </data>
+  <data name="Review_Assistant" xml:space="preserve">
+    <value>Solution assistant</value>
+  </data>
+  <data name="Review_ToReview" xml:space="preserve">
+    <value>Back to review</value>
+  </data>
+  <data name="Review_Upload" xml:space="preserve">
+    <value>Upload tags</value>
+  </data>
+  <data name="Review_UploadTip" xml:space="preserve">
+    <value>Upload the reviewed tags to your Nextcloud server (rejected ones never, the ones you added as your own tags)</value>
+  </data>
+  <data name="Review_AssistantIntro" xml:space="preserve">
+    <value>The sample is fully reviewed, but too many tags are wrong. These steps help, best one after the other.</value>
+  </data>
+  <data name="Review_AssistantAfterEach" xml:space="preserve">
+    <value>After each step: start the trial run on the “Analysis” page and review again here.</value>
+  </data>
+  <data name="Review_Step1" xml:space="preserve">
+    <value>1 · Block wrongly recognised terms</value>
+  </data>
+  <data name="Review_Step1Text" xml:space="preserve">
+    <value>Blocked terms are never assigned again; tags already assigned disappear at once. Then a new sample is drawn so that the error rate stays honest.</value>
+  </data>
+  <data name="Review_Step1Undo" xml:space="preserve">
+    <value>You can allow blocked terms again on the “Approvals” page.</value>
+  </data>
+  <data name="Review_NoBlockable" xml:space="preserve">
+    <value>No term marked wrong can be blocked.</value>
+  </data>
+  <data name="Review_BlockButton" xml:space="preserve">
+    <value>Block the selected ones and draw a new sample</value>
+  </data>
+  <data name="Review_Step23" xml:space="preserve">
+    <value>2 · Tag more strictly  ·  3 · Switch areas off</value>
+  </data>
+  <data name="Review_Step23Text" xml:space="preserve">
+    <value>Stricter means fewer but more certain tags. The sample is analysed again afterwards; your marks stay valid.</value>
+  </data>
+  <data name="Review_Step4" xml:space="preserve">
+    <value>4 · Raise the limit</value>
+  </data>
+  <data name="Review_Prev" xml:space="preserve">
+    <value>← Back</value>
+  </data>
+  <data name="Review_Next" xml:space="preserve">
+    <value>Reviewed, next →</value>
+  </data>
+  <data name="Review_NoTags" xml:space="preserve">
+    <value>No certain tags assigned.</value>
+  </data>
+  <data name="Review_MissingQuestion" xml:space="preserve">
+    <value>Is a tag missing?</value>
+  </data>
+  <data name="Review_MissingTip" xml:space="preserve">
+    <value>Choose a term from the term list or type one; Enter adds it</value>
+  </data>
+  <data name="Review_MissingName" xml:space="preserve">
+    <value>Missing tag</value>
+  </data>
+  <data name="Review_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Review_RowNoTags" xml:space="preserve">
+    <value>without tags</value>
+  </data>
+  <data name="Review_RowWrong" xml:space="preserve">
+    <value>{0} wrong</value>
+  </data>
+  <data name="Review_RowMissing" xml:space="preserve">
+    <value>{0} missing</value>
+  </data>
+  <data name="Review_DbUnreadable" xml:space="preserve">
+    <value>✗ The database cannot be read – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Review_GatePassed" xml:space="preserve">
+    <value>Below the limit: the full run can start and the reviewed tags can be uploaded.</value>
+  </data>
+  <data name="Review_GateOverride" xml:space="preserve">
+    <value>Started anyway at {0}: the reviewed tags can be uploaded.</value>
+  </data>
+  <data name="Review_GateComplete" xml:space="preserve">
+    <value>All reviewed, but the error rate is not below the limit. The solution assistant shows what you can do.</value>
+  </data>
+  <data name="Review_GateRemaining_One" xml:space="preserve">
+    <value>Upload locked: {0} more file to review.</value>
+  </data>
+  <data name="Review_GateRemaining_Other" xml:space="preserve">
+    <value>Upload locked: {0} more files to review.</value>
+  </data>
+  <data name="Review_WrongTerms" xml:space="preserve">
+    <value>Marked wrong: {0}</value>
+  </data>
+  <data name="Review_WrongTermCount" xml:space="preserve">
+    <value>{0} ({1} of {2})</value>
+  </data>
+  <data name="Review_MissingTerms" xml:space="preserve">
+    <value>Entered as missing: {0}</value>
+  </data>
+  <data name="Review_Held_One" xml:space="preserve">
+    <value>1 file has new tags since its review (term list changed). The sample stays passed; the new tags count once they are reviewed.</value>
+  </data>
+  <data name="Review_Held_Other" xml:space="preserve">
+    <value>{0} files have new tags since their review (term list changed). The sample stays passed; the new tags count once they are reviewed.</value>
+  </data>
+  <data name="Review_NoToken" xml:space="preserve">
+    <value>✗ No token stored – enter it under “Setup”.</value>
+  </data>
+  <data name="Review_RunGoing" xml:space="preserve">
+    <value>✗ An analysis run is going (it uploads itself) – try again afterwards.</value>
+  </data>
+  <data name="Review_Comparing" xml:space="preserve">
+    <value>Comparing with the server …</value>
+  </data>
+  <data name="Review_NothingToUpload" xml:space="preserve">
+    <value>✓ Nothing to upload – the server is up to date with the review.</value>
+  </data>
+  <data name="Review_UploadQuestion" xml:space="preserve">
+    <value>To be uploaded: {0} and {1} (added by you) for {2}.</value>
+  </data>
+  <data name="Review_UploadRemove" xml:space="preserve">
+    <value>{0} AI tags uploaded earlier are removed (rejected meanwhile or no longer recognised).</value>
+  </data>
+  <data name="Review_UploadRules" xml:space="preserve">
+    <value>Rejected tags are never uploaded, your own tags never removed.</value>
+  </data>
+  <data name="Review_UploadTitle" xml:space="preserve">
+    <value>Upload tags?</value>
+  </data>
+  <data name="Review_NothingUploaded" xml:space="preserve">
+    <value>Nothing uploaded.</value>
+  </data>
+  <data name="Review_Uploading" xml:space="preserve">
+    <value>Uploading …</value>
+  </data>
+  <data name="Review_UploadSummary" xml:space="preserve">
+    <value>{0} and {1} uploaded, {2} removed ({3})</value>
+  </data>
+  <data name="Review_UploadGone" xml:space="preserve">
+    <value>, {0} deleted by you on the server (not set again)</value>
+  </data>
+  <data name="Review_UploadRejected" xml:space="preserve">
+    <value>, {0} rejected by the server</value>
+  </data>
+  <data name="Review_UploadSearch" xml:space="preserve">
+    <value>To test it, search for a tag in the browser or in the Nextcloud app.</value>
+  </data>
+  <data name="Review_TokenRejected" xml:space="preserve">
+    <value>✗ The server rejects the token – enter it again under “Setup”.</value>
+  </data>
+  <data name="Review_UploadFailed" xml:space="preserve">
+    <value>✗ Upload failed – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Review_ServerUnreachable" xml:space="preserve">
+    <value>✗ The server cannot be reached – try again later.</value>
+  </data>
+  <data name="Review_TokenUnreadable" xml:space="preserve">
+    <value>✗ The stored token cannot be read – enter it again under “Setup”.</value>
+  </data>
+  <data name="Review_NotOnServer_One" xml:space="preserve">
+    <value>{0} file is not on the server (yet) – it follows at the next upload.</value>
+  </data>
+  <data name="Review_NotOnServer_Other" xml:space="preserve">
+    <value>{0} files are not on the server (yet) – they follow at the next upload.</value>
+  </data>
+  <data name="Review_Position" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Review_PositionReviewed" xml:space="preserve">
+    <value>{0} of {1} · reviewed</value>
+  </data>
+  <data name="Review_PositionAllDone" xml:space="preserve">
+    <value>{0} of {1} · all reviewed</value>
+  </data>
+  <data name="Review_TypeVideo" xml:space="preserve">
+    <value>Video ({0} stills)</value>
+  </data>
+  <data name="Review_TypeImage" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Review_Meta" xml:space="preserve">
+    <value>{0} · recognised picture type: {1} · {2}</value>
+  </data>
+  <data name="Review_TypeUnclear" xml:space="preserve">
+    <value>unclear</value>
+  </data>
+  <data name="Review_ReadText" xml:space="preserve">
+    <value>Text read: “{0}”</value>
+  </data>
+  <data name="Review_LoadingPreview" xml:space="preserve">
+    <value>Loading preview …</value>
+  </data>
+  <data name="Review_NoPreview" xml:space="preserve">
+    <value>No preview: {0}</value>
+  </data>
+  <data name="Review_PreviewUnreadable" xml:space="preserve">
+    <value>File not readable (details in the log)</value>
+  </data>
+  <data name="Review_NoAccount" xml:space="preserve">
+    <value>no Nextcloud account</value>
+  </data>
+  <data name="Review_New" xml:space="preserve">
+    <value>new</value>
+  </data>
+  <data name="Review_ChipTip" xml:space="preserve">
+    <value>Click = this tag is wrong</value>
+  </data>
+  <data name="Review_MissingChipTip" xml:space="preserve">
+    <value>Entered as missing – click removes it</value>
+  </data>
+  <data name="Review_InvalidTag" xml:space="preserve">
+    <value>“{0}” is not a valid tag (only letters, digits, spaces, hyphens; at most {1} characters).</value>
+  </data>
+  <data name="Review_AlreadyAssigned" xml:space="preserve">
+    <value>“{0}” is already assigned.</value>
+  </data>
+  <data name="Review_AlreadyEntered" xml:space="preserve">
+    <value>“{0}” is already entered.</value>
+  </data>
+  <data name="Review_NotInVocabulary" xml:space="preserve">
+    <value>“{0}” is not in the term list: it is uploaded as your own tag; the AI does not assign it.</value>
+  </data>
+  <data name="Assistant_Title" xml:space="preserve">
+    <value>Solution assistant: error rate {0}, limit {1}</value>
+  </data>
+  <data name="Assistant_TermWrong" xml:space="preserve">
+    <value>{0} ({1} of {2} wrong)</value>
+  </data>
+  <data name="Assistant_BlockName" xml:space="preserve">
+    <value>Block {0}</value>
+  </data>
+  <data name="Assistant_EveryNth" xml:space="preserve">
+    <value> – so about 1 in {0:0} tags in the whole collection would be wrong</value>
+  </data>
+  <data name="Assistant_NotWhileRunning" xml:space="preserve">
+    <value>✗ Not possible while a run is going – pause it first.</value>
+  </data>
+  <data name="Assistant_NoneSelected" xml:space="preserve">
+    <value>No term selected.</value>
+  </data>
+  <data name="Assistant_BlockQuestion" xml:space="preserve">
+    <value>To be blocked: {0}.
+
+These terms are never assigned again; tags already assigned disappear, at the next upload also from the server. Your own tags stay.
+
+Then a new sample with about {1} files is drawn.</value>
+  </data>
+  <data name="Assistant_BlockTitle" xml:space="preserve">
+    <value>Block terms?</value>
+  </data>
+  <data name="Assistant_Blocked" xml:space="preserve">
+    <value>✓ Blocked: {0}.</value>
+  </data>
+  <data name="Assistant_BlockedNewSample" xml:space="preserve">
+    <value>New sample {0} with {1} drawn – next, start the trial run on the “Analysis” page, then review here.</value>
+  </data>
+  <data name="Assistant_BlockedNoSample" xml:space="preserve">
+    <value>There are no files left that were in no sample yet – the current sample stays.</value>
+  </data>
+  <data name="Assistant_BlockFailed" xml:space="preserve">
+    <value>✗ Terms not blocked – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Common_Percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="Approvals_Title" xml:space="preserve">
+    <value>Approvals</value>
+  </data>
+  <data name="Approvals_Subtitle" xml:space="preserve">
+    <value>Names the AI recognised on memes and screenshots but does not know yet. They are only tagged once you approve them.</value>
+  </data>
+  <data name="Approvals_NameTip" xml:space="preserve">
+    <value>Adjust the spelling before you approve – this is how the name appears as a tag</value>
+  </data>
+  <data name="Approvals_KindFranchise" xml:space="preserve">
+    <value>Series / film / game</value>
+  </data>
+  <data name="Approvals_KindCelebrity" xml:space="preserve">
+    <value>Celebrity</value>
+  </data>
+  <data name="Approvals_KindTemplate" xml:space="preserve">
+    <value>Meme template</value>
+  </data>
+  <data name="Approvals_Approve" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="Approvals_Decline" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="Approvals_NewNames" xml:space="preserve">
+    <value>New names from the analysis</value>
+  </data>
+  <data name="Approvals_Blocked" xml:space="preserve">
+    <value>Blocked terms</value>
+  </data>
+  <data name="Approvals_Unblock" xml:space="preserve">
+    <value>Allow again</value>
+  </data>
+  <data name="Approvals_ImgflipAll" xml:space="preserve">
+    <value>Approve all others</value>
+  </data>
+  <data name="Approvals_ImgflipFetch" xml:space="preserve">
+    <value>Fetch list</value>
+  </data>
+  <data name="Approvals_ImgflipTitle" xml:space="preserve">
+    <value>Meme templates from imgflip</value>
+  </data>
+  <data name="Approvals_ImgflipText" xml:space="preserve">
+    <value>The 100 most popular templates from api.imgflip.com – only this public list is fetched, and only when you click.
+Nothing of yours is sent; recognition stays local.</value>
+  </data>
+  <data name="Approvals_NoPending" xml:space="preserve">
+    <value>No open names. New ones appear here as soon as the analysis finds names on memes or screenshots that are not in the term list.</value>
+  </data>
+  <data name="Approvals_Pending" xml:space="preserve">
+    <value>{0} names are waiting for your decision – the most mentioned first. You can change kind and spelling before approving.</value>
+  </data>
+  <data name="Approvals_NamesHow" xml:space="preserve">
+    <value>Approve: the files where a model named the name are analysed again at the next run. Decline: the name no longer appears here.</value>
+  </data>
+  <data name="Approvals_NamedIn_One" xml:space="preserve">
+    <value>named in {0:N0} file</value>
+  </data>
+  <data name="Approvals_NamedIn_Other" xml:space="preserve">
+    <value>named in {0:N0} files</value>
+  </data>
+  <data name="Approvals_SwitchedOff" xml:space="preserve">
+    <value>Switched off (Setup → Analysis): {0}.</value>
+  </data>
+  <data name="Approvals_NoBlocked" xml:space="preserve">
+    <value>None. You can block terms that were recognised wrongly in the sample in the solution assistant of the review.</value>
+  </data>
+  <data name="Approvals_BlockedCount" xml:space="preserve">
+    <value>{0} terms are never assigned.
+Allowing one again: the files where the term may fit are analysed again at the next run.</value>
+  </data>
+  <data name="Approvals_NotFetched" xml:space="preserve">
+    <value>Not fetched yet.</value>
+  </data>
+  <data name="Approvals_TemplatesOff" xml:space="preserve">
+    <value>Meme templates are switched off (Setup → Analysis).</value>
+  </data>
+  <data name="Approvals_FetchedAllDecided" xml:space="preserve">
+    <value>{0} templates fetched – all decided already.</value>
+  </data>
+  <data name="Approvals_Fetched" xml:space="preserve">
+    <value>{0} templates fetched, {1} of them not decided yet.</value>
+  </data>
+  <data name="Approvals_RequeuedNone" xml:space="preserve">
+    <value>No file analysed so far is affected.</value>
+  </data>
+  <data name="Approvals_Requeued_One" xml:space="preserve">
+    <value>{0:N0} file is analysed again at the next run.</value>
+  </data>
+  <data name="Approvals_Requeued_Other" xml:space="preserve">
+    <value>{0:N0} files are analysed again at the next run.</value>
+  </data>
+  <data name="Approvals_QueuedTotal" xml:space="preserve">
+    <value>Queued for analysis in total: {0:N0}.</value>
+  </data>
+  <data name="Approvals_Approved" xml:space="preserve">
+    <value>“{0}” approved ({1}).</value>
+  </data>
+  <data name="Approvals_Allowed" xml:space="preserve">
+    <value>“{0}” allowed again.</value>
+  </data>
+  <data name="Approvals_Declined" xml:space="preserve">
+    <value>“{0}” declined – it no longer appears here.</value>
+  </data>
+  <data name="Approvals_Fetching" xml:space="preserve">
+    <value>Fetching …</value>
+  </data>
+  <data name="Approvals_FetchFailed" xml:space="preserve">
+    <value>✗ The list could not be fetched – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Approvals_Unreadable" xml:space="preserve">
+    <value>✗ The approvals cannot be read – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Approvals_AllQuestion" xml:space="preserve">
+    <value>{0} meme templates go into the term list.
+
+They are only tagged when a file is confirmed as a meme and both models are very certain (≥ 98%).</value>
+  </data>
+  <data name="Approvals_AllTitle" xml:space="preserve">
+    <value>Approve templates?</value>
+  </data>
+  <data name="Approvals_AllDone" xml:space="preserve">
+    <value>{0} templates approved.</value>
+  </data>
+  <data name="Setup_Title" xml:space="preserve">
+    <value>Setup</value>
+  </data>
+  <data name="Setup_Subtitle" xml:space="preserve">
+    <value>Account and sync folders come from the Nextcloud client automatically.</value>
+  </data>
+  <data name="Setup_Account" xml:space="preserve">
+    <value>Nextcloud account</value>
+  </data>
+  <data name="Setup_Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="Setup_User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Setup_SyncFolders" xml:space="preserve">
+    <value>Sync folders</value>
+  </data>
+  <data name="Setup_FolderPaused" xml:space="preserve">
+    <value>paused</value>
+  </data>
+  <data name="Setup_FolderVirtual" xml:space="preserve">
+    <value>some files online only</value>
+  </data>
+  <data name="Setup_FolderActive" xml:space="preserve">
+    <value>active</value>
+  </data>
+  <data name="Setup_FolderLine" xml:space="preserve">
+    <value>→ {0} · {1}</value>
+  </data>
+  <data name="Setup_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Setup_LanguageAuto" xml:space="preserve">
+    <value>Like my Nextcloud account ({0})</value>
+  </data>
+  <data name="Setup_LanguageAutoUnknown" xml:space="preserve">
+    <value>not known yet – like Windows</value>
+  </data>
+  <data name="Setup_LanguageHint" xml:space="preserve">
+    <value>Applies at once. The log stays English.</value>
+  </data>
+  <data name="Setup_LanguageBusy" xml:space="preserve">
+    <value>✗ Please wait until {0} – then change the language.</value>
+  </data>
+  <data name="Setup_Token" xml:space="preserve">
+    <value>Token</value>
+  </data>
+  <data name="Setup_TokenCommand" xml:space="preserve">
+    <value>occ medientagger:token &lt;user&gt; --create</value>
+  </data>
+  <data name="Setup_TokenSave" xml:space="preserve">
+    <value>Check and save</value>
+  </data>
+  <data name="Setup_TokenDelete" xml:space="preserve">
+    <value>Remove token</value>
+  </data>
+  <data name="Setup_TokenBoxTip" xml:space="preserve">
+    <value>Paste a new token</value>
+  </data>
+  <data name="Setup_TokenStored" xml:space="preserve">
+    <value>✓ A token is stored for this server.</value>
+  </data>
+  <data name="Setup_TokenNone" xml:space="preserve">
+    <value>No token stored yet.</value>
+  </data>
+  <data name="Setup_TokenFormat" xml:space="preserve">
+    <value>✗ Wrong format. Expected: medientagger_ followed by 43 characters.</value>
+  </data>
+  <data name="Setup_TokenWhere" xml:space="preserve">
+    <value>Create it in Nextcloud: Personal settings → Media Tagger → Create token.</value>
+  </data>
+  <data name="Setup_TokenAdmin" xml:space="preserve">
+    <value>Administrators can also use: </value>
+  </data>
+  <data name="Setup_TokenSafe" xml:space="preserve">
+    <value>The token is checked and stored encrypted in the Windows Credential Manager – only on this PC.</value>
+  </data>
+  <data name="Setup_TokenWrongUser" xml:space="preserve">
+    <value>✗ The token belongs to “{0}”, expected “{1}”. Nothing saved.</value>
+  </data>
+  <data name="Setup_TokenChecked" xml:space="preserve">
+    <value>Checked: user {0}, server app {1}.</value>
+  </data>
+  <data name="Setup_TokenRejected" xml:space="preserve">
+    <value>✗ The server rejects the token. Nothing saved.</value>
+  </data>
+  <data name="Setup_TokenError" xml:space="preserve">
+    <value>✗ Nothing saved: the token could not be checked or stored – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Setup_TokenUnreadable" xml:space="preserve">
+    <value>✗ The stored token cannot be read – please enter and save it again.</value>
+  </data>
+  <data name="Setup_TokenDeleteQuestion" xml:space="preserve">
+    <value>Remove the stored token from this PC?</value>
+  </data>
+  <data name="Setup_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Setup_Autostart" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Setup_AutostartUnavailable" xml:space="preserve">
+    <value>Not available: Media Tagger was not started from its installation.</value>
+  </data>
+  <data name="Setup_AutostartInfo" xml:space="preserve">
+    <value>Only for your Windows account, without administrator rights. Starts hidden in the notification area – or minimised if running in the background is off.</value>
+  </data>
+  <data name="Setup_AutostartOn" xml:space="preserve">
+    <value>✓ Starts automatically in the background from the next sign-in.</value>
+  </data>
+  <data name="Setup_AutostartOff" xml:space="preserve">
+    <value>✓ No longer starts automatically.</value>
+  </data>
+  <data name="Setup_NotSavedUntilExit" xml:space="preserve">
+    <value>✗ Not saved, applies only until exit – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Setup_Tray" xml:space="preserve">
+    <value>Keep running in the background when closed (icon in the notification area)</value>
+  </data>
+  <data name="Setup_TrayOn" xml:space="preserve">
+    <value>The X hides the window; the icon at the bottom right (maybe under ^) opens it again. Exit: right-click the icon → Exit.</value>
+  </data>
+  <data name="Setup_TrayOff" xml:space="preserve">
+    <value>The X ends Media Tagger (an Ollama it started ends too if it is bound to it).</value>
+  </data>
+  <data name="Setup_NewPhotos" xml:space="preserve">
+    <value>New photos</value>
+  </data>
+  <data name="Setup_NewPhotosText" xml:space="preserve">
+    <value>When Media Tagger analyses new photos without a click and continues an interrupted full run.
+During a run the PC does not go to standby (the screen may turn off).</value>
+  </data>
+  <data name="Setup_NewPhotosIdle" xml:space="preserve">
+    <value>In the background when the PC is not in use (recommended)</value>
+  </data>
+  <data name="Setup_StartsAfter" xml:space="preserve">
+    <value>Starts after</value>
+  </data>
+  <data name="Setup_IdleMinutesName" xml:space="preserve">
+    <value>Minutes without use</value>
+  </data>
+  <data name="Setup_IdleMinutesText" xml:space="preserve">
+    <value>minutes without mouse and keyboard; pauses at once when you use the PC again.</value>
+  </data>
+  <data name="Setup_NewPhotosTime" xml:space="preserve">
+    <value>Daily at a fixed time</value>
+  </data>
+  <data name="Setup_At" xml:space="preserve">
+    <value>At</value>
+  </data>
+  <data name="Setup_AtName" xml:space="preserve">
+    <value>Time of day</value>
+  </data>
+  <data name="Setup_AtText" xml:space="preserve">
+    <value>(up to 2 hours later if the PC only runs then); runs until everything is done.</value>
+  </data>
+  <data name="Setup_NewPhotosManual" xml:space="preserve">
+    <value>Only by hand (“Analysis” page → “Start / continue run”)</value>
+  </data>
+  <data name="Setup_NotActiveYet" xml:space="preserve">
+    <value>Not active yet: start the full run yourself once (“Analysis” page), then Media Tagger takes over.</value>
+  </data>
+  <data name="Setup_OnlyWhileRunning" xml:space="preserve">
+    <value>Runs only while Media Tagger runs (also hidden in the notification area).</value>
+  </data>
+  <data name="Setup_OnlyWhileRunningAutostart" xml:space="preserve">
+    <value>Runs only while Media Tagger runs (also hidden in the notification area) – switch on “Start with Windows” above for this.</value>
+  </data>
+  <data name="Setup_NewPhotosStatus" xml:space="preserve">
+    <value>As of {0:HH:mm}: {1}</value>
+  </data>
+  <data name="Setup_IdleInvalid" xml:space="preserve">
+    <value>✗ Please enter a whole number from {0} to {1} minutes.</value>
+  </data>
+  <data name="Setup_AtInvalid" xml:space="preserve">
+    <value>✗ Please enter a time like 03:00.</value>
+  </data>
+  <data name="Setup_Ollama" xml:space="preserve">
+    <value>Local AI (Ollama)</value>
+  </data>
+  <data name="Setup_Stage1" xml:space="preserve">
+    <value>Suggesting model</value>
+  </data>
+  <data name="Setup_Stage2" xml:space="preserve">
+    <value>Confirming model</value>
+  </data>
+  <data name="Setup_Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Setup_ThisPcOnly" xml:space="preserve">
+    <value>{0} · this PC only</value>
+  </data>
+  <data name="Setup_OllamaStarted" xml:space="preserve">
+    <value>Started by Media Tagger.</value>
+  </data>
+  <data name="Setup_OllamaAlready" xml:space="preserve">
+    <value>Was running already. Media Tagger starts Ollama itself if it is not running – Ollama's own autostart is not needed for this.</value>
+  </data>
+  <data name="Setup_OllamaMissing" xml:space="preserve">
+    <value>Ollama is not installed – “Install Ollama …” in the “Updates” card.</value>
+  </data>
+  <data name="Setup_OllamaFailed" xml:space="preserve">
+    <value>Start failed – see the “Diagnostics” page.</value>
+  </data>
+  <data name="Setup_BindOllama" xml:space="preserve">
+    <value>Bind Ollama to Media Tagger</value>
+  </data>
+  <data name="Setup_BindOn" xml:space="preserve">
+    <value>An Ollama started by Media Tagger ends with it – on exit and also on a crash (frees the graphics memory).</value>
+  </data>
+  <data name="Setup_BindOff" xml:space="preserve">
+    <value>An Ollama started by Media Tagger keeps running after exit (usable by other programs, but it holds graphics memory until you end it).</value>
+  </data>
+  <data name="Setup_OllamaNote" xml:space="preserve">
+    <value>Only addresses on this PC are allowed; cloud models are refused.</value>
+  </data>
+  <data name="Setup_ExpertMode" xml:space="preserve">
+    <value>Expert mode: choose the AI models yourself</value>
+  </data>
+  <data name="Setup_ExpertModeText" xml:space="preserve">
+    <value>Off: Media Tagger uses its own models, checked for precision.
+On: you choose other local models. Uploading then needs a new sample that you have reviewed.</value>
+  </data>
+  <data name="Setup_ExpertOnTitle" xml:space="preserve">
+    <value>Turn on expert mode?</value>
+  </data>
+  <data name="Setup_ExpertOnQuestion" xml:space="preserve">
+    <value>Other models may tag less precisely.
+
+If you change the models, every file is analysed again, and nothing is uploaded until you have reviewed a new sample.</value>
+  </data>
+  <data name="Setup_ExpertOnSaved" xml:space="preserve">
+    <value>✓ Expert mode on. Choose the models below – nothing changes until you apply them.</value>
+  </data>
+  <data name="Setup_ExpertOffTitle" xml:space="preserve">
+    <value>Turn off expert mode?</value>
+  </data>
+  <data name="Setup_ExpertOffQuestion" xml:space="preserve">
+    <value>Media Tagger goes back to its own models: {0} and {1}.
+
+Files analysed with other models are analysed again. Whether a new sample is needed first is shown on the “Analysis” page.</value>
+  </data>
+  <data name="Setup_ExpertOffSaved" xml:space="preserve">
+    <value>✓ Expert mode off – Media Tagger uses its own models again.</value>
+  </data>
+  <data name="Setup_ExpertSave" xml:space="preserve">
+    <value>Apply models</value>
+  </data>
+  <data name="Setup_ExpertModelsTitle" xml:space="preserve">
+    <value>Change the AI models?</value>
+  </data>
+  <data name="Setup_ExpertModelsQuestion" xml:space="preserve">
+    <value>New models: {0} suggests, {1} confirms.
+
+To be analysed again: {2}. Nothing is uploaded until you have drawn a new sample on the “Analysis” page and reviewed it.</value>
+  </data>
+  <data name="Setup_ExpertModelsSaved" xml:space="preserve">
+    <value>✓ Saved: {0} suggests, {1} confirms. Next: draw a new sample on the “Analysis” page.</value>
+  </data>
+  <data name="Setup_ExpertNoOllama" xml:space="preserve">
+    <value>Ollama does not answer, so only the models in use are listed. Start Ollama and open this page again.</value>
+  </data>
+  <data name="Dialog_ExpertOn" xml:space="preserve">
+    <value>Turn on</value>
+  </data>
+  <data name="Dialog_ExpertOff" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="Dialog_ChangeModels" xml:space="preserve">
+    <value>Change models</value>
+  </data>
+  <data name="Setup_Analysis" xml:space="preserve">
+    <value>Analysis</value>
+  </data>
+  <data name="Setup_AnalysisText" xml:space="preserve">
+    <value>How certain the models must be and what is recognised. Single blocked terms are on the “Approvals” page.</value>
+  </data>
+  <data name="Setup_Places" xml:space="preserve">
+    <value>Storage locations</value>
+  </data>
+  <data name="Setup_PlaceConfig" xml:space="preserve">
+    <value>Settings and term list</value>
+  </data>
+  <data name="Setup_PlaceData" xml:space="preserve">
+    <value>Local data</value>
+  </data>
+  <data name="Setup_PlaceModels" xml:space="preserve">
+    <value>AI models</value>
+  </data>
+  <data name="Setup_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Setup_Change" xml:space="preserve">
+    <value>Change …</value>
+  </data>
+  <data name="Setup_PlacesHint" xml:space="preserve">
+    <value>Settings and term list may be in a Nextcloud folder – then several PCs use the same ones.
+The local data (database, logs) never: a synchronised folder is refused. To move the local data, Media Tagger restarts.</value>
+  </data>
+  <data name="Setup_OllamaDefault" xml:space="preserve">
+    <value>{0} (Ollama's default)</value>
+  </data>
+  <data name="Setup_PlacesWhileRunning" xml:space="preserve">
+    <value>The storage locations cannot be changed during a run – please pause first.</value>
+  </data>
+  <data name="Setup_PlaceSame" xml:space="preserve">
+    <value>That is the current location already.</value>
+  </data>
+  <data name="Setup_PlaceMissing" xml:space="preserve">
+    <value>This folder does not exist yet – it is created as soon as something is saved there (the AI models at their first download).</value>
+  </data>
+  <data name="Setup_PlaceNotChanged" xml:space="preserve">
+    <value>Not changed – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Setup_UseExistingQuestion" xml:space="preserve">
+    <value>There are already settings or a term list at the new location (e.g. from another PC).
+
+When they are replaced with the settings of this PC, the existing ones stay as a backup.</value>
+  </data>
+  <data name="Setup_UseExistingTitle" xml:space="preserve">
+    <value>Take over the settings?</value>
+  </data>
+  <data name="Setup_ConfigMoved" xml:space="preserve">
+    <value>Settings and term list are at the new location now.</value>
+  </data>
+  <data name="Setup_DataMoveQuestion" xml:space="preserve">
+    <value>The local data (database and its backups, logs, window settings) moves to
+{0}
+
+Media Tagger restarts for this. Continue?</value>
+  </data>
+  <data name="Setup_DataMoveTitle" xml:space="preserve">
+    <value>Move the local data?</value>
+  </data>
+  <data name="Setup_DataForeignQuestion" xml:space="preserve">
+    <value>The folder
+{0}
+is not empty and holds no Media Tagger data. Use it for the local data anyway?
+
+What is already there stays untouched; when uninstalling, Media Tagger deletes only its own files.</value>
+  </data>
+  <data name="Setup_DataForeignTitle" xml:space="preserve">
+    <value>Use this folder?</value>
+  </data>
+  <data name="Analysis_GivenUp_One" xml:space="preserve">
+    <value>{0} file could not be analysed in {1} attempts and is left out until it changes (reasons: Diagnostics → Log).</value>
+  </data>
+  <data name="Analysis_GivenUp_Other" xml:space="preserve">
+    <value>{0} files could not be analysed in {1} attempts and are left out until they change (reasons: Diagnostics → Log).</value>
+  </data>
+  <data name="Analysis_RetryFailed" xml:space="preserve">
+    <value>Try failed files again</value>
+  </data>
+  <data name="Analysis_RetryFailedDone_One" xml:space="preserve">
+    <value>{0} file will be tried again at the next run.</value>
+  </data>
+  <data name="Analysis_RetryFailedDone_Other" xml:space="preserve">
+    <value>{0} files will be tried again at the next run.</value>
+  </data>
+  <data name="Overview_SkippedSubGivenUp" xml:space="preserve">
+    <value>of which {0} set aside after {1} failed attempts</value>
+  </data>
+  <data name="Setup_ModelsTitle" xml:space="preserve">
+    <value>AI models</value>
+  </data>
+  <data name="Setup_ModelsMoveQuestion" xml:space="preserve">
+    <value>Move the existing models ({0:F1} GB) there?
+
+Moving takes a few minutes depending on the drive. Without moving, the models are missing at the new location.</value>
+  </data>
+  <data name="Setup_ModelsMoveTitle" xml:space="preserve">
+    <value>Move the AI models?</value>
+  </data>
+  <data name="Setup_ForeignOllama" xml:space="preserve">
+    <value>Ollama runs outside Media Tagger and uses the models. Please end Ollama (icon in the notification area) and try again.</value>
+  </data>
+  <data name="Setup_ModelsMoving" xml:space="preserve">
+    <value>Moving the models ({0:F1} GB) …</value>
+  </data>
+  <data name="Setup_ModelsMovingProgress" xml:space="preserve">
+    <value>Moving the models … {0:F1} of {1:F1} GB</value>
+  </data>
+  <data name="Setup_ModelsMoved" xml:space="preserve">
+    <value>Models moved; Ollama uses the new location.</value>
+  </data>
+  <data name="Setup_ModelsNextStart" xml:space="preserve">
+    <value>The new location applies from the next start of Ollama (at the next program start).</value>
+  </data>
+  <data name="Setup_ModelsWhenStarted" xml:space="preserve">
+    <value>The new location applies as soon as Media Tagger starts Ollama.</value>
+  </data>
+  <data name="Setup_RemoveTitle" xml:space="preserve">
+    <value>Remove AI tags from the server</value>
+  </data>
+  <data name="Setup_RemoveButton" xml:space="preserve">
+    <value>Remove all AI tags …</value>
+  </data>
+  <data name="Setup_RemoveText" xml:space="preserve">
+    <value>Removes all AI tags and read image texts that Media Tagger uploaded to your Nextcloud server – e.g. when you no longer want to use it.
+Your own tags stay – also AI tags you added yourself in Nextcloud, and the ones you added in the review. The analyses stay on this PC.</value>
+  </data>
+  <data name="Setup_RemoveNoToken" xml:space="preserve">
+    <value>✗ No token stored – enter it above under “Token”.</value>
+  </data>
+  <data name="Setup_RemoveRunGoing" xml:space="preserve">
+    <value>✗ An analysis run is going – pause it on the “Analysis” page first, then try again.</value>
+  </data>
+  <data name="Setup_RemoveNone" xml:space="preserve">
+    <value>There are no AI tags on the server that Media Tagger uploaded (from this PC).</value>
+  </data>
+  <data name="Setup_RemoveQuestion" xml:space="preserve">
+    <value>To be removed from the server: {0} on {1} that Media Tagger uploaded.{2}
+
+They stay: your own tags – also AI tags you added yourself in Nextcloud, and the ones you added in the review. The analyses stay on this PC.
+
+Afterwards Media Tagger no longer analyses or uploads in the background. If you start the full run yourself again later, the tags come back (except the ones you deleted on the server).
+
+Remove now?</value>
+  </data>
+  <data name="Setup_RemoveQuestionTitle" xml:space="preserve">
+    <value>Remove all AI tags?</value>
+  </data>
+  <data name="Setup_RemoveNothing" xml:space="preserve">
+    <value>Nothing removed.</value>
+  </data>
+  <data name="Setup_Removing" xml:space="preserve">
+    <value>Removing …</value>
+  </data>
+  <data name="Setup_RemovingProgress" xml:space="preserve">
+    <value>Removing … {0:N0} / {1}</value>
+  </data>
+  <data name="Setup_RemoveSummary" xml:space="preserve">
+    <value>{0} removed from {1}</value>
+  </data>
+  <data name="Setup_RemoveKept" xml:space="preserve">
+    <value>; {0:N0} you had added yourself or deleted already – they stay as they are</value>
+  </data>
+  <data name="Setup_RemoveNotAccessible" xml:space="preserve">
+    <value>; {0} not reachable (deleted or no longer shared) – another click tries again</value>
+  </data>
+  <data name="Setup_RemoveErrors" xml:space="preserve">
+    <value>; {0:N0} errors</value>
+  </data>
+  <data name="Setup_RemoveDone" xml:space="preserve">
+    <value>. The background only analyses again once you start the full run yourself.</value>
+  </data>
+  <data name="Setup_RemoveTokenRejected" xml:space="preserve">
+    <value>✗ The server rejects the token – enter it again above.</value>
+  </data>
+  <data name="Setup_RemoveAborted" xml:space="preserve">
+    <value>✗ Stopped – tags removed so far stay removed, another click continues with the rest. Details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Setup_PickConfig" xml:space="preserve">
+    <value>Folder for settings and term list</value>
+  </data>
+  <data name="Setup_PickData" xml:space="preserve">
+    <value>Folder for the local data</value>
+  </data>
+  <data name="Setup_PickModels" xml:space="preserve">
+    <value>Folder for the AI models</value>
+  </data>
+  <data name="Common_AiTags_One" xml:space="preserve">
+    <value>{0:N0} AI tag</value>
+  </data>
+  <data name="Common_AiTags_Other" xml:space="preserve">
+    <value>{0:N0} AI tags</value>
+  </data>
+  <data name="Common_ManualTags_One" xml:space="preserve">
+    <value>{0:N0} own tag</value>
+  </data>
+  <data name="Common_ManualTags_Other" xml:space="preserve">
+    <value>{0:N0} own tags</value>
+  </data>
+  <data name="App_Name" xml:space="preserve">
+    <value>Media Tagger</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>About Media Tagger</value>
+  </data>
+  <data name="About_License" xml:space="preserve">
+    <value>Free software under the GNU Affero General Public License (AGPL), version 3 or later.</value>
+  </data>
+  <data name="About_LicenseHint" xml:space="preserve">
+    <value>The folder also holds the licenses of the parts it ships with and those of Ollama and the AI models.</value>
+  </data>
+  <data name="About_OpenLicenses" xml:space="preserve">
+    <value>Open license folder</value>
+  </data>
+  <data name="About_LicensesMissing" xml:space="preserve">
+    <value>✗ The license folder is missing. Installing Media Tagger again restores it.</value>
+  </data>
+  <data name="About_Support" xml:space="preserve">
+    <value>Media Tagger is free. If it helps you, you can support its development.</value>
+  </data>
+  <data name="About_SupportButton" xml:space="preserve">
+    <value>Open donation page</value>
+  </data>
+  <data name="About_LicensesFailed" xml:space="preserve">
+    <value>✗ The license folder could not be opened – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="About_SupportFailed" xml:space="preserve">
+    <value>✗ The browser did not open the donation page. You can find it at {0}</value>
+  </data>
+  <data name="Approvals_NameFor" xml:space="preserve">
+    <value>Name {0}</value>
+  </data>
+  <data name="Approvals_KindFor" xml:space="preserve">
+    <value>Kind {0}</value>
+  </data>
+  <data name="Approvals_ApproveFor" xml:space="preserve">
+    <value>Approve {0}</value>
+  </data>
+  <data name="Approvals_DeclineFor" xml:space="preserve">
+    <value>Decline {0}</value>
+  </data>
+  <data name="Approvals_UnblockFor" xml:space="preserve">
+    <value>Allow again {0}</value>
+  </data>
+  <data name="Setup_TagLanguage" xml:space="preserve">
+    <value>Language of the tags</value>
+  </data>
+  <data name="Setup_TagLanguageHint" xml:space="preserve">
+    <value>The AI assigns its tags in this language. Own tags stay as they are.</value>
+  </data>
+  <data name="Setup_TagLanguageTitle" xml:space="preserve">
+    <value>Change the language of the tags</value>
+  </data>
+  <data name="Setup_TagLanguageConfirm_One" xml:space="preserve">
+    <value>New language of the tags: {0}
+
+• {1:N0} analysed file is analysed again.
+• Then the sample has to be reviewed again. Until then no tags are uploaded.
+• After that, uploading replaces the AI tags on the server.
+• Own tags stay as they are.
+
+Change the language of the tags?</value>
+  </data>
+  <data name="Setup_TagLanguageConfirm_Other" xml:space="preserve">
+    <value>New language of the tags: {0}
+
+• {1:N0} analysed files are analysed again.
+• Then the sample has to be reviewed again. Until then no tags are uploaded.
+• After that, uploading replaces the AI tags on the server.
+• Own tags stay as they are.
+
+Change the language of the tags?</value>
+  </data>
+  <data name="Setup_TagLanguageSavedAnalysed" xml:space="preserve">
+    <value>✓ Saved: tags in {0}. The files are already analysed in this language – nothing is analysed again.</value>
+  </data>
+  <data name="Setup_TagLanguageSaved" xml:space="preserve">
+    <value>✓ Saved: tags in {0}. The next run analyses the files again.</value>
+  </data>
+  <data name="Main_Nav_Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Files_Title" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Files_Subtitle" xml:space="preserve">
+    <value>Find a photo or video and add your own tags – they go to Nextcloud right away.</value>
+  </data>
+  <data name="Files_SearchName" xml:space="preserve">
+    <value>Search files</value>
+  </data>
+  <data name="Files_SearchTip" xml:space="preserve">
+    <value>Name, folder or tag. Several words: all must match.</value>
+  </data>
+  <data name="Files_OnlyMine" xml:space="preserve">
+    <value>Only files with own tags</value>
+  </data>
+  <data name="Files_Count" xml:space="preserve">
+    <value>Shown: {0:N0} of {1:N0}</value>
+  </data>
+  <data name="Files_Loading" xml:space="preserve">
+    <value>Reading the files …</value>
+  </data>
+  <data name="Files_EmptyTitle" xml:space="preserve">
+    <value>No files yet</value>
+  </data>
+  <data name="Files_Kind" xml:space="preserve">
+    <value>{0} · recognised picture type: {1}</value>
+  </data>
+  <data name="Files_KindNew" xml:space="preserve">
+    <value>{0} · not analysed yet</value>
+  </data>
+  <data name="Files_EmptyText" xml:space="preserve">
+    <value>Choose your folders under “Folders” first – then their photos and videos appear here.</value>
+  </data>
+  <data name="Files_NothingFound" xml:space="preserve">
+    <value>No file matches.</value>
+  </data>
+  <data name="Files_ChooseFile" xml:space="preserve">
+    <value>Choose a file on the left.</value>
+  </data>
+  <data name="Files_ClearChoice" xml:space="preserve">
+    <value>Clear selection (Esc)</value>
+  </data>
+  <data name="Files_GroupAi" xml:space="preserve">
+    <value>From the AI</value>
+  </data>
+  <data name="Files_GroupAiWaits" xml:space="preserve">
+    <value>From the AI – not uploaded yet</value>
+  </data>
+  <data name="Files_GroupManual" xml:space="preserve">
+    <value>Own tags</value>
+  </data>
+  <data name="Files_GroupPending" xml:space="preserve">
+    <value>Own tags – waiting for the server</value>
+  </data>
+  <data name="Files_GroupElsewhere" xml:space="preserve">
+    <value>Set in Nextcloud</value>
+  </data>
+  <data name="Files_RowManual_One" xml:space="preserve">
+    <value>{0} own tag</value>
+  </data>
+  <data name="Files_RowManual_Other" xml:space="preserve">
+    <value>{0} own tags</value>
+  </data>
+  <data name="Files_NoTags" xml:space="preserve">
+    <value>No tags yet.</value>
+  </data>
+  <data name="Files_AddLabel" xml:space="preserve">
+    <value>Add your own tag</value>
+  </data>
+  <data name="Files_AddName" xml:space="preserve">
+    <value>New tag</value>
+  </data>
+  <data name="Files_AddTip" xml:space="preserve">
+    <value>An own word or a term from the list. It goes to Nextcloud as your own tag; Media Tagger never removes it on its own.</value>
+  </data>
+  <data name="Files_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Files_AlreadyThere" xml:space="preserve">
+    <value>“{0}” is already a tag of this file.</value>
+  </data>
+  <data name="Files_Uploaded" xml:space="preserve">
+    <value>✓ “{0}” is in Nextcloud – findable in the search.</value>
+  </data>
+  <data name="Files_Pending" xml:space="preserve">
+    <value>✓ “{0}” saved – it goes to Nextcloud as soon as the server is reachable and the file is synced.</value>
+  </data>
+  <data name="Files_Removed" xml:space="preserve">
+    <value>✓ “{0}” removed.</value>
+  </data>
+  <data name="Files_NotUploaded" xml:space="preserve">
+    <value>✓ “{0}” removed – it is never uploaded for this file.</value>
+  </data>
+  <data name="Files_TakenOver" xml:space="preserve">
+    <value>“{0}” is now your own tag in Nextcloud and stays – remove it there if needed.</value>
+  </data>
+  <data name="Files_NotOurs" xml:space="preserve">
+    <value>“{0}” was not set by Media Tagger – remove it in Nextcloud.</value>
+  </data>
+  <data name="Files_RemoveFailed" xml:space="preserve">
+    <value>✗ “{0}” not removed – the server is not reachable.</value>
+  </data>
+  <data name="Files_RemoveNoToken" xml:space="preserve">
+    <value>✗ “{0}” not removed – no token saved. Enter the token under “Setup”.</value>
+  </data>
+  <data name="Files_RemoveName" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Files_TipAi" xml:space="preserve">
+    <value>Set by the analysis. ✕ removes it; it is never set again for this file.</value>
+  </data>
+  <data name="Files_TipAiWaits" xml:space="preserve">
+    <value>Goes to Nextcloud with the full run. ✕: never upload it for this file.</value>
+  </data>
+  <data name="Files_TipManual" xml:space="preserve">
+    <value>Your tag in Nextcloud. ✕ removes it there.</value>
+  </data>
+  <data name="Files_TipPending" xml:space="preserve">
+    <value>Not in Nextcloud yet (server not reachable or file not synced) – uploaded automatically.</value>
+  </data>
+  <data name="Files_TipElsewhere" xml:space="preserve">
+    <value>Set in Nextcloud or on another PC – can only be removed there.</value>
+  </data>
+  <data name="Files_ServerLoading" xml:space="preserve">
+    <value>Asking the server …</value>
+  </data>
+  <data name="Files_ServerNoToken" xml:space="preserve">
+    <value>No token saved – tags as known on this PC. Enter the token under “Setup”.</value>
+  </data>
+  <data name="Files_ServerNotSynced" xml:space="preserve">
+    <value>Not in Nextcloud yet (file not synced). Own tags go up later.</value>
+  </data>
+  <data name="Files_ServerUnreachable" xml:space="preserve">
+    <value>Server not reachable – tags as known on this PC.</value>
+  </data>
+  <data name="Files_ServerTokenRejected" xml:space="preserve">
+    <value>The server rejected the token – enter it again under “Setup”.</value>
+  </data>
+  <data name="Files_Pending_One" xml:space="preserve">
+    <value>{0:N0} own tag is not in Nextcloud yet – it is uploaded automatically.</value>
+  </data>
+  <data name="Files_Pending_Other" xml:space="preserve">
+    <value>{0:N0} own tags are not in Nextcloud yet – they are uploaded automatically.</value>
+  </data>
+  <data name="Common_Gb" xml:space="preserve">
+    <value>{0:F1} GB</value>
+  </data>
+  <data name="Setup_WizardTitle" xml:space="preserve">
+    <value>Setup assistant</value>
+  </data>
+  <data name="Setup_WizardText" xml:space="preserve">
+    <value>Guides you step by step through everything Media Tagger needs: language, Nextcloud account, token, AI models, folders and a trial run.</value>
+  </data>
+  <data name="Setup_WizardButton" xml:space="preserve">
+    <value>Start assistant</value>
+  </data>
+  <data name="Setup_WizardContinue" xml:space="preserve">
+    <value>Continue assistant (step {0} of {1})</value>
+  </data>
+  <data name="Setup_WizardPlacesHint" xml:space="preserve">
+    <value>Choose here where the AI models and the data go, then go back to the assistant. After a restart it continues at the same step.</value>
+  </data>
+  <data name="Wizard_StepOf" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="Wizard_StepItem" xml:space="preserve">
+    <value>{0} {1}. {2}</value>
+  </data>
+  <data name="Wizard_Step_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Wizard_Step_Account" xml:space="preserve">
+    <value>Nextcloud account</value>
+  </data>
+  <data name="Wizard_Step_Token" xml:space="preserve">
+    <value>Token</value>
+  </data>
+  <data name="Wizard_Step_Ai" xml:space="preserve">
+    <value>AI &amp; hardware</value>
+  </data>
+  <data name="Wizard_Step_Folders" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="Wizard_Step_Sample" xml:space="preserve">
+    <value>Trial run</value>
+  </data>
+  <data name="Wizard_Intro_Language" xml:space="preserve">
+    <value>Choose the language of the window and of the tags. You will search for these tags in Nextcloud later.</value>
+  </data>
+  <data name="Wizard_Intro_Account" xml:space="preserve">
+    <value>Media Tagger uses the account of the Nextcloud desktop client on this PC. It only reads which folders are synchronised and where.</value>
+  </data>
+  <data name="Wizard_AccountFound" xml:space="preserve">
+    <value>✓ {0} on {1} – {2}</value>
+  </data>
+  <data name="Wizard_SyncFolders_One" xml:space="preserve">
+    <value>{0} synchronised folder</value>
+  </data>
+  <data name="Wizard_SyncFolders_Other" xml:space="preserve">
+    <value>{0} synchronised folders</value>
+  </data>
+  <data name="Wizard_AccountMissing" xml:space="preserve">
+    <value>✗ No Nextcloud account found.
+Install the Nextcloud desktop client, sign in and synchronise your photo folders. Then check again.</value>
+  </data>
+  <data name="Wizard_Recheck" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="Wizard_Return" xml:space="preserve">
+    <value>Back to the setup assistant</value>
+  </data>
+  <data name="Wizard_Intro_Token" xml:space="preserve">
+    <value>With the token Media Tagger stores tags and read texts in your Nextcloud. It can neither read nor change your files with it.</value>
+  </data>
+  <data name="Wizard_AccountFirst" xml:space="preserve">
+    <value>First Media Tagger needs the Nextcloud account (step 2).</value>
+  </data>
+  <data name="Wizard_Intro_Ai" xml:space="preserve">
+    <value>Ollama runs two AI models on this PC: both suggest tags for your photos, and a tag stays only if both models consider it correct.
+The photos are analysed only here. Only the tags and text read in the photos go to your Nextcloud server.</value>
+  </data>
+  <data name="Wizard_Checking" xml:space="preserve">
+    <value>Checking …</value>
+  </data>
+  <data name="Wizard_OllamaRunning" xml:space="preserve">
+    <value>✓ Ollama (runs the AI models) is running</value>
+  </data>
+  <data name="Wizard_OllamaStarting" xml:space="preserve">
+    <value>… Ollama is being started – check again in a moment</value>
+  </data>
+  <data name="Wizard_OllamaMissing" xml:space="preserve">
+    <value>✗ Ollama is not installed. The assistant can install it for you – from Ollama's official release, checked before it runs.</value>
+  </data>
+  <data name="Wizard_OllamaNoAnswer" xml:space="preserve">
+    <value>✗ Ollama does not answer. Restart Media Tagger; if that does not help, run the installer again.</value>
+  </data>
+  <data name="Wizard_ModelPresent" xml:space="preserve">
+    <value>✓ Model {0} is installed</value>
+  </data>
+  <data name="Wizard_ModelMissing" xml:space="preserve">
+    <value>✗ Model {0} is missing ({1})</value>
+  </data>
+  <data name="Wizard_About" xml:space="preserve">
+    <value>about {0}</value>
+  </data>
+  <data name="Wizard_SizeUnknown" xml:space="preserve">
+    <value>size unknown</value>
+  </data>
+  <data name="Wizard_Download" xml:space="preserve">
+    <value>Download missing models</value>
+  </data>
+  <data name="Wizard_DownloadTitle" xml:space="preserve">
+    <value>Download AI models?</value>
+  </data>
+  <data name="Wizard_DownloadQuestion" xml:space="preserve">
+    <value>Ollama downloads these models from its official library:
+
+{0}
+
+Saved in: {1}
+
+Nothing about you or your photos is sent. Depending on the connection this takes a while; you can cancel it.
+
+Download now?</value>
+  </data>
+  <data name="Wizard_DownloadItem" xml:space="preserve">
+    <value>• {0} ({1})</value>
+  </data>
+  <data name="Wizard_Downloading" xml:space="preserve">
+    <value>Downloading {0}: {1}</value>
+  </data>
+  <data name="Wizard_DownloadPercent" xml:space="preserve">
+    <value>{0:P0} of {1}</value>
+  </data>
+  <data name="Wizard_DownloadDone" xml:space="preserve">
+    <value>✓ Models downloaded.</value>
+  </data>
+  <data name="Wizard_DownloadNothing" xml:space="preserve">
+    <value>Nothing downloaded.</value>
+  </data>
+  <data name="Wizard_DownloadFailed" xml:space="preserve">
+    <value>✗ Download stopped – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Wizard_DownloadCancelled" xml:space="preserve">
+    <value>Download cancelled.</value>
+  </data>
+  <data name="Reserve_Download" xml:space="preserve">
+    <value>AI models are being downloaded</value>
+  </data>
+  <data name="Wizard_GpuSuitable" xml:space="preserve">
+    <value>✓ Graphics card: {0} ({1}) – suitable</value>
+  </data>
+  <data name="Wizard_GpuSlower" xml:space="preserve">
+    <value>⚠ Graphics card: {0} ({1}) – meets the minimum of 16 GB, but clearly slower than with 20 GB or more</value>
+  </data>
+  <data name="Wizard_GpuVerySlow" xml:space="preserve">
+    <value>⚠ Graphics card: {0} ({1}) – below the minimum requirement of 16 GB: the analysis will be very slow</value>
+  </data>
+  <data name="Wizard_NoGpu" xml:space="preserve">
+    <value>⚠ No graphics card with its own memory found – Media Tagger needs at least 16 GB; the analysis will be very slow</value>
+  </data>
+  <data name="Wizard_Ram" xml:space="preserve">
+    <value>Memory: {0}</value>
+  </data>
+  <data name="Wizard_Space" xml:space="preserve">
+    <value>✓ Free space for the models: {0} ({1})</value>
+  </data>
+  <data name="Wizard_SpaceLow" xml:space="preserve">
+    <value>✗ Too little space for the models: {0} free, about {1} needed ({2})</value>
+  </data>
+  <data name="Wizard_SpaceUnknown" xml:space="preserve">
+    <value>Free space for the models unknown ({0})</value>
+  </data>
+  <data name="Wizard_TimeHint" xml:space="preserve">
+    <value>How long the full run takes is measured by the trial run (step 6).</value>
+  </data>
+  <data name="Wizard_Places" xml:space="preserve">
+    <value>Change storage locations</value>
+  </data>
+  <data name="Wizard_Intro_Folders" xml:space="preserve">
+    <value>Choose the synchronised folders whose photos and videos should get tags.</value>
+  </data>
+  <data name="Wizard_FoldersNone" xml:space="preserve">
+    <value>No folder chosen yet.</value>
+  </data>
+  <data name="Wizard_FoldersChosen_One" xml:space="preserve">
+    <value>✓ {0} folder chosen</value>
+  </data>
+  <data name="Wizard_FoldersChosen_Other" xml:space="preserve">
+    <value>✓ {0} folders chosen</value>
+  </data>
+  <data name="Wizard_ChooseFolders" xml:space="preserve">
+    <value>Choose folders</value>
+  </data>
+  <data name="Wizard_Intro_Sample" xml:space="preserve">
+    <value>Before all your photos get tags, a trial run analyses about 50 files of your selection.
+Then you review the tags on the review page: only if the error rate is below your limit can the full run start.</value>
+  </data>
+  <data name="Wizard_SampleOpen" xml:space="preserve">
+    <value>The trial run has not run yet. With a suitable graphics card it takes about 10 minutes.</value>
+  </data>
+  <data name="Wizard_SampleDone" xml:space="preserve">
+    <value>✓ Trial run: {0} analysed. Next: review the tags on the review page.</value>
+  </data>
+  <data name="Wizard_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Wizard_Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Wizard_Skip" xml:space="preserve">
+    <value>Close assistant</value>
+  </data>
+  <data name="Wizard_SkipTip" xml:space="preserve">
+    <value>You can start it again on the setup page.</value>
+  </data>
+  <data name="Wizard_ToSample" xml:space="preserve">
+    <value>To the trial run</value>
+  </data>
+  <data name="Wizard_ToReview" xml:space="preserve">
+    <value>To the review page</value>
+  </data>
+  <data name="Folders_WizardHint" xml:space="preserve">
+    <value>Choose your folders here, save, then go back to the assistant.</value>
+  </data>
+  <data name="Common_ImageTexts_One" xml:space="preserve">
+    <value>{0:N0} image text</value>
+  </data>
+  <data name="Common_ImageTexts_Other" xml:space="preserve">
+    <value>{0:N0} image texts</value>
+  </data>
+  <data name="Common_TextsOldServer" xml:space="preserve">
+    <value> Image texts were not uploaded: the server app is older than 0.4.0 (the tags are not affected).</value>
+  </data>
+  <data name="Review_UploadTexts" xml:space="preserve">
+    <value>Also {0} (text read in the photos, for the search).</value>
+  </data>
+  <data name="Review_UploadTextsDone" xml:space="preserve">
+    <value>, {0} updated</value>
+  </data>
+  <data name="Setup_RemoveTexts" xml:space="preserve">
+    <value> Also {0} (text read in the photos, for the search).</value>
+  </data>
+  <data name="Setup_RemoveTextsDone" xml:space="preserve">
+    <value>; {0} removed</value>
+  </data>
+  <data name="Setup_RemoveTextsOldServer" xml:space="preserve">
+    <value>; image texts not removed – the server app is older than 0.4.0</value>
+  </data>
+  <data name="Assistant_RaiseText" xml:space="preserve">
+    <value>Measured: {0} of {1} tags wrong ({2}){3}.</value>
+  </data>
+  <data name="Assistant_RaiseIntro" xml:space="preserve">
+    <value>If none of this is enough, you can accept a higher error rate.</value>
+  </data>
+  <data name="Assistant_RaiseLimit" xml:space="preserve">
+    <value>This sample passes from a limit of {0}. The limit also applies to later samples and can be changed any time under Setup → Analysis.</value>
+  </data>
+  <data name="Assistant_RaiseTooHigh" xml:space="preserve">
+    <value>Even the highest limit of {0} is not enough for this sample – block terms, tag more strictly or switch areas off first.</value>
+  </data>
+  <data name="ErrorLimit_Hint" xml:space="preserve">
+    <value>The full run starts only when a smaller share of the reviewed sample's tags is wrong than this: 0.5 to 20%, default 2%.</value>
+  </data>
+  <data name="ErrorLimit_HintLow" xml:space="preserve">
+    <value>A limit below about 1% can hardly be proven with the 100–150 tags of one sample.</value>
+  </data>
+  <data name="ErrorLimit_Invalid" xml:space="preserve">
+    <value>✗ Please enter a number from 0.5 to 20 with at most one decimal place.</value>
+  </data>
+  <data name="ErrorLimit_Label" xml:space="preserve">
+    <value>Acceptable error rate (in %)</value>
+  </data>
+  <data name="ErrorLimit_LowerQuestion" xml:space="preserve">
+    <value>The reviewed sample has an error rate of {0}, not below {1}.
+
+Until a sample passes again, the full run and uploading are locked.</value>
+  </data>
+  <data name="ErrorLimit_LowerTitle" xml:space="preserve">
+    <value>Lower the acceptable error rate?</value>
+  </data>
+  <data name="ErrorLimit_RaiseQuestion" xml:space="preserve">
+    <value>Measured: {0} ({1} of {2} tags wrong). With a limit of {3} this sample passes and the full run can start.
+
+About 1 in {4:0} AI tags in the whole collection would then be wrong. Your own tags stay untouched.</value>
+  </data>
+  <data name="ErrorLimit_RaiseTitle" xml:space="preserve">
+    <value>Accept a higher error rate?</value>
+  </data>
+  <data name="ErrorLimit_Saved" xml:space="preserve">
+    <value>✓ Saved: acceptable error rate {0}.</value>
+  </data>
+  <data name="ErrorLimit_SavedLocked" xml:space="preserve">
+    <value>✓ Saved: {0}. The sample no longer passes – the full run and uploading are locked until a sample passes again.</value>
+  </data>
+  <data name="ErrorLimit_SavedReleased" xml:space="preserve">
+    <value>✓ Saved: {0}. The sample passes – the full run can start.</value>
+  </data>
+  <data name="Codec_Intro" xml:space="preserve">
+    <value>Windows can read some files in your folders only with an extension from the Microsoft Store.</value>
+  </data>
+  <data name="Codec_IntroAll" xml:space="preserve">
+    <value>Windows extensions for HEIC photos, HEVC videos, WebP and RAW files – they come from the Microsoft Store.</value>
+  </data>
+  <data name="Codec_IntroSkip" xml:space="preserve">
+    <value>Without the extension, such files are skipped and logged.</value>
+  </data>
+  <data name="Codec_StoreFailed" xml:space="preserve">
+    <value>✗ The Microsoft Store could not be opened – search there for “{0}”.</value>
+  </data>
+  <data name="Codec_Checked" xml:space="preserve">
+    <value>Checked at {0:HH:mm:ss}.</value>
+  </data>
+  <data name="Codec_Name_Heif" xml:space="preserve">
+    <value>HEIF Image Extensions</value>
+  </data>
+  <data name="Codec_Name_Hevc" xml:space="preserve">
+    <value>HEVC Video Extensions</value>
+  </data>
+  <data name="Codec_Name_Webp" xml:space="preserve">
+    <value>WebP Image Extensions</value>
+  </data>
+  <data name="Codec_Name_Raw" xml:space="preserve">
+    <value>Raw Image Extension</value>
+  </data>
+  <data name="Codec_Present" xml:space="preserve">
+    <value>✓ {0}: installed</value>
+  </data>
+  <data name="Codec_Missing" xml:space="preserve">
+    <value>✗ {0}: not installed – needed for {1}.</value>
+  </data>
+  <data name="Codec_MissingPaid" xml:space="preserve">
+    <value>✗ {0}: not installed – needed for {1}. In the Store this extension usually costs 0.99 €.</value>
+  </data>
+  <data name="Codec_MissingUnused" xml:space="preserve">
+    <value>– {0}: not installed (no file in your folders needs it)</value>
+  </data>
+  <data name="Codec_Files_One" xml:space="preserve">
+    <value>1 file in your folders</value>
+  </data>
+  <data name="Codec_Files_Other" xml:space="preserve">
+    <value>{0} files in your folders</value>
+  </data>
+  <data name="Codec_Store" xml:space="preserve">
+    <value>Open in the Microsoft Store</value>
+  </data>
+  <data name="Codec_Recheck" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="Diagnose_CodecTab" xml:space="preserve">
+    <value>Formats</value>
+  </data>
+  <data name="Ollama_InstallButton" xml:space="preserve">
+    <value>Install Ollama …</value>
+  </data>
+  <data name="Ollama_UpdateButton" xml:space="preserve">
+    <value>Update Ollama to {0} …</value>
+  </data>
+  <data name="Ollama_Looking" xml:space="preserve">
+    <value>Looking for the newest Ollama version …</value>
+  </data>
+  <data name="Ollama_Title" xml:space="preserve">
+    <value>Ollama</value>
+  </data>
+  <data name="Ollama_InstallQuestion" xml:space="preserve">
+    <value>Install Ollama {0}?
+
+Source: the official release on github.com/ollama/ollama
+Download: {1}
+Before it runs, the checksum published there and the signature of Ollama Inc. are checked.
+
+Ollama installs itself for your Windows account (no administrator rights), then starts its own app in the notification area and sets up its own autostart. Nothing about you or your photos is sent.</value>
+  </data>
+  <data name="Ollama_UpdateQuestion" xml:space="preserve">
+    <value>Update Ollama from {2} to {0}?
+
+Source: the official release on github.com/ollama/ollama
+Download: {1}
+Before it runs, the checksum published there and the signature of Ollama Inc. are checked.
+
+The installer ends Ollama for a moment; runs wait meanwhile. Your models stay.</value>
+  </data>
+  <data name="Ollama_Downloading" xml:space="preserve">
+    <value>Downloading Ollama {0}: {1}</value>
+  </data>
+  <data name="Ollama_Installing" xml:space="preserve">
+    <value>Installing Ollama {0} … (this can take a few minutes)</value>
+  </data>
+  <data name="Ollama_Installed" xml:space="preserve">
+    <value>✓ Ollama {0} is installed.</value>
+  </data>
+  <data name="Ollama_Failed" xml:space="preserve">
+    <value>✗ Ollama was not installed – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Ollama_Cancelled" xml:space="preserve">
+    <value>Cancelled – nothing was installed.</value>
+  </data>
+  <data name="Ollama_Nothing" xml:space="preserve">
+    <value>Nothing was installed.</value>
+  </data>
+  <data name="Reserve_OllamaInstall" xml:space="preserve">
+    <value>Ollama is being installed</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Update Media Tagger to {0} …</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Update Media Tagger</value>
+  </data>
+  <data name="Update_Question" xml:space="preserve">
+    <value>Install Media Tagger {0} (installed: {2})?
+
+The setup ({1}) is downloaded from the release page and checked against its published checksum. Then the setup opens and ends Media Tagger before it copies – your settings and data stay.</value>
+  </data>
+  <data name="Update_Downloading" xml:space="preserve">
+    <value>Downloading Media Tagger {0}: {1}</value>
+  </data>
+  <data name="Update_Failed" xml:space="preserve">
+    <value>✗ The update did not start – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Update_Started" xml:space="preserve">
+    <value>✓ The setup of Media Tagger {0} is open – follow its pages.</value>
+  </data>
+  <data name="Common_Mb" xml:space="preserve">
+    <value>{0:N0} MB</value>
+  </data>
+  <data name="Setup_UpdatesTitle" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Setup_UpdateCheck" xml:space="preserve">
+    <value>Look for new versions of Media Tagger and Ollama once a week</value>
+  </data>
+  <data name="Setup_UpdateHint" xml:space="preserve">
+    <value>Asks only the release pages on GitHub for the newest version numbers.
+GitHub sees your IP address and the program version – nothing else about you or your files is sent.
+Nothing is installed without your confirmation.</value>
+  </data>
+  <data name="Setup_VersionValue" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Setup_OllamaVersionNone" xml:space="preserve">
+    <value>not running right now</value>
+  </data>
+  <data name="Setup_LastCheck" xml:space="preserve">
+    <value>Last check</value>
+  </data>
+  <data name="Setup_UpdateNever" xml:space="preserve">
+    <value>not yet</value>
+  </data>
+  <data name="Setup_UpdateFound" xml:space="preserve">
+    <value>New: {0} {1} (installed: {2})</value>
+  </data>
+  <data name="Setup_UpdateFailed" xml:space="preserve">
+    <value>✗ The last check failed – details in the log (Diagnostics).</value>
+  </data>
+  <data name="Setup_UpdateNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="Setup_UpdateChecking" xml:space="preserve">
+    <value>Checking …</value>
+  </data>
+  <data name="Setup_UpdateNone" xml:space="preserve">
+    <value>✓ Everything is up to date.</value>
+  </data>
+  <data name="Overview_UpdateText" xml:space="preserve">
+    <value>A new version is available: {0}</value>
+  </data>
+  <data name="Overview_UpdateShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Overview_VocabMissing_One" xml:space="preserve">
+    <value>1 term is missing from the term list (vocabulary.json):</value>
+  </data>
+  <data name="Overview_VocabMissing_Other" xml:space="preserve">
+    <value>{0:N0} terms are missing from the term list (vocabulary.json):</value>
+  </data>
+  <data name="Overview_VocabMissingHold" xml:space="preserve">
+    <value>Until there is a decision, nothing is analysed and no tag is removed.</value>
+  </data>
+  <data name="Overview_VocabChoiceAccept" xml:space="preserve">
+    <value>Accept: at the next upload, the AI tags of these terms are removed from Nextcloud.</value>
+  </data>
+  <data name="Overview_VocabChoiceRestore" xml:space="preserve">
+    <value>Add back: the terms go back into the term list.</value>
+  </data>
+  <data name="Overview_VocabAccept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="Overview_VocabRestore" xml:space="preserve">
+    <value>Add back</value>
+  </data>
+  <data name="Overview_VocabAcceptTitle" xml:space="preserve">
+    <value>Remove the tags of these terms?</value>
+  </data>
+  <data name="Overview_VocabAcceptQuestion" xml:space="preserve">
+    <value>At the next upload, the AI tags of {0} are removed from Nextcloud. Tags added by hand stay.</value>
+  </data>
+  <data name="Overview_VocabAccepted" xml:space="preserve">
+    <value>✓ Accepted – the AI tags of these terms are removed at the next upload.</value>
+  </data>
+  <data name="Overview_VocabRestored" xml:space="preserve">
+    <value>✓ Added back to the term list.</value>
+  </data>
+  <data name="Overview_VocabNotRestored" xml:space="preserve">
+    <value>⚠ Not added back: {0} – picture types, or terms the term list now has in another form. Change vocabulary.json by hand or choose “Accept”.</value>
+  </data>
+  <data name="Overview_MemoryTitle" xml:space="preserve">
+    <value>Ollama runs without a memory limit</value>
+  </data>
+  <data name="Overview_MemoryText" xml:space="preserve">
+    <value>Ollama runs outside Media Tagger and keeps earlier requests in memory – up to 8 GB per model, which slows the PC down.</value>
+  </data>
+  <data name="Overview_MemoryEffect" xml:space="preserve">
+    <value>The limit changes no result. It applies to every Ollama started afterwards.</value>
+  </data>
+  <data name="Overview_MemoryLimit" xml:space="preserve">
+    <value>Limit memory</value>
+  </data>
+  <data name="Overview_MemoryQuestionTitle" xml:space="preserve">
+    <value>Limit Ollama's memory?</value>
+  </data>
+  <data name="Overview_MemoryQuestion" xml:space="preserve">
+    <value>Media Tagger sets LLAMA_ARG_CACHE_RAM to 0 for your Windows account. This applies to every Ollama started afterwards. To undo it, delete the entry in Windows under “Edit environment variables for your account”.</value>
+  </data>
+  <data name="Overview_MemorySet" xml:space="preserve">
+    <value>✓ Set. It takes effect once Ollama restarts.</value>
+  </data>
+  <data name="Overview_MemoryRestart" xml:space="preserve">
+    <value>If an analysis is running, pause it first. Then end Ollama (icon in the notification area); Media Tagger starts it again for the next run.</value>
+  </data>
+  <data name="Setup_Formats" xml:space="preserve">
+    <value>File formats</value>
+  </data>
+  <data name="Formats_Intro" xml:space="preserve">
+    <value>Only files of the formats ticked here are tagged. Files above their size limit are skipped.</value>
+  </data>
+  <data name="Formats_Group_Photos" xml:space="preserve">
+    <value>Photos</value>
+  </data>
+  <data name="Formats_Group_Gif" xml:space="preserve">
+    <value>GIFs</value>
+  </data>
+  <data name="Formats_Group_Videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Formats_Group_Raw" xml:space="preserve">
+    <value>RAW (camera originals)</value>
+  </data>
+  <data name="Formats_Single" xml:space="preserve">
+    <value>Single formats ({0})</value>
+  </data>
+  <data name="Formats_Limits" xml:space="preserve">
+    <value>Size limit per file</value>
+  </data>
+  <data name="Formats_LimitPhotos" xml:space="preserve">
+    <value>Photos and GIFs</value>
+  </data>
+  <data name="Formats_LimitRaw" xml:space="preserve">
+    <value>RAW</value>
+  </data>
+  <data name="Formats_LimitVideos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Formats_Mb" xml:space="preserve">
+    <value>MB</value>
+  </data>
+  <data name="Formats_LimitHint" xml:space="preserve">
+    <value>Empty = no limit.</value>
+  </data>
+  <data name="Formats_RawNote" xml:space="preserve">
+    <value>The full run takes RAW files only after their own review round: draw a RAW sample on the “Analysis” page, start the trial run and review it.</value>
+  </data>
+  <data name="Formats_RawTwin" xml:space="preserve">
+    <value>If a JPEG or HEIC of the same name lies next to a RAW file, only that one is tagged.</value>
+  </data>
+  <data name="Formats_RawCodecMissing" xml:space="preserve">
+    <value>Windows cannot read RAW files yet. It needs the free Raw Image Extension from the Microsoft Store.</value>
+  </data>
+  <data name="Formats_NoneOn" xml:space="preserve">
+    <value>✗ Tick at least one format.</value>
+  </data>
+  <data name="Formats_BadLimit" xml:space="preserve">
+    <value>✗ {0}: enter a whole number from 1 to {1}, or leave the field empty.</value>
+  </data>
+  <data name="Formats_Scanning" xml:space="preserve">
+    <value>Reading the selected folders …</value>
+  </data>
+  <data name="Formats_Saved" xml:space="preserve">
+    <value>✓ Saved: {0} of these formats in the selected folders.</value>
+  </data>
+  <data name="Analysis_TooLarge_One" xml:space="preserve">
+    <value>{0} file is larger than its limit and is skipped.</value>
+  </data>
+  <data name="Analysis_TooLarge_Other" xml:space="preserve">
+    <value>{0} files are larger than their limit and are skipped.</value>
+  </data>
+  <data name="Analysis_RawTwins_One" xml:space="preserve">
+    <value>{0} RAW file is not tagged because a JPEG or HEIC of the same name lies next to it.</value>
+  </data>
+  <data name="Analysis_RawTwins_Other" xml:space="preserve">
+    <value>{0} RAW files are not tagged because a JPEG or HEIC of the same name lies next to each.</value>
+  </data>
+  <data name="Analysis_RawWaiting_One" xml:space="preserve">
+    <value>{0} RAW file waits for its review round.</value>
+  </data>
+  <data name="Analysis_RawWaiting_Other" xml:space="preserve">
+    <value>{0} RAW files wait for their review round.</value>
+  </data>
+  <data name="Analysis_RawRoundNotRun" xml:space="preserve">
+    <value>RAW review round {0} is drawn: start the trial run.</value>
+  </data>
+  <data name="Analysis_RawRoundOpen" xml:space="preserve">
+    <value>RAW review round {0}: {1} of {2} files reviewed.</value>
+  </data>
+  <data name="Analysis_RawRoundFailed" xml:space="preserve">
+    <value>RAW review round {0}: error rate {1}, not below {2}. RAW files stay out. Draw a new RAW sample or switch RAW off in the setup.</value>
+  </data>
+  <data name="Analysis_RawReleased" xml:space="preserve">
+    <value>✓ RAW files passed their review and join the full run.</value>
+  </data>
+  <data name="Analysis_DrawRawSample" xml:space="preserve">
+    <value>Draw RAW sample</value>
+  </data>
+  <data name="Analysis_DrawRawTitle" xml:space="preserve">
+    <value>Draw a RAW sample?</value>
+  </data>
+  <data name="Analysis_DrawRawQuestion" xml:space="preserve">
+    <value>{0} go into a review round of their own. Then start the trial run and review them. The other files are not affected.</value>
+  </data>
+  <data name="Analysis_RawDrawn" xml:space="preserve">
+    <value>✓ RAW review round {0} with {1}. Start the trial run now.</value>
+  </data>
+  <data name="Analysis_RawNoneLeft" xml:space="preserve">
+    <value>No RAW file is left that was never in a review round.</value>
+  </data>
+  <data name="Analysis_RawAfterMain" xml:space="preserve">
+    <value>The RAW review round comes after the sample has passed – review the sample first (Review).</value>
+  </data>
+  <data name="Common_RawFiles_One" xml:space="preserve">
+    <value>{0} RAW file</value>
+  </data>
+  <data name="Common_RawFiles_Other" xml:space="preserve">
+    <value>{0} RAW files</value>
+  </data>
+  <data name="Dialog_Draw" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="Review_RawRateTarget" xml:space="preserve">
+    <value>RAW review round · limit {0}</value>
+  </data>
+  <data name="Review_RawPassed" xml:space="preserve">
+    <value>✓ RAW passed: error rate {0}, limit {1}. RAW files join the full run.</value>
+  </data>
+  <data name="Review_RawFailed" xml:space="preserve">
+    <value>RAW not passed: error rate {0}, limit {1}. RAW files stay out of the full run.</value>
+  </data>
+  <data name="Common_NotSaved" xml:space="preserve">
+    <value>✗ Not saved – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Analysis_FreshSample" xml:space="preserve">
+    <value>The AI models have changed since the review, so this sample no longer counts. Draw a new one with “New sample”.</value>
+  </data>
+  <data name="Overview_NextFreshTitle" xml:space="preserve">
+    <value>Next step: new sample</value>
+  </data>
+  <data name="Overview_NextFreshText" xml:space="preserve">
+    <value>The AI models have changed. Nothing is uploaded until a new sample is reviewed: draw it on the “Analysis” page.</value>
+  </data>
+  <data name="Overview_NextTrialAgainText" xml:space="preserve">
+    <value>The analysis settings have changed. The full run waits until the trial run has analysed the sample again with them.</value>
+  </data>
+  <data name="Review_ModeSample" xml:space="preserve">
+    <value>Sample</value>
+  </data>
+  <data name="Review_ModeAll" xml:space="preserve">
+    <value>All analysed files</value>
+  </data>
+  <data name="Review_AllSubtitle" xml:space="preserve">
+    <value>Every analysed file in the selected folders: click the wrong tags, add missing ones, then “Reviewed, next”. The error rate is measured on the sample only.</value>
+  </data>
+  <data name="Review_AllWrongLabel" xml:space="preserve">
+    <value>tags marked wrong</value>
+  </data>
+  <data name="Review_AllAddedLabel" xml:space="preserve">
+    <value>tags added</value>
+  </data>
+  <data name="Review_FilterFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Review_FilterTerm" xml:space="preserve">
+    <value>Term</value>
+  </data>
+  <data name="Review_FilterAllFolders" xml:space="preserve">
+    <value>All folders</value>
+  </data>
+  <data name="Review_FilterAllTerms" xml:space="preserve">
+    <value>All terms</value>
+  </data>
+  <data name="Review_AllNote" xml:space="preserve">
+    <value>After “Reviewed, next”, tags marked wrong are removed from Nextcloud and added tags are uploaded as own tags.</value>
+  </data>
+  <data name="Review_AllPending_One" xml:space="preserve">
+    <value>{0:N0} change is not in Nextcloud yet – it is made automatically.</value>
+  </data>
+  <data name="Review_AllPending_Other" xml:space="preserve">
+    <value>{0:N0} changes are not in Nextcloud yet – they are made automatically.</value>
+  </data>
+  <data name="Review_SampleHint" xml:space="preserve">
+    <value>This file is part of the sample: what you mark here changes the measured error rate.</value>
+  </data>
+  <data name="Review_AllNone" xml:space="preserve">
+    <value>No file has been analysed yet. The full run on the “Analysis” page analyses them.</value>
+  </data>
+  <data name="Review_AllNoMatch" xml:space="preserve">
+    <value>No file matches these filters.</value>
+  </data>
+  <data name="Main_Support" xml:space="preserve">
+    <value>Support</value>
+  </data>
+  <data name="Setup_OpenPrivacy" xml:space="preserve">
+    <value>Open privacy notice</value>
+  </data>
+  <data name="Setup_PrivacyMissing" xml:space="preserve">
+    <value>✗ The privacy notice is missing. Installing Media Tagger again restores it.</value>
+  </data>
+  <data name="Setup_PrivacyFailed" xml:space="preserve">
+    <value>✗ The privacy notice could not be opened – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Overview_ThanksTitle" xml:space="preserve">
+    <value>Thank you for using Media Tagger</value>
+  </data>
+  <data name="Overview_ThanksText_One" xml:space="preserve">
+    <value>{0:N0} file is analysed. Media Tagger is free – if it helps you, a donation supports its further development.</value>
+  </data>
+  <data name="Overview_ThanksText_Other" xml:space="preserve">
+    <value>{0:N0} files are analysed. Media Tagger is free – if it helps you, a donation supports its further development.</value>
+  </data>
+  <data name="Overview_ThanksDonate" xml:space="preserve">
+    <value>Donate</value>
+  </data>
+  <data name="Overview_ThanksLater" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Overview_ThanksNever" xml:space="preserve">
+    <value>Don't ask again</value>
+  </data>
+  <data name="Overview_YearTitle" xml:space="preserve">
+    <value>A year with Media Tagger</value>
+  </data>
+  <data name="Overview_YearText_One" xml:space="preserve">
+    <value>In the past year Media Tagger analysed {0:N0} file for you. It is free – if it helps you, your donation keeps it going.</value>
+  </data>
+  <data name="Overview_YearText_Other" xml:space="preserve">
+    <value>In the past year Media Tagger analysed {0:N0} files for you. It is free – if it helps you, your donation keeps it going.</value>
+  </data>
+  <data name="Common_DonationWhere" xml:space="preserve">
+    <value>Donations go via Ko-fi to Liwindo, the developer of Media Tagger.</value>
+  </data>
+  <data name="Bg_OtherPc" xml:space="preserve">
+    <value>another PC of the account analyses too (see Overview)</value>
+  </data>
+  <data name="Run_OtherPc" xml:space="preserve">
+    <value>✗ Not started: AI tags for this Nextcloud account also come from {0} – see Overview.</value>
+  </data>
+  <data name="Overview_OtherPcTitle" xml:space="preserve">
+    <value>Another PC analyses this Nextcloud account</value>
+  </data>
+  <data name="Overview_OtherPcText" xml:space="preserve">
+    <value>AI tags for this account also come from: {0}.</value>
+  </data>
+  <data name="Overview_OtherPcWhy" xml:space="preserve">
+    <value>Two analysing PCs remove each other's AI tags, so runs on this PC wait.</value>
+  </data>
+  <data name="Overview_OtherPcRevoke" xml:space="preserve">
+    <value>The other PC no longer analyses? Then revoke its token in Nextcloud under Personal settings → Media Tagger.</value>
+  </data>
+  <data name="Overview_OtherPcAccept" xml:space="preserve">
+    <value>Analyse on this PC anyway</value>
+  </data>
+  <data name="Overview_OtherPcUnnamed" xml:space="preserve">
+    <value>a PC without a name</value>
+  </data>
+  <data name="Overview_OtherPcEntry" xml:space="preserve">
+    <value>{0} (last on {1})</value>
+  </data>
+  <data name="Overview_OtherPcAccepted" xml:space="preserve">
+    <value>Runs on this PC no longer wait for the other PC.</value>
+  </data>
+  <data name="Run_OtherPcQuestionTitle" xml:space="preserve">
+    <value>Analyse on this PC too?</value>
+  </data>
+  <data name="Run_OtherPcQuestion" xml:space="preserve">
+    <value>AI tags for this Nextcloud account also come from: {0}. Two analysing PCs remove each other's AI tags. If the other PC no longer analyses, revoke its token in Nextcloud instead.</value>
+  </data>
+</root>

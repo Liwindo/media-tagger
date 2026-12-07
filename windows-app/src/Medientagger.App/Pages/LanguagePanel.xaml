@@ -1,0 +1,20 @@
+<UserControl x:Class="Medientagger.App.Pages.LanguagePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core">
+    <!-- Window language and tag language. Used in the setup (card "Sprache") and
+         in the setup assistant. Text styles of Assets/Styles.xaml only. -->
+    <StackPanel>
+        <!-- wide enough for every entry in every language, also with a known account language (tests\ui\layout.ps1) -->
+        <ComboBox x:Name="LanguageBox" Width="460" HorizontalAlignment="Left" Margin="0,8,0,0" SelectionChanged="Language_Changed"
+                  AutomationProperties.AutomationId="LanguageBox" AutomationProperties.Name="{x:Static s:Strings.Setup_Language}" />
+        <TextBlock x:Name="LanguageStatus" Style="{StaticResource Caption}" Margin="0,4,0,0"
+                   Text="{x:Static s:Strings.Setup_LanguageHint}" AutomationProperties.AutomationId="LanguageStatus" />
+        <!-- Tag language: set once on the first start, changing it analyses everything again -->
+        <TextBlock Text="{x:Static s:Strings.Setup_TagLanguage}" Style="{StaticResource BodyStrong}" Margin="0,16,0,0" />
+        <ComboBox x:Name="TagLanguageBox" Width="460" HorizontalAlignment="Left" Margin="0,8,0,0" SelectionChanged="TagLanguage_Changed"
+                  AutomationProperties.AutomationId="TagLanguageBox" AutomationProperties.Name="{x:Static s:Strings.Setup_TagLanguage}" />
+        <TextBlock x:Name="TagLanguageStatus" Style="{StaticResource Caption}" Margin="0,4,0,0"
+                   Text="{x:Static s:Strings.Setup_TagLanguageHint}" AutomationProperties.AutomationId="TagLanguageStatus" />
+    </StackPanel>
+</UserControl>

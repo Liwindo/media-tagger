@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI texts: Strings.resx = English (neutral), Strings.de.resx = German informal (Du, Nextcloud "de"),
+     Strings.de-DE.resx = German formal (Sie, Nextcloud "de_DE"; only entries that differ - the rest falls back to "de").
+     The log stays English and is not translated. Tests: Medientagger.Core.Tests/TextsTests.cs. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="About_Support" xml:space="preserve">
+    <value>Der Medientagger ist kostenlos. Wenn er Ihnen hilft, können Sie seine Entwicklung unterstützen.</value>
+  </data>
+  <data name="App_MoveFailed" xml:space="preserve">
+    <value>Die lokalen Daten konnten nicht an den neuen Ort verschoben werden (Einzelheiten stehen im Protokoll).
+
+Die Daten bleiben am bisherigen Ort. Der Medientagger wird jetzt beendet – starten Sie ihn bitte neu und wählen Sie den neuen Ort in der Einrichtung noch einmal.</value>
+  </data>
+  <data name="Run_NoFilesTrial" xml:space="preserve">
+    <value>✗ Keine Dateien für die Stichprobe – auf der Seite „Ordner“ die Ordner mit Ihren Fotos auswählen und speichern.</value>
+  </data>
+  <data name="Analysis_FullLockedAssistant" xml:space="preserve">
+    <value>Die Stichprobe ist geprüft, aber die Fehlerquote liegt nicht unter {0}. Der Lösungs-Assistent zeigt, was Sie tun können.</value>
+  </data>
+  <data name="Analysis_SampleAuto" xml:space="preserve">
+    <value>Die Stichprobe wird beim ersten Start gezogen: etwa {0} Dateien aus Ihren ausgewählten Ordnern ({1}, {2}). Danach prüfen Sie ihre Tags in der Prüf-Ansicht.</value>
+  </data>
+  <data name="Analysis_SampleAgain" xml:space="preserve">
+    <value>{0} davon werden mit den geänderten Einstellungen neu analysiert – „Probelauf starten“. Ihre Markierungen bleiben.</value>
+  </data>
+  <data name="Analysis_NewSampleDialog" xml:space="preserve">
+    <value>Es werden neue Dateien gezogen, die in keiner bisherigen Stichprobe waren ({0}, {1}).
+
+Die bisherige Stichprobe bleibt mit Ihren Markierungen gespeichert. Prüf-Ansicht und Fehlerquote zeigen danach nur die neue Stichprobe.
+
+Danach: Probelauf starten und die neuen Dateien in der Prüf-Ansicht prüfen.</value>
+  </data>
+  <data name="Settings_AreasHint" xml:space="preserve">
+    <value>Abgeschaltete Bereiche werden nicht mehr erkannt; ihre Tags verschwinden sofort, beim nächsten Hochladen auch vom Server. Ihre eigenen Tags bleiben.</value>
+  </data>
+  <data name="Settings_StrictnessChange_One" xml:space="preserve">
+    <value>Strenge „{0}“: {1:N0} schon analysierte Datei wird beim nächsten Start neu analysiert (vor dem vollständigen Lauf ist das nur die Stichprobe, etwa 10 Minuten). Ihre Markierungen bleiben.</value>
+  </data>
+  <data name="Settings_StrictnessChange_Other" xml:space="preserve">
+    <value>Strenge „{0}“: {1:N0} schon analysierte Dateien werden beim nächsten Start neu analysiert (vor dem vollständigen Lauf ist das nur die Stichprobe, etwa 10 Minuten). Ihre Markierungen bleiben.</value>
+  </data>
+  <data name="Review_UploadTip" xml:space="preserve">
+    <value>Geprüfte Tags auf Ihren Nextcloud-Server laden (abgelehnte nie, von Ihnen ergänzte als eigene Tags)</value>
+  </data>
+  <data name="Review_Step23Text" xml:space="preserve">
+    <value>Strenger heißt: weniger, aber sicherere Tags. Die Stichprobe wird danach neu analysiert, Ihre Markierungen bleiben gültig.</value>
+  </data>
+  <data name="Review_GateComplete" xml:space="preserve">
+    <value>Alle geprüft, aber die Fehlerquote liegt nicht unter der Grenze. Der Lösungs-Assistent zeigt, was Sie tun können.</value>
+  </data>
+  <data name="Review_UploadQuestion" xml:space="preserve">
+    <value>Hochgeladen werden {0} und {1} (von Ihnen ergänzt) für {2}.</value>
+  </data>
+  <data name="Review_UploadRules" xml:space="preserve">
+    <value>Abgelehnte Tags werden nie hochgeladen, Ihre eigenen Tags nie entfernt.</value>
+  </data>
+  <data name="Review_UploadGone" xml:space="preserve">
+    <value>, {0} von Ihnen auf dem Server gelöscht (werden nicht wieder gesetzt)</value>
+  </data>
+  <data name="Review_UploadSearch" xml:space="preserve">
+    <value>Suchen Sie zum Testen im Browser oder in der Nextcloud-App nach einem Tag.</value>
+  </data>
+  <data name="Assistant_BlockQuestion" xml:space="preserve">
+    <value>Gesperrt werden: {0}.
+
+Diese Begriffe werden nie mehr vergeben; schon vergebene Tags verschwinden, beim nächsten Hochladen auch vom Server. Ihre eigenen Tags bleiben.
+
+Danach kommt eine neue Stichprobe mit etwa {1} Dateien.</value>
+  </data>
+  <data name="Approvals_Subtitle" xml:space="preserve">
+    <value>Namen, die die KI auf Memes und Screenshots erkannt hat, aber noch nicht kennt. Getaggt werden sie erst, wenn Sie sie freigeben.</value>
+  </data>
+  <data name="Approvals_NameTip" xml:space="preserve">
+    <value>Schreibweise anpassen, bevor Sie freigeben – so erscheint der Name als Tag</value>
+  </data>
+  <data name="Approvals_ImgflipText" xml:space="preserve">
+    <value>Die 100 beliebtesten Vorlagen von api.imgflip.com – abgerufen wird nur diese öffentliche Liste und erst, wenn Sie klicken.
+Von Ihnen wird nichts gesendet; erkannt wird weiterhin nur lokal.</value>
+  </data>
+  <data name="Approvals_Pending" xml:space="preserve">
+    <value>{0} Namen warten auf Ihre Entscheidung – die meistgenannten zuerst. Art und Schreibweise können Sie vor der Freigabe ändern.</value>
+  </data>
+  <data name="Approvals_NoBlocked" xml:space="preserve">
+    <value>Keine. Begriffe, die in der Stichprobe falsch erkannt wurden, können Sie im Lösungs-Assistenten der Prüf-Ansicht sperren.</value>
+  </data>
+  <data name="Setup_AutostartInfo" xml:space="preserve">
+    <value>Nur für Ihr Windows-Konto, ohne Administratorrechte. Startet versteckt im Infobereich – oder minimiert, wenn das Weiterlaufen im Hintergrund aus ist.</value>
+  </data>
+  <data name="Setup_IdleMinutesText" xml:space="preserve">
+    <value>Minuten ohne Maus und Tastatur; pausiert sofort, wenn Sie den PC wieder benutzen.</value>
+  </data>
+  <data name="Upload_LockedOutdated" xml:space="preserve">
+    <value>Hochladen gesperrt: Die Einstellungen der Analyse haben sich geändert (z. B. Strenge, Tag-Sprache). Starten Sie den Probelauf und prüfen Sie die neuen Tags.</value>
+  </data>
+  <data name="Upload_LockedModels" xml:space="preserve">
+    <value>Hochladen gesperrt: Die KI-Modelle haben sich seit der Prüfung geändert. Ziehen Sie auf der Seite „Analyse“ eine neue Stichprobe und prüfen Sie sie.</value>
+  </data>
+  <data name="Setup_NotActiveYet" xml:space="preserve">
+    <value>Noch nicht aktiv: Starten Sie den vollständigen Lauf einmal selbst (Seite „Analyse“), danach übernimmt der Medientagger.</value>
+  </data>
+  <data name="Setup_BindOff" xml:space="preserve">
+    <value>Ein vom Medientagger gestartetes Ollama läuft nach dem Beenden weiter (für andere Programme nutzbar, belegt aber Grafikspeicher, bis Sie es beenden).</value>
+  </data>
+  <data name="Setup_RemoveText" xml:space="preserve">
+    <value>Entfernt alle KI-Tags und gelesenen Bildtexte, die der Medientagger auf Ihren Nextcloud-Server geladen hat – z. B. wenn Sie ihn nicht mehr nutzen wollen.
+Ihre eigenen Tags bleiben – auch KI-Tags, die Sie in Nextcloud selbst vergeben haben, und die in der Prüf-Ansicht ergänzten. Die Analysen bleiben auf diesem PC.</value>
+  </data>
+  <data name="Setup_RemoveQuestion" xml:space="preserve">
+    <value>Vom Server entfernt werden: {0} auf {1}, die der Medientagger hochgeladen hat.{2}
+
+Bleiben: Ihre eigenen Tags – auch KI-Tags, die Sie in Nextcloud selbst vergeben haben, und die in der Prüf-Ansicht ergänzten. Die Analysen bleiben auf diesem PC.
+
+Danach analysiert und lädt der Medientagger nichts mehr im Hintergrund. Starten Sie den vollständigen Lauf später wieder selbst, kommen die Tags zurück (außer denen, die Sie auf dem Server gelöscht haben).
+
+Jetzt entfernen?</value>
+  </data>
+  <data name="Setup_RemoveKept" xml:space="preserve">
+    <value>; {0:N0} hatten Sie schon selbst vergeben oder gelöscht – sie bleiben, wie sie sind</value>
+  </data>
+  <data name="Setup_RemoveDone" xml:space="preserve">
+    <value>. Im Hintergrund wird erst wieder analysiert, wenn Sie den vollständigen Lauf selbst starten.</value>
+  </data>
+  <data name="Setup_TagLanguageConfirm_One" xml:space="preserve">
+    <value>Neue Sprache der Tags: {0}
+
+• {1:N0} analysierte Datei wird neu analysiert.
+• Danach müssen Sie die Stichprobe neu prüfen. Bis dahin werden keine Tags hochgeladen.
+• Dann ersetzt das Hochladen die KI-Tags auf dem Server.
+• Eigene Tags bleiben, wie sie sind.
+
+Sprache der Tags wechseln?</value>
+  </data>
+  <data name="Setup_TagLanguageConfirm_Other" xml:space="preserve">
+    <value>Neue Sprache der Tags: {0}
+
+• {1:N0} analysierte Dateien werden neu analysiert.
+• Danach müssen Sie die Stichprobe neu prüfen. Bis dahin werden keine Tags hochgeladen.
+• Dann ersetzt das Hochladen die KI-Tags auf dem Server.
+• Eigene Tags bleiben, wie sie sind.
+
+Sprache der Tags wechseln?</value>
+  </data>
+  <data name="Overview_SearchTitle" xml:space="preserve">
+    <value>So finden Sie Ihre Fotos</value>
+  </data>
+  <data name="Overview_SearchExamples" xml:space="preserve">
+    <value>Tags aus Ihrer Sammlung: {0}</value>
+  </data>
+  <data name="Overview_SearchNoTags" xml:space="preserve">
+    <value>Sobald Tags hochgeladen sind, stehen hier Beispiele aus Ihrer Sammlung.</value>
+  </data>
+  <data name="Folders_OnlineHint_One" xml:space="preserve">
+    <value>{0:N0} Datei in Ihrer Auswahl liegt nur online und wird nicht analysiert.
+So holen Sie sie auf den PC: im Explorer Rechtsklick auf den Ordner → „Immer auf diesem Gerät beibehalten“, dann hier „Neu einlesen“.
+Danach werden dort auch neue Fotos analysiert.</value>
+  </data>
+  <data name="Folders_OnlineHint_Other" xml:space="preserve">
+    <value>{0:N0} Dateien in Ihrer Auswahl liegen nur online und werden nicht analysiert.
+So holen Sie sie auf den PC: im Explorer Rechtsklick auf den Ordner → „Immer auf diesem Gerät beibehalten“, dann hier „Neu einlesen“.
+Danach werden dort auch neue Fotos analysiert.</value>
+  </data>
+  <data name="Files_Subtitle" xml:space="preserve">
+    <value>Finden Sie ein Foto oder Video und vergeben Sie eigene Tags – sie gehen sofort zu Nextcloud.</value>
+  </data>
+  <data name="Files_EmptyText" xml:space="preserve">
+    <value>Wählen Sie zuerst unter „Ordner“ Ihre Ordner – dann erscheinen hier deren Fotos und Videos.</value>
+  </data>
+  <data name="Files_ChooseFile" xml:space="preserve">
+    <value>Wählen Sie links eine Datei.</value>
+  </data>
+  <data name="Files_TakenOver" xml:space="preserve">
+    <value>„{0}“ ist inzwischen Ihr eigener Tag in Nextcloud und bleibt – bei Bedarf dort entfernen.</value>
+  </data>
+  <data name="Files_TipManual" xml:space="preserve">
+    <value>Ihr Tag in Nextcloud. ✕ entfernt ihn dort.</value>
+  </data>
+  <data name="Setup_WizardText" xml:space="preserve">
+    <value>Führt Sie Schritt für Schritt durch alles, was der Medientagger braucht: Sprache, Nextcloud-Konto, Token, KI-Modelle, Ordner und Probelauf.</value>
+  </data>
+  <data name="Wizard_Intro_Language" xml:space="preserve">
+    <value>Wählen Sie die Sprache des Fensters und der Tags. Nach diesen Tags suchen Sie später in Nextcloud.</value>
+  </data>
+  <data name="Wizard_AccountMissing" xml:space="preserve">
+    <value>✗ Kein Nextcloud-Konto gefunden.
+Installieren Sie den Nextcloud-Client für Windows, melden Sie sich an und synchronisieren Sie Ihre Fotoordner. Prüfen Sie dann erneut.</value>
+  </data>
+  <data name="Wizard_Intro_Token" xml:space="preserve">
+    <value>Mit dem Token speichert der Medientagger Tags und gelesene Texte in Ihrer Nextcloud. Dateien kann er damit weder lesen noch ändern.</value>
+  </data>
+  <data name="Wizard_Intro_Ai" xml:space="preserve">
+    <value>Ollama führt auf diesem PC zwei KI-Modelle aus: Beide schlagen Tags für Ihre Fotos vor, und ein Tag bleibt nur, wenn beide Modelle ihn für richtig halten.
+Die Fotos werden nur hier analysiert. Zu Ihrem Nextcloud-Server gehen nur die Tags und Text, der in den Fotos gelesen wurde.</value>
+  </data>
+  <data name="Wizard_OllamaMissing" xml:space="preserve">
+    <value>✗ Ollama ist nicht installiert. Der Assistent kann es für Sie installieren – aus der offiziellen Veröffentlichung von Ollama, vor dem Start geprüft.</value>
+  </data>
+  <data name="Wizard_OllamaNoAnswer" xml:space="preserve">
+    <value>✗ Ollama antwortet nicht. Starten Sie den Medientagger neu; hilft das nicht, führen Sie den Installer erneut aus.</value>
+  </data>
+  <data name="Wizard_DownloadQuestion" xml:space="preserve">
+    <value>Ollama lädt diese Modelle aus seinem offiziellen Verzeichnis:
+
+{0}
+
+Gespeichert in: {1}
+
+Von Ihnen und Ihren Fotos wird nichts gesendet. Je nach Verbindung dauert das eine Weile; Sie können abbrechen.
+
+Jetzt herunterladen?</value>
+  </data>
+  <data name="Wizard_Intro_Folders" xml:space="preserve">
+    <value>Wählen Sie die synchronisierten Ordner, deren Fotos und Videos Tags bekommen sollen.</value>
+  </data>
+  <data name="Wizard_Intro_Sample" xml:space="preserve">
+    <value>Bevor alle Ihre Fotos Tags bekommen, analysiert ein Probelauf etwa 50 Dateien Ihrer Auswahl.
+Danach prüfen Sie die Tags in der Prüf-Ansicht: Erst wenn die Fehlerquote unter Ihrer Grenze liegt, kann der vollständige Lauf starten.</value>
+  </data>
+  <data name="Wizard_SampleDone" xml:space="preserve">
+    <value>✓ Probelauf: {0} analysiert. Als Nächstes prüfen Sie die Tags in der Prüf-Ansicht.</value>
+  </data>
+  <data name="Wizard_SkipTip" xml:space="preserve">
+    <value>Sie können ihn in der Einrichtung erneut starten.</value>
+  </data>
+  <data name="Folders_WizardHint" xml:space="preserve">
+    <value>Wählen Sie hier Ihre Ordner, speichern Sie sie und gehen Sie dann zurück zum Assistenten.</value>
+  </data>
+  <data name="Assistant_RaiseTooHigh" xml:space="preserve">
+    <value>Selbst die höchste Grenze von {0} reicht für diese Stichprobe nicht – sperren Sie zuerst Begriffe, taggen Sie strenger oder schalten Sie Bereiche ab.</value>
+  </data>
+  <data name="ErrorLimit_RaiseQuestion" xml:space="preserve">
+    <value>Gemessen: {0} ({1} von {2} Tags falsch). Mit der Grenze {3} besteht diese Stichprobe, und der vollständige Lauf kann starten.
+
+Im ganzen Bestand wäre dann etwa jeder {4:0}. KI-Tag falsch. Ihre eigenen Tags bleiben unberührt.</value>
+  </data>
+  <data name="Codec_Intro" xml:space="preserve">
+    <value>Einige Dateien in Ihren Ordnern kann Windows nur mit einer Erweiterung aus dem Microsoft Store lesen.</value>
+  </data>
+  <data name="Codec_StoreFailed" xml:space="preserve">
+    <value>✗ Der Microsoft Store ließ sich nicht öffnen – suchen Sie dort nach „{0}“.</value>
+  </data>
+  <data name="Codec_MissingUnused" xml:space="preserve">
+    <value>– {0}: nicht installiert (keine Datei in Ihren Ordnern braucht sie)</value>
+  </data>
+  <data name="Codec_Files_One" xml:space="preserve">
+    <value>1 Datei in Ihren Ordnern</value>
+  </data>
+  <data name="Codec_Files_Other" xml:space="preserve">
+    <value>{0} Dateien in Ihren Ordnern</value>
+  </data>
+  <data name="Ollama_InstallQuestion" xml:space="preserve">
+    <value>Ollama {0} installieren?
+
+Quelle: die offizielle Veröffentlichung auf github.com/ollama/ollama
+Download: {1}
+Vor dem Start werden die dort veröffentlichte Prüfsumme und die Signatur von Ollama Inc. geprüft.
+
+Ollama installiert sich für Ihr Windows-Konto (ohne Administratorrechte), startet danach seine eigene App im Infobereich und richtet seinen eigenen Autostart ein. Von Ihnen und Ihren Fotos wird nichts gesendet.</value>
+  </data>
+  <data name="Ollama_UpdateQuestion" xml:space="preserve">
+    <value>Ollama von {2} auf {0} aktualisieren?
+
+Quelle: die offizielle Veröffentlichung auf github.com/ollama/ollama
+Download: {1}
+Vor dem Start werden die dort veröffentlichte Prüfsumme und die Signatur von Ollama Inc. geprüft.
+
+Der Installer beendet Ollama kurz; Läufe warten so lange. Ihre Modelle bleiben.</value>
+  </data>
+  <data name="Update_Question" xml:space="preserve">
+    <value>Medientagger {0} installieren (installiert: {2})?
+
+Das Setup ({1}) wird von der Veröffentlichungsseite geladen und mit seiner veröffentlichten Prüfsumme geprüft. Danach öffnet sich das Setup und beendet den Medientagger vor dem Kopieren – Ihre Einstellungen und Daten bleiben.</value>
+  </data>
+  <data name="Update_Started" xml:space="preserve">
+    <value>✓ Das Setup von Medientagger {0} ist geöffnet – folgen Sie seinen Seiten.</value>
+  </data>
+  <data name="Setup_UpdateHint" xml:space="preserve">
+    <value>Fragt nur die Veröffentlichungsseiten auf GitHub nach den neuesten Versionsnummern.
+GitHub sieht dabei Ihre IP-Adresse und die Programmversion – sonst wird nichts über Sie oder Ihre Dateien gesendet.
+Installiert wird nur nach Ihrer Bestätigung.</value>
+  </data>
+  <data name="Formats_NoneOn" xml:space="preserve">
+    <value>✗ Haken Sie mindestens ein Format an.</value>
+  </data>
+  <data name="Formats_BadLimit" xml:space="preserve">
+    <value>✗ {0}: Geben Sie eine ganze Zahl von 1 bis {1} ein oder lassen Sie das Feld leer.</value>
+  </data>
+  <data name="Analysis_RawRoundFailed" xml:space="preserve">
+    <value>RAW-Prüfrunde {0}: Fehlerquote {1}, nicht unter {2}. RAW-Dateien bleiben außen vor. Ziehen Sie eine neue RAW-Stichprobe oder schalten Sie RAW in der Einrichtung aus.</value>
+  </data>
+  <data name="Analysis_RawRoundNotRun" xml:space="preserve">
+    <value>RAW-Prüfrunde {0} ist gezogen: Starten Sie den Probelauf.</value>
+  </data>
+  <data name="Analysis_DrawRawQuestion" xml:space="preserve">
+    <value>{0} kommen in eine eigene Prüfrunde. Starten Sie danach den Probelauf und prüfen Sie sie. Die anderen Dateien betrifft das nicht.</value>
+  </data>
+  <data name="Analysis_RawDrawn" xml:space="preserve">
+    <value>✓ RAW-Prüfrunde {0} mit {1}. Starten Sie jetzt den Probelauf.</value>
+  </data>
+  <data name="Review_Step1Undo" xml:space="preserve">
+    <value>Gesperrte Begriffe können Sie auf der Seite „Freigaben“ wieder zulassen.</value>
+  </data>
+  <data name="Assistant_RaiseIntro" xml:space="preserve">
+    <value>Wenn nichts davon reicht, können Sie eine höhere Fehlerquote akzeptieren.</value>
+  </data>
+  <data name="Overview_InCatalog" xml:space="preserve">
+    <value>In Ihrer Auswahl</value>
+  </data>
+  <data name="Overview_NextTrialText" xml:space="preserve">
+    <value>Der Probelauf taggt eine Stichprobe von etwa 50 Dateien aus Ihrer Auswahl. Hochgeladen wird dabei noch nichts.</value>
+  </data>
+  <data name="Overview_NextReviewText" xml:space="preserve">
+    <value>In der Prüf-Ansicht klicken Sie die falschen Tags an. Daraus ergibt sich die Fehlerquote, die über den vollständigen Lauf entscheidet.</value>
+  </data>
+  <data name="Overview_NextRunningText" xml:space="preserve">
+    <value>Auf der Seite „Analyse“ können Sie sie verfolgen und pausieren.</value>
+  </data>
+  <data name="Overview_NextDoneText" xml:space="preserve">
+    <value>Neue Dateien aus Ihrer Auswahl kommen beim nächsten Lauf dazu. Wann er läuft, stellen Sie unter Einrichtung → Neue Fotos ein.</value>
+  </data>
+  <data name="Session_NoAccount" xml:space="preserve">
+    <value>Kein Nextcloud-Konto gefunden: Der Medientagger nutzt das Konto des Nextcloud-Clients. Installieren Sie den Client und melden Sie sich dort an.</value>
+  </data>
+  <data name="Setup_WizardPlacesHint" xml:space="preserve">
+    <value>Wählen Sie hier, wo KI-Modelle und Daten liegen, und gehen Sie dann zurück zum Assistenten. Nach einem Neustart macht er beim selben Schritt weiter.</value>
+  </data>
+  <data name="Diagnose_CheckText" xml:space="preserve">
+    <value>Testet Token, Server-App und Tag-Regeln (z. B. darf die KI Ihre eigenen Tags nicht löschen).</value>
+  </data>
+  <data name="Review_NotInVocabulary" xml:space="preserve">
+    <value>„{0}“ steht nicht in der Begriffsliste: Er wird als Ihr eigener Tag hochgeladen, die KI vergibt ihn nicht.</value>
+  </data>
+  <data name="Overview_MemoryQuestion" xml:space="preserve">
+    <value>Der Medientagger setzt LLAMA_ARG_CACHE_RAM für Ihr Windows-Konto auf 0. Das gilt für jedes Ollama, das danach startet. Rückgängig: in Windows unter „Umgebungsvariablen für dieses Konto bearbeiten“ den Eintrag löschen.</value>
+  </data>
+  <data name="Analysis_FreshSample" xml:space="preserve">
+    <value>Die KI-Modelle haben sich seit der Prüfung geändert, diese Stichprobe zählt nicht mehr. Ziehen Sie eine neue mit „Neue Stichprobe“.</value>
+  </data>
+  <data name="Overview_NextFreshText" xml:space="preserve">
+    <value>Die KI-Modelle haben sich geändert. Bis eine neue Stichprobe geprüft ist, wird nichts hochgeladen: Ziehen Sie sie auf der Seite „Analyse“.</value>
+  </data>
+  <data name="Setup_ExpertModeText" xml:space="preserve">
+    <value>Aus: Der Medientagger nutzt seine eigenen, auf Genauigkeit geprüften Modelle.
+An: Sie wählen andere lokale Modelle. Hochladen braucht dann eine neue, von Ihnen geprüfte Stichprobe.</value>
+  </data>
+  <data name="Setup_ExpertOnQuestion" xml:space="preserve">
+    <value>Andere Modelle taggen womöglich ungenauer.
+
+Wechseln Sie die Modelle, wird jede Datei neu analysiert, und nichts wird hochgeladen, bis Sie eine neue Stichprobe geprüft haben.</value>
+  </data>
+  <data name="Setup_ExpertOnSaved" xml:space="preserve">
+    <value>✓ Expertenmodus an. Wählen Sie unten die Modelle – bis Sie sie übernehmen, ändert sich nichts.</value>
+  </data>
+  <data name="Setup_ExpertModelsQuestion" xml:space="preserve">
+    <value>Neue Modelle: {0} schlägt vor, {1} bestätigt.
+
+Neu analysiert werden: {2}. Hochgeladen wird erst wieder, wenn Sie auf der Seite „Analyse“ eine neue Stichprobe gezogen und geprüft haben.</value>
+  </data>
+  <data name="Setup_ExpertNoOllama" xml:space="preserve">
+    <value>Ollama antwortet nicht, die Liste zeigt nur die aktuellen Modelle. Starten Sie Ollama und öffnen Sie die Seite erneut.</value>
+  </data>
+  <data name="About_SupportFailed" xml:space="preserve">
+    <value>✗ Der Browser hat die Spendenseite nicht geöffnet. Sie finden sie unter {0}</value>
+  </data>
+  <data name="Overview_ThanksTitle" xml:space="preserve">
+    <value>Danke, dass Sie den Medientagger nutzen</value>
+  </data>
+  <data name="Overview_ThanksText_One" xml:space="preserve">
+    <value>{0:N0} Datei ist analysiert. Der Medientagger ist kostenlos – wenn er Ihnen hilft, unterstützt eine Spende seine Weiterentwicklung.</value>
+  </data>
+  <data name="Overview_ThanksText_Other" xml:space="preserve">
+    <value>{0:N0} Dateien sind analysiert. Der Medientagger ist kostenlos – wenn er Ihnen hilft, unterstützt eine Spende seine Weiterentwicklung.</value>
+  </data>
+  <data name="Overview_YearText_One" xml:space="preserve">
+    <value>Im letzten Jahr hat der Medientagger {0:N0} Datei für Sie analysiert. Er ist kostenlos – wenn er Ihnen hilft, hält Ihre Spende ihn am Laufen.</value>
+  </data>
+  <data name="Overview_YearText_Other" xml:space="preserve">
+    <value>Im letzten Jahr hat der Medientagger {0:N0} Dateien für Sie analysiert. Er ist kostenlos – wenn er Ihnen hilft, hält Ihre Spende ihn am Laufen.</value>
+  </data>
+  <data name="Overview_OtherPcRevoke" xml:space="preserve">
+    <value>Analysiert der andere PC nicht mehr? Dann widerrufen Sie seinen Token in Nextcloud unter Persönliche Einstellungen → Medientagger.</value>
+  </data>
+  <data name="Run_OtherPcQuestion" xml:space="preserve">
+    <value>KI-Tags für dieses Nextcloud-Konto kommen auch von: {0}. Zwei analysierende PCs entfernen sich gegenseitig KI-Tags. Analysiert der andere PC nicht mehr, widerrufen Sie stattdessen seinen Token in Nextcloud.</value>
+  </data>
+  <data name="Review_SampleHint" xml:space="preserve">
+    <value>Diese Datei gehört zur Stichprobe: Was Sie hier markieren, ändert die gemessene Fehlerquote.</value>
+  </data>
+</root>

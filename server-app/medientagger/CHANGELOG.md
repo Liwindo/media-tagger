@@ -1,0 +1,125 @@
+# Changelog
+
+All notable changes of the Media Tagger server app. The headings are the versions in `appinfo/info.xml`.
+
+## 0.5.2
+
+### Removed
+
+- The GitHub Sponsors donation page in `appinfo/info.xml`; Ko-fi remains the donation page.
+
+## 0.5.1
+
+### Added
+
+- `appinfo/info.xml` names the bug tracker and the source repository (https://github.com/Liwindo/media-tagger) and
+  the donation pages (Ko-fi and GitHub Sponsors) for the app store.
+
+### Changed
+
+- Wording: the hint in the Files sidebar now reads "Media Tagger does not add back AI tags that you remove here.";
+  the German confirmation before revoking a token refers to "the PC" of that token; the help of
+  `occ medientagger:purge --user` says that it deletes all tokens of the user.
+
+### Removed
+
+- The one-time import from the predecessor app and its older token format: tokens that do not start with
+  `medientagger_` are no longer accepted. A PC that still uses such a token needs a new one from the personal
+  settings.
+
+## 0.5.0
+
+### Added
+
+- One token per PC: creating a token no longer replaces the existing one. The personal settings list the tokens with
+  the name of their PC, when they were created and last used and when their PC last uploaded AI tags; each one can be
+  renamed and revoked on its own (at most 20 per user).
+- The desktop app enters the name of its PC when the token is saved there (`POST /api/v1/device`, only while the
+  token has no name - a name chosen in the settings stays). `whoami` names this PC and the user's other PCs with their
+  last upload of AI data, so that the desktop app can warn when a second PC analyses the same account.
+- `occ medientagger:token <user> --list` lists the tokens (id, name, times - never a token).
+- A missing, unknown or revoked token is logged as a warning `Login failed: Media Tagger token missing, unknown or
+  revoked` (with the client's address, as every Nextcloud log entry) - the fail2ban filter of Nextcloud's admin manual
+  matches it. As before, each such request also counts as a failed attempt in Nextcloud's brute-force protection.
+
+### Changed
+
+- `occ medientagger:token`: `--create` adds a token, `--revoke=<id>` revokes one, `--revoke-all` revokes all (before:
+  `--create` replaced the only token, `--revoke` without a value revoked it).
+- The update keeps every existing token valid; a token of a user with AI tags counts as having uploaded them.
+- Licensed under the GNU Affero General Public License, version 3 or later: `appinfo/info.xml` names it with its SPDX
+  identifier `AGPL-3.0-or-later` (before: `agpl`), and the license text is in the app folder (`LICENSE`).
+
+## 0.4.3
+
+### Changed
+
+- The daily cleanup of tags and image texts of permanently deleted files asks Nextcloud's public file cache API
+  (`OCP\Files\Cache\IFileAccess`) instead of reading the core table `filecache` (app store rule: only the public API).
+  Files in the trash bin keep their tags and image texts, as before.
+- The app store summary and description name the image texts the app stores besides the tags.
+
+## 0.4.2
+
+### Changed
+
+- Texts match the desktop app: the token goes into "Setup → Token" there (not "API token"), and the tags you set
+  yourself are called "your own tags" (not "manual tags"), in the personal settings and in `occ medientagger:token`.
+
+## 0.4.1
+
+### Fixed
+
+- Unified search with several terms: files were missing when one term (e.g. an image type) was on more than 5,000
+  files. Such a term is now checked against the files of the narrower terms.
+- `occ medientagger:tag` refuses folders (like the API and the sidebar) and reports paths it may not access instead of
+  ending with a stack trace.
+
+## 0.4.0
+
+### Added
+
+- Private image text search: the desktop app uploads the text it read in an image; the unified search finds the file
+  by words of that text and shows the matching excerpt.
+- Personal settings, section "Media Tagger": create the token for the desktop app (shown only once, never readable
+  again) and revoke it; remove all AI tags and image texts of your own account. Both need a password confirmation.
+- "Media Tagger" tab in the Files sidebar: the tags of a file (AI tags marked) and its image text; add your own tags
+  and remove any tag.
+
+### Changed
+
+- Unified search: every search term must start a tag or a word of the image text of a file.
+- Cleanup of deleted files, deleted users and `occ medientagger:purge` include the image texts.
+
+## 0.3.2
+
+### Fixed
+
+- Only one plain `<name>` in `info.xml`: Nextcloud showed the multilingual name as raw data in the update overview.
+
+## 0.3.1
+
+### Added
+
+- German translations, informal (`de`) and formal (`de_DE`).
+- `whoami` reports the account language, so the desktop app follows it.
+
+## 0.3.0
+
+### Changed
+
+- New app id `medientagger` with its own tables, commands and API paths.
+
+## 0.2.0
+
+### Added
+
+- API token for the desktop app (only its hash is stored), API to resolve paths and to read and change tags.
+- Daily cleanup of tags of deleted files; data of deleted users is removed.
+- Support for Nextcloud 33 to 35.
+
+## 0.1.0
+
+### Added
+
+- Private tags per user and a unified search provider for them.

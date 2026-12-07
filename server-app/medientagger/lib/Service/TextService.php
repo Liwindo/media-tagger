@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\Medientagger\Service;
+
+use InvalidArgumentException;
+use OCA\Medientagger\Db\TextMapper;
+use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\Files\File;
+use OCP\Files\IRootFolder;
+
+/**
+ * Private image texts behind the API (0.4.0). Input arrives as untrusted `mixed` and is validated here; the user id
+ * always comes from the authenticated token. Every file id is checked against the user's own folder before writing.
+ *
+ * @psalm-suppress ClassMustBeFinal Not final: mocked in unit tests.
+ */
+class TextService {
+	public const int MAX_ITEMS = 500;
+
+	public function __construct(
+		private TextMapper $mapper,
+		private IRootFolder $rootFolder,
+		private ITimeFactory $time,
+	) {
+	}
+
+	/**
+	 * Stores or removes (empty text) the texts of files.
+	 *
+	 * @return list<array{fileId: int, result: 'stored'|'removed'|'unchanged'|'not_accessible'}>
+	 * @throws InvalidArgumentException on malformed input (whole request rejected, nothing written)
+	 */
+	public function apply(string $userId, mixed $texts): array {
+		$parsed = self::parse($texts);
+		$userFolder = $this->rootFolder->getUserFolder($userId);
+		$now = $this->time->getTime();
+		$results = [];
+		foreach ($parsed as [$fileId, $text, $textLc]) {
+			if (!($userFolder->getFirstNodeById($fileId) instanceof File)) {
+				$results[] = ['fileId' => $fileId, 'result' => 'not_accessible'];
+				continue;
+			}
+			if ($text === '') {
+				$result = $this->mapper->remove($userId, $fileId) > 0 ? 'removed' : 'unchanged';
+			} else {
+				$result = $this->mapper->set($userId, $fileId, $text, $textLc, $now) ? 'stored' : 'unchanged';
+			}
+			$results[] = ['fileId' => $fileId, 'result' => $result];
+		}
+		return $results;
+	}
+
+	/** @return list<array{0: int, 1: string, 2: string}> [fileId, text, search form] */
+	private static function parse(mixed $texts): array {
+		if (!is_array($texts) || !array_is_list($texts) || $texts === [] || count($texts) > self::MAX_ITEMS) {
+			throw new InvalidArgumentException('texts must be a non-empty list of at most ' . self::MAX_ITEMS . ' items');
+		}
+		$out = [];
+		$seen = [];
+		foreach ($texts as $t) {
+			if (!is_array($t) || !isset($t['fileId']) || !is_int($t['fileId']) || $t['fileId'] <= 0
+				|| !array_key_exists('text', $t) || !is_string($t['text'])) {
+				throw new InvalidArgumentException('each item needs a positive integer fileId and a string text');
+			}
+			if (isset($seen[$t['fileId']])) {
+				throw new InvalidArgumentException('a fileId may appear only once');
+			}
+			$seen[$t['fileId']] = true;
+			[$text, $textLc] = TextValidator::normalize($t['text']);
+			$out[] = [$t['fileId'], $text, $textLc];
+		}
+		return $out;
+	}
+}

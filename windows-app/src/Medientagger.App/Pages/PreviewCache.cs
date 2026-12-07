@@ -1,0 +1,65 @@
+using System.Windows.Media.Imaging;
+using Medientagger.Core;
+using Medientagger.Core.Texts;
+
+namespace Medientagger.App.Pages;
+
+/// <summary>
+/// The frames the models see (an image, or the stills of a video), decoded off the UI thread and kept only in memory -
+/// they never leave the PC. A few recent files stay cached (also while still loading). Review view and "Dateien" page.
+/// </summary>
+internal sealed class PreviewCache(AppSession session, string logArea, int capacity = 8)
+{
+    /// <summary>Same size the models get.</summary>
+    public const int Edge = 1024;
+
+    private readonly Dictionary<long, Task<(IReadOnlyList<BitmapSource>? Frames, string? Error)>> _frames = [];
+    private readonly LinkedList<long> _order = new();
+
+    public Task<(IReadOnlyList<BitmapSource>? Frames, string? Error)> Get(CatalogFile file)
+    {
+        if (_frames.TryGetValue(file.Id, out var cached))
+        {
+            return cached;
+        }
+        var account = session.Context?.Account;
+        var files = session.Context?.Config.Files;
+        var log = session.Log;
+        var task = account is null
+            ? Task.FromResult(((IReadOnlyList<BitmapSource>?)null, (string?)Strings.Review_NoAccount))
+            : Task.Run(() =>
+            {
+                try
+                {
+                    var jpegs = AnalysisRunner.PreviewFrames(account, file, Edge, files);
+                    return ((IReadOnlyList<BitmapSource>?)[.. jpegs.Select(ToBitmap)], (string?)null);
+                }
+                catch (Exception e) when (e is ImageException or IOException or UnauthorizedAccessException)
+                {
+                    log.Warn(logArea, $"No preview for {file.RemotePath}: {e.Message}");
+                    // the window speaks the UI language: the message of ImageException is English (skip reason, log), and
+                    // the texts of IO errors come from .NET (no exception texts in the window)
+                    return (null, e is ImageException image ? image.Text.Ui : Strings.Review_PreviewUnreadable);
+                }
+            });
+        _frames[file.Id] = task;
+        _order.AddLast(file.Id);
+        while (_order.Count > capacity)
+        {
+            _frames.Remove(_order.First!.Value);
+            _order.RemoveFirst();
+        }
+        return task;
+    }
+
+    private static BitmapSource ToBitmap(byte[] jpeg)
+    {
+        var b = new BitmapImage();
+        b.BeginInit();
+        b.CacheOption = BitmapCacheOption.OnLoad;
+        b.StreamSource = new MemoryStream(jpeg);
+        b.EndInit();
+        b.Freeze();
+        return b;
+    }
+}

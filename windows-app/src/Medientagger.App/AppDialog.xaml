@@ -1,0 +1,32 @@
+<!-- The app's own message and question dialog instead of the Windows message box (whose buttons follow the
+     Windows language, not the app's). Fluent look, buttons named after what they do, Enter/Esc, UI Automation ids for tests. -->
+<Window x:Class="Medientagger.App.AppDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="480" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource ApplicationBackgroundBrush}"
+        AutomationProperties.AutomationId="AppDialog">
+    <DockPanel x:Name="Body">
+        <Border DockPanel.Dock="Bottom" Padding="24,16" BorderThickness="0,1,0,0"
+                Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+            <!-- buttons wrap into a second row instead of being cut off when their labels are long -->
+            <WrapPanel x:Name="ButtonRow" HorizontalAlignment="Right">
+                <Button x:Name="PrimaryButton" MinWidth="96" Margin="8,4,0,4" Style="{DynamicResource AccentButtonStyle}"
+                        Click="Choice_Click" AutomationProperties.AutomationId="DialogPrimary" />
+                <Button x:Name="SecondaryButton" MinWidth="96" Margin="8,4,0,4"
+                        Click="Choice_Click" AutomationProperties.AutomationId="DialogSecondary" />
+                <Button x:Name="CloseButton" MinWidth="96" Margin="8,4,0,4"
+                        Click="Choice_Click" AutomationProperties.AutomationId="DialogClose" />
+            </WrapPanel>
+        </Border>
+        <DockPanel Margin="24">
+            <Path x:Name="ToneIcon" DockPanel.Dock="Left" Style="{StaticResource Icon}" Width="24" Height="24" Margin="0,2,16,0"
+                  VerticalAlignment="Top" StrokeThickness="1.8" />
+            <StackPanel>
+                <TextBlock x:Name="Heading" Style="{StaticResource DialogTitle}" AutomationProperties.AutomationId="DialogTitle" />
+                <TextBlock x:Name="Message" Style="{StaticResource Body}" Margin="0,12,0,0" AutomationProperties.AutomationId="DialogMessage" />
+            </StackPanel>
+        </DockPanel>
+    </DockPanel>
+</Window>

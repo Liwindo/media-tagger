@@ -1,0 +1,28 @@
+{
+    "name": "medientagger/medientagger-dev",
+    "description": "Development/test harness for the Nextcloud app 'medientagger'. Nothing here is deployed to the server.",
+    "type": "project",
+    "license": "AGPL-3.0-or-later",
+    "require-dev": {
+        "doctrine/dbal": "^3.10.4",
+        "nextcloud/ocp": "dev-stable33",
+        "phpunit/phpunit": "^11.5",
+        "symfony/console": "^6.4.48",
+        "vimeo/psalm": "^6.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "OCA\\Medientagger\\": "medientagger/lib/",
+            "OCA\\Medientagger\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "platform": {
+            "php": "8.3.36"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

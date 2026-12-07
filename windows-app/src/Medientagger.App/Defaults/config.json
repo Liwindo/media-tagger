@@ -1,0 +1,18 @@
+// Medientagger settings. Created on the first start from the program's defaults; changed by the program window
+// (folder selection). NO secrets, NO local paths: server URL, user and sync folders are read at runtime from the
+// Nextcloud client (%APPDATA%\Nextcloud\nextcloud.cfg); the API token lives in the Windows Credential Manager.
+{
+  // "server": { "url": "https://..." },   // only needed if the Nextcloud client has more than one account
+
+  // The AI models are prescribed by the program (measured for precision). Own models only in the expert mode
+  // (setup, "Local AI"), which writes "expertMode", "proposeModel" and "verifyModel" here.
+  "ollama": {
+    "host": "http://127.0.0.1:11434"        // must be on this PC - images never leave it
+  },
+
+  "folders": {
+    // Server paths (identical on every PC), chosen in the program window ("Ordner").
+    "selected": [],
+    "excluded": []
+  }
+}

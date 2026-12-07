@@ -1,0 +1,44 @@
+{
+  "language": "de",
+  "name": "Deutsch",
+  "versionSuffix": "",
+  "yesTokens": [
+    "ja"
+  ],
+  "fields": {
+    "type": "bildtyp",
+    "contents": "inhalte",
+    "franchises": "franchises",
+    "otherFranchises": "andere_franchises",
+    "people": "personen",
+    "otherPeople": "andere_personen",
+    "topics": "themen",
+    "template": "vorlage",
+    "otherTemplate": "andere_vorlage"
+  },
+  "proposal": "Du hilfst, eine private Foto- und Mediensammlung durchsuchbar zu machen. Fülle das JSON-Schema aus.\n- bildtyp: genau einer. Foto = mit einer Kamera aufgenommen; Meme = Bild mit witzigem Text zum Teilen; Screenshot = Bildschirmfoto mit sichtbarer Bedienoberfläche (Statusleiste, Fenster, Menüs, Chat); Comic = gezeichnete Bildgeschichte; Grafik = gezeichnet oder am Computer erstellt; Dokument = vor allem Text (Brief, Formular, Rechnung).\n- inhalte: nur Begriffe, die eindeutig im Bild zu sehen sind. Im Zweifel weglassen. Höchstens 12.\n- franchises / andere_franchises: nur bei Meme, Comic, Screenshot oder Grafik und nur, wenn Figuren oder Szenen eindeutig erkennbar sind; bekannte aus der Liste in franchises, sonstige in andere_franchises. Sonst leere Listen.\n- personen / andere_personen: nur bei Meme oder Screenshot und nur, wenn eine prominente Person eindeutig erkennbar ist. Niemals bei normalen Fotos, niemals Privatpersonen. Sonst leere Listen.\n- themen: nur bei Meme oder Comic: worum geht es im Witz (höchstens 3), sonst leere Liste.\n- vorlage / andere_vorlage: nur bei Meme: die bekannte Meme-Vorlage (Format), falls eindeutig erkennbar; bekannte aus der Liste in vorlage, sonstige in andere_vorlage. Sonst leere Listen.",
+  "typeDefinitions": {
+    "photo": "ein mit einer Kamera aufgenommenes Foto",
+    "meme": "ein Meme, also ein Bild mit witzigem oder ironischem Text zum Teilen im Internet",
+    "screenshot": "ein Screenshot, also ein Bildschirmfoto, auf dem die Bedienoberfläche eines Computers oder Smartphones zu sehen ist (z. B. Statusleiste, Fenster, Menüs, Chatverlauf)",
+    "comic": "ein Comic oder Cartoon, also eine gezeichnete Bildgeschichte",
+    "graphic": "eine Grafik oder Zeichnung, also gezeichnet oder am Computer erstellt und kein Foto",
+    "document": "ein Dokument, also vor allem Text wie ein Brief, Formular, Ausweis oder eine Rechnung"
+  },
+  "unknownType": "ein Bild vom Typ „{tag}“",
+  "questions": {
+    "type": "Ist dieses Bild {definition}? Antworte nur mit Ja oder Nein.",
+    "content": "Würde jemand, der in seiner Fotosammlung nach „{tag}“ sucht, dieses Bild als eindeutig passenden Treffer ansehen? Antworte nur mit Ja oder Nein.",
+    "franchise": "Zeigt dieses Bild eindeutig Figuren, Szenen oder Motive aus „{tag}“? Antworte nur mit Ja oder Nein.",
+    "celebrity": "Ist auf diesem Bild eindeutig die bekannte Person {tag} zu sehen? Antworte nur mit Ja oder Nein.",
+    "topic": "Geht es in diesem Meme oder Comic eindeutig um das Thema „{tag}“? Antworte nur mit Ja oder Nein.",
+    "template": "Verwendet dieses Meme eindeutig die bekannte Meme-Vorlage „{tag}“? Antworte nur mit Ja oder Nein."
+  },
+  "topicPrompt": "Im Meme steht dieser Text (automatisch gelesen, kann Lesefehler enthalten):\n«{text}»\nWorum geht es im Witz? Wähle höchstens 3 Themen aus der Liste und nur, wenn sie eindeutig passen; sonst eine leere Liste.",
+  "textReader": "Schreibe den Text ab, der in diesem Bild geschrieben steht (Schriftzüge, Sprüche, Untertitel), genau so wie er dasteht. Nichts dazuerfinden, nichts beschreiben. Steht kein Text im Bild, gib einen leeren Text zurück.",
+  "check": {
+    "prompt": "Analysiere das Foto und gib passende Schlagwörter für eine Fotosuche zurück.\nRegeln:\n- Antworte ausschließlich auf Deutsch.\n- 5 bis 15 Schlagwörter, jeweils ein Substantiv im Singular, z. B. 'Hund', 'Strand', 'Sonnenuntergang'.\n- Nur Dinge, die eindeutig sichtbar sind. Im Zweifel weglassen.\n- Keine Namen von Personen, kein Alter, keine Herkunft, keine Gefühle.\n- Keine generischen Wörter wie 'Foto' oder 'Bild'.\nAntworte als JSON nach diesem Schema: {\"tags\": [string], \"description\": string}",
+    "tagsDescription": "5-15 kurze deutsche Schlagwörter im Singular",
+    "sentenceDescription": "Ein deutscher Satz, der das Bild beschreibt"
+  }
+}

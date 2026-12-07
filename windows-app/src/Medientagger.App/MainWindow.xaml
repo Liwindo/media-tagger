@@ -1,0 +1,52 @@
+<Window x:Class="Medientagger.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
+        Title="{x:Static s:Strings.App_Name}" Icon="Assets/medientagger.ico"
+        Width="1240" Height="820" MinWidth="980" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border x:Name="Sidebar" Grid.Column="0" Background="{DynamicResource LayerFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,16,12,12">
+                <!-- logo and name on the line of the entries' icons (24 px from the edge); the name wraps if a language needs it -->
+                <DockPanel DockPanel.Dock="Top" Margin="12,4,12,16">
+                    <Image Source="{StaticResource LogoImage}" Width="32" Height="32" VerticalAlignment="Center" />
+                    <StackPanel x:Name="SidebarTitle" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Static s:Strings.App_Name}" Style="{StaticResource CardTitle}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DockPanel>
+
+                <StackPanel x:Name="SidebarBottom" DockPanel.Dock="Bottom">
+                    <RadioButton x:Name="NavSetup" Style="{StaticResource NavItem}" Tag="{StaticResource IconSettings}" Content="{x:Static s:Strings.Main_Nav_Setup}" Checked="Nav_Checked" />
+                    <!-- inviting, never in the way: only once there is a donation page; leads to the donation part of the
+                         card "About" -->
+                    <Button x:Name="SupportLink" Style="{StaticResource NavLink}" Tag="{StaticResource IconHeart}" Content="{x:Static s:Strings.Main_Support}"
+                            Visibility="Collapsed" Click="Support_Click" AutomationProperties.AutomationId="SupportLink" />
+                </StackPanel>
+
+                <StackPanel>
+                    <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" Tag="{StaticResource IconHome}" Content="{x:Static s:Strings.Main_Nav_Overview}" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavFolders" Style="{StaticResource NavItem}" Tag="{StaticResource IconFolder}" Content="{x:Static s:Strings.Main_Nav_Folders}" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavAnalysis" Style="{StaticResource NavItem}" Tag="{StaticResource IconPlay}" Content="{x:Static s:Strings.Main_Nav_Analysis}" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavReview" Style="{StaticResource NavItem}" Tag="{StaticResource IconReview}" Content="{x:Static s:Strings.Main_Nav_Review}" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavApprovals" Style="{StaticResource NavItem}" Tag="{StaticResource IconStar}" Content="{x:Static s:Strings.Main_Nav_Approvals}" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavFiles" Style="{StaticResource NavItem}" Tag="{StaticResource IconTag}" Content="{x:Static s:Strings.Main_Nav_Files}" Checked="Nav_Checked" />
+                    <RadioButton x:Name="NavDiagnose" Style="{StaticResource NavItem}" Tag="{StaticResource IconPulse}" Content="{x:Static s:Strings.Main_Nav_Diagnose}" Checked="Nav_Checked" />
+                    <!-- the setup assistant: not in the list, opened at the first start or from the setup page -->
+                    <RadioButton x:Name="NavWizard" Style="{StaticResource NavItem}" Visibility="Collapsed" Checked="Nav_Checked" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Page area -->
+        <ContentControl x:Name="PageHost" Grid.Column="1" Focusable="False" />
+    </Grid>
+</Window>

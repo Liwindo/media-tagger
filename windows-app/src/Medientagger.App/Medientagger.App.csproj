@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Medientagger</AssemblyName>
+    <RootNamespace>Medientagger.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Generated from Assets\Logo.xaml by tools\make-icon.cs -->
+    <ApplicationIcon>Assets\medientagger.ico</ApplicationIcon>
+    <!-- WPF Fluent (Windows 11) theme API is marked experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- Only for NotifyIcon (notification-area icon); part of the Windows Desktop runtime, no extra package. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- WFO0003 targets Windows Forms apps; this is a WPF app, whose per-monitor DPI awareness belongs in app.manifest. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Keep WPF names unambiguous: Windows Forms types are referenced explicitly where needed. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\medientagger.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Shipped defaults, copied into the settings folder on the first start (AppLocations.EnsureConfig): config.json
+         and one vocabulary per tag language. The vocabularies are files of their own WITHOUT names
+         (names would allow conclusions about the pictures they come from) - never the project's
+         vocabulary*.json, which are the developer's own (TagLanguageTests checks both). -->
+    <Content Include="Defaults\config.json;Defaults\vocabulary*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- License of the program (AGPL-3.0-or-later) and the notices of everything shipped with it or downloaded by the
+         setup assistant: in the program folder, shown by the setup
+         before installing and opened from the card "About" (AboutCard). -->
+    <Content Include="Licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The privacy notice: opened from the card "Updates"; the Setup.exe shows the same text on its page "Privacy"
+         (PrivacyNoticeTests keeps both equal). -->
+    <Content Include="PRIVACY.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Pages are tested without starting the app. -->
+    <InternalsVisibleTo Include="Medientagger.App.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Medientagger.Core\Medientagger.Core.csproj" />
+  </ItemGroup>
+</Project>

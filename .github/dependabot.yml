@@ -1,0 +1,17 @@
+# Dependency updates and security alerts for the packages the apps ship or build with.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /windows-app/src/Medientagger.Core
+      - /windows-app/src/Medientagger.App
+    schedule:
+      interval: weekly
+  - package-ecosystem: composer
+    directory: /server-app
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

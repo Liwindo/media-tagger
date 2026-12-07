@@ -1,0 +1,44 @@
+{
+  "language": "en",
+  "name": "English",
+  "versionSuffix": "-en",
+  "yesTokens": [
+    "yes"
+  ],
+  "fields": {
+    "type": "image_type",
+    "contents": "contents",
+    "franchises": "franchises",
+    "otherFranchises": "other_franchises",
+    "people": "people",
+    "otherPeople": "other_people",
+    "topics": "topics",
+    "template": "template",
+    "otherTemplate": "other_template"
+  },
+  "proposal": "You help make a private photo and media collection searchable. Fill in the JSON schema.\n- image_type: exactly one. Photo = taken with a camera; Meme = picture with funny text for sharing; Screenshot = screen capture with a visible user interface (status bar, windows, menus, chat); Comic = drawn picture story; Graphic = drawn or made on a computer; Document = mainly text (letter, form, invoice).\n- contents: only terms that are clearly visible in the image. Leave them out if in doubt. At most 12.\n- franchises / other_franchises: only for Meme, Comic, Screenshot or Graphic and only if characters or scenes are clearly recognisable; known ones from the list in franchises, others in other_franchises. Otherwise empty lists.\n- people / other_people: only for Meme or Screenshot and only if a famous person is clearly recognisable. Never for normal photos, never private persons. Otherwise empty lists.\n- topics: only for Meme or Comic: what the joke is about (at most 3), otherwise an empty list.\n- template / other_template: only for Meme: the well-known meme template (format), if clearly recognisable; known ones from the list in template, others in other_template. Otherwise empty lists.",
+  "typeDefinitions": {
+    "photo": "a photo taken with a camera",
+    "meme": "a meme, i.e. a picture with funny or ironic text for sharing on the internet",
+    "screenshot": "a screenshot, i.e. a screen capture showing the user interface of a computer or smartphone (e.g. status bar, windows, menus, chat history)",
+    "comic": "a comic or cartoon, i.e. a drawn picture story",
+    "graphic": "a graphic or drawing, i.e. drawn or made on a computer and not a photo",
+    "document": "a document, i.e. mainly text such as a letter, form, ID card or invoice"
+  },
+  "unknownType": "an image of the type \"{tag}\"",
+  "questions": {
+    "type": "Is this image {definition}? Answer only with Yes or No.",
+    "content": "Would someone searching their photo collection for \"{tag}\" consider this image a clearly matching result? Answer only with Yes or No.",
+    "franchise": "Does this image clearly show characters, scenes or motifs from \"{tag}\"? Answer only with Yes or No.",
+    "celebrity": "Does this image clearly show the famous person {tag}? Answer only with Yes or No.",
+    "topic": "Is this meme or comic clearly about the topic \"{tag}\"? Answer only with Yes or No.",
+    "template": "Does this meme clearly use the well-known meme template \"{tag}\"? Answer only with Yes or No."
+  },
+  "topicPrompt": "This text is written in the meme (read automatically, may contain reading errors):\n«{text}»\nWhat is the joke about? Choose at most 3 topics from the list and only if they clearly fit; otherwise an empty list.",
+  "textReader": "Transcribe the text written in this image (lettering, sayings, subtitles) exactly as it appears. Do not invent anything, do not describe anything. If there is no text in the image, return an empty text.",
+  "check": {
+    "prompt": "Analyse the photo and return fitting keywords for a photo search.\nRules:\n- Answer in English only.\n- 5 to 15 keywords, each a singular noun, e.g. 'dog', 'beach', 'sunset'.\n- Only things that are clearly visible. Leave them out if in doubt.\n- No names of people, no age, no origin, no emotions.\n- No generic words like 'photo' or 'image'.\nAnswer as JSON following this schema: {\"tags\": [string], \"description\": string}",
+    "tagsDescription": "5-15 short English keywords in the singular",
+    "sentenceDescription": "One English sentence describing the image"
+  }
+}

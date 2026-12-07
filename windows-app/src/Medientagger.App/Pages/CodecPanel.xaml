@@ -1,0 +1,15 @@
+<UserControl x:Class="Medientagger.App.Pages.CodecPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="Collapsed">
+    <!-- Extensions of Windows for HEIC/HEVC/WebP/RAW: setup assistant (only what files of the selection need) and
+         diagnostics (all). Text styles of Assets/Styles.xaml; the intro in two paragraphs; a Store page that does not
+         open says so in a box (it was only logged). -->
+    <StackPanel>
+        <TextBlock x:Name="Intro" Style="{StaticResource BodySecondary}" AutomationProperties.AutomationId="CodecIntro" />
+        <StackPanel x:Name="Lines" Margin="0,4,0,0" />
+        <Border x:Name="StoreBox" Style="{StaticResource InfoBox}" Margin="0,12,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="StoreStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="CodecStoreStatus" />
+        </Border>
+    </StackPanel>
+</UserControl>

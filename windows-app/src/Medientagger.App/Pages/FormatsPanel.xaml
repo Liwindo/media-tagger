@@ -1,0 +1,60 @@
+<UserControl x:Class="Medientagger.App.Pages.FormatsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core">
+    <!-- Which formats are tagged and the largest file per kind (config.json → files).
+         Built with the shared styles only (XamlConventionTests). -->
+    <StackPanel>
+        <TextBlock Style="{StaticResource BodySecondary}" Text="{x:Static s:Strings.Formats_Intro}" />
+        <!-- per group: a box for the whole group and its single formats (built in code) -->
+        <StackPanel x:Name="Groups" Margin="0,8,0,0" />
+
+        <TextBlock Style="{StaticResource BodyStrong}" Text="{x:Static s:Strings.Formats_Limits}" Margin="0,16,0,0" />
+        <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Formats_LimitPhotos}" VerticalAlignment="Center" Margin="0,0,12,8" />
+            <TextBox x:Name="PhotoLimit" Grid.Column="1" Width="96" Margin="0,0,8,8"
+                     AutomationProperties.AutomationId="FormatsLimitPhotos" AutomationProperties.Name="{x:Static s:Strings.Formats_LimitPhotos}" />
+            <TextBlock Grid.Column="2" Style="{StaticResource Body}" Text="{x:Static s:Strings.Formats_Mb}" VerticalAlignment="Center" Margin="0,0,0,8" />
+
+            <TextBlock Grid.Row="1" Style="{StaticResource Body}" Text="{x:Static s:Strings.Formats_LimitRaw}" VerticalAlignment="Center" Margin="0,0,12,8" />
+            <TextBox x:Name="RawLimit" Grid.Row="1" Grid.Column="1" Width="96" Margin="0,0,8,8"
+                     AutomationProperties.AutomationId="FormatsLimitRaw" AutomationProperties.Name="{x:Static s:Strings.Formats_LimitRaw}" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource Body}" Text="{x:Static s:Strings.Formats_Mb}" VerticalAlignment="Center" Margin="0,0,0,8" />
+
+            <TextBlock Grid.Row="2" Style="{StaticResource Body}" Text="{x:Static s:Strings.Formats_LimitVideos}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBox x:Name="VideoLimit" Grid.Row="2" Grid.Column="1" Width="96" Margin="0,0,8,0"
+                     AutomationProperties.AutomationId="FormatsLimitVideos" AutomationProperties.Name="{x:Static s:Strings.Formats_LimitVideos}" />
+            <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource Body}" Text="{x:Static s:Strings.Formats_Mb}" VerticalAlignment="Center" />
+        </Grid>
+        <TextBlock Style="{StaticResource Caption}" Text="{x:Static s:Strings.Formats_LimitHint}" Margin="0,4,0,0" />
+
+        <!-- shown while a RAW format is ticked: its own review round, the camera picture next to it, the Windows extension -->
+        <Border x:Name="RawNote" Style="{StaticResource CautionBox}" Margin="0,12,0,0" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Formats_RawNote}" AutomationProperties.AutomationId="FormatsRawNote" />
+                <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Formats_RawTwin}" Margin="0,8,0,0" AutomationProperties.AutomationId="FormatsRawTwin" />
+                <TextBlock x:Name="RawCodecText" Style="{StaticResource Body}" Margin="0,8,0,0" Visibility="Collapsed"
+                           Text="{x:Static s:Strings.Formats_RawCodecMissing}" AutomationProperties.AutomationId="FormatsRawCodec" />
+                <Button x:Name="RawStoreButton" Content="{x:Static s:Strings.Codec_Store}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                        Visibility="Collapsed" Click="RawStore_Click" AutomationProperties.AutomationId="FormatsRawStore" />
+                <!-- the Store did not open (it was only logged) -->
+                <TextBlock x:Name="RawStoreStatus" Style="{StaticResource Body}" Margin="0,8,0,0" Visibility="Collapsed"
+                           AutomationProperties.AutomationId="FormatsRawStoreStatus" />
+            </StackPanel>
+        </Border>
+
+        <Button x:Name="SaveButton" Content="{x:Static s:Strings.Settings_Apply}" Style="{DynamicResource AccentButtonStyle}" HorizontalAlignment="Left"
+                Margin="0,16,0,0" Click="Save_Click" AutomationProperties.AutomationId="FormatsSaveButton" />
+        <TextBlock x:Name="Info" Style="{StaticResource Body}" Margin="0,8,0,0" AutomationProperties.AutomationId="FormatsInfo" />
+    </StackPanel>
+</UserControl>

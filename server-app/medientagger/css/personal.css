@@ -1,0 +1,62 @@
+/* Media Tagger - personal settings. Nextcloud's own variables, so light/dark themes and contrast settings apply. */
+#medientagger-settings .medientagger-new-token {
+	margin: 12px 0;
+	padding: 12px;
+	border: 2px solid var(--color-warning);
+	border-radius: var(--border-radius-large);
+	max-width: 720px;
+}
+
+#medientagger-settings .medientagger-warning {
+	font-weight: bold;
+	margin-bottom: 8px;
+}
+
+#medientagger-settings #medientagger-token-value {
+	width: 100%;
+	max-width: 560px;
+	font-family: monospace;
+}
+
+#medientagger-settings .medientagger-buttons button {
+	margin-inline-end: 8px;
+}
+
+#medientagger-settings #medientagger-message:empty {
+	display: none;
+}
+
+#medientagger-settings .medientagger-devices {
+	margin: 8px 0;
+	max-width: 720px;
+}
+
+#medientagger-settings .medientagger-device {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--color-border);
+}
+
+#medientagger-settings .medientagger-device-name {
+	flex: 1 1 auto;
+	font-weight: bold;
+	overflow-wrap: anywhere;
+}
+
+#medientagger-settings .medientagger-unnamed {
+	font-style: italic;
+	font-weight: normal;
+}
+
+#medientagger-settings .medientagger-device-details {
+	flex: 1 1 100%;
+	order: 3;
+	color: var(--color-text-maxcontrast);
+}
+
+#medientagger-settings .medientagger-device input {
+	flex: 1 1 240px;
+}

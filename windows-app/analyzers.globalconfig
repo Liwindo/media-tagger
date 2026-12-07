@@ -1,0 +1,7 @@
+is_global = true
+
+# Analyzer rules beyond AnalysisLevel latest-recommended (Directory.Build.props includes this file in every project).
+
+# Every P/Invoke names its DLL search path. SECURITY.md promises "P/Invokes load only from System32";
+# without the attribute .NET looks in the program folder first. As an error, the build keeps the promise by itself.
+dotnet_diagnostic.CA5392.severity = error
