@@ -1,18 +1,55 @@
+<div align="center">
+
+<img src="server-app/medientagger/img/app.svg" width="96" height="96" alt="Media Tagger icon">
+
 # Media Tagger
 
-Local AI tagging for Nextcloud. A Windows app analyses the photos, videos and memes in your Nextcloud sync folders on
-your own PC with local vision models ([Ollama](https://ollama.com)) and stores the tags **privately** in Nextcloud:
-visible only to you and searchable in the Nextcloud web interface and the Android app. Image data goes only to the
-local Ollama; Nextcloud receives the tags and the texts read from the images.
+**Local AI tagging of photos, videos and memes for Nextcloud.**<br>
+Private tags, searchable in Nextcloud – your images stay on your PC.
+
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Liwindo/media-tagger?label=release)](https://github.com/Liwindo/media-tagger/releases/latest)
+![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+![Nextcloud 33–35](https://img.shields.io/badge/Nextcloud-33%E2%80%9335-0082C9?logo=nextcloud&logoColor=white)
+![Local AI with Ollama](https://img.shields.io/badge/AI-local%20with%20Ollama-555555?logo=ollama&logoColor=white)
+
+[**Download**](https://github.com/Liwindo/media-tagger/releases/latest) ·
+[Installation](#installation) ·
+[First steps](#first-steps) ·
+[Privacy](#privacy)
+
+[![Support Media Tagger on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/liwindo)<br>
+<sub>Media Tagger is free and open source. If it is useful to you, you can support it on Ko-fi – no account needed.</sub>
+
+</div>
+
+## What it does
+
+A Windows app analyses the photos, videos and memes in your Nextcloud sync folders on your own PC with local vision
+models ([Ollama](https://ollama.com)) and stores the tags **privately** in Nextcloud: visible only to you and
+searchable in the Nextcloud web interface and the Android app.
+
+- 🔒 **Private** – image data goes only to the local Ollama; Nextcloud receives the tags and the texts read from the
+  images. No telemetry.
+- 🎯 **Precise** – one model suggests tags, a second one has to confirm each of them, and no AI tags are uploaded
+  until you have reviewed a random sample.
+- 🔎 **Searchable** – the normal Nextcloud search finds your private tags and the words read from your images.
+- 🔁 **Hands-off** – after the first run, new files are tagged by themselves, for example while the PC is idle.
+- 🌍 **English and German** – for the tags and the user interface (German name: *Medientagger*).
+
+```mermaid
+flowchart LR
+    A["📁 Nextcloud sync folders<br>on your PC"] --> B["🖥️ Media Tagger for Windows<br>two local AI models (Ollama)"]
+    B -- "tags and image texts" --> C["☁️ Your Nextcloud server<br>Media Tagger server app"]
+    C --> D["🔎 Nextcloud search<br>web and Android app"]
+```
 
 The project has two parts:
 
-- **Windows app** – picks the folders, analyses the files in two stages (one model suggests, a second one confirms),
-  lets you review a random sample before anything is uploaded, and keeps tagging new files in the background.
-- **Nextcloud server app** (`medientagger`) – stores the private tags and image texts per user and adds them to the
-  Nextcloud search (Nextcloud 33 to 35).
-
-Tags in English or German; user interface in English and German (German name: *Medientagger*).
+| Part | What it does |
+|---|---|
+| **Windows app** | Picks the folders, analyses the files in two stages, lets you review a random sample before any AI tags are uploaded, and keeps tagging new files in the background. |
+| **Nextcloud server app** (`medientagger`) | Stores the private tags and image texts per user and adds them to the Nextcloud search (Nextcloud 33 to 35). |
 
 ## Privacy
 
@@ -34,46 +71,52 @@ The full privacy notice is shown during setup and can be opened in the app (*Set
 
 ## Accuracy
 
-Wrong tags are worse than missing ones, so the app is built to avoid them:
+Wrong tags are worse than missing ones, so the app is built to avoid them.
+
+> [!IMPORTANT]
+> **No AI tags are uploaded until you have reviewed a sample.** The app draws about 50 random files from your folders,
+> and you mark the wrong tags. Only if the share of wrong tags is below your limit (default 2%) does the full run
+> upload tags. If it is not, a solution assistant helps (stricter settings, blocking terms, switching off areas).
 
 - One model suggests tags, a second one has to confirm each tag with high certainty.
 - Tags come from a fixed term list. Names (celebrities, series, games, meme templates) are not tagged until you
   approve them on the *Approvals* page. The supplied term list contains no names.
-- **Nothing is uploaded until you have reviewed a sample.** The app draws about 50 random files from your folders, and
-  you mark the wrong tags. Only if the share of wrong tags is below your limit (default 2%) does the full run upload
-  tags. If it is not, a solution assistant helps (stricter settings, blocking terms, switching off areas).
 - If you mark an uploaded tag as wrong later, it is removed from Nextcloud and never set again for that file.
 
 ## Requirements
 
-- Windows 10 (version 2004 or later) or Windows 11, 64-bit
-- A graphics card with **at least 16 GB of video memory**; 20 GB or more recommended, NVIDIA recommended. With
-  16–20 GB the analysis is slower, below that very slow (the app warns but does not stop you).
-- At least 16 GB RAM and about 20 GB of free disk space for Ollama and the AI models
-- The Nextcloud desktop client with your account set up (the app reads server, user and sync folders from it)
-- A Nextcloud server, version 33 to 35, where the Media Tagger server app can be installed
+| Component | Requirement |
+|---|---|
+| **System** | Windows 10 (version 2004 or later) or Windows 11, 64-bit |
+| **Graphics card** | **At least 16 GB of video memory**; 20 GB or more recommended, NVIDIA recommended. With 16–20 GB the analysis is slower, below that very slow (the app warns but does not stop you). |
+| **Memory and disk** | At least 16 GB RAM and about 20 GB of free disk space for Ollama and the AI models |
+| **Nextcloud client** | The Nextcloud desktop client with your account set up (the app reads server, user and sync folders from it) |
+| **Nextcloud server** | Version 33 to 35, where the Media Tagger server app can be installed |
 
 ## Installation
 
 ### 1. Server app
 
-- **Nextcloud App Store:** *Apps* → search for “Media Tagger” → *Download and enable* (once it is published there).
-- **Manually** (administrator with shell access): download `medientagger-<version>.tar.gz` from the releases page,
-  compare its SHA-256 with the one on the releases page, then:
+The server app is not in the Nextcloud App Store yet. Until then, an administrator with shell access installs it:
+download `medientagger-<version>.tar.gz` from the [releases page](https://github.com/Liwindo/media-tagger/releases),
+compare its SHA-256 with the one on the releases page, then:
 
-  ```bash
-  sudo tar -xzf medientagger-<version>.tar.gz -C <nextcloud>/apps/
-  sudo chown -R <webuser>:<webuser> <nextcloud>/apps/medientagger
-  sudo -u <webuser> php <nextcloud>/occ app:enable medientagger
-  ```
+```bash
+sudo tar -xzf medientagger-<version>.tar.gz -C <nextcloud>/apps/
+sudo chown -R <webuser>:<webuser> <nextcloud>/apps/medientagger
+sudo -u <webuser> php <nextcloud>/occ app:enable medientagger
+```
 
-  For an update, delete the old `apps/medientagger` folder first and run `occ upgrade` instead of `app:enable`.
-  The tags stay in the database.
+For an update, delete the old `apps/medientagger` folder first and run `occ upgrade` instead of `app:enable`.
+The tags stay in the database.
+
+Once the app is published in the Nextcloud App Store: *Apps* → search for “Media Tagger” → *Download and enable*.
 
 ### 2. Windows app
 
-Download `Medientagger-Setup-<version>.exe` from the releases page and run it. It installs for your Windows user only,
-without administrator rights. At the end, the setup assistant opens and guides you through the rest.
+Download `Medientagger-Setup-<version>.exe` from the [releases page](https://github.com/Liwindo/media-tagger/releases)
+and run it. It installs for your Windows user only, without administrator rights. At the end, the setup assistant
+opens and guides you through the rest.
 
 ### 3. Token
 
@@ -122,6 +165,9 @@ You can also add your own tags to any file on the *Files* page of the app or in 
 
 ## Building from source
 
+<details>
+<summary>Build the Setup.exe and the server app archive yourself</summary>
+
 The releases are built by GitHub Actions from this repository ([release.yml](.github/workflows/release.yml)). You
 can build the same files on Windows yourself. You need Git, the .NET SDK in exactly the version named in
 `windows-app/global.json` and, for the Setup.exe, Inno Setup 6 in the version named in `windows-app/package.sha256`
@@ -152,6 +198,8 @@ powershell -ExecutionPolicy Bypass -File server-app\build.ps1 -ExpectContent ser
 This writes `medientagger-<version>.tar.gz` to `server-app\build` and prints its SHA-256. With `-ExpectContent`, the
 build stops unless the archive contains exactly the files of the tested release.
 
+</details>
+
 ## Code signing policy
 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
@@ -164,19 +212,16 @@ Every signed Setup.exe is built by GitHub Actions from a tagged commit of this r
 ([release.yml](.github/workflows/release.yml)) and signed only after a manual approval. Privacy policy: see
 [Privacy](#privacy); the full notice is shown during setup, where the weekly update check can be turned off.
 
+Releases published before the SignPath Foundation has accepted the project are not signed; their release notes say so.
+
 ## License
 
 GNU Affero General Public License v3.0 or later – see [LICENSE](LICENSE). The Windows app ships the license notices of
 the components it includes in its `Licenses` folder. Ollama (MIT) and the AI models (Qwen3-VL and Gemma 4, both
 Apache-2.0) are not part of the package; the setup assistant downloads them from their official sources.
 
-## Support
+## Reporting a vulnerability
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/liwindo)
-
-Media Tagger is free. If it is useful to you, you can support its development on
-[Ko-fi](https://ko-fi.com/liwindo) (no account needed).
-
-## Security
-
-See [SECURITY.md](SECURITY.md).
+Please report security vulnerabilities privately through **Security → Report a vulnerability** in this repository,
+not as a public issue. Supported versions: the latest release of the Windows app and of the server app – see the
+[security policy](SECURITY.md).
