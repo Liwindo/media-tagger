@@ -97,9 +97,19 @@ Wrong tags are worse than missing ones, so the app is built to avoid them.
 
 ### 1. Server app
 
-The server app is not in the Nextcloud App Store yet. Until then, an administrator with shell access installs it:
-download `medientagger-<version>.tar.gz` from the [releases page](https://github.com/Liwindo/media-tagger/releases),
-compare its SHA-256 with the one on the releases page, then:
+**From the Nextcloud App Store** (recommended): as an administrator, open *Apps*, search for “Media Tagger” and click
+*Download and enable* – or on the command line:
+
+```bash
+sudo -u <webuser> php <nextcloud>/occ app:install medientagger
+```
+
+Nextcloud offers new versions under *Apps* → *Updates* (`occ app:update medientagger`).
+The app's page: [apps.nextcloud.com/apps/medientagger](https://apps.nextcloud.com/apps/medientagger).
+
+**By hand**, if you want to check the archive yourself: download `medientagger-<version>.tar.gz` from the
+[releases page](https://github.com/Liwindo/media-tagger/releases), compare its SHA-256 with the one on the releases
+page, then:
 
 ```bash
 sudo tar -xzf medientagger-<version>.tar.gz -C <nextcloud>/apps/
@@ -108,9 +118,8 @@ sudo -u <webuser> php <nextcloud>/occ app:enable medientagger
 ```
 
 For an update, delete the old `apps/medientagger` folder first and run `occ upgrade` instead of `app:enable`.
-The tags stay in the database.
-
-Once the app is published in the Nextcloud App Store: *Apps* → search for “Media Tagger” → *Download and enable*.
+The tags stay in the database. If your Nextcloud has more than one apps folder (`apps_paths` in `config.php`), keep
+`medientagger` in only one of them.
 
 ### 2. Windows app
 

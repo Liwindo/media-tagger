@@ -4,8 +4,8 @@
 #                package and Inno Setup is the tested version (windows-app/package.sha256); the server app archive,
 #                which must have the tested content (server-app/archive.sha256)
 #   2. release - both files go into a DRAFT release with their SHA-256, published by hand after a check
-# Repository settings needed: environment "release" with required reviewers, limited to tags v*. Actions are pinned to
-# the commits of their release tags.
+# Repository settings needed: environment "release" limited to tags v*. Actions are pinned to the commits of their
+# release tags.
 name: Release
 
 on:
@@ -99,7 +99,7 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-24.04
-    # the required reviewers of this environment approve each run before the job starts
+    # this environment admits only version tags (v*); the draft is published by hand
     environment: release
     permissions:
       contents: write   # the draft release
