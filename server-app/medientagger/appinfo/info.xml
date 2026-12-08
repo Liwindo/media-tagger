@@ -5,19 +5,45 @@
     <name>Media Tagger</name>
     <summary>Private media tags and image texts per user, searchable via unified search</summary>
     <summary lang="de">Private Medien-Tags und Bildtexte pro Benutzer, durchsuchbar über die Nextcloud-Suche</summary>
-    <description><![CDATA[Stores private, per-user tags and image texts for files (e.g. generated locally by the Media Tagger desktop app)
-and makes them searchable through Nextcloud's unified search, including the mobile apps.
-An image text is the text the desktop app read in a photo on the user's PC.
-Tags and image texts are visible only to the user who owns them.]]></description>
-    <description lang="de"><![CDATA[Speichert private Tags und Bildtexte pro Benutzer zu Dateien (z. B. lokal erzeugt von der Desktop-App Medientagger)
-und macht sie über die Nextcloud-Suche auffindbar, auch in den Mobil-Apps.
-Ein Bildtext ist der Text, den die Desktop-App auf dem PC des Benutzers in einem Foto gelesen hat.
-Tags und Bildtexte sieht nur der Benutzer, dem sie gehören.]]></description>
+    <description><![CDATA[Media Tagger tags photos, videos and memes with local AI and makes them findable in the Nextcloud search,
+including the mobile apps. Tags and image texts are private: only the user who owns them can see them.
+
+**This server app is one of two parts.** It stores the tags and makes them searchable. The tagging itself is done by
+the **Media Tagger desktop app for Windows**, which each user installs on their PC:
+[download the Windows app](https://github.com/Liwindo/media-tagger/releases/latest).
+
+How it works:
+
+1. An administrator installs this app (Nextcloud 33 to 35).
+2. Each user installs the Windows app on a PC with the Nextcloud desktop client and a graphics card with at least
+   16 GB of video memory.
+3. In the Nextcloud personal settings under *Media Tagger*, the user creates a token and pastes it into the Windows app.
+4. The Windows app analyses the photos and videos in the sync folders with local AI models (Ollama). The images never
+   leave the PC; only the tags and the image texts (the text read in an image) are sent to this server.
+5. The Nextcloud search then finds the files by their tags and image texts.]]></description>
+    <description lang="de"><![CDATA[Medientagger taggt Fotos, Videos und Memes mit lokaler KI und macht sie über die Nextcloud-Suche auffindbar,
+auch in den Mobil-Apps. Tags und Bildtexte sind privat: Nur der Benutzer, dem sie gehören, sieht sie.
+
+**Diese Server-App ist einer von zwei Teilen.** Sie speichert die Tags und macht sie durchsuchbar. Das Taggen selbst
+übernimmt die **Desktop-App Medientagger für Windows**, die jeder Benutzer auf seinem PC installiert:
+[Windows-App herunterladen](https://github.com/Liwindo/media-tagger/releases/latest).
+
+So funktioniert es:
+
+1. Die Administration installiert diese App (Nextcloud 33 bis 35).
+2. Jeder Benutzer installiert die Windows-App auf einem PC mit dem Nextcloud-Client und einer Grafikkarte mit
+   mindestens 16 GB Grafikspeicher.
+3. In den persönlichen Einstellungen von Nextcloud unter *Medientagger* erstellt er einen Token und fügt ihn in die
+   Windows-App ein.
+4. Die Windows-App analysiert die Fotos und Videos in den Sync-Ordnern mit lokalen KI-Modellen (Ollama). Die Bilder
+   verlassen den PC nicht; an diesen Server gehen nur die Tags und die Bildtexte (der in einem Bild gelesene Text).
+5. Danach findet die Nextcloud-Suche die Dateien über ihre Tags und Bildtexte.]]></description>
     <version>0.5.3</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Medientagger contributors</author>
     <namespace>Medientagger</namespace>
     <category>files</category>
+    <website>https://github.com/Liwindo/media-tagger</website>
     <bugs>https://github.com/Liwindo/media-tagger/issues</bugs>
     <repository type="git">https://github.com/Liwindo/media-tagger</repository>
     <donation title="Ko-fi" type="other">https://ko-fi.com/liwindo</donation>

@@ -1,4 +1,9 @@
 /* Media Tagger - personal settings. Nextcloud's own variables, so light/dark themes and contrast settings apply. */
+/* Nextcloud draws links like plain text; the download link has to look like one. */
+#medientagger-settings .settings-hint a {
+	text-decoration: underline;
+}
+
 #medientagger-settings .medientagger-new-token {
 	margin: 12px 0;
 	padding: 12px;

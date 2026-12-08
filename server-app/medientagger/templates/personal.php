@@ -31,6 +31,8 @@ if ($status === null) {
 	data-msg-revoked="<?php p($l->t('The token was revoked.')); ?>">
 	<h2><?php p($l->t('Media Tagger')); ?></h2>
 	<p class="settings-hint"><?php p($l->t('Media Tagger on your PC tags your photos and videos locally and stores the tags here, privately: only you can see them, and the Nextcloud search finds your files by them.')); ?></p>
+	<p class="settings-hint"><?php p($l->t('For this you need the Media Tagger desktop app for Windows on your PC.')); ?>
+		<a href="https://github.com/Liwindo/media-tagger/releases/latest" target="_blank" rel="noreferrer noopener"><?php p($l->t('Download the Windows app')); ?></a></p>
 
 	<h3><?php p($l->t('Tokens for the desktop app')); ?></h3>
 	<p><?php p($l->t('The desktop app signs in with a token. It can only look up your files by path and read and change your private tags and image texts – it cannot open, change or delete files.')); ?></p>

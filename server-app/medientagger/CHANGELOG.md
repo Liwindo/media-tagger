@@ -7,6 +7,9 @@ All notable changes of the Media Tagger server app. The headings are the version
 ### Added
 
 - The GitHub Sponsors donation page in `appinfo/info.xml` again, next to Ko-fi.
+- Where to get the desktop app: the app store description explains that this app is one of two parts and how they
+  work together, with a link to the download of the Windows app; `appinfo/info.xml` names the project website; the
+  personal settings link the download as well.
 
 ## 0.5.2
 
