@@ -2,6 +2,12 @@
 
 All notable changes of the Media Tagger server app. The headings are the versions in `appinfo/info.xml`.
 
+## 0.5.3
+
+### Added
+
+- The GitHub Sponsors donation page in `appinfo/info.xml` again, next to Ko-fi.
+
 ## 0.5.2
 
 ### Removed

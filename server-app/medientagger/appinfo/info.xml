@@ -13,7 +13,7 @@ Tags and image texts are visible only to the user who owns them.]]></description
 und macht sie über die Nextcloud-Suche auffindbar, auch in den Mobil-Apps.
 Ein Bildtext ist der Text, den die Desktop-App auf dem PC des Benutzers in einem Foto gelesen hat.
 Tags und Bildtexte sieht nur der Benutzer, dem sie gehören.]]></description>
-    <version>0.5.2</version>
+    <version>0.5.3</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Medientagger contributors</author>
     <namespace>Medientagger</namespace>
@@ -21,6 +21,7 @@ Tags und Bildtexte sieht nur der Benutzer, dem sie gehören.]]></description>
     <bugs>https://github.com/Liwindo/media-tagger/issues</bugs>
     <repository type="git">https://github.com/Liwindo/media-tagger</repository>
     <donation title="Ko-fi" type="other">https://ko-fi.com/liwindo</donation>
+    <donation title="GitHub Sponsors" type="other">https://github.com/sponsors/Liwindo</donation>
     <dependencies>
         <php min-version="8.3"/>
         <nextcloud min-version="33" max-version="35"/>

@@ -19,7 +19,7 @@ Private tags, searchable in Nextcloud – your images stay on your PC.
 [Privacy](#privacy)
 
 [![Support Media Tagger on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/liwindo)<br>
-<sub>Media Tagger is free and open source. If it is useful to you, you can support it on Ko-fi – no account needed.</sub>
+<sub>Media Tagger is free and open source. If it is useful to you, you can support it on Ko-fi (no account needed) or through [GitHub Sponsors](https://github.com/sponsors/Liwindo).</sub>
 
 </div>
 

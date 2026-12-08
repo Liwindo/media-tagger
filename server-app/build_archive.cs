@@ -127,6 +127,7 @@ static class Builder
     public static readonly string[] PublicLinks =
     [
         "https://github.com/Liwindo/media-tagger",
+        "https://github.com/sponsors/Liwindo",
         "https://ko-fi.com/liwindo",
     ];
 
