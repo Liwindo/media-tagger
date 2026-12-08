@@ -2709,8 +2709,29 @@ Installiert wird nur nach deiner Bestätigung.</value>
   <data name="Setup_UpdateNever" xml:space="preserve">
     <value>noch nicht</value>
   </data>
-  <data name="Setup_UpdateFound" xml:space="preserve">
-    <value>Neu: {0} {1} (installiert: {2})</value>
+  <data name="Setup_UpdateResultNewer" xml:space="preserve">
+    <value>Version {0} ist verfügbar.</value>
+  </data>
+  <data name="Setup_UpdateResultUpToDate" xml:space="preserve">
+    <value>Aktuell – die neueste Veröffentlichung ist {0}.</value>
+  </data>
+  <data name="Setup_UpdateResultNoRelease" xml:space="preserve">
+    <value>Aktuell – noch keine Veröffentlichung.</value>
+  </data>
+  <data name="Setup_UpdateResultFailed" xml:space="preserve">
+    <value>Die letzte Prüfung ist fehlgeschlagen – Einzelheiten im Protokoll (Diagnose).</value>
+  </data>
+  <data name="Setup_UpdateResultNotRunning" xml:space="preserve">
+    <value>Nicht geprüft – Ollama lief nicht.</value>
+  </data>
+  <data name="Setup_UpdateResultNotChecked" xml:space="preserve">
+    <value>Nicht geprüft.</value>
+  </data>
+  <data name="Setup_WhatsNew" xml:space="preserve">
+    <value>Was ist neu?</value>
+  </data>
+  <data name="Setup_WhatsNewFailed" xml:space="preserve">
+    <value>✗ Der Browser hat die Seite mit den Neuerungen nicht geöffnet. Du findest sie unter {0}</value>
   </data>
   <data name="Setup_UpdateFailed" xml:space="preserve">
     <value>✗ Die letzte Prüfung ist fehlgeschlagen – Einzelheiten im Protokoll (Diagnose).</value>

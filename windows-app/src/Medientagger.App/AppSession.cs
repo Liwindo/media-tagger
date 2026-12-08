@@ -398,12 +398,36 @@ public sealed class AppSession : IDisposable
         UpdatesChanged?.Invoke();
     }
 
-    /// <summary>Ollama was installed or updated: an Ollama update found before is done.</summary>
+    /// <summary>
+    /// Ollama was installed or updated: an Ollama update found before is done - in this session and in the result kept in
+    /// settings.json (otherwise the next start would check again for it).
+    /// </summary>
     public void NoteOllamaChanged()
     {
         if (UpdateFindings is { } u)
         {
-            SetUpdateFindings(u with { Found = [.. u.Found.Where(f => f.Product != Updates.OllamaProduct)] });
+            SetUpdateFindings(u with
+            {
+                Found = [.. u.Found.Where(f => f.Product != Updates.OllamaProduct)],
+                Statuses = u.Statuses?.Select(s => s.Product == Updates.OllamaProduct && s.State == UpdateState.Newer ? s with { State = UpdateState.UpToDate } : s).ToList(),
+            });
+        }
+        var changed = false;
+        foreach (var s in Settings.LastUpdateStatus.Where(s => s?.Product == Updates.OllamaProduct && s.State == nameof(UpdateState.Newer)))
+        {
+            s.State = nameof(UpdateState.UpToDate);
+            changed = true;
+        }
+        if (changed)
+        {
+            try
+            {
+                SaveSettings();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Log.Warn("Updates", "Result of the check not saved: " + e.Message);
+            }
         }
     }
 

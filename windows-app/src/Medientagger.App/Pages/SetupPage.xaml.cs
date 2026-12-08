@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using Medientagger.Core;
 using Medientagger.Core.Texts;
@@ -189,24 +190,76 @@ public partial class SetupPage : UserControl, IPage, IInstallView
 
     private UpdateFound? Found(string product) => _session.UpdateFindings?.Found.FirstOrDefault(f => f.Product == product);
 
-    /// <summary>Versions, last check, findings; the install buttons only when there is something to install.</summary>
+    /// <summary>The running Ollama's version as last read for this card (null: not running or not read yet).</summary>
+    private Version? _ollamaVersion;
+
+    /// <summary>
+    /// The result of the last check for <paramref name="product"/>: from this session's check, otherwise as settings.json
+    /// keeps it; an update installed since then counts as up to date. Null = never checked.
+    /// </summary>
+    internal ProductStatus? StatusOf(string product, Version? installed)
+    {
+        var status = _session.UpdateFindings?.StatusOf(product)
+            ?? StoredUpdateStatus.Read(_session.Settings.LastUpdateStatus).FirstOrDefault(s => s.Product == product);
+        return status is null ? null : status with { State = status.Now(installed) };
+    }
+
+    /// <summary>What the card says under a program's version.</summary>
+    internal static string ResultText(ProductStatus status) => status.State switch
+    {
+        UpdateState.Newer => L10n.Format(Strings.Setup_UpdateResultNewer, status.Latest!.ToString(3)),
+        UpdateState.UpToDate when status.Latest is { } l => L10n.Format(Strings.Setup_UpdateResultUpToDate, l.ToString(3)),
+        UpdateState.UpToDate or UpdateState.NoRelease => Strings.Setup_UpdateResultNoRelease,
+        UpdateState.Failed => Strings.Setup_UpdateResultFailed,
+        _ => status.Product == Updates.OllamaProduct ? Strings.Setup_UpdateResultNotRunning : Strings.Setup_UpdateResultNotChecked,
+    };
+
+    private static void ShowResult(TextBlock text, Button whatsNew, ProductStatus? status, string name)
+    {
+        text.Text = status is null ? "" : ResultText(status);
+        text.Visibility = status is null ? Visibility.Collapsed : Visibility.Visible;
+        whatsNew.Visibility = status is { State: UpdateState.Newer, Latest: not null } ? Visibility.Visible : Visibility.Collapsed;
+        whatsNew.Tag = status is { State: UpdateState.Newer, Latest: { } l } ? Updates.ReleasePage(status.Product, l) : null;
+        AutomationProperties.SetName(whatsNew, name + ": " + Strings.Setup_WhatsNew);
+    }
+
+    /// <summary>"What's new?": the release page of the newer version in the browser.</summary>
+    private void WhatsNew_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: Uri page })
+        {
+            StatusBox.Show(UpdateBox, UpdateStatus, OpenReleasePage(page, _session.Log, "Setup") ? "" : L10n.Format(Strings.Setup_WhatsNewFailed, page.AbsoluteUri));
+        }
+    }
+
+    /// <summary>Opens a release page (one of the fixed GitHub addresses of <see cref="Updates.ReleasePage"/>) in the browser.</summary>
+    internal static bool OpenReleasePage(Uri page, AppLog? log, string area)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        try
+        {
+            StartProcess(new ProcessStartInfo(page.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+            log?.Info(area, "Release page opened: " + page.AbsoluteUri);
+            return true;
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            if (log is not null)
+            {
+                log.Warn(area, "Release page not opened: " + ex.Message); // the log only; the window shows the address
+            }
+            return false;
+        }
+    }
+
+    /// <summary>Versions, the result of the last check per program, last check; install buttons only when there is something to install.</summary>
     private void ShowUpdates()
     {
         var last = _session.Settings.LastUpdateCheck;
         AppVersionText.Text = L10n.Format(Strings.Setup_VersionValue, AppVersion.Text);
         LastCheckText.Text = last is { } l ? Times.Shown(l) : Strings.Setup_UpdateNever; // European in every language
-        var lines = new List<string>();
-        if (_session.UpdateFindings is { } r)
-        {
-            lines.AddRange(r.Found.Select(f => L10n.Format(Strings.Setup_UpdateFound, f.Product == Updates.MedientaggerProduct ? Strings.App_Name : f.Product,
-                f.Latest.Version.ToString(3), f.Installed.ToString(3))));
-            if (r.Errors.Count > 0)
-            {
-                lines.Add(Strings.Setup_UpdateFailed);
-            }
-        }
-        UpdateLine.Text = string.Join("\n", lines);
-        UpdateLine.Visibility = lines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowResult(AppResultText, AppWhatsNewButton, StatusOf(Updates.MedientaggerProduct, AppVersion.Current), Strings.App_Name);
+        ShowResult(OllamaResultText, OllamaWhatsNewButton, StatusOf(Updates.OllamaProduct, _ollamaVersion), Strings.Ollama_Title);
         var ollama = Found(Updates.OllamaProduct);
         var app = Found(Updates.MedientaggerProduct);
         var missing = _session.OllamaState == OllamaStart.NotInstalled;
@@ -293,9 +346,11 @@ public partial class SetupPage : UserControl, IPage, IInstallView
     internal async Task ShowOllamaVersionAsync()
     {
         var version = await _session.ReadOllamaVersion();
+        _ollamaVersion = version;
         OllamaVersionText.Text = version is null
             ? Strings.Setup_OllamaVersionNone
             : L10n.Format(Strings.Setup_VersionValue, version.Build >= 0 ? version.ToString(3) : version.ToString());
+        ShowUpdates(); // an Ollama updated since the last check is up to date
     }
 
     private void UpdateCancel_Click(object sender, RoutedEventArgs e) => _cancelUpdate?.Invoke();

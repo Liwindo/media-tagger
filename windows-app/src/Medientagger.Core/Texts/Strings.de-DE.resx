@@ -373,6 +373,9 @@ Neu analysiert werden: {2}. Hochgeladen wird erst wieder, wenn Sie auf der Seite
   <data name="About_SupportFailed" xml:space="preserve">
     <value>✗ Der Browser hat die Spendenseite nicht geöffnet. Sie finden sie unter {0}</value>
   </data>
+  <data name="Setup_WhatsNewFailed" xml:space="preserve">
+    <value>✗ Der Browser hat die Seite mit den Neuerungen nicht geöffnet. Sie finden sie unter {0}</value>
+  </data>
   <data name="Overview_ThanksTitle" xml:space="preserve">
     <value>Danke, dass Sie den Medientagger nutzen</value>
   </data>

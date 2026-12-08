@@ -1,12 +1,11 @@
-# Release build: runs only for a version tag (v1.2.3). The tests run before the push; this workflow builds what needs a
-# trusted build system for code signing:
-#   1. build  - the Windows app from the tagged sources; stops unless every file of the package equals the tested
-#               package and Inno Setup is the tested version (windows-app/package.sha256); the server app archive,
-#               which must have the tested content (server-app/archive.sha256)
-#   2. sign   - SignPath signs the Setup.exe; both files go into a DRAFT release, published by hand after a check
-# Repository settings needed: environment "release" with required reviewers, holding the secret SIGNPATH_API_TOKEN;
-# variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG. Actions are pinned to the
-# commits of their release tags.
+# Release build: runs only for a version tag (v1.2.3). The tests run before the push; this workflow builds the published
+# files from the tagged sources on a clean build system:
+#   1. build   - the Windows app from the tagged sources; stops unless every file of the package equals the tested
+#                package and Inno Setup is the tested version (windows-app/package.sha256); the server app archive,
+#                which must have the tested content (server-app/archive.sha256)
+#   2. release - both files go into a DRAFT release with their SHA-256, published by hand after a check
+# Repository settings needed: environment "release" with required reviewers, limited to tags v*. Actions are pinned to
+# the commits of their release tags.
 name: Release
 
 on:
@@ -22,7 +21,6 @@ jobs:
     permissions:
       contents: read
     outputs:
-      unsigned-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
       version: ${{ steps.version.outputs.version }}
     steps:
       # Git for Windows checks text files out with CRLF by default; the package files (texts, JSON, resources) must
@@ -86,10 +84,9 @@ jobs:
         shell: pwsh
         run: ./server-app/build.ps1 -ExpectContent server-app/archive.sha256
 
-      - id: upload-setup
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: setup-unsigned
+          name: setup
           path: out/Medientagger-Setup-${{ steps.version.outputs.version }}.exe
           if-no-files-found: error
 
@@ -99,26 +96,18 @@ jobs:
           path: server-app/build/medientagger-*.tar.gz
           if-no-files-found: error
 
-  sign:
+  release:
     needs: build
     runs-on: ubuntu-24.04
-    # the signing secret lives in this environment; its required reviewers approve each run before the job starts
+    # the required reviewers of this environment approve each run before the job starts
     environment: release
     permissions:
       contents: write   # the draft release
-      actions: read     # SignPath reads the artifact of the build job
     steps:
-      - uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-          github-artifact-id: ${{ needs.build.outputs.unsigned-artifact-id }}
-          wait-for-completion: true
-          # each signing request is approved by hand
-          wait-for-completion-timeout-in-seconds: 7200
-          output-artifact-directory: release
+          name: setup
+          path: release
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

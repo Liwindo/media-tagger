@@ -14,6 +14,9 @@ public enum DialogTone
     Error,
 }
 
+/// <summary>A page a dialog offers to read before deciding: the button's label and the https address.</summary>
+public sealed record DialogLink(string Text, Uri Target);
+
 /// <summary>The button the user chose; <see cref="Close"/> also when the window is closed with its X or Esc.</summary>
 public enum DialogChoice
 {
@@ -32,8 +35,10 @@ public enum DialogChoice
 public sealed partial class AppDialog : Window
 {
     private DialogChoice _choice = DialogChoice.Close;
+    private readonly DialogLink? _link;
 
-    internal AppDialog(DialogTone tone, string title, string message, string primary, string? secondary, string? close, DialogChoice defaultChoice)
+    internal AppDialog(DialogTone tone, string title, string message, string primary, string? secondary, string? close, DialogChoice defaultChoice,
+        DialogLink? link = null)
     {
         InitializeComponent();
         DarkTitleBar.Attach(this);
@@ -41,6 +46,9 @@ public sealed partial class AppDialog : Window
         Heading.Text = title;
         Message.Text = message;
         Message.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
+        _link = link;
+        LinkButton.Content = link?.Text;
+        LinkButton.Visibility = link is null ? Visibility.Collapsed : Visibility.Visible;
         PrimaryButton.Content = primary;
         Set(SecondaryButton, secondary);
         Set(CloseButton, close);
@@ -94,15 +102,23 @@ public sealed partial class AppDialog : Window
     [ThreadStatic]
     internal static Func<string, string, DialogChoice>? TestAnswer;
 
-    /// <summary>Shows the dialog over <paramref name="owner"/> (or the main window) and waits for the answer.</summary>
+    /// <summary>Test bench only: the link of the last dialog answered by <see cref="TestAnswer"/> (null: it had none).</summary>
+    [ThreadStatic]
+    internal static DialogLink? TestLastLink;
+
+    /// <summary>
+    /// Shows the dialog over <paramref name="owner"/> (or the main window) and waits for the answer;
+    /// <paramref name="link"/> = an optional page to read before deciding, opened in the browser (the dialog stays open).
+    /// </summary>
     public static DialogChoice Show(Window? owner, DialogTone tone, string title, string message, string primary,
-        string? secondary = null, string? close = null, DialogChoice defaultChoice = DialogChoice.Primary)
+        string? secondary = null, string? close = null, DialogChoice defaultChoice = DialogChoice.Primary, DialogLink? link = null)
     {
         if (TestAnswer is { } answer)
         {
+            TestLastLink = link;
             return answer(title, message);
         }
-        var dialog = new AppDialog(tone, title, message, primary, secondary, close, defaultChoice);
+        var dialog = new AppDialog(tone, title, message, primary, secondary, close, defaultChoice, link);
         owner ??= Application.Current?.MainWindow is { IsVisible: true } main ? main : null;
         if (owner is not null && owner != dialog)
         {
@@ -117,8 +133,18 @@ public sealed partial class AppDialog : Window
     }
 
     /// <summary>A question whose answer changes something: <paramref name="confirm"/> or Cancel (the default).</summary>
-    public static bool Confirm(Window? owner, DialogTone tone, string title, string message, string confirm) =>
-        Show(owner, tone, title, message, confirm, close: Strings.Common_Cancel, defaultChoice: DialogChoice.Close) == DialogChoice.Primary;
+    public static bool Confirm(Window? owner, DialogTone tone, string title, string message, string confirm, DialogLink? link = null) =>
+        Show(owner, tone, title, message, confirm, close: Strings.Common_Cancel, defaultChoice: DialogChoice.Close, link: link) == DialogChoice.Primary;
+
+    /// <summary>Opens the link in the browser; when Windows cannot start it, the dialog shows the address instead.</summary>
+    private void Link_Click(object sender, RoutedEventArgs e)
+    {
+        if (_link is { } link && !Pages.SetupPage.OpenReleasePage(link.Target, null, "Dialog"))
+        {
+            LinkFailed.Text = L10n.Format(Strings.Setup_WhatsNewFailed, link.Target.AbsoluteUri);
+            LinkFailed.Visibility = Visibility.Visible;
+        }
+    }
 
     /// <summary>A message with an OK button.</summary>
     public static void Inform(Window? owner, DialogTone tone, string title, string message) =>

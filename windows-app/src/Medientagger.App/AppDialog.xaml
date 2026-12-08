@@ -26,6 +26,11 @@
             <StackPanel>
                 <TextBlock x:Name="Heading" Style="{StaticResource DialogTitle}" AutomationProperties.AutomationId="DialogTitle" />
                 <TextBlock x:Name="Message" Style="{StaticResource Body}" Margin="0,12,0,0" AutomationProperties.AutomationId="DialogMessage" />
+                <!-- optional: a page to read before deciding (e.g. what is new in an update), opened in the browser -->
+                <Button x:Name="LinkButton" Margin="0,12,0,0" HorizontalAlignment="Left" Visibility="Collapsed" Click="Link_Click"
+                        AutomationProperties.AutomationId="DialogLink" />
+                <TextBlock x:Name="LinkFailed" Style="{StaticResource Caption}" Margin="0,8,0,0" Visibility="Collapsed"
+                           AutomationProperties.AutomationId="DialogLinkFailed" />
             </StackPanel>
         </DockPanel>
     </DockPanel>

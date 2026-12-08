@@ -59,7 +59,9 @@ public sealed class OllamaSetupFlow(AppSession session)
         var question = installed is null
             ? L10n.Format(Strings.Ollama_InstallQuestion, release.Version.ToString(3), size)
             : L10n.Format(Strings.Ollama_UpdateQuestion, release.Version.ToString(3), size, installed.ToString(3));
-        if (!AppDialog.Confirm(owner, DialogTone.Question, Strings.Ollama_Title, question, installed is null ? Strings.Dialog_Install : Strings.Dialog_Update))
+        // "What's new?" only for an update; a first installation has nothing to compare with
+        var whatsNew = installed is null ? null : new DialogLink(Strings.Setup_WhatsNew, Updates.ReleasePage(Updates.OllamaProduct, release.Version));
+        if (!AppDialog.Confirm(owner, DialogTone.Question, Strings.Ollama_Title, question, installed is null ? Strings.Dialog_Install : Strings.Dialog_Update, whatsNew))
         {
             view.Status(Strings.Ollama_Nothing);
             session.Log.Info("Ollama", $"Install of Ollama {release.Version.ToString(3)}: not confirmed (user)");

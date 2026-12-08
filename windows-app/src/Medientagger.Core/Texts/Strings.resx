@@ -2710,8 +2710,29 @@ Nothing is installed without your confirmation.</value>
   <data name="Setup_UpdateNever" xml:space="preserve">
     <value>not yet</value>
   </data>
-  <data name="Setup_UpdateFound" xml:space="preserve">
-    <value>New: {0} {1} (installed: {2})</value>
+  <data name="Setup_UpdateResultNewer" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="Setup_UpdateResultUpToDate" xml:space="preserve">
+    <value>Up to date – the newest release is {0}.</value>
+  </data>
+  <data name="Setup_UpdateResultNoRelease" xml:space="preserve">
+    <value>Up to date – no release published yet.</value>
+  </data>
+  <data name="Setup_UpdateResultFailed" xml:space="preserve">
+    <value>The last check failed – details in the log (Diagnostics).</value>
+  </data>
+  <data name="Setup_UpdateResultNotRunning" xml:space="preserve">
+    <value>Not checked – Ollama was not running.</value>
+  </data>
+  <data name="Setup_UpdateResultNotChecked" xml:space="preserve">
+    <value>Not checked.</value>
+  </data>
+  <data name="Setup_WhatsNew" xml:space="preserve">
+    <value>What's new?</value>
+  </data>
+  <data name="Setup_WhatsNewFailed" xml:space="preserve">
+    <value>✗ The browser did not open the page about what's new. You can find it at {0}</value>
   </data>
   <data name="Setup_UpdateFailed" xml:space="preserve">
     <value>✗ The last check failed – details in the log (Diagnostics).</value>

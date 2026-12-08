@@ -101,12 +101,96 @@ public static class AppVersion
 /// <summary>A newer version of a program than the one installed.</summary>
 public sealed record UpdateFound(string Product, Version Installed, Release Latest);
 
+/// <summary>What a check said about one program.</summary>
+public enum UpdateState
+{
+    /// <summary>The newest published version is not newer than the installed one.</summary>
+    UpToDate,
+
+    /// <summary>A newer version is published.</summary>
+    Newer,
+
+    /// <summary>The program's feed has no published release (the Medientagger's own feed before its first release).</summary>
+    NoRelease,
+
+    /// <summary>The feed could not be read.</summary>
+    Failed,
+
+    /// <summary>Not compared: no feed in this build, or Ollama did not run (only a running Ollama tells its version).</summary>
+    NotChecked,
+}
+
+/// <summary>
+/// The result of a check for one program; <see cref="Latest"/> = the newest published version that was read (null when
+/// none was read).
+/// </summary>
+public sealed record ProductStatus(string Product, UpdateState State, Version? Latest)
+{
+    /// <summary>
+    /// The state to show now: a newer version that is installed meanwhile (the Medientagger updated itself, Ollama was
+    /// updated) is up to date. <paramref name="installed"/> null = not known (Ollama not running).
+    /// </summary>
+    public UpdateState Now(Version? installed) =>
+        State == UpdateState.Newer && Latest is { } l && installed is not null && !Releases.IsNewer(l, installed) ? UpdateState.UpToDate : State;
+}
+
 /// <summary>
 /// What one check found; <see cref="Errors"/> = feeds that could not be read (English, for the log);
 /// <see cref="NoMedientaggerRelease"/> = the Medientagger's feed has no published release yet (404): no newer version,
-/// not a failed check.
+/// not a failed check; <see cref="Statuses"/> = the result for each program, also when nothing is newer.
 /// </summary>
-public sealed record UpdateResult(IReadOnlyList<UpdateFound> Found, IReadOnlyList<string> Errors, bool NoMedientaggerRelease = false);
+public sealed record UpdateResult(IReadOnlyList<UpdateFound> Found, IReadOnlyList<string> Errors, bool NoMedientaggerRelease = false,
+    IReadOnlyList<ProductStatus>? Statuses = null)
+{
+    /// <summary>The result for <paramref name="product"/>; null when the check did not name it.</summary>
+    public ProductStatus? StatusOf(string product) => Statuses?.FirstOrDefault(s => s.Product == product);
+}
+
+/// <summary>
+/// The result of the last check for one program as settings.json keeps it (<see cref="LocalSettings.LastUpdateStatus"/>):
+/// plain text, so an entry this version does not know is skipped instead of making the file unreadable.
+/// </summary>
+public sealed class StoredUpdateStatus
+{
+    [System.Text.Json.Serialization.JsonPropertyName("product")]
+    public string Product { get; set; } = "";
+
+    [System.Text.Json.Serialization.JsonPropertyName("state")]
+    public string State { get; set; } = "";
+
+    [System.Text.Json.Serialization.JsonPropertyName("latest")]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Latest { get; set; }
+
+    public static List<StoredUpdateStatus> From(IEnumerable<ProductStatus> statuses) =>
+        [.. statuses.Select(s => new StoredUpdateStatus { Product = s.Product, State = s.State.ToString(), Latest = s.Latest?.ToString(3) })];
+
+    /// <summary>The entries that can be read; an unknown program or state (only the exact name) or a broken version is left out.</summary>
+    public static List<ProductStatus> Read(IEnumerable<StoredUpdateStatus>? stored)
+    {
+        var list = new List<ProductStatus>();
+        foreach (var s in stored ?? [])
+        {
+            if (s is null || s.Product is not (Updates.MedientaggerProduct or Updates.OllamaProduct)
+                || !Enum.TryParse<UpdateState>(s.State, ignoreCase: false, out var state) || !Enum.IsDefined(state)
+                || !string.Equals(state.ToString(), s.State, StringComparison.Ordinal))
+            {
+                continue;
+            }
+            Version? latest = null;
+            if (s.Latest is not null && (latest = Releases.ParseVersion(s.Latest)) is null)
+            {
+                continue;
+            }
+            if (state == UpdateState.Newer && latest is null)
+            {
+                continue; // "newer" without a version means nothing
+            }
+            list.Add(new ProductStatus(s.Product, state, latest));
+        }
+        return list;
+    }
+}
 
 /// <summary>
 /// The update check (automatically, at most weekly, can be switched off on the setup page): asks the
@@ -202,8 +286,49 @@ public static class Updates
         last is not { } l || now - l >= Interval || l - now > TimeSpan.FromDays(1);
 
     /// <summary>
+    /// Whether the app checks on its own at this start: only with the weekly check switched on and no run going; then when
+    /// it is <see cref="Due"/>, or while the last check found a newer version that is not installed yet, or could not read
+    /// a feed - so a found update does not vanish with a restart until the next weekly check.
+    /// <paramref name="program"/> = this program's version (a Medientagger update installed since then is no longer open).
+    /// </summary>
+    public static bool CheckAtStart(bool on, bool busy, DateTimeOffset? last, DateTimeOffset now, IEnumerable<ProductStatus> stored, Version program)
+    {
+        ArgumentNullException.ThrowIfNull(stored);
+        if (!on || busy)
+        {
+            return false;
+        }
+        return Due(last, now) || stored.Any(s =>
+            s.State == UpdateState.Failed
+            || s.Now(s.Product == MedientaggerProduct ? program : null) == UpdateState.Newer);
+    }
+
+    /// <summary>GitHub's page of the Medientagger's releases ("What's new"): fixed address, only the version is added.</summary>
+    public const string MedientaggerReleasePages = "https://github.com/Liwindo/media-tagger/releases/tag/v";
+
+    /// <summary>GitHub's page of Ollama's releases ("What's new").</summary>
+    public const string OllamaReleasePages = "https://github.com/ollama/ollama/releases/tag/v";
+
+    /// <summary>
+    /// The page that tells what is new in <paramref name="version"/> of <paramref name="product"/>: always one of the two
+    /// fixed GitHub addresses with the version's numbers - nothing from a feed's answer is put into the address.
+    /// </summary>
+    public static Uri ReleasePage(string product, Version version)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        var pages = product switch
+        {
+            MedientaggerProduct => MedientaggerReleasePages,
+            OllamaProduct => OllamaReleasePages,
+            _ => throw new ArgumentException("unknown product: " + product, nameof(product)),
+        };
+        return new Uri(pages + version.ToString(version.Revision > 0 ? 4 : 3));
+    }
+
+    /// <summary>
     /// Asks the feeds; <paramref name="ollamaVersion"/> = the running Ollama's version (null: not running or unknown →
-    /// no Ollama check). A feed that fails does not stop the other one.
+    /// no Ollama check). A feed that fails does not stop the other one. The result names both programs in
+    /// <see cref="UpdateResult.Statuses"/> (Medientagger first).
     /// </summary>
     public static async Task<UpdateResult> CheckAsync(HttpClient http, Version program, Func<CancellationToken, Task<Version?>> ollamaVersion,
         Uri? medientaggerFeed, Uri ollamaFeed, CancellationToken ct = default)
@@ -211,24 +336,33 @@ public static class Updates
         ArgumentNullException.ThrowIfNull(ollamaVersion);
         var found = new List<UpdateFound>();
         var errors = new List<string>();
+        var statuses = new List<ProductStatus>();
         var noRelease = false;
-        if (medientaggerFeed is not null)
+        if (medientaggerFeed is null)
+        {
+            statuses.Add(new ProductStatus(MedientaggerProduct, UpdateState.NotChecked, null));
+        }
+        else
         {
             try
             {
                 var r = await Releases.FetchAsync(http, medientaggerFeed, IsMedientaggerSetup, ct).ConfigureAwait(false);
-                if (Releases.IsNewer(r.Version, program))
+                var newer = Releases.IsNewer(r.Version, program);
+                if (newer)
                 {
                     found.Add(new UpdateFound(MedientaggerProduct, program, r));
                 }
+                statuses.Add(new ProductStatus(MedientaggerProduct, newer ? UpdateState.Newer : UpdateState.UpToDate, r.Version));
             }
             catch (ReleaseException e) when (e.NotFound)
             {
                 noRelease = true; // no published release yet: nothing newer to offer
+                statuses.Add(new ProductStatus(MedientaggerProduct, UpdateState.NoRelease, null));
             }
             catch (Exception e) when (e is ReleaseException or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
             {
                 errors.Add($"{MedientaggerProduct}: {e.Message}");
+                statuses.Add(new ProductStatus(MedientaggerProduct, UpdateState.Failed, null));
             }
         }
         Version? installed = null;
@@ -240,22 +374,29 @@ public static class Updates
         {
             // Ollama not running: nothing to compare
         }
-        if (installed is not null)
+        if (installed is null)
+        {
+            statuses.Add(new ProductStatus(OllamaProduct, UpdateState.NotChecked, null));
+        }
+        else
         {
             try
             {
                 var r = await Releases.FetchAsync(http, ollamaFeed, n => n == OllamaInstaller.AssetName, ct).ConfigureAwait(false);
-                if (Releases.IsNewer(r.Version, installed))
+                var newer = Releases.IsNewer(r.Version, installed);
+                if (newer)
                 {
                     found.Add(new UpdateFound(OllamaProduct, installed, r));
                 }
+                statuses.Add(new ProductStatus(OllamaProduct, newer ? UpdateState.Newer : UpdateState.UpToDate, r.Version));
             }
             catch (Exception e) when (e is ReleaseException or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
             {
                 errors.Add($"{OllamaProduct}: {e.Message}");
+                statuses.Add(new ProductStatus(OllamaProduct, UpdateState.Failed, null));
             }
         }
-        return new UpdateResult(found, errors, noRelease);
+        return new UpdateResult(found, errors, noRelease, statuses);
     }
 
     /// <summary>
@@ -287,6 +428,23 @@ public static class Updates
             DeleteFolder(folder);
             throw;
         }
+    }
+
+    /// <summary>
+    /// How the Medientagger's Setup.exe is started for an update: with its pages and no switch at all - never silent. The
+    /// user sees what it does, and a program that quietly installs downloaded programs looks like malware to virus
+    /// scanners. (Ollama's installer runs silently, as Ollama's own updater runs it: <see cref="OllamaInstaller.SilentArguments"/>.)
+    /// </summary>
+    public static ProcessStartInfo SetupStartInfo(string setup)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(setup);
+        return new ProcessStartInfo(setup)
+        {
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(setup)!,
+            WindowStyle = ProcessWindowStyle.Normal,
+            CreateNoWindow = false,
+        };
     }
 
     /// <summary>A new private folder for one download in the user's temp folder.</summary>

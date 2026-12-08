@@ -109,7 +109,7 @@
                          "Privacy", from PRIVACY.txt next to the program -->
                     <Button x:Name="PrivacyButton" Content="{x:Static s:Strings.Setup_OpenPrivacy}" Margin="28,8,0,0" HorizontalAlignment="Left"
                             Click="Privacy_Click" AutomationProperties.AutomationId="PrivacyButton" />
-                    <!-- the installed versions on lines of their own (the version was nowhere to be seen) -->
+                    <!-- each program: installed version, the result of the last check under it, "What's new?" for a newer one -->
                     <Grid Margin="0,12,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -119,15 +119,25 @@
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Text="{x:Static s:Strings.App_Name}" Style="{StaticResource BodySecondary}" Margin="0,0,16,0" />
-                        <TextBlock x:Name="AppVersionText" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="AppVersionText" />
-                        <TextBlock Text="{x:Static s:Strings.Ollama_Title}" Grid.Row="1" Style="{StaticResource BodySecondary}" Margin="0,4,16,0" />
-                        <TextBlock x:Name="OllamaVersionText" Grid.Row="1" Grid.Column="1" Style="{StaticResource Body}" Margin="0,4,0,0"
-                                   AutomationProperties.AutomationId="OllamaVersionText" />
-                        <TextBlock Text="{x:Static s:Strings.Setup_LastCheck}" Grid.Row="2" Style="{StaticResource BodySecondary}" Margin="0,4,16,0" />
-                        <TextBlock x:Name="LastCheckText" Grid.Row="2" Grid.Column="1" Style="{StaticResource Body}" Margin="0,4,0,0"
+                        <StackPanel Grid.Column="1">
+                            <TextBlock x:Name="AppVersionText" Style="{StaticResource Body}" AutomationProperties.AutomationId="AppVersionText" />
+                            <TextBlock x:Name="AppResultText" Style="{StaticResource BodySecondary}" Visibility="Collapsed"
+                                       AutomationProperties.AutomationId="AppResultText" />
+                            <Button x:Name="AppWhatsNewButton" Content="{x:Static s:Strings.Setup_WhatsNew}" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                    Visibility="Collapsed" Click="WhatsNew_Click" AutomationProperties.AutomationId="AppWhatsNewButton" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Static s:Strings.Ollama_Title}" Grid.Row="1" Style="{StaticResource BodySecondary}" Margin="0,8,16,0" />
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,8,0,0">
+                            <TextBlock x:Name="OllamaVersionText" Style="{StaticResource Body}" AutomationProperties.AutomationId="OllamaVersionText" />
+                            <TextBlock x:Name="OllamaResultText" Style="{StaticResource BodySecondary}" Visibility="Collapsed"
+                                       AutomationProperties.AutomationId="OllamaResultText" />
+                            <Button x:Name="OllamaWhatsNewButton" Content="{x:Static s:Strings.Setup_WhatsNew}" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                    Visibility="Collapsed" Click="WhatsNew_Click" AutomationProperties.AutomationId="OllamaWhatsNewButton" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Static s:Strings.Setup_LastCheck}" Grid.Row="2" Style="{StaticResource BodySecondary}" Margin="0,8,16,0" />
+                        <TextBlock x:Name="LastCheckText" Grid.Row="2" Grid.Column="1" Style="{StaticResource Body}" Margin="0,8,0,0"
                                    AutomationProperties.AutomationId="LastCheckText" />
                     </Grid>
-                    <TextBlock x:Name="UpdateLine" Style="{StaticResource Body}" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="UpdateLine" />
                     <WrapPanel Margin="0,8,0,0">
                         <Button x:Name="UpdateNowButton" Content="{x:Static s:Strings.Setup_UpdateNow}" Margin="0,0,8,8" Click="UpdateNow_Click"
                                 AutomationProperties.AutomationId="UpdateNowButton" />

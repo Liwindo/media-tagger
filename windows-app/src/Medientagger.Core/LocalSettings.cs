@@ -110,6 +110,19 @@ public sealed class LocalSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? LastUpdateCheck { get; set; }
 
+    /// <summary>
+    /// The result of the last update check for each program (<see cref="StoredUpdateStatus.Read"/>), so the card shows it
+    /// after a restart and an update found stays offered. Never null ("null" in the file reads as empty).
+    /// </summary>
+    [JsonPropertyName("lastUpdateStatus")]
+    public List<StoredUpdateStatus> LastUpdateStatus
+    {
+        get => _lastUpdateStatus;
+        set => _lastUpdateStatus = value ?? [];
+    }
+
+    private List<StoredUpdateStatus> _lastUpdateStatus = [];
+
     /// <summary>Width of the file list on the review page in px, as the user dragged it; null = the default.</summary>
     [JsonPropertyName("reviewListWidth")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -18,17 +18,18 @@ Shipped with Media Tagger (in its program folder)
     License:  MIT - section 1; Microsoft's notices for code of others inside it: dotnet-THIRD-PARTY-NOTICES.txt
 
 Database access - reads and writes the local catalog (which files were analysed, with which tags)
-    Packages: Microsoft.Data.Sqlite 10.0.14, Microsoft.Data.Sqlite.Core 10.0.14
+    Packages: Microsoft.Data.Sqlite 11.0.0, Microsoft.Data.Sqlite.Core 11.0.0
     From:     .NET Foundation and Contributors (Microsoft)
     License:  MIT - section 1
 
 SQLitePCLRaw - connects the database access to the SQLite database engine
-    Packages: SQLitePCLRaw.core 2.1.13, SQLitePCLRaw.bundle_e_sqlite3 2.1.13, SQLitePCLRaw.provider.e_sqlite3 2.1.13,
-              SQLitePCLRaw.lib.e_sqlite3 2.1.13
+    Packages: SQLitePCLRaw.core 3.0.5, SQLitePCLRaw.bundle_e_sqlite3 3.0.5, SQLitePCLRaw.provider.e_sqlite3 3.0.5,
+              SQLitePCLRaw.config.e_sqlite3 3.0.5
     From:     SourceGear, LLC (earlier versions labeled Zumero); parts by Microsoft Open Technologies, Inc.
     License:  Apache-2.0 - section 2, with its NOTICE in section 3
 
-SQLite - the database engine of the local catalog (the file e_sqlite3.dll, from SQLitePCLRaw.lib.e_sqlite3)
+SQLite - the database engine of the local catalog (the file e_sqlite3.dll)
+    Packages: SQLite 3.53.4 (SQLite version 3.53.4, built for Windows by SourceGear, LLC)
     From:     the SQLite developers (sqlite.org)
     License:  public domain - no conditions; the authors' statement is in section 3
 

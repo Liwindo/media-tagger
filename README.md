@@ -186,8 +186,7 @@ powershell -ExecutionPolicy Bypass -File windows-app\build.ps1 -Fingerprint wind
 
 This writes `Medientagger-Setup-<version>.exe` to `windows-app\out`. With `-Fingerprint`, the build stops if the
 .NET SDK, Inno Setup or any file of the app differs from the tested release. `-PackageOnly` builds the app files
-without a Setup.exe; `-Iscc <path to ISCC.exe>` helps if Inno Setup is not in its usual folder. A Setup.exe you
-build yourself is not signed.
+without a Setup.exe; `-Iscc <path to ISCC.exe>` helps if Inno Setup is not in its usual folder.
 
 **Server app** (needs the Git clone: the archive carries the time of the last commit):
 
@@ -199,20 +198,6 @@ This writes `medientagger-<version>.tar.gz` to `server-app\build` and prints its
 build stops unless the archive contains exactly the files of the tested release.
 
 </details>
-
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/).
-
-- Committers and reviewers: [Liwindo](https://github.com/Liwindo)
-- Approvers: [Liwindo](https://github.com/Liwindo)
-
-Every signed Setup.exe is built by GitHub Actions from a tagged commit of this repository
-([release.yml](.github/workflows/release.yml)) and signed only after a manual approval. Privacy policy: see
-[Privacy](#privacy); the full notice is shown during setup, where the weekly update check can be turned off.
-
-Releases published before the SignPath Foundation has accepted the project are not signed; their release notes say so.
 
 ## License
 

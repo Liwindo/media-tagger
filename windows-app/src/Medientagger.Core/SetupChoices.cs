@@ -5,7 +5,7 @@ namespace Medientagger.Core;
 /// <summary>
 /// What the user chose in the Setup.exe: on a new installation its page "Privacy" shows the privacy notice and asks
 /// whether the program may look for updates once a week (a transfer to a system the user did not name is shown during the
-/// installation and can be switched off there, as SignPath's conditions ask). The installer writes the
+/// installation and can be switched off there). The installer writes the
 /// answer next to the program (<see cref="FileName"/>, e.g. <c>{"updateCheck": false}</c>); the program takes it over at
 /// its next start and deletes the file. An update over an existing installation writes no file: the setting stays.
 /// </summary>

@@ -13,11 +13,15 @@ namespace Medientagger.App;
 /// </summary>
 public sealed class UpdateChecker(AppSession session)
 {
-    /// <summary>On start: checks when switched on and due; never while a run goes (it waits for the next start).</summary>
+    /// <summary>
+    /// On start: checks when switched on and due - or while the last check found an update that is not installed yet or
+    /// could not read a feed (<see cref="Updates.CheckAtStart"/>); never while a run goes (it waits for the next start).
+    /// </summary>
     public async Task CheckIfDueAsync()
     {
         _ = Updates.CleanDownloads(DateTime.UtcNow);
-        if (!session.Settings.UpdateCheck || !Updates.Due(session.Settings.LastUpdateCheck, DateTimeOffset.UtcNow) || session.Runs.IsBusy)
+        if (!Updates.CheckAtStart(session.Settings.UpdateCheck, session.Runs.IsBusy, session.Settings.LastUpdateCheck, DateTimeOffset.UtcNow,
+                StoredUpdateStatus.Read(session.Settings.LastUpdateStatus), AppVersion.Current))
         {
             return;
         }
@@ -28,35 +32,66 @@ public sealed class UpdateChecker(AppSession session)
     {
         using var http = Releases.CreateClient(AppVersion.Current, TimeSpan.FromSeconds(30));
         var ollama = new OllamaSetupFlow(session);
-        var feed = Updates.MedientaggerFeedUri;
-        var result = await Updates.CheckAsync(http, AppVersion.Current, _ => ollama.InstalledVersionAsync(), feed, OllamaInstaller.Feed, ct);
-        foreach (var f in result.Found)
+        var result = await Updates.CheckAsync(http, AppVersion.Current, _ => ollama.InstalledVersionAsync(), Updates.MedientaggerFeedUri, OllamaInstaller.Feed, ct);
+        foreach (var (warning, text) in LogLines(result, AppVersion.Current))
         {
-            session.Log.Info("Updates", $"{f.Product} {f.Latest.Version.ToString(3)} is available (installed: {f.Installed.ToString(3)})");
-        }
-        foreach (var e in result.Errors)
-        {
-            session.Log.Warn("Updates", "Check failed: " + e);
-        }
-        if (result.Found.Count == 0 && result.Errors.Count == 0)
-        {
-            var note = feed is null ? ", no release feed" : result.NoMedientaggerRelease ? ", no published release yet" : "";
-            session.Log.Info("Updates", $"Up to date (Media Tagger {AppVersion.Text}{note})");
+            if (warning)
+            {
+                session.Log.Warn("Updates", text);
+            }
+            else
+            {
+                session.Log.Info("Updates", text);
+            }
         }
         if (result.Errors.Count == 0)
         {
             session.Settings.LastUpdateCheck = DateTimeOffset.UtcNow; // a failed check is repeated at the next start
-            try
-            {
-                session.SaveSettings();
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                session.Log.Warn("Updates", "Time of the check not saved: " + e.Message);
-            }
+        }
+        session.Settings.LastUpdateStatus = StoredUpdateStatus.From(result.Statuses ?? []);
+        try
+        {
+            session.SaveSettings();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            session.Log.Warn("Updates", "Result of the check not saved: " + e.Message);
         }
         session.SetUpdateFindings(result);
         return result;
+    }
+
+    /// <summary>One log line per program (English, like the whole log); a failed feed as a warning.</summary>
+    internal static IEnumerable<(bool Warning, string Text)> LogLines(UpdateResult result, Version program)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        foreach (var s in result.Statuses ?? [])
+        {
+            var latest = s.Latest?.ToString(3);
+            switch (s.State)
+            {
+                case UpdateState.Newer when result.Found.FirstOrDefault(f => f.Product == s.Product) is { } f:
+                    yield return (false, $"{f.Product} {f.Latest.Version.ToString(3)} is available (installed: {f.Installed.ToString(3)})");
+                    break;
+                case UpdateState.UpToDate:
+                    yield return (false, s.Product == Updates.MedientaggerProduct
+                        ? $"{s.Product} {program.ToString(3)} is up to date (newest release: {latest})"
+                        : $"{s.Product} is up to date (newest release: {latest})");
+                    break;
+                case UpdateState.NoRelease:
+                    yield return (false, $"{s.Product} {program.ToString(3)} is up to date (no published release yet)");
+                    break;
+                case UpdateState.NotChecked:
+                    yield return (false, s.Product == Updates.OllamaProduct ? "Ollama not checked: not running" : $"{s.Product} not checked: no release feed");
+                    break;
+                case UpdateState.Failed:
+                    foreach (var e in result.Errors.Where(e => e.StartsWith(s.Product + ":", StringComparison.Ordinal)))
+                    {
+                        yield return (true, "Check failed: " + e);
+                    }
+                    break;
+            }
+        }
     }
 
     /// <summary>Downloads and checks the newer Setup.exe and starts it (after a question); true when it was started.</summary>
@@ -78,7 +113,7 @@ public sealed class UpdateChecker(AppSession session)
         var version = update.Latest.Version.ToString(3);
         var size = L10n.Format(Strings.Common_Mb, asset.Size / (1024.0 * 1024.0));
         if (!AppDialog.Confirm(owner, DialogTone.Question, Strings.Update_Title, L10n.Format(Strings.Update_Question, version, size, AppVersion.Text),
-                Strings.Dialog_Install))
+                Strings.Dialog_Install, new DialogLink(Strings.Setup_WhatsNew, Updates.ReleasePage(Updates.MedientaggerProduct, update.Latest.Version))))
         {
             view.Status(Strings.Ollama_Nothing);
             session.Log.Info("Updates", $"Update to Media Tagger {version}: not confirmed (user)");
@@ -118,9 +153,9 @@ public sealed class UpdateChecker(AppSession session)
         var setup = held.Path;
         try
         {
-            // with its pages: the user sees what it does; it ends this program itself ("--quit") before copying. Held
-            // until it runs: the checked file is the one that starts.
-            Process.Start(new ProcessStartInfo(setup) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(setup)! })?.Dispose();
+            // with its pages, never silent (Updates.SetupStartInfo); it ends this program itself ("--quit") before
+            // copying. Held until it runs: the checked file is the one that starts.
+            Process.Start(Updates.SetupStartInfo(setup))?.Dispose();
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
