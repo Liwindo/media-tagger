@@ -12,6 +12,7 @@ Private tags, searchable in Nextcloud – your images stay on your PC.
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![Nextcloud 33–35](https://img.shields.io/badge/Nextcloud-33%E2%80%9335-0082C9?logo=nextcloud&logoColor=white)
 ![Local AI with Ollama](https://img.shields.io/badge/AI-local%20with%20Ollama-555555?logo=ollama&logoColor=white)
+[![CodeQL: checked](https://img.shields.io/badge/CodeQL-checked-2EA043?logo=github&logoColor=white)](https://github.com/Liwindo/media-tagger/security)
 
 [**Download**](https://github.com/Liwindo/media-tagger/releases/latest) ·
 [Installation](#installation) ·
