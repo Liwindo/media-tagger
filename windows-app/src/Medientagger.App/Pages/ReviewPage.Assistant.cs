@@ -58,8 +58,8 @@ public partial class ReviewPage
             {
                 Content = L10n.Format(Strings.Assistant_TermWrong, t.Tag, t.Wrong, t.Total),
                 IsChecked = !_keepTerms.Contains(t.Tag),
-                Margin = new Thickness(0, 0, 16, 8),
             };
+            Spacing.Apply(cb, Spacing.FlowItem);
             System.Windows.Automation.AutomationProperties.SetName(cb, L10n.Format(Strings.Assistant_BlockName, t.Tag));
             var term = t.Tag;
             cb.Checked += (_, _) => _keepTerms.Remove(term);

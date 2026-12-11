@@ -2,41 +2,44 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
-             xmlns:local="clr-namespace:Medientagger.App.Pages">
+             xmlns:local="clr-namespace:Medientagger.App.Pages"
+             xmlns:app="clr-namespace:Medientagger.App">
     <!-- Text styles of Assets/Styles.xaml only; labels take the width they need (no fixed columns); the sync
          folders as rows (path, below it server folder and state) instead of a table with fixed columns that cut the path
          off; without an account a message box at the top; the outcome of an action as a box by its sign (StatusBox). -->
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="36,28,36,28" MaxWidth="980" HorizontalAlignment="Left">
+        <StackPanel Margin="{StaticResource PageMargin}" MaxWidth="980" HorizontalAlignment="Left">
             <TextBlock Text="{x:Static s:Strings.Setup_Title}" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static s:Strings.Setup_Subtitle}" />
             <!-- one link per card (the page is several screens long): filled in code, a click puts the card at the top -->
-            <WrapPanel x:Name="JumpBar" Margin="0,12,0,0" AutomationProperties.AutomationId="JumpBar">
-                <TextBlock Text="{x:Static s:Strings.Setup_JumpLabel}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,4" />
+            <WrapPanel x:Name="JumpBar" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="JumpBar">
+                <TextBlock Text="{x:Static s:Strings.Setup_JumpLabel}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="{StaticResource SpaceFlowItem}" />
             </WrapPanel>
 
+            <!-- the cards and boxes: CardStack puts CardGap between the shown ones -->
+            <app:CardStack Margin="{StaticResource SpacePage}" Spacing="{StaticResource CardGap}">
             <!-- no Nextcloud account: what is missing, instead of the reason squeezed into the "user" field -->
-            <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Margin="0,16,0,0" Visibility="Collapsed">
+            <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed">
                 <TextBlock x:Name="ProblemText" Style="{StaticResource Body}" AutomationProperties.AutomationId="SetupProblem" />
             </Border>
 
             <!-- Setup assistant: step by step through what a first start needs -->
-            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <Border Style="{StaticResource Card}">
                 <DockPanel>
-                    <Button x:Name="StartWizardButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Content="{x:Static s:Strings.Setup_WizardButton}"
+                    <Button x:Name="StartWizardButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource SpaceAside}" Content="{x:Static s:Strings.Setup_WizardButton}"
                             Click="Wizard_Click" AutomationProperties.AutomationId="StartWizardButton" />
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Setup_WizardTitle}" Style="{StaticResource CardTitle}" />
-                        <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,0" Text="{x:Static s:Strings.Setup_WizardText}" />
+                        <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_WizardText}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
 
             <!-- Account -->
-            <Border x:Name="AccountCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="AccountCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Account}" Style="{StaticResource CardTitle}" />
-                    <Grid Margin="0,8,0,0">
+                    <Grid Margin="{StaticResource SpaceContent}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition />
@@ -44,21 +47,21 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="{x:Static s:Strings.Setup_Server}" Style="{StaticResource BodySecondary}" Margin="0,0,16,0" />
+                        <TextBlock Text="{x:Static s:Strings.Setup_Server}" Style="{StaticResource FieldLabel}" />
                         <TextBlock x:Name="ServerText" Grid.Column="1" Style="{StaticResource BodyStrong}" AutomationProperties.AutomationId="ServerText" />
-                        <TextBlock Text="{x:Static s:Strings.Setup_User}" Grid.Row="1" Style="{StaticResource BodySecondary}" Margin="0,4,16,0" />
-                        <TextBlock x:Name="UserText" Grid.Row="1" Grid.Column="1" Style="{StaticResource BodyStrong}" Margin="0,4,0,0"
+                        <TextBlock Text="{x:Static s:Strings.Setup_User}" Grid.Row="1" Style="{StaticResource FieldLabel}" />
+                        <TextBlock x:Name="UserText" Grid.Row="1" Grid.Column="1" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceRow}"
                                    AutomationProperties.AutomationId="UserText" />
                     </Grid>
                     <StackPanel x:Name="FolderArea">
-                        <TextBlock Text="{x:Static s:Strings.Setup_SyncFolders}" Style="{StaticResource BodyStrong}" Margin="0,16,0,0" />
+                        <TextBlock Text="{x:Static s:Strings.Setup_SyncFolders}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceSection}" />
                         <ItemsControl x:Name="FolderList" Focusable="False" AutomationProperties.AutomationId="FolderList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Margin="0,8,0,0">
+                                    <StackPanel Margin="{StaticResource SpaceEntry}">
                                         <TextBlock Text="{Binding Local}" ToolTip="{Binding Local}" Style="{StaticResource Body}"
                                                    TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -68,7 +71,7 @@
             </Border>
 
             <!-- Language: like the Nextcloud account by default; applies at once (the window is rebuilt) -->
-            <Border x:Name="LanguageCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="LanguageCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Language}" Style="{StaticResource CardTitle}" />
                     <local:LanguagePanel x:Name="LanguagePanel" />
@@ -76,7 +79,7 @@
             </Border>
 
             <!-- Token -->
-            <Border x:Name="TokenCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="TokenCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Token}" Style="{StaticResource CardTitle}" />
                     <local:TokenPanel x:Name="TokenPanel" />
@@ -84,37 +87,45 @@
             </Border>
 
             <!-- Start -->
-            <Border x:Name="StartCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="StartCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Start}" Style="{StaticResource CardTitle}" />
-                    <CheckBox x:Name="AutostartToggle" Margin="0,8,0,0" Checked="Autostart_Changed" Unchecked="Autostart_Changed"
+                    <CheckBox x:Name="AutostartToggle" Margin="{StaticResource SpaceContent}" Checked="Autostart_Changed" Unchecked="Autostart_Changed"
                               AutomationProperties.Name="{x:Static s:Strings.Setup_Autostart}">
-                        <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_Autostart}" />
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_Autostart}" />
+                            <TextBlock x:Name="AutostartStatus" Style="{StaticResource OptionHint}" AutomationProperties.AutomationId="AutostartStatus" />
+                        </StackPanel>
                     </CheckBox>
-                    <TextBlock x:Name="AutostartStatus" Style="{StaticResource Caption}" Margin="28,4,0,0" AutomationProperties.AutomationId="AutostartStatus" />
-                    <CheckBox x:Name="TrayToggle" Margin="0,12,0,0" Checked="Tray_Changed" Unchecked="Tray_Changed"
+                    <CheckBox x:Name="TrayToggle" Margin="{StaticResource SpaceOption}" Checked="Tray_Changed" Unchecked="Tray_Changed"
                               AutomationProperties.AutomationId="TrayToggle" AutomationProperties.Name="{x:Static s:Strings.Setup_Tray}">
-                        <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_Tray}" />
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_Tray}" />
+                            <TextBlock x:Name="TrayStatus" Style="{StaticResource OptionHint}" AutomationProperties.AutomationId="TrayStatus" />
+                        </StackPanel>
                     </CheckBox>
-                    <TextBlock x:Name="TrayStatus" Style="{StaticResource Caption}" Margin="28,4,0,0" AutomationProperties.AutomationId="TrayStatus" />
                 </StackPanel>
             </Border>
 
             <!-- Updates (at most weekly, can be switched off; installing only after a question) -->
-            <Border x:Name="UpdatesCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="UpdatesCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_UpdatesTitle}" Style="{StaticResource CardTitle}" />
-                    <CheckBox x:Name="UpdateToggle" Margin="0,8,0,0" Checked="UpdateToggle_Changed" Unchecked="UpdateToggle_Changed"
+                    <CheckBox x:Name="UpdateToggle" Margin="{StaticResource SpaceContent}" Checked="UpdateToggle_Changed" Unchecked="UpdateToggle_Changed"
                               AutomationProperties.AutomationId="UpdateToggle" AutomationProperties.Name="{x:Static s:Strings.Setup_UpdateCheck}">
-                        <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_UpdateCheck}" />
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_UpdateCheck}" />
+                            <TextBlock Text="{x:Static s:Strings.Setup_UpdateHint}" Style="{StaticResource OptionHint}" />
+                        </StackPanel>
                     </CheckBox>
-                    <TextBlock Text="{x:Static s:Strings.Setup_UpdateHint}" Style="{StaticResource Caption}" Margin="28,4,0,0" />
                     <!-- the privacy notice where the update check is switched: the same text as on the Setup.exe's page
                          "Privacy", from PRIVACY.txt next to the program -->
-                    <Button x:Name="PrivacyButton" Content="{x:Static s:Strings.Setup_OpenPrivacy}" Margin="28,8,0,0" HorizontalAlignment="Left"
-                            Click="Privacy_Click" AutomationProperties.AutomationId="PrivacyButton" />
+                    <WrapPanel Style="{StaticResource ActionRow}">
+                        <Button x:Name="PrivacyButton" Content="{x:Static s:Strings.Setup_OpenPrivacy}" Margin="{StaticResource SpaceButton}"
+                                Click="Privacy_Click" AutomationProperties.AutomationId="PrivacyButton" />
+                    </WrapPanel>
                     <!-- each program: installed version, the result of the last check under it, "What's new?" for a newer one -->
-                    <Grid Margin="0,12,0,0">
+                    <Grid Margin="{StaticResource SpaceBlock}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition />
@@ -122,88 +133,88 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="{x:Static s:Strings.App_Name}" Style="{StaticResource BodySecondary}" Margin="0,0,16,0" />
+                        <TextBlock Text="{x:Static s:Strings.App_Name}" Style="{StaticResource FieldLabel}" />
                         <StackPanel Grid.Column="1">
                             <TextBlock x:Name="AppVersionText" Style="{StaticResource Body}" AutomationProperties.AutomationId="AppVersionText" />
                             <TextBlock x:Name="AppResultText" Style="{StaticResource BodySecondary}" Visibility="Collapsed"
                                        AutomationProperties.AutomationId="AppResultText" />
-                            <Button x:Name="AppWhatsNewButton" Content="{x:Static s:Strings.Setup_WhatsNew}" Margin="0,4,0,0" HorizontalAlignment="Left"
+                            <Button x:Name="AppWhatsNewButton" Content="{x:Static s:Strings.Setup_WhatsNew}" Margin="{StaticResource SpaceUnder}" HorizontalAlignment="Left"
                                     Visibility="Collapsed" Click="WhatsNew_Click" AutomationProperties.AutomationId="AppWhatsNewButton" />
                         </StackPanel>
-                        <TextBlock Text="{x:Static s:Strings.Ollama_Title}" Grid.Row="1" Style="{StaticResource BodySecondary}" Margin="0,8,16,0" />
-                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,8,0,0">
+                        <TextBlock Text="{x:Static s:Strings.Ollama_Title}" Grid.Row="1" Style="{StaticResource FieldLabel}" />
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="{StaticResource SpaceRow}">
                             <TextBlock x:Name="OllamaVersionText" Style="{StaticResource Body}" AutomationProperties.AutomationId="OllamaVersionText" />
                             <TextBlock x:Name="OllamaResultText" Style="{StaticResource BodySecondary}" Visibility="Collapsed"
                                        AutomationProperties.AutomationId="OllamaResultText" />
-                            <Button x:Name="OllamaWhatsNewButton" Content="{x:Static s:Strings.Setup_WhatsNew}" Margin="0,4,0,0" HorizontalAlignment="Left"
+                            <Button x:Name="OllamaWhatsNewButton" Content="{x:Static s:Strings.Setup_WhatsNew}" Margin="{StaticResource SpaceUnder}" HorizontalAlignment="Left"
                                     Visibility="Collapsed" Click="WhatsNew_Click" AutomationProperties.AutomationId="OllamaWhatsNewButton" />
                         </StackPanel>
-                        <TextBlock Text="{x:Static s:Strings.Setup_LastCheck}" Grid.Row="2" Style="{StaticResource BodySecondary}" Margin="0,8,16,0" />
-                        <TextBlock x:Name="LastCheckText" Grid.Row="2" Grid.Column="1" Style="{StaticResource Body}" Margin="0,8,0,0"
+                        <TextBlock Text="{x:Static s:Strings.Setup_LastCheck}" Grid.Row="2" Style="{StaticResource FieldLabel}" />
+                        <TextBlock x:Name="LastCheckText" Grid.Row="2" Grid.Column="1" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}"
                                    AutomationProperties.AutomationId="LastCheckText" />
                     </Grid>
-                    <WrapPanel Margin="0,8,0,0">
-                        <Button x:Name="UpdateNowButton" Content="{x:Static s:Strings.Setup_UpdateNow}" Margin="0,0,8,8" Click="UpdateNow_Click"
+                    <WrapPanel Style="{StaticResource ActionRow}">
+                        <Button x:Name="UpdateNowButton" Content="{x:Static s:Strings.Setup_UpdateNow}" Margin="{StaticResource SpaceButton}" Click="UpdateNow_Click"
                                 AutomationProperties.AutomationId="UpdateNowButton" />
-                        <Button x:Name="OllamaInstallButton" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,8" Visibility="Collapsed"
+                        <Button x:Name="OllamaInstallButton" Style="{DynamicResource AccentButtonStyle}" Margin="{StaticResource SpaceButton}" Visibility="Collapsed"
                                 Click="OllamaInstall_Click" AutomationProperties.AutomationId="OllamaInstallButton" />
-                        <Button x:Name="AppUpdateButton" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,8" Visibility="Collapsed"
+                        <Button x:Name="AppUpdateButton" Style="{DynamicResource AccentButtonStyle}" Margin="{StaticResource SpaceButton}" Visibility="Collapsed"
                                 Click="AppUpdate_Click" AutomationProperties.AutomationId="AppUpdateButton" />
-                        <Button x:Name="UpdateCancelButton" Content="{x:Static s:Strings.Common_Cancel}" Margin="0,0,8,8" Visibility="Collapsed"
+                        <Button x:Name="UpdateCancelButton" Content="{x:Static s:Strings.Common_Cancel}" Margin="{StaticResource SpaceButton}" Visibility="Collapsed"
                                 Click="UpdateCancel_Click" AutomationProperties.AutomationId="UpdateCancelButton" />
                     </WrapPanel>
-                    <ProgressBar x:Name="UpdateProgress" Height="6" Maximum="1" Margin="0,4,0,0" Visibility="Collapsed" />
-                    <Border x:Name="UpdateBox" Style="{StaticResource InfoBox}" Margin="0,8,0,0" Visibility="Collapsed">
+                    <ProgressBar x:Name="UpdateProgress" Height="6" Maximum="1" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed" />
+                    <Border x:Name="UpdateBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                         <TextBlock x:Name="UpdateStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="UpdateStatus" />
                     </Border>
                 </StackPanel>
             </Border>
 
             <!-- New photos without a click (also continues the full run once started by hand) -->
-            <Border x:Name="NewPhotosCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="NewPhotosCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_NewPhotos}" Style="{StaticResource CardTitle}" />
-                    <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,12" Text="{x:Static s:Strings.Setup_NewPhotosText}" />
-                    <RadioButton x:Name="NewPhotosIdle" GroupName="NewPhotos" Checked="NewPhotos_Changed" AutomationProperties.AutomationId="NewPhotosIdle"
+                    <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_NewPhotosText}" />
+                    <RadioButton x:Name="NewPhotosIdle" GroupName="NewPhotos" Margin="{StaticResource SpaceBlock}" Checked="NewPhotos_Changed" AutomationProperties.AutomationId="NewPhotosIdle"
                                  AutomationProperties.Name="{x:Static s:Strings.Setup_NewPhotosIdle}">
                         <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_NewPhotosIdle}" />
                     </RadioButton>
-                    <DockPanel Margin="28,8,0,0">
+                    <DockPanel Margin="{StaticResource IndentOption}">
                         <TextBlock DockPanel.Dock="Left" Text="{x:Static s:Strings.Setup_StartsAfter}" Style="{StaticResource BodySecondary}" VerticalAlignment="Center" />
-                        <TextBox x:Name="IdleMinutesBox" DockPanel.Dock="Left" Width="64" Margin="8,0" HorizontalContentAlignment="Right"
+                        <TextBox x:Name="IdleMinutesBox" DockPanel.Dock="Left" Width="64" Margin="{StaticResource SpaceInline}" HorizontalContentAlignment="Right"
                                  LostFocus="IdleMinutes_Commit" KeyDown="Commit_KeyDown" AutomationProperties.AutomationId="IdleMinutesBox"
                                  AutomationProperties.Name="{x:Static s:Strings.Setup_IdleMinutesName}" />
-                        <TextBlock Text="{x:Static s:Strings.Setup_IdleMinutesText}" Style="{StaticResource BodySecondary}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static s:Strings.Setup_IdleMinutesText}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceInline}" VerticalAlignment="Center" />
                     </DockPanel>
-                    <RadioButton x:Name="NewPhotosTime" GroupName="NewPhotos" Margin="0,12,0,0" Checked="NewPhotos_Changed"
+                    <RadioButton x:Name="NewPhotosTime" GroupName="NewPhotos" Margin="{StaticResource SpaceOption}" Checked="NewPhotos_Changed"
                                  AutomationProperties.AutomationId="NewPhotosTime" AutomationProperties.Name="{x:Static s:Strings.Setup_NewPhotosTime}">
                         <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_NewPhotosTime}" />
                     </RadioButton>
-                    <DockPanel Margin="28,8,0,0">
+                    <DockPanel Margin="{StaticResource IndentOption}">
                         <TextBlock DockPanel.Dock="Left" Text="{x:Static s:Strings.Setup_At}" Style="{StaticResource BodySecondary}" VerticalAlignment="Center" />
-                        <TextBox x:Name="AtBox" DockPanel.Dock="Left" Width="72" Margin="8,0" HorizontalContentAlignment="Center"
+                        <TextBox x:Name="AtBox" DockPanel.Dock="Left" Width="72" Margin="{StaticResource SpaceInline}" HorizontalContentAlignment="Center"
                                  LostFocus="At_Commit" KeyDown="Commit_KeyDown" AutomationProperties.AutomationId="AtBox"
                                  AutomationProperties.Name="{x:Static s:Strings.Setup_AtName}" />
-                        <TextBlock Text="{x:Static s:Strings.Setup_AtText}" Style="{StaticResource BodySecondary}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static s:Strings.Setup_AtText}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceInline}" VerticalAlignment="Center" />
                     </DockPanel>
-                    <RadioButton x:Name="NewPhotosManual" GroupName="NewPhotos" Margin="0,12,0,0" Checked="NewPhotos_Changed"
+                    <RadioButton x:Name="NewPhotosManual" GroupName="NewPhotos" Margin="{StaticResource SpaceOption}" Checked="NewPhotos_Changed"
                                  AutomationProperties.AutomationId="NewPhotosManual" AutomationProperties.Name="{x:Static s:Strings.Setup_NewPhotosManual}">
                         <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_NewPhotosManual}" />
                     </RadioButton>
-                    <Border x:Name="NewPhotosHintBox" Style="{StaticResource InfoBox}" Margin="0,16,0,0">
+                    <Border x:Name="NewPhotosHintBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}">
                         <TextBlock x:Name="NewPhotosHint" Style="{StaticResource Body}" AutomationProperties.AutomationId="NewPhotosHint" />
                     </Border>
-                    <Border x:Name="NewPhotosBox" Style="{StaticResource InfoBox}" Margin="0,8,0,0" Visibility="Collapsed">
+                    <Border x:Name="NewPhotosBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                         <TextBlock x:Name="NewPhotosStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="NewPhotosStatus" />
                     </Border>
                 </StackPanel>
             </Border>
 
             <!-- Ollama -->
-            <Border x:Name="OllamaCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="OllamaCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Ollama}" Style="{StaticResource CardTitle}" />
-                    <Grid Margin="0,8,0,0">
+                    <Grid Margin="{StaticResource SpaceContent}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition />
@@ -211,47 +222,49 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="{x:Static s:Strings.Setup_Stage1}" Style="{StaticResource BodySecondary}" Margin="0,0,16,0" />
+                        <TextBlock Text="{x:Static s:Strings.Setup_Stage1}" Style="{StaticResource FieldLabel}" />
                         <TextBlock x:Name="ProposeModel" Grid.Column="1" Style="{StaticResource Body}" />
-                        <TextBlock Text="{x:Static s:Strings.Setup_Stage2}" Grid.Row="1" Style="{StaticResource BodySecondary}" Margin="0,4,16,0" />
-                        <TextBlock x:Name="VerifyModel" Grid.Row="1" Grid.Column="1" Style="{StaticResource Body}" Margin="0,4,0,0" />
-                        <TextBlock Text="{x:Static s:Strings.Setup_Address}" Grid.Row="2" Style="{StaticResource BodySecondary}" Margin="0,4,16,0" />
-                        <TextBlock x:Name="OllamaHost" Grid.Row="2" Grid.Column="1" Style="{StaticResource Body}" Margin="0,4,0,0" />
-                        <TextBlock Text="{x:Static s:Strings.Setup_Start}" Grid.Row="3" Style="{StaticResource BodySecondary}" Margin="0,4,16,0" />
-                        <TextBlock x:Name="OllamaStartText" Grid.Row="3" Grid.Column="1" Style="{StaticResource Body}" Margin="0,4,0,0"
+                        <TextBlock Text="{x:Static s:Strings.Setup_Stage2}" Grid.Row="1" Style="{StaticResource FieldLabel}" />
+                        <TextBlock x:Name="VerifyModel" Grid.Row="1" Grid.Column="1" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" />
+                        <TextBlock Text="{x:Static s:Strings.Setup_Address}" Grid.Row="2" Style="{StaticResource FieldLabel}" />
+                        <TextBlock x:Name="OllamaHost" Grid.Row="2" Grid.Column="1" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" />
+                        <TextBlock Text="{x:Static s:Strings.Setup_Start}" Grid.Row="3" Style="{StaticResource FieldLabel}" />
+                        <TextBlock x:Name="OllamaStartText" Grid.Row="3" Grid.Column="1" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}"
                                    AutomationProperties.AutomationId="OllamaStartText" />
                     </Grid>
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" Text="{x:Static s:Strings.Setup_OllamaNote}" />
-                    <local:ExpertPanel x:Name="ExpertPanel" />
-                    <CheckBox x:Name="BindOllamaToggle" Margin="0,12,0,0" Checked="BindOllama_Changed" Unchecked="BindOllama_Changed"
+                    <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_OllamaNote}" />
+                    <local:ExpertPanel x:Name="ExpertPanel" Margin="{StaticResource SpaceBlock}" />
+                    <CheckBox x:Name="BindOllamaToggle" Margin="{StaticResource SpaceOption}" Checked="BindOllama_Changed" Unchecked="BindOllama_Changed"
                               AutomationProperties.AutomationId="BindOllamaToggle" AutomationProperties.Name="{x:Static s:Strings.Setup_BindOllama}">
-                        <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_BindOllama}" />
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_BindOllama}" />
+                            <TextBlock x:Name="BindOllamaStatus" Style="{StaticResource OptionHint}" AutomationProperties.AutomationId="BindOllamaStatus" />
+                        </StackPanel>
                     </CheckBox>
-                    <TextBlock x:Name="BindOllamaStatus" Style="{StaticResource Caption}" Margin="28,4,0,0" AutomationProperties.AutomationId="BindOllamaStatus" />
                 </StackPanel>
             </Border>
 
             <!-- Analysis: strictness + switched-off areas, acceptable error rate (all also offered by the solution assistant) -->
-            <Border x:Name="AnalysisCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="AnalysisCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Analysis}" Style="{StaticResource CardTitle}" />
-                    <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,12" Text="{x:Static s:Strings.Setup_AnalysisText}" />
-                    <local:AnalysisSettingsPanel x:Name="AnalysisPanel" />
-                    <local:ErrorLimitPanel x:Name="LimitPanel" Margin="0,16,0,0" />
+                    <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_AnalysisText}" />
+                    <local:AnalysisSettingsPanel x:Name="AnalysisPanel" Margin="{StaticResource SpaceBlock}" />
+                    <local:ErrorLimitPanel x:Name="LimitPanel" Margin="{StaticResource SpaceSection}" />
                 </StackPanel>
             </Border>
 
             <!-- File formats and the largest file per kind -->
-            <Border x:Name="FormatsCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="FormatsCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Formats}" Style="{StaticResource CardTitle}" />
-                    <local:FormatsPanel x:Name="FormatsPanel" Margin="0,8,0,0" />
+                    <local:FormatsPanel x:Name="FormatsPanel" Margin="{StaticResource SpaceUnder}" />
                 </StackPanel>
             </Border>
 
             <!-- opened from the setup assistant (step "AI & hardware"): scrolled to the top of the view,
                  with the way back like the folders page -->
-            <Border x:Name="WizardBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,12,0,0">
+            <Border x:Name="WizardBox" Style="{StaticResource InfoBox}" Visibility="Collapsed">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -259,81 +272,81 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                          StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                          StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                     <TextBlock Grid.Column="1" Style="{StaticResource Body}" VerticalAlignment="Center" Text="{x:Static s:Strings.Setup_WizardPlacesHint}"
                                AutomationProperties.AutomationId="WizardPlacesHint" />
-                    <Button Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0" Content="{x:Static s:Strings.Wizard_Return}"
+                    <Button Grid.Column="2" VerticalAlignment="Center" Margin="{StaticResource SpaceAside}" Content="{x:Static s:Strings.Wizard_Return}"
                             Click="BackToWizard_Click" AutomationProperties.AutomationId="BackToWizardButton" />
                 </Grid>
             </Border>
 
             <!-- Storage locations (three selectable places): the label above its path, the path takes
                  the width that is left (shortened with "…", whole as tooltip), the buttons after it -->
-            <Border x:Name="PlacesCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="PlacesCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Places}" Style="{StaticResource CardTitle}" />
-                    <TextBlock Text="{x:Static s:Strings.Setup_PlaceConfig}" Style="{StaticResource BodyStrong}" Margin="0,12,0,0" />
-                    <Grid Margin="0,4,0,0">
+                    <TextBlock Text="{x:Static s:Strings.Setup_PlaceConfig}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceContent}" />
+                    <Grid Margin="{StaticResource SpaceUnder}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="ConfigDirText" Style="{StaticResource Body}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                    AutomationProperties.AutomationId="ConfigDirText" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="{StaticResource SpaceAside}">
                             <Button Content="{x:Static s:Strings.Setup_Open}" Tag="config" Click="OpenPlace_Click" />
-                            <Button x:Name="ChangeConfigButton" Content="{x:Static s:Strings.Setup_Change}" Tag="config" Margin="8,0,0,0" Click="ChangePlace_Click"
+                            <Button x:Name="ChangeConfigButton" Content="{x:Static s:Strings.Setup_Change}" Tag="config" Margin="{StaticResource SpaceInline}" Click="ChangePlace_Click"
                                     AutomationProperties.AutomationId="ChangeConfigButton" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="{x:Static s:Strings.Setup_PlaceData}" Style="{StaticResource BodyStrong}" Margin="0,12,0,0" />
-                    <Grid Margin="0,4,0,0">
+                    <TextBlock Text="{x:Static s:Strings.Setup_PlaceData}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceBlock}" />
+                    <Grid Margin="{StaticResource SpaceUnder}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="DataDirText" Style="{StaticResource Body}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                    AutomationProperties.AutomationId="DataDirText" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="{StaticResource SpaceAside}">
                             <Button Content="{x:Static s:Strings.Setup_Open}" Tag="data" Click="OpenPlace_Click" />
-                            <Button x:Name="ChangeDataButton" Content="{x:Static s:Strings.Setup_Change}" Tag="data" Margin="8,0,0,0" Click="ChangePlace_Click"
+                            <Button x:Name="ChangeDataButton" Content="{x:Static s:Strings.Setup_Change}" Tag="data" Margin="{StaticResource SpaceInline}" Click="ChangePlace_Click"
                                     AutomationProperties.AutomationId="ChangeDataButton" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="{x:Static s:Strings.Setup_PlaceModels}" Style="{StaticResource BodyStrong}" Margin="0,12,0,0" />
-                    <Grid Margin="0,4,0,0">
+                    <TextBlock Text="{x:Static s:Strings.Setup_PlaceModels}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceBlock}" />
+                    <Grid Margin="{StaticResource SpaceUnder}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="ModelsDirText" Style="{StaticResource Body}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                    AutomationProperties.AutomationId="ModelsDirText" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="{StaticResource SpaceAside}">
                             <Button Content="{x:Static s:Strings.Setup_Open}" Tag="models" Click="OpenPlace_Click" />
-                            <Button x:Name="ChangeModelsButton" Content="{x:Static s:Strings.Setup_Change}" Tag="models" Margin="8,0,0,0" Click="ChangePlace_Click"
+                            <Button x:Name="ChangeModelsButton" Content="{x:Static s:Strings.Setup_Change}" Tag="models" Margin="{StaticResource SpaceInline}" Click="ChangePlace_Click"
                                     AutomationProperties.AutomationId="ChangeModelsButton" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock x:Name="PlacesHint" Style="{StaticResource Caption}" Margin="0,12,0,0" Text="{x:Static s:Strings.Setup_PlacesHint}"
+                    <TextBlock x:Name="PlacesHint" Style="{StaticResource Caption}" Margin="{StaticResource SpaceBlock}" Text="{x:Static s:Strings.Setup_PlacesHint}"
                                AutomationProperties.AutomationId="PlacesHint" />
-                    <Border x:Name="PlacesBox" Style="{StaticResource InfoBox}" Margin="0,8,0,0" Visibility="Collapsed">
+                    <Border x:Name="PlacesBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                         <TextBlock x:Name="PlacesStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="PlacesStatus" />
                     </Border>
                 </StackPanel>
             </Border>
 
             <!-- Stop using it: take the AI tags off the server again (confirm first, manual tags stay) -->
-            <Border x:Name="RemoveCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="RemoveCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <DockPanel>
                         <Button x:Name="RemoveAiTagsButton" DockPanel.Dock="Right" Content="{x:Static s:Strings.Setup_RemoveButton}" VerticalAlignment="Top"
-                                Margin="16,0,0,0" Click="RemoveAiTags_Click" AutomationProperties.AutomationId="RemoveAiTagsButton" />
+                                Margin="{StaticResource SpaceAside}" Click="RemoveAiTags_Click" AutomationProperties.AutomationId="RemoveAiTagsButton" />
                         <StackPanel>
                             <TextBlock Text="{x:Static s:Strings.Setup_RemoveTitle}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,0" Text="{x:Static s:Strings.Setup_RemoveText}" />
+                            <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_RemoveText}" />
                         </StackPanel>
                     </DockPanel>
-                    <Border x:Name="RemoveBox" Style="{StaticResource InfoBox}" Margin="0,12,0,0" Visibility="Collapsed">
+                    <Border x:Name="RemoveBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                         <TextBlock x:Name="RemoveAiTagsStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="RemoveAiTagsStatus" />
                     </Border>
                 </StackPanel>
@@ -343,6 +356,7 @@
 
             <!-- license, notices and the donation page: always the last card -->
             <local:AboutCard x:Name="AboutCard" />
+            </app:CardStack>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

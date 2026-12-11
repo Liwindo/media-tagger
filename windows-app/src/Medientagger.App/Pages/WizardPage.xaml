@@ -7,31 +7,33 @@
          Text styles of Assets/Styles.xaml only; the outcome of a step (account, folders, trial run, download)
          as a box by its sign (StatusBox); the checks of the AI step stay a list of lines, each with its sign. -->
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="36,28,36,28" MaxWidth="980" HorizontalAlignment="Left">
+        <StackPanel Margin="{StaticResource PageMargin}" MaxWidth="980" HorizontalAlignment="Left">
             <TextBlock Text="{x:Static s:Strings.Setup_WizardTitle}" Style="{StaticResource PageTitle}" />
             <TextBlock x:Name="StepCounter" Style="{StaticResource PageSubtitle}" AutomationProperties.AutomationId="StepCounter" />
-            <WrapPanel x:Name="StepBar" Margin="0,12,0,0" />
+            <WrapPanel x:Name="StepBar" Margin="{StaticResource SpaceBlock}" />
 
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border Style="{StaticResource Card}" Margin="{StaticResource SpaceBlock}">
                 <StackPanel>
                     <TextBlock x:Name="StepTitle" Style="{StaticResource CardTitle}" AutomationProperties.AutomationId="StepTitle" />
-                    <TextBlock x:Name="StepIntro" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" AutomationProperties.AutomationId="StepIntro" />
+                    <TextBlock x:Name="StepIntro" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="StepIntro" />
 
                     <!-- 1 language -->
-                    <local:LanguagePanel x:Name="LanguagePanel" Margin="0,4,0,0" />
+                    <local:LanguagePanel x:Name="LanguagePanel" Margin="{StaticResource SpaceUnder}" />
 
                     <!-- 2 Nextcloud account -->
-                    <StackPanel x:Name="AccountStep" Margin="0,12,0,0">
+                    <StackPanel x:Name="AccountStep" Margin="{StaticResource SpaceBlock}">
                         <Border x:Name="AccountBox" Style="{StaticResource InfoBox}">
                             <TextBlock x:Name="AccountText" Style="{StaticResource Body}" AutomationProperties.AutomationId="AccountText" />
                         </Border>
-                        <Button Content="{x:Static s:Strings.Wizard_Recheck}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Recheck_Click"
-                                AutomationProperties.AutomationId="AccountRecheck" />
+                        <WrapPanel Style="{StaticResource ActionRow}">
+                            <Button Content="{x:Static s:Strings.Wizard_Recheck}" Margin="{StaticResource SpaceButton}" Click="Recheck_Click"
+                                    AutomationProperties.AutomationId="AccountRecheck" />
+                        </WrapPanel>
                     </StackPanel>
 
                     <!-- 3 token -->
-                    <StackPanel x:Name="TokenStep" Margin="0,8,0,0">
-                        <Border x:Name="AccountFirstBox" Style="{StaticResource CautionBox}" Margin="0,4,0,4">
+                    <StackPanel x:Name="TokenStep" Margin="{StaticResource SpaceUnder}">
+                        <Border x:Name="AccountFirstBox" Style="{StaticResource CautionBox}" Margin="{StaticResource SpaceUnder}">
                             <TextBlock x:Name="AccountFirst" Text="{x:Static s:Strings.Wizard_AccountFirst}" Style="{StaticResource Body}"
                                        AutomationProperties.AutomationId="AccountFirst" />
                         </Border>
@@ -39,56 +41,58 @@
                     </StackPanel>
 
                     <!-- 4 AI models and hardware -->
-                    <StackPanel x:Name="AiStep" Margin="0,12,0,0">
+                    <StackPanel x:Name="AiStep" Margin="{StaticResource SpaceBlock}">
                         <TextBlock x:Name="OllamaLine" Style="{StaticResource Body}" AutomationProperties.AutomationId="OllamaLine" />
                         <StackPanel x:Name="ModelLines" />
-                        <!-- the spacing on the buttons: without a visible button the row takes no room -->
-                        <WrapPanel>
+                        <!-- the spacing on the buttons (SpaceButton): without a visible button the row takes no room -->
+                        <WrapPanel Style="{StaticResource ActionRow}">
                             <Button x:Name="InstallOllamaButton" Content="{x:Static s:Strings.Ollama_InstallButton}" Style="{DynamicResource AccentButtonStyle}"
-                                    Margin="0,12,8,0" Visibility="Collapsed" Click="InstallOllama_Click" AutomationProperties.AutomationId="InstallOllamaButton" />
+                                    Margin="{StaticResource SpaceButton}" Visibility="Collapsed" Click="InstallOllama_Click" AutomationProperties.AutomationId="InstallOllamaButton" />
                             <Button x:Name="DownloadButton" Content="{x:Static s:Strings.Wizard_Download}" Style="{DynamicResource AccentButtonStyle}"
-                                    Margin="0,12,8,0" Visibility="Collapsed" Click="Download_Click" AutomationProperties.AutomationId="DownloadButton" />
-                            <Button x:Name="CancelDownloadButton" Content="{x:Static s:Strings.Common_Cancel}" Margin="0,12,0,0" Visibility="Collapsed"
+                                    Margin="{StaticResource SpaceButton}" Visibility="Collapsed" Click="Download_Click" AutomationProperties.AutomationId="DownloadButton" />
+                            <Button x:Name="CancelDownloadButton" Content="{x:Static s:Strings.Common_Cancel}" Margin="{StaticResource SpaceButton}" Visibility="Collapsed"
                                     Click="CancelDownload_Click" AutomationProperties.AutomationId="CancelDownloadButton" />
                         </WrapPanel>
-                        <ProgressBar x:Name="DownloadProgress" Height="6" Maximum="1" Margin="0,8,0,0" Visibility="Collapsed" />
-                        <Border x:Name="DownloadBox" Style="{StaticResource InfoBox}" Margin="0,8,0,0" Visibility="Collapsed">
+                        <ProgressBar x:Name="DownloadProgress" Height="6" Maximum="1" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed" />
+                        <Border x:Name="DownloadBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                             <TextBlock x:Name="DownloadStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="DownloadStatus" />
                         </Border>
-                        <TextBlock x:Name="GpuLine" Style="{StaticResource Body}" Margin="0,12,0,0" AutomationProperties.AutomationId="GpuLine" />
-                        <TextBlock x:Name="RamLine" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" AutomationProperties.AutomationId="RamLine" />
-                        <TextBlock x:Name="SpaceLine" Style="{StaticResource Body}" Margin="0,4,0,0" AutomationProperties.AutomationId="SpaceLine" />
-                        <TextBlock Text="{x:Static s:Strings.Wizard_TimeHint}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
-                        <WrapPanel Margin="0,12,0,0">
-                            <Button Content="{x:Static s:Strings.Wizard_Recheck}" Margin="0,0,8,0" Click="Recheck_Click" AutomationProperties.AutomationId="AiRecheck" />
-                            <Button Content="{x:Static s:Strings.Wizard_Places}" Click="Places_Click" AutomationProperties.AutomationId="PlacesButton" />
+                        <TextBlock x:Name="GpuLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="GpuLine" />
+                        <TextBlock x:Name="RamLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceRow}" AutomationProperties.AutomationId="RamLine" />
+                        <TextBlock x:Name="SpaceLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" AutomationProperties.AutomationId="SpaceLine" />
+                        <TextBlock Text="{x:Static s:Strings.Wizard_TimeHint}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" />
+                        <WrapPanel Style="{StaticResource ActionRow}">
+                            <Button Content="{x:Static s:Strings.Wizard_Recheck}" Margin="{StaticResource SpaceButton}" Click="Recheck_Click" AutomationProperties.AutomationId="AiRecheck" />
+                            <Button Content="{x:Static s:Strings.Wizard_Places}" Margin="{StaticResource SpaceButton}" Click="Places_Click" AutomationProperties.AutomationId="PlacesButton" />
                         </WrapPanel>
                     </StackPanel>
 
                     <!-- 5 folders -->
-                    <StackPanel x:Name="FoldersStep" Margin="0,12,0,0">
+                    <StackPanel x:Name="FoldersStep" Margin="{StaticResource SpaceBlock}">
                         <Border x:Name="FoldersBox" Style="{StaticResource InfoBox}">
                             <TextBlock x:Name="FoldersText" Style="{StaticResource Body}" AutomationProperties.AutomationId="FoldersText" />
                         </Border>
-                        <Button Content="{x:Static s:Strings.Wizard_ChooseFolders}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Folders_Click"
-                                AutomationProperties.AutomationId="ChooseFoldersButton" />
-                        <local:CodecPanel x:Name="CodecHint" Margin="0,16,0,0" />
+                        <WrapPanel Style="{StaticResource ActionRow}">
+                            <Button Content="{x:Static s:Strings.Wizard_ChooseFolders}" Margin="{StaticResource SpaceButton}" Click="Folders_Click"
+                                    AutomationProperties.AutomationId="ChooseFoldersButton" />
+                        </WrapPanel>
+                        <local:CodecPanel x:Name="CodecHint" Margin="{StaticResource SpaceBlock}" />
                     </StackPanel>
 
                     <!-- 6 sample run -->
-                    <StackPanel x:Name="SampleStep" Margin="0,12,0,0">
+                    <StackPanel x:Name="SampleStep" Margin="{StaticResource SpaceBlock}">
                         <Border x:Name="SampleBox" Style="{StaticResource InfoBox}">
                             <TextBlock x:Name="SampleText" Style="{StaticResource Body}" AutomationProperties.AutomationId="SampleText" />
                         </Border>
-                        <local:ErrorLimitPanel x:Name="SampleLimit" Margin="0,16,0,0" />
+                        <local:ErrorLimitPanel x:Name="SampleLimit" Margin="{StaticResource SpaceSection}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
-            <DockPanel Margin="0,16,0,0" LastChildFill="False">
+            <DockPanel Margin="{StaticResource SpaceBlock}" LastChildFill="False">
                 <Button x:Name="BackButton" DockPanel.Dock="Left" Content="{x:Static s:Strings.Wizard_Back}" Click="Back_Click"
                         AutomationProperties.AutomationId="BackButton" />
-                <Button x:Name="NextButton" DockPanel.Dock="Right" Style="{DynamicResource AccentButtonStyle}" Margin="8,0,0,0" Click="Next_Click"
+                <Button x:Name="NextButton" DockPanel.Dock="Right" Style="{DynamicResource AccentButtonStyle}" Margin="{StaticResource SpaceInline}" Click="Next_Click"
                         AutomationProperties.AutomationId="NextButton" />
                 <Button DockPanel.Dock="Right" Content="{x:Static s:Strings.Wizard_Skip}" ToolTip="{x:Static s:Strings.Wizard_SkipTip}" Click="Skip_Click"
                         AutomationProperties.AutomationId="SkipButton" />

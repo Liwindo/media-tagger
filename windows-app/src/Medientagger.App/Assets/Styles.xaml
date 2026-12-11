@@ -1,7 +1,8 @@
 <!-- Shared look of the Medientagger window. Colours come from the WPF Fluent theme (DynamicResource), so light and
      dark follow Windows automatically. Layout follows the design canvas "Medientagger App Design". -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
     <!-- Icons (24x24 stroke paths, same as the design) -->
     <StreamGeometry x:Key="IconHome">M3,10.5 L12,3 L21,10.5 V20 A1,1 0 0 1 20,21 H15 V15 H9 V21 H4 A1,1 0 0 1 3,20 Z</StreamGeometry>
@@ -22,9 +23,92 @@
     <StreamGeometry x:Key="IconError">M12,3 A9,9 0 1 1 11.99,3 M9,9 L15,15 M15,9 L9,15</StreamGeometry>
     <StreamGeometry x:Key="IconHeart">M12,20.5 L4.6,13.2 A4.6,4.6 0 0 1 11.1,6.7 L12,7.6 L12.9,6.7 A4.6,4.6 0 0 1 19.4,13.2 Z</StreamGeometry>
 
+    <!-- Spacing: every gap between elements comes from these roles. Pages, cards and elements created in code set no
+         numbers of their own (XamlConventionTests, CodeSpacingTests); code uses Spacing.Apply. Equal things get equal
+         gaps, and the layout tests compare the rendered gaps with these values. -->
+    <!-- vertical: the gap above an element, by what the element is -->
+    <!-- a text that belongs to the element above: description under a title, hint under a heading or value -->
+    <Thickness x:Key="SpaceUnder">0,4,0,0</Thickness>
+    <!-- an option (check box, radio button) after an option -->
+    <Thickness x:Key="SpaceOption">0,4,0,0</Thickness>
+    <!-- the next row of a value table or of a list of lines -->
+    <Thickness x:Key="SpaceRow">0,4,0,0</Thickness>
+    <!-- the content of a card after its title; after the card's description it is SpaceBlock. One step smaller in a
+         section: after its heading SpaceUnder, after its hint SpaceContent -->
+    <Thickness x:Key="SpaceContent">0,8,0,0</Thickness>
+    <!-- a further paragraph of the same text, in a card or a box -->
+    <Thickness x:Key="SpaceParagraph">0,8,0,0</Thickness>
+    <!-- the next row of a form with input boxes (each row its own grid; label column shared) -->
+    <Thickness x:Key="SpaceFormRow">0,8,0,0</Thickness>
+    <!-- a further block in a card: a table, a box, options after a text, a text after options, the result of an action -->
+    <Thickness x:Key="SpaceBlock">0,12,0,0</Thickness>
+    <!-- a section heading inside a card ("Strictness", "What is recognised"); its content follows with SpaceUnder -->
+    <Thickness x:Key="SpaceSection">0,16,0,0</Thickness>
+    <!-- an entry of a list whose entries have several lines (sync folders, connections) -->
+    <Thickness x:Key="SpaceEntry">0,8,0,0</Thickness>
+    <!-- the gap between cards and message boxes of a page (CardStack) and between card columns (CardColumns); SpaceCard
+         is the same gap as a margin, for a card outside a CardStack -->
+    <sys:Double x:Key="CardGap">12</sys:Double>
+    <Thickness x:Key="SpaceCard">0,12,0,0</Thickness>
+    <!-- the first card or box after the page title and subtitle -->
+    <Thickness x:Key="SpacePage">0,16,0,0</Thickness>
+    <!-- horizontal -->
+    <!-- the next item in a row: a box after its label, a unit after its box, a button beside a button -->
+    <Thickness x:Key="SpaceInline">8,0,0,0</Thickness>
+    <!-- a button or text beside the text of a card or row -->
+    <Thickness x:Key="SpaceAside">12,0,0,0</Thickness>
+    <!-- an icon left of its text, moved down 2 px to sit on the first line -->
+    <Thickness x:Key="SpaceIcon">0,2,12,0</Thickness>
+    <!-- an icon centred beside a one-line text or control -->
+    <Thickness x:Key="SpaceIconCentered">0,0,12,0</Thickness>
+    <!-- the gap after a column: a column of a list row, a question before its input box -->
+    <Thickness x:Key="SpaceColumn">0,0,12,0</Thickness>
+    <!-- a caption beside a body text in a row: 2 px down so both sit on one line (picture type, log columns) -->
+    <Thickness x:Key="SpaceAsideCaption">12,2,0,0</Thickness>
+    <Thickness x:Key="SpaceColumnCaption">0,2,12,0</Thickness>
+    <!-- an option of a segmented switch (trial run / full run) -->
+    <Thickness x:Key="SpaceSegment">8,0,8,0</Thickness>
+    <!-- a text in a card whose list reaches the card's edges: in line with the rows of the list -->
+    <Thickness x:Key="InsetList">12,0,12,0</Thickness>
+    <!-- the controls above such a list (search box, filter) and a message in place of the list -->
+    <Thickness x:Key="InsetListHeader">8,8,8,4</Thickness>
+    <!-- content under an option that is not part of it (a time box, a format list), in line with the option's text -->
+    <Thickness x:Key="IndentOption">28,4,0,0</Thickness>
+    <!-- an item without a frame in a row that wraps: a link, a check box, the name of a step -->
+    <Thickness x:Key="SpaceFlowItem">0,0,16,4</Thickness>
+    <!-- a button of an ActionRow: 12 px below the content, 8 px to the next button; a row whose buttons are all hidden
+         takes no room -->
+    <Thickness x:Key="SpaceButton">0,12,8,0</Thickness>
+    <!-- a tag chip in a row of chips that wraps: room to the next chip and to the next line -->
+    <Thickness x:Key="SpaceChip">0,0,8,8</Thickness>
+    <!-- the gap after an item of a stack whose items come and go with the file shown (file view of the review page) -->
+    <Thickness x:Key="SpaceAfterItem">0,0,0,8</Thickness>
+    <!-- a text between two buttons of a row (position between "previous" and "next") -->
+    <Thickness x:Key="SpaceBetween">12,0,12,0</Thickness>
+    <!-- a row of a list inside a card: off the card's edge and 4 px from the next row -->
+    <Thickness x:Key="SpaceListItem">2</Thickness>
+    <!-- a control in a toolbar row that wraps (log filter, refresh, open folder) -->
+    <Thickness x:Key="SpaceTool">0,0,8,4</Thickness>
+    <!-- between the pictures of a video in the preview -->
+    <Thickness x:Key="SpaceFrame">2</Thickness>
+    <!-- the box of a check box beside the first line of its content (CheckBoxGlyph), level with a radio button's circle -->
+    <Thickness x:Key="CheckGlyphTop">0,5,0,0</Thickness>
+    <!-- the margin of a page's content -->
+    <Thickness x:Key="PageMargin">36,28</Thickness>
+    <!-- the frame: side bar, its header with logo and name, the badge under the name, the dialog and its buttons -->
+    <Thickness x:Key="SidebarMargin">12,16,12,12</Thickness>
+    <Thickness x:Key="SidebarHeader">12,4,12,16</Thickness>
+    <Thickness x:Key="SpaceBadge">12,4,0,0</Thickness>
+    <Thickness x:Key="DialogMargin">24</Thickness>
+    <Thickness x:Key="SpaceDialogButton">8,4,0,4</Thickness>
+
+    <!-- The buttons of a card: one row that wraps, not indented; each button takes SpaceButton (12 px below the content) -->
+    <Style x:Key="ActionRow" TargetType="WrapPanel">
+        <Setter Property="Orientation" Value="Horizontal" />
+    </Style>
+
     <!-- One type ramp for all pages (Windows 11 sizes; pages set no FontSize of their own). Wrapped texts get
-         a line height of about 1.45 so that lines do not stick together. Spacing between elements:
-         multiples of 4 px (checked by XamlConsistencyTests for polished pages). -->
+         a line height of about 1.45 so that lines do not stick together. -->
     <Style x:Key="Body" TargetType="TextBlock">
         <Setter Property="FontSize" Value="14" />
         <Setter Property="LineHeight" Value="20" />
@@ -37,11 +121,52 @@
     <Style x:Key="BodyStrong" TargetType="TextBlock" BasedOn="{StaticResource Body}">
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <!-- the name of a value in a value table ("Server", "Project folder"): first grid column, 16 px to the value; rows
+         after the first get SpaceRow (the value in the same row takes SpaceRow too) -->
+    <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Setter Property="Margin" Value="0,4,16,0" />
+        <Style.Triggers>
+            <Trigger Property="Grid.Row" Value="0">
+                <Setter Property="Margin" Value="0,0,16,0" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="Caption" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="LineHeight" Value="16" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    </Style>
+    <!-- the number of a step in a numbered list (first grid column, 12 px to its text; rows after the first get SpaceRow,
+         the text in the same row too) -->
+    <Style x:Key="ListNumber" TargetType="TextBlock" BasedOn="{StaticResource BodyStrong}">
+        <Setter Property="Margin" Value="0,4,12,0" />
+        <Style.Triggers>
+            <Trigger Property="Grid.Row" Value="0">
+                <Setter Property="Margin" Value="0,0,12,0" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- a caption that takes no room while it is empty (a status filled in code) -->
+    <Style x:Key="CaptionWhenSet" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- a text that takes no room while it is empty (the result of an action, filled in code) -->
+    <Style x:Key="BodyWhenSet" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- the hint or status of an option, inside the option under its name (so options keep one gap between them) -->
+    <Style x:Key="OptionHint" TargetType="TextBlock" BasedOn="{StaticResource CaptionWhenSet}">
+        <Setter Property="Margin" Value="{StaticResource SpaceUnder}" />
     </Style>
     <Style x:Key="CardTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="16" />
@@ -200,7 +325,7 @@
     </Style>
 
     <Style x:Key="PageSubtitle" TargetType="TextBlock">
-        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="Margin" Value="{StaticResource SpaceUnder}" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
     </Style>

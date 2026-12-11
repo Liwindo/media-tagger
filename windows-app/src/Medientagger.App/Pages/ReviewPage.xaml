@@ -10,7 +10,7 @@
     <UserControl.Resources>
         <!-- A tag the user can mark as wrong: checked = wrong (red, struck through). -->
         <Style x:Key="TagChip" TargetType="ToggleButton">
-            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Margin" Value="{StaticResource SpaceChip}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             <Setter Property="Template">
@@ -46,7 +46,7 @@
              the file view - its key and name on top, the sentence, and below it what a click does (also without a mouse
              over it: the tool tip alone is not seen). -->
         <Style x:Key="SentenceChip" TargetType="ToggleButton">
-            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Margin" Value="{StaticResource SpaceAfterItem}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -63,9 +63,9 @@
                                     <TextBlock x:Name="Label" Text="{x:Static s:Strings.Review_SentenceLabel}" Style="{StaticResource BodyStrong}"
                                                VerticalAlignment="Center" />
                                 </StackPanel>
-                                <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="{StaticResource SpaceUnder}"
                                            app:LayoutMarks.Data="True" />
-                                <TextBlock x:Name="Hint" Text="{x:Static s:Strings.Review_SentenceHint}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                <TextBlock x:Name="Hint" Text="{x:Static s:Strings.Review_SentenceHint}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -90,7 +90,7 @@
         </Style>
         <!-- A tag the user added as missing: click removes it. -->
         <Style x:Key="MissingChip" TargetType="Button">
-            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Margin" Value="{StaticResource SpaceChip}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -118,7 +118,7 @@
     <!-- the page fills the window; only when the window is too low for the preview's minimum height (FrameArea) does it
          scroll as a whole instead of cutting off the input row or the preview (layout.ps1) -->
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <Border Padding="36,28" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
+    <Border Padding="{StaticResource PageMargin}" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -128,180 +128,190 @@
 
         <StackPanel>
             <TextBlock Text="{x:Static s:Strings.Review_Title}" Style="{StaticResource PageTitle}" />
-            <TextBlock x:Name="Subtitle" Text="{x:Static s:Strings.Review_Subtitle}" Style="{StaticResource BodySecondary}" Margin="0,4,0,0"
+            <TextBlock x:Name="Subtitle" Text="{x:Static s:Strings.Review_Subtitle}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}"
                        AutomationProperties.AutomationId="ReviewSubtitle" />
-            <TextBlock Text="{x:Static s:Strings.Review_Keys}" Style="{StaticResource Caption}" Margin="0,4,0,0" AutomationProperties.AutomationId="ReviewKeys" />
+            <TextBlock Text="{x:Static s:Strings.Review_Keys}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="ReviewKeys" />
             <!-- the sample (default) or every analysed file (an option, not the default); the same
                  switch as trial run / full run on the analysis page -->
-            <Border HorizontalAlignment="Left" Margin="0,12,0,0" Padding="4" CornerRadius="8"
+            <Border HorizontalAlignment="Left" Margin="{StaticResource SpaceBlock}" Padding="4" CornerRadius="8"
                     Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <WrapPanel>
-                    <RadioButton x:Name="ModeSample" Content="{x:Static s:Strings.Review_ModeSample}" GroupName="reviewmode" IsChecked="True" Margin="8,0"
+                    <RadioButton x:Name="ModeSample" Content="{x:Static s:Strings.Review_ModeSample}" GroupName="reviewmode" IsChecked="True" Margin="{StaticResource SpaceSegment}"
                                  Checked="Mode_Changed" AutomationProperties.AutomationId="ModeSample" />
-                    <RadioButton x:Name="ModeAll" Content="{x:Static s:Strings.Review_ModeAll}" GroupName="reviewmode" Margin="8,0"
+                    <RadioButton x:Name="ModeAll" Content="{x:Static s:Strings.Review_ModeAll}" GroupName="reviewmode" Margin="{StaticResource SpaceSegment}"
                                  Checked="Mode_Changed" AutomationProperties.AutomationId="ModeAll" />
                 </WrapPanel>
             </Border>
         </StackPanel>
 
         <!-- empty state (no trial run yet) -->
-        <Border x:Name="EmptyBox" Grid.Row="1" Grid.RowSpan="2" Style="{StaticResource EmptyState}" Margin="0,16,0,0" VerticalAlignment="Top" Visibility="Collapsed">
+        <Border x:Name="EmptyBox" Grid.Row="1" Grid.RowSpan="2" Style="{StaticResource EmptyState}" Margin="{StaticResource SpacePage}" VerticalAlignment="Top" Visibility="Collapsed">
             <StackPanel HorizontalAlignment="Center" MaxWidth="560">
                 <Path Style="{StaticResource Icon}" Data="{StaticResource IconReview}" Width="32" Height="32" StrokeThickness="1.6"
                       Stroke="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
-                <TextBlock Text="{x:Static s:Strings.Review_NothingYet}" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" Margin="0,12,0,8" />
-                <TextBlock x:Name="EmptyText" Style="{StaticResource BodySecondary}" TextAlignment="Center" AutomationProperties.AutomationId="EmptyText" />
+                <TextBlock Text="{x:Static s:Strings.Review_NothingYet}" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" Margin="{StaticResource SpaceBlock}" />
+                <TextBlock x:Name="EmptyText" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" TextAlignment="Center" AutomationProperties.AutomationId="EmptyText" />
             </StackPanel>
         </Border>
 
         <!-- measurement: three figures (they wrap in a narrow window), the release state below as a message box -->
-        <Border x:Name="StatsBox" Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="16,12">
+        <Border x:Name="StatsBox" Grid.Row="1" Style="{StaticResource Card}" Margin="{StaticResource SpacePage}" Padding="16,12">
             <StackPanel>
                 <WrapPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="StatReviewed" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatReviewed" />
-                        <TextBlock x:Name="StatReviewedLabel" Text="{x:Static s:Strings.Review_FilesReviewed}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <TextBlock x:Name="StatReviewedLabel" Text="{x:Static s:Strings.Review_FilesReviewed}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="StatWrong" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatWrong" />
-                        <TextBlock Text="{x:Static s:Strings.Review_TagsWrong}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <TextBlock Text="{x:Static s:Strings.Review_TagsWrong}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="StatRate" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatRate" />
-                        <TextBlock x:Name="RateTarget" Style="{StaticResource Caption}" Margin="0,4,0,0" AutomationProperties.AutomationId="RateTarget" />
+                        <TextBlock x:Name="RateTarget" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="RateTarget" />
                     </StackPanel>
                 </WrapPanel>
-                <Border x:Name="GateBox" Style="{StaticResource InfoBox}" Margin="0,8,0,0">
+                <Border x:Name="GateBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceContent}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Path x:Name="GateIcon" Style="{StaticResource Icon}" Data="{StaticResource IconLock}" StrokeThickness="1.8" Margin="0,0,12,0"
+                        <Path x:Name="GateIcon" Style="{StaticResource Icon}" Data="{StaticResource IconLock}" StrokeThickness="1.8" Margin="{StaticResource SpaceIconCentered}"
                               VerticalAlignment="Center" Stroke="{DynamicResource SystemFillColorCautionBrush}" />
                         <TextBlock x:Name="GateText" Grid.Column="1" Style="{StaticResource Body}" VerticalAlignment="Center" AutomationProperties.AutomationId="GateText" />
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button x:Name="UploadButton" Content="{x:Static s:Strings.Review_Upload}" Style="{DynamicResource AccentButtonStyle}"
-                                    Margin="12,0,0,0" Visibility="Collapsed" Click="Upload_Click" ToolTip="{x:Static s:Strings.Review_UploadTip}"
+                                    Margin="{StaticResource SpaceAside}" Visibility="Collapsed" Click="Upload_Click" ToolTip="{x:Static s:Strings.Review_UploadTip}"
                                     AutomationProperties.AutomationId="UploadButton" />
-                            <Button x:Name="AssistantToggle" Content="{x:Static s:Strings.Review_Assistant}" Margin="12,0,0,0"
+                            <Button x:Name="AssistantToggle" Content="{x:Static s:Strings.Review_Assistant}" Margin="{StaticResource SpaceAside}"
                                     Visibility="Collapsed" Click="AssistantToggle_Click" AutomationProperties.AutomationId="AssistantToggle" />
                         </StackPanel>
                     </Grid>
                 </Border>
-                <TextBlock x:Name="WrongTerms" Style="{StaticResource Caption}" Margin="0,8,0,0" Visibility="Collapsed"
+                <TextBlock x:Name="WrongTerms" Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" Visibility="Collapsed"
                            AutomationProperties.AutomationId="WrongTerms" />
-                <TextBlock x:Name="MissingTerms" Style="{StaticResource Caption}" Margin="0,4,0,0" Visibility="Collapsed"
+                <TextBlock x:Name="MissingTerms" Style="{StaticResource Caption}" Margin="{StaticResource SpaceRow}" Visibility="Collapsed"
                            AutomationProperties.AutomationId="MissingTerms" />
-                <TextBlock x:Name="HeldHint" Style="{StaticResource Caption}" Margin="0,4,0,0" Visibility="Collapsed"
+                <TextBlock x:Name="HeldHint" Style="{StaticResource Caption}" Margin="{StaticResource SpaceRow}" Visibility="Collapsed"
                            AutomationProperties.AutomationId="HeldHint" />
                 <!-- the sentences have their own error rate and release (same limit as the tags) -->
-                <TextBlock x:Name="SentenceGate" Style="{StaticResource Body}" Margin="0,8,0,0" Visibility="Collapsed"
+                <TextBlock x:Name="SentenceGate" Style="{StaticResource Body}" Margin="{StaticResource SpaceParagraph}" Visibility="Collapsed"
                            AutomationProperties.AutomationId="SentenceGate" />
-                <TextBlock x:Name="UploadInfo" Style="{StaticResource Body}" Margin="0,8,0,0" Visibility="Collapsed"
+                <TextBlock x:Name="UploadInfo" Style="{StaticResource Body}" Margin="{StaticResource SpaceParagraph}" Visibility="Collapsed"
                            AutomationProperties.AutomationId="UploadInfo" />
             </StackPanel>
         </Border>
 
         <!-- option "all analysed files": what was done (no error rate - that is the sample's), the filters, what happens
              with the marks; in place of the measurement -->
-        <Border x:Name="AllBox" Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="16,12" Visibility="Collapsed"
+        <Border x:Name="AllBox" Grid.Row="1" Style="{StaticResource Card}" Margin="{StaticResource SpacePage}" Padding="16,12" Visibility="Collapsed"
                 AutomationProperties.AutomationId="AllBox">
             <StackPanel>
                 <WrapPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="AllChecked" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="AllChecked" />
-                        <TextBlock Text="{x:Static s:Strings.Review_FilesReviewed}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <TextBlock Text="{x:Static s:Strings.Review_FilesReviewed}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="AllWrong" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="AllWrong" />
-                        <TextBlock Text="{x:Static s:Strings.Review_AllWrongLabel}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <TextBlock Text="{x:Static s:Strings.Review_AllWrongLabel}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="AllAdded" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="AllAdded" />
-                        <TextBlock Text="{x:Static s:Strings.Review_AllAddedLabel}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <TextBlock Text="{x:Static s:Strings.Review_AllAddedLabel}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                     </StackPanel>
                 </WrapPanel>
                 <!-- label column and filter column; a long folder path is shown whole in the opened list -->
-                <Grid Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" MaxWidth="520" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="{x:Static s:Strings.Review_FilterFolder}" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,0,12,8" />
-                    <ComboBox x:Name="FolderFilter" Grid.Column="1" Margin="0,0,0,8" DisplayMemberPath="Label" TextSearch.TextPath="Label" IsTextSearchEnabled="True"
-                              SelectionChanged="Filter_Changed" AutomationProperties.AutomationId="FolderFilter"
-                              AutomationProperties.Name="{x:Static s:Strings.Review_FilterFolder}" />
-                    <TextBlock Grid.Row="1" Text="{x:Static s:Strings.Review_FilterTerm}" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                    <ComboBox x:Name="TermFilter" Grid.Row="1" Grid.Column="1" DisplayMemberPath="Label" TextSearch.TextPath="Label" IsTextSearchEnabled="True"
-                              SelectionChanged="Filter_Changed" AutomationProperties.AutomationId="TermFilter"
-                              AutomationProperties.Name="{x:Static s:Strings.Review_FilterTerm}" />
-                </Grid>
-                <TextBlock x:Name="AllNote" Style="{StaticResource Caption}" Margin="0,8,0,0" AutomationProperties.AutomationId="AllNote" />
-                <TextBlock x:Name="AllPending" Style="{StaticResource Body}" Margin="0,4,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="AllPending" />
+                <!-- one grid per row, the label column shared: the rows take SpaceFormRow -->
+                <StackPanel Margin="{StaticResource SpaceContent}" Grid.IsSharedSizeScope="True">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="FilterLabel" />
+                            <ColumnDefinition Width="*" MaxWidth="520" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Static s:Strings.Review_FilterFolder}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="FolderFilter" Grid.Column="1" DisplayMemberPath="Label" TextSearch.TextPath="Label" IsTextSearchEnabled="True"
+                                  SelectionChanged="Filter_Changed" AutomationProperties.AutomationId="FolderFilter"
+                                  AutomationProperties.Name="{x:Static s:Strings.Review_FilterFolder}" />
+                    </Grid>
+                    <Grid Margin="{StaticResource SpaceFormRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="FilterLabel" />
+                            <ColumnDefinition Width="*" MaxWidth="520" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Static s:Strings.Review_FilterTerm}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="TermFilter" Grid.Column="1" DisplayMemberPath="Label" TextSearch.TextPath="Label" IsTextSearchEnabled="True"
+                                  SelectionChanged="Filter_Changed" AutomationProperties.AutomationId="TermFilter"
+                                  AutomationProperties.Name="{x:Static s:Strings.Review_FilterTerm}" />
+                    </Grid>
+                </StackPanel>
+                <TextBlock x:Name="AllNote" Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" AutomationProperties.AutomationId="AllNote" />
+                <TextBlock x:Name="AllPending" Style="{StaticResource Body}" Margin="{StaticResource SpaceUnder}" Visibility="Collapsed" AutomationProperties.AutomationId="AllPending" />
             </StackPanel>
         </Border>
 
         <!-- option "all analysed files" without a file to show: none analysed yet, or none matches the filters (they stay above) -->
-        <Border x:Name="AllEmptyBox" Grid.Row="2" Style="{StaticResource EmptyState}" Margin="0,12,0,0" VerticalAlignment="Top" Visibility="Collapsed">
+        <Border x:Name="AllEmptyBox" Grid.Row="2" Style="{StaticResource EmptyState}" Margin="{StaticResource SpaceCard}" VerticalAlignment="Top" Visibility="Collapsed">
             <TextBlock x:Name="AllEmptyText" Style="{StaticResource BodySecondary}" TextAlignment="Center" HorizontalAlignment="Center" MaxWidth="560"
                        AutomationProperties.AutomationId="AllEmptyText" />
         </Border>
 
         <!-- solution assistant: shown instead of the file view when the sample is fully reviewed and
              not below the limit; one card per step, each with a title, at most two short paragraphs and its controls -->
-        <ScrollViewer x:Name="AssistantArea" Grid.Row="2" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"
+        <ScrollViewer x:Name="AssistantArea" Grid.Row="2" Margin="{StaticResource SpaceCard}" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"
                       AutomationProperties.AutomationId="AssistantArea">
-            <StackPanel>
+            <app:CardStack Spacing="{StaticResource CardGap}">
                 <Border Style="{StaticResource Card}" Padding="16">
                     <StackPanel>
                         <!-- back to the files: the toggle in the message box above ("Zur Prüfung"), not a second button here -->
                         <TextBlock x:Name="AssistantTitle" Style="{StaticResource CardTitle}" AutomationProperties.AutomationId="AssistantTitle" />
-                        <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,0" Text="{x:Static s:Strings.Review_AssistantIntro}" />
-                        <TextBlock Style="{StaticResource BodySecondary}" Margin="0,8,0,0" Text="{x:Static s:Strings.Review_AssistantAfterEach}" />
-                        <TextBlock x:Name="AssistantInfo" Style="{StaticResource Body}" Margin="0,8,0,0" Visibility="Collapsed"
+                        <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Review_AssistantIntro}" />
+                        <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceParagraph}" Text="{x:Static s:Strings.Review_AssistantAfterEach}" />
+                        <TextBlock x:Name="AssistantInfo" Style="{StaticResource Body}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed"
                                    AutomationProperties.AutomationId="AssistantInfo" />
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource Card}" Padding="16" Margin="0,12,0,0">
+                <Border Style="{StaticResource Card}" Padding="16">
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Review_Step1}" Style="{StaticResource CardTitle}" />
-                        <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,0" Text="{x:Static s:Strings.Review_Step1Text}" />
-                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,8" Text="{x:Static s:Strings.Review_Step1Undo}" />
-                        <WrapPanel x:Name="BlockPanel" AutomationProperties.AutomationId="BlockPanel" />
-                        <TextBlock x:Name="BlockNone" Style="{StaticResource BodySecondary}" Visibility="Collapsed" Text="{x:Static s:Strings.Review_NoBlockable}" />
-                        <Button x:Name="BlockButton" Content="{x:Static s:Strings.Review_BlockButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                Style="{DynamicResource AccentButtonStyle}" Click="Block_Click" AutomationProperties.AutomationId="BlockButton" />
+                        <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Review_Step1Text}" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Review_Step1Undo}" />
+                        <!-- the terms to block, or the line saying there is none -->
+                        <StackPanel Margin="{StaticResource SpaceBlock}">
+                            <WrapPanel x:Name="BlockPanel" AutomationProperties.AutomationId="BlockPanel" />
+                            <TextBlock x:Name="BlockNone" Style="{StaticResource BodySecondary}" Visibility="Collapsed" Text="{x:Static s:Strings.Review_NoBlockable}" />
+                        </StackPanel>
+                        <WrapPanel Style="{StaticResource ActionRow}">
+                            <Button x:Name="BlockButton" Content="{x:Static s:Strings.Review_BlockButton}" Margin="{StaticResource SpaceButton}"
+                                    Style="{DynamicResource AccentButtonStyle}" Click="Block_Click" AutomationProperties.AutomationId="BlockButton" />
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource Card}" Padding="16" Margin="0,12,0,0">
+                <Border Style="{StaticResource Card}" Padding="16">
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Review_Step23}" Style="{StaticResource CardTitle}" />
-                        <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,12" Text="{x:Static s:Strings.Review_Step23Text}" />
-                        <local:AnalysisSettingsPanel x:Name="AssistantSettings" />
+                        <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Review_Step23Text}" />
+                        <local:AnalysisSettingsPanel x:Name="AssistantSettings" Margin="{StaticResource SpaceBlock}" />
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource Card}" Padding="16" Margin="0,12,0,0">
+                <Border Style="{StaticResource Card}" Padding="16">
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Review_Step4}" Style="{StaticResource CardTitle}" />
-                        <TextBlock x:Name="RaiseIntro" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" Text="{x:Static s:Strings.Assistant_RaiseIntro}" />
-                        <TextBlock x:Name="RaiseText" Style="{StaticResource Body}" Margin="0,8,0,0" AutomationProperties.AutomationId="RaiseText" />
-                        <TextBlock x:Name="RaiseLimit" Style="{StaticResource BodySecondary}" Margin="0,8,0,12" AutomationProperties.AutomationId="RaiseLimit" />
-                        <local:ErrorLimitPanel x:Name="AssistantLimit" />
+                        <TextBlock x:Name="RaiseIntro" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Assistant_RaiseIntro}" />
+                        <TextBlock x:Name="RaiseText" Style="{StaticResource Body}" Margin="{StaticResource SpaceParagraph}" AutomationProperties.AutomationId="RaiseText" />
+                        <TextBlock x:Name="RaiseLimit" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceParagraph}" AutomationProperties.AutomationId="RaiseLimit" />
+                        <local:ErrorLimitPanel x:Name="AssistantLimit" Margin="{StaticResource SpaceBlock}" />
                     </StackPanel>
                 </Border>
-            </StackPanel>
+            </app:CardStack>
         </ScrollViewer>
 
-        <Grid x:Name="MainArea" Grid.Row="2" Margin="0,12,0,0">
+        <Grid x:Name="MainArea" Grid.Row="2" Margin="{StaticResource SpaceCard}">
             <!-- the file list is as wide as the user drags it (splitter; kept per PC), the file view keeps at least 360 px -->
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ListColumn" Width="248" MinWidth="200" />
@@ -318,7 +328,7 @@
                         <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                             <Setter Property="Padding" Value="8,4" />
                             <Setter Property="MinHeight" Value="0" />
-                            <Setter Property="Margin" Value="2,0" />
+                            <Setter Property="Margin" Value="{StaticResource SpaceListItem}" />
                         </Style>
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
@@ -332,7 +342,7 @@
                                 <TextBlock Text="{Binding Mark}" Style="{StaticResource Caption}" Foreground="{Binding MarkBrush}" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Body}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                            VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="2" Text="{Binding WrongText}" Style="{StaticResource Caption}" TextWrapping="NoWrap" Margin="8,0,0,0"
+                                <TextBlock Grid.Column="2" Text="{Binding WrongText}" Style="{StaticResource Caption}" TextWrapping="NoWrap" Margin="{StaticResource SpaceInline}"
                                            VerticalAlignment="Center" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
                             </Grid>
                         </DataTemplate>
@@ -349,58 +359,51 @@
             <!-- current file -->
             <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
                 <DockPanel>
-                    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource SpaceBlock}">
                         <Button x:Name="PrevButton" Content="{x:Static s:Strings.Review_Prev}" Click="Prev_Click" DockPanel.Dock="Left" AutomationProperties.AutomationId="PrevButton" />
                         <Button x:Name="NextButton" Content="{x:Static s:Strings.Review_Next}" Style="{DynamicResource AccentButtonStyle}" Click="Next_Click"
                                 DockPanel.Dock="Right" AutomationProperties.AutomationId="NextButton" />
-                        <TextBlock x:Name="Position" Style="{StaticResource Caption}" Margin="12,0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        <TextBlock x:Name="Position" Style="{StaticResource Caption}" Margin="{StaticResource SpaceBetween}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                    AutomationProperties.AutomationId="Position" />
                     </DockPanel>
 
                     <StackPanel DockPanel.Dock="Top">
                         <TextBlock x:Name="FileName" Style="{StaticResource CardTitle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                    AutomationProperties.AutomationId="FileName" />
-                        <TextBlock x:Name="FileMeta" Style="{StaticResource Caption}" Margin="0,4,0,12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="FileMeta" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        <!-- what the file view shows depends on the file: every item keeps SpaceAfterItem below it -->
+                        <StackPanel Margin="{StaticResource SpaceBlock}">
                         <!-- option "all analysed files": a file of the measured sample - its marks change the error rate -->
-                        <TextBlock x:Name="SampleHint" Text="{x:Static s:Strings.Review_SampleHint}" Style="{StaticResource Caption}" Margin="0,0,0,12"
+                        <TextBlock x:Name="SampleHint" Text="{x:Static s:Strings.Review_SampleHint}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceAfterItem}"
                                    TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.AutomationId="SampleHint" />
                         <!-- the tags of the AI (click = wrong), then the tags entered as missing (click removes) - one row of chips -->
                         <WrapPanel x:Name="TagPanel" AutomationProperties.AutomationId="TagPanel" />
-                        <TextBlock x:Name="NoTags" Text="{x:Static s:Strings.Review_NoTags}" Style="{StaticResource BodySecondary}" Margin="0,0,0,8" Visibility="Collapsed" />
+                        <TextBlock x:Name="NoTags" Text="{x:Static s:Strings.Review_NoTags}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceAfterItem}" Visibility="Collapsed" />
                         <!-- the sentence of the file (built with the chips; click or 0 = wrong) -->
                         <ContentControl x:Name="SentenceHost" Focusable="False" Visibility="Collapsed" HorizontalContentAlignment="Stretch" />
                         <!-- question, input (shrinks with the window, never the button) and button; the hint below on its own line:
                              in one horizontal row the button was cut off in a small window (layout test) -->
-                        <Grid Margin="0,0,0,8">
+                        <Grid Margin="{StaticResource SpaceAfterItem}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" MaxWidth="260" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{x:Static s:Strings.Review_MissingQuestion}" Style="{StaticResource Body}" TextWrapping="NoWrap" VerticalAlignment="Center"
-                                       Margin="0,0,12,0" />
+                                       Margin="{StaticResource SpaceColumn}" />
                             <ComboBox x:Name="MissingInput" Grid.Column="1" IsEditable="True" IsTextSearchEnabled="True" StaysOpenOnEdit="True" MinWidth="120"
                                       ToolTip="{x:Static s:Strings.Review_MissingTip}"
                                       AutomationProperties.AutomationId="MissingInput" AutomationProperties.Name="{x:Static s:Strings.Review_MissingName}" />
-                            <Button x:Name="AddMissingButton" Grid.Column="2" Content="{x:Static s:Strings.Review_Add}" Margin="8,0,0,0" Click="AddMissing_Click"
+                            <Button x:Name="AddMissingButton" Grid.Column="2" Content="{x:Static s:Strings.Review_Add}" Margin="{StaticResource SpaceInline}" Click="AddMissing_Click"
                                     AutomationProperties.AutomationId="AddMissingButton" />
                         </Grid>
                         <!-- takes room only while it says something -->
-                        <TextBlock x:Name="MissingInfo" Margin="0,0,0,8" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
-                                   AutomationProperties.AutomationId="MissingInfo">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
-                                    <Style.Triggers>
-                                        <Trigger Property="Text" Value="">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                        <TextBlock x:Name="MissingInfo" Style="{StaticResource CaptionWhenSet}" Margin="{StaticResource SpaceAfterItem}" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                                   AutomationProperties.AutomationId="MissingInfo" />
                         <!-- the text the model read in the picture (data, however long): two lines, the whole text as tool tip -->
-                        <TextBlock x:Name="OcrText" Style="{StaticResource Caption}" Margin="0,0,0,8" MaxHeight="32" TextTrimming="CharacterEllipsis" app:LayoutMarks.Data="True"
+                        <TextBlock x:Name="OcrText" Style="{StaticResource Caption}" Margin="{StaticResource SpaceAfterItem}" MaxHeight="32" TextTrimming="CharacterEllipsis" app:LayoutMarks.Data="True"
                                    AutomationProperties.AutomationId="OcrText" />
+                        </StackPanel>
                     </StackPanel>
 
                     <!-- the preview keeps at least 200 px; a lower window lets the page scroll (PageScroll) -->
@@ -414,7 +417,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Image Source="{Binding}" Stretch="Uniform" Margin="2" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <Image Source="{Binding}" Stretch="Uniform" Margin="{StaticResource SpaceFrame}" RenderOptions.BitmapScalingMode="HighQuality" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

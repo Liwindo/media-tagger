@@ -484,6 +484,9 @@ public sealed class AppSession : IDisposable
     public void Dispose()
     {
         Background.Dispose();
+        // a run first: stopping the Ollama it talks to would otherwise end it as "Ollama does not answer" (an ERROR in
+        // the log at every quit during a run)
+        Runs.Pause();
         Ollama?.Dispose();
     }
 }

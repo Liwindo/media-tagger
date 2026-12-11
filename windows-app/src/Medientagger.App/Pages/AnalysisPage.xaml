@@ -8,7 +8,7 @@
          side by side or one below the other (CardColumns), messages are message boxes. The result list keeps at least
          160 px; a lower window lets the page scroll (PageScroll), as on the review page. -->
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <Border Padding="36,28" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
+        <Border Padding="{StaticResource PageMargin}" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -23,33 +23,33 @@
 
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Analysis_Title}" Style="{StaticResource PageTitle}" />
-                    <TextBlock Text="{x:Static s:Strings.Analysis_Subtitle}" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" />
+                    <TextBlock Text="{x:Static s:Strings.Analysis_Subtitle}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
                 </StackPanel>
 
                 <!-- trial run or full run -->
-                <Border Grid.Row="1" HorizontalAlignment="Left" Margin="0,16,0,0" Padding="4" CornerRadius="8"
+                <Border Grid.Row="1" HorizontalAlignment="Left" Margin="{StaticResource SpacePage}" Padding="4" CornerRadius="8"
                         Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                     <WrapPanel>
-                        <RadioButton x:Name="ModeTrial" Content="{x:Static s:Strings.Analysis_ModeTrial}" GroupName="mode" IsChecked="True" Margin="8,0" Checked="Mode_Changed" />
-                        <RadioButton x:Name="ModeFull" Content="{x:Static s:Strings.Analysis_ModeFull}" GroupName="mode" Margin="8,0" Checked="Mode_Changed" />
+                        <RadioButton x:Name="ModeTrial" Content="{x:Static s:Strings.Analysis_ModeTrial}" GroupName="mode" IsChecked="True" Margin="{StaticResource SpaceSegment}" Checked="Mode_Changed" />
+                        <RadioButton x:Name="ModeFull" Content="{x:Static s:Strings.Analysis_ModeFull}" GroupName="mode" Margin="{StaticResource SpaceSegment}" Checked="Mode_Changed" />
                     </WrapPanel>
                 </Border>
 
                 <!-- no account, invalid settings -->
-                <Border x:Name="ProblemBox" Grid.Row="2" Style="{StaticResource CriticalBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                <Border x:Name="ProblemBox" Grid.Row="2" Style="{StaticResource CriticalBox}" Visibility="Collapsed" Margin="{StaticResource SpaceCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Path Style="{StaticResource Icon}" Data="{StaticResource IconError}" Stroke="{DynamicResource SystemFillColorCriticalBrush}"
-                              StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                              StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                         <TextBlock x:Name="ProblemText" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="ProblemText" />
                     </Grid>
                 </Border>
 
                 <!-- the full run waits for the sample's release -->
-                <Border x:Name="FullLocked" Grid.Row="3" Style="{StaticResource CautionBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                <Border x:Name="FullLocked" Grid.Row="3" Style="{StaticResource CautionBox}" Visibility="Collapsed" Margin="{StaticResource SpaceCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -57,110 +57,106 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Path Style="{StaticResource Icon}" Data="{StaticResource IconLock}" Stroke="{DynamicResource SystemFillColorCautionBrush}"
-                              StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                              StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                         <TextBlock x:Name="FullLockedText" Grid.Column="1" Style="{StaticResource Body}" VerticalAlignment="Center"
                                    AutomationProperties.AutomationId="FullLockedText" />
-                        <Button x:Name="AssistantButton" Grid.Column="2" Content="{x:Static s:Strings.Analysis_OpenAssistant}" Margin="12,0,0,0" VerticalAlignment="Center"
+                        <Button x:Name="AssistantButton" Grid.Column="2" Content="{x:Static s:Strings.Analysis_OpenAssistant}" Margin="{StaticResource SpaceAside}" VerticalAlignment="Center"
                                 Visibility="Collapsed" Click="Assistant_Click" AutomationProperties.AutomationId="AssistantButton" />
                     </Grid>
                 </Border>
 
                 <!-- Ollama and the models in effect -->
-                <app:CardColumns x:Name="InfoCards" Grid.Row="4" Margin="0,16,0,0" MaxColumns="3" MinColumnWidth="180">
+                <app:CardColumns x:Name="InfoCards" Grid.Row="4" Margin="{StaticResource SpaceCard}" Spacing="{StaticResource CardGap}" MaxColumns="3" MinColumnWidth="180">
                     <Border Style="{StaticResource Card}" Padding="16,12">
                         <StackPanel>
                             <TextBlock Text="{x:Static s:Strings.Analysis_Ollama}" Style="{StaticResource BodyStrong}" />
-                            <TextBlock x:Name="OllamaLine" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" AutomationProperties.AutomationId="OllamaLine" />
+                            <TextBlock x:Name="OllamaLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="OllamaLine" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}" Padding="16,12">
                         <StackPanel>
                             <TextBlock Text="{x:Static s:Strings.Analysis_Models}" Style="{StaticResource BodyStrong}" />
-                            <TextBlock x:Name="ModelsLine" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" AutomationProperties.AutomationId="ModelsLine" />
+                            <TextBlock x:Name="ModelsLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="ModelsLine" />
                         </StackPanel>
                     </Border>
                 </app:CardColumns>
 
                 <!-- files analysed before the sentence existed: what the sentence is, a run of their own for it, and when
                      analysing everything again is worth it (full run only, while such files wait) -->
-                <Border x:Name="DescribeCard" Grid.Row="5" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed"
+                <Border x:Name="DescribeCard" Grid.Row="5" Style="{StaticResource Card}" Margin="{StaticResource SpaceCard}" Visibility="Collapsed"
                         AutomationProperties.AutomationId="DescribeCard">
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Analysis_DescribeTitle}" Style="{StaticResource CardTitle}" />
-                        <TextBlock Text="{x:Static s:Strings.Analysis_DescribeWhat}" Style="{StaticResource Body}" Margin="0,8,0,0" />
-                        <TextBlock x:Name="DescribeCount" Style="{StaticResource Body}" Margin="0,8,0,0" AutomationProperties.AutomationId="DescribeCount" />
-                        <Button x:Name="DescribeButton" Content="{x:Static s:Strings.Analysis_DescribeButton}" HorizontalAlignment="Left" Margin="0,16,0,0"
-                                Click="Describe_Click" AutomationProperties.AutomationId="DescribeButton" />
-                        <TextBlock Text="{x:Static s:Strings.Analysis_DescribeAfter}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
-                        <StackPanel x:Name="NamesPanel" Margin="0,12,0,0">
+                        <TextBlock Text="{x:Static s:Strings.Analysis_DescribeWhat}" Style="{StaticResource Body}" Margin="{StaticResource SpaceContent}" />
+                        <TextBlock x:Name="DescribeCount" Style="{StaticResource Body}" Margin="{StaticResource SpaceParagraph}" AutomationProperties.AutomationId="DescribeCount" />
+                        <WrapPanel Style="{StaticResource ActionRow}">
+                            <Button x:Name="DescribeButton" Content="{x:Static s:Strings.Analysis_DescribeButton}" Margin="{StaticResource SpaceButton}"
+                                    Click="Describe_Click" AutomationProperties.AutomationId="DescribeButton" />
+                        </WrapPanel>
+                        <TextBlock Text="{x:Static s:Strings.Analysis_DescribeAfter}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceBlock}" />
+                        <StackPanel x:Name="NamesPanel" Margin="{StaticResource SpaceBlock}">
                             <TextBlock x:Name="NamesText" Style="{StaticResource Caption}" AutomationProperties.AutomationId="DescribeNamesText" />
-                            <Button x:Name="NamesButton" Content="{x:Static s:Strings.Overview_NamesHintShow}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                    Click="NamesSetting_Click" AutomationProperties.AutomationId="DescribeNamesButton" />
+                            <WrapPanel Style="{StaticResource ActionRow}">
+                                <Button x:Name="NamesButton" Content="{x:Static s:Strings.Overview_NamesHintShow}" Margin="{StaticResource SpaceButton}"
+                                        Click="NamesSetting_Click" AutomationProperties.AutomationId="DescribeNamesButton" />
+                            </WrapPanel>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- the run: its state, its buttons, its figures -->
-                <Border Grid.Row="6" Style="{StaticResource Card}" Margin="0,16,0,0">
+                <Border Grid.Row="6" Style="{StaticResource Card}" Margin="{StaticResource SpaceCard}">
                     <StackPanel>
                         <TextBlock x:Name="RunTitle" Text="{x:Static s:Strings.Analysis_TrialTitle}" Style="{StaticResource CardTitle}" />
-                        <TextBlock x:Name="RunInfo" Margin="0,8,0,0" AutomationProperties.AutomationId="RunInfo">
-                            <TextBlock.Style>
-                                <!-- empty without settings (the problem box says why): no blank line then -->
-                                <Style TargetType="TextBlock" BasedOn="{StaticResource Body}">
-                                    <Style.Triggers>
-                                        <Trigger Property="Text" Value="">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                        <WrapPanel Margin="0,16,0,0">
-                            <Button x:Name="StartButton" Content="{x:Static s:Strings.Analysis_StartTrial}" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,8"
+                        <!-- empty without settings (the problem box says why): no blank line then -->
+                        <TextBlock x:Name="RunInfo" Style="{StaticResource BodyWhenSet}" Margin="{StaticResource SpaceContent}" AutomationProperties.AutomationId="RunInfo" />
+                        <WrapPanel Style="{StaticResource ActionRow}">
+                            <Button x:Name="StartButton" Content="{x:Static s:Strings.Analysis_StartTrial}" Style="{DynamicResource AccentButtonStyle}" Margin="{StaticResource SpaceButton}"
                                     Click="Start_Click" AutomationProperties.AutomationId="StartButton" />
-                            <Button x:Name="CancelButton" Content="{x:Static s:Strings.Common_Cancel}" Margin="0,0,8,8" IsEnabled="False" Click="Cancel_Click"
+                            <Button x:Name="CancelButton" Content="{x:Static s:Strings.Common_Cancel}" Margin="{StaticResource SpaceButton}" IsEnabled="False" Click="Cancel_Click"
                                     AutomationProperties.AutomationId="CancelRunButton" />
-                            <Button x:Name="NewSampleButton" Content="{x:Static s:Strings.Analysis_NewSample}" Margin="0,0,8,8" IsEnabled="False" Click="NewSample_Click"
+                            <Button x:Name="NewSampleButton" Content="{x:Static s:Strings.Analysis_NewSample}" Margin="{StaticResource SpaceButton}" IsEnabled="False" Click="NewSample_Click"
                                     ToolTip="{x:Static s:Strings.Analysis_NewSampleTip}" AutomationProperties.AutomationId="NewSampleButton" />
-                            <Button x:Name="RetryFailedButton" Content="{x:Static s:Strings.Analysis_RetryFailed}" Margin="0,0,8,8" Visibility="Collapsed"
+                            <Button x:Name="RetryFailedButton" Content="{x:Static s:Strings.Analysis_RetryFailed}" Margin="{StaticResource SpaceButton}" Visibility="Collapsed"
                                     Click="RetryFailed_Click" AutomationProperties.AutomationId="RetryFailedButton" />
                         </WrapPanel>
                         <!-- how the full run behaves (pause, continue, upload) -->
-                        <TextBlock x:Name="RunHelp" Text="{x:Static s:Strings.Analysis_FullHowTo}" Style="{StaticResource Caption}" Margin="0,4,0,0" Visibility="Collapsed"
+                        <TextBlock x:Name="RunHelp" Text="{x:Static s:Strings.Analysis_FullHowTo}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed"
                                    AutomationProperties.AutomationId="RunHelp" />
-                        <ProgressBar x:Name="RunProgress" Height="4" Margin="0,12,0,0" Minimum="0" Maximum="1" Value="0" />
-                        <WrapPanel Margin="0,16,0,0">
+                        <ProgressBar x:Name="RunProgress" Height="4" Margin="{StaticResource SpaceBlock}" Minimum="0" Maximum="1" Value="0" />
+                        <WrapPanel Margin="{StaticResource SpaceBlock}">
                             <StackPanel Style="{StaticResource Figure}">
                                 <TextBlock x:Name="StatDone" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatDone" />
-                                <TextBlock x:Name="StatDoneLabel" Text="{x:Static s:Strings.Analysis_Analysed}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                <TextBlock x:Name="StatDoneLabel" Text="{x:Static s:Strings.Analysis_Analysed}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                             </StackPanel>
                             <StackPanel x:Name="TagsFigure" Style="{StaticResource Figure}">
                                 <TextBlock x:Name="StatTags" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatTags" />
-                                <TextBlock Text="{x:Static s:Strings.Analysis_TagsTotal}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                <TextBlock Text="{x:Static s:Strings.Analysis_TagsTotal}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                             </StackPanel>
                             <StackPanel Style="{StaticResource Figure}">
                                 <TextBlock x:Name="StatSkipped" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatSkipped" />
-                                <TextBlock Text="{x:Static s:Strings.Analysis_SkippedErrors}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                <TextBlock Text="{x:Static s:Strings.Analysis_SkippedErrors}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                             </StackPanel>
                             <StackPanel Style="{StaticResource Figure}">
                                 <TextBlock x:Name="StatTime" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatTime" />
-                                <TextBlock x:Name="StatTimeLabel" Text="{x:Static s:Strings.Analysis_Time}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                <TextBlock x:Name="StatTimeLabel" Text="{x:Static s:Strings.Analysis_Time}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                             </StackPanel>
                         </WrapPanel>
                         <!-- file formats: files over their limit, RAW files and their own review round -->
-                        <Border x:Name="FormatsBox" Style="{StaticResource InfoBox}" Margin="0,12,0,0" Visibility="Collapsed">
+                        <Border x:Name="FormatsBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceContent}" Visibility="Collapsed">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                      StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                                      StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                                 <StackPanel Grid.Column="1">
                                     <TextBlock x:Name="FormatsInfo" Style="{StaticResource Body}" AutomationProperties.AutomationId="FormatsInfo" />
-                                    <Button x:Name="DrawRawButton" Content="{x:Static s:Strings.Analysis_DrawRawSample}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                            Visibility="Collapsed" Click="DrawRaw_Click" AutomationProperties.AutomationId="DrawRawSampleButton" />
+                                    <WrapPanel Style="{StaticResource ActionRow}">
+                                        <Button x:Name="DrawRawButton" Content="{x:Static s:Strings.Analysis_DrawRawSample}" Margin="{StaticResource SpaceButton}"
+                                                Visibility="Collapsed" Click="DrawRaw_Click" AutomationProperties.AutomationId="DrawRawSampleButton" />
+                                    </WrapPanel>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -168,16 +164,16 @@
                 </Border>
 
                 <!-- results: the sample's files, or the files the full run analysed last (newest on top) -->
-                <Border Grid.Row="7" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="4,16,4,4">
+                <Border Grid.Row="7" Style="{StaticResource Card}" Margin="{StaticResource SpaceCard}" Padding="4,16,4,4">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="ResultsTitle" Text="{x:Static s:Strings.Analysis_ResultsTrial}" Style="{StaticResource CardTitle}" Margin="12,0,12,8" />
-                        <app:FillDecorator Grid.Row="1" MinHeight="160">
+                        <TextBlock x:Name="ResultsTitle" Text="{x:Static s:Strings.Analysis_ResultsTrial}" Style="{StaticResource CardTitle}" Margin="{StaticResource InsetList}" />
+                        <app:FillDecorator Grid.Row="1" MinHeight="160" Margin="{StaticResource SpaceContent}">
                             <Grid>
-                                <TextBlock Text="{x:Static s:Strings.Analysis_NoResults}" Margin="12,4" VerticalAlignment="Top" AutomationProperties.AutomationId="NoResults">
+                                <TextBlock Text="{x:Static s:Strings.Analysis_NoResults}" Margin="{StaticResource InsetList}" VerticalAlignment="Top" AutomationProperties.AutomationId="NoResults">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource BodySecondary}">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -211,20 +207,10 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Kind}" Style="{StaticResource Caption}" TextWrapping="NoWrap" Margin="12,2,0,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Kind}" Style="{StaticResource Caption}" TextWrapping="NoWrap" Margin="{StaticResource SpaceAsideCaption}" />
                                                 </Grid>
-                                                <TextBlock Text="{Binding Tags}" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" />
-                                                <TextBlock Text="{Binding Text}" Margin="0,4,0,0">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
-                                                            <Style.Triggers>
-                                                                <Trigger Property="Text" Value="">
-                                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                                </Trigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
+                                                <TextBlock Text="{Binding Tags}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
+                                                <TextBlock Text="{Binding Text}" Style="{StaticResource CaptionWhenSet}" Margin="{StaticResource SpaceUnder}" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>

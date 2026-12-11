@@ -45,7 +45,8 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
     /// <summary>
     /// The description step (one sentence per file) and the model that writes it; without both no file is described.
     /// Files whose tags are analysed but whose sentence is missing or outdated get only this step (after the files that
-    /// need a tag analysis); a file analysed in this run gets it right after its tags. A failing sentence never undoes
+    /// need a tag analysis - those of the measured sample first: their review releases the sentences); a file analysed in
+    /// this run gets it right after its tags. A failing sentence never undoes
     /// the tags: it is logged and tried again in the next run.
     /// </summary>
     public DescriptionStep? Description { get; init; }
@@ -76,7 +77,11 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
             ? [.. catalog.NeedingDescription(files, Description!.Version).Where(f => !tagIds.Contains(f.Id))]
             : [];
         var describeOnlyIds = describeOnly.Select(f => f.Id).ToHashSet();
-        IReadOnlyList<CatalogFile> todo = [.. open.Where(f => f.Status != FileStatus.Error), .. open.Where(f => f.Status == FileStatus.Error), .. describeOnly];
+        // the sentences of the measured sample first: no sentence goes up before the user has reviewed them, so the review
+        // can start while the run goes on
+        var sample = describeOnly.Count > 0 ? catalog.MeasuredTrialIds() : new HashSet<long>();
+        IReadOnlyList<CatalogFile> todo = [.. describeOnly.Where(f => sample.Contains(f.Id)), .. open.Where(f => f.Status != FileStatus.Error),
+            .. open.Where(f => f.Status == FileStatus.Error), .. describeOnly.Where(f => !sample.Contains(f.Id))];
         log.Info("Analysis", $"Run started: {todo.Count} of {files.Count} files open ({pipeline.Version})"
             + (describe ? $", {describeOnly.Count} of them only the description ({Description!.Version})" : ""));
 
@@ -155,7 +160,8 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                     unexpectedInRow = 0;
                     batch.Add(file);
                 }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                // cancelled (pause, or the app quits and stops its Ollama): a cut connection is part of it, not an error
+                catch (Exception e) when (ct.IsCancellationRequested && e is OperationCanceledException or HttpIOException or HttpRequestException)
                 {
                     cancelled = true;
                     break;
@@ -217,7 +223,7 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                     }
                 }
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            catch (Exception e) when (ct.IsCancellationRequested && e is OperationCanceledException or HttpIOException or HttpRequestException)
             {
                 cancelled = true;
                 break;

@@ -10,7 +10,7 @@
          language; the outcome of a test as a message box; the tabs keep at least 360 px and a low window lets the page
          scroll. -->
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <Border Padding="36,28" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
+        <Border Padding="{StaticResource PageMargin}" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -23,64 +23,66 @@
                     <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static s:Strings.Diagnose_Subtitle}" />
                 </StackPanel>
 
-                <app:CardColumns x:Name="CheckCards" Grid.Row="1" Margin="0,16,0,0" MinColumnWidth="280" Spacing="12">
+                <app:CardColumns x:Name="CheckCards" Grid.Row="1" Margin="{StaticResource SpacePage}" MinColumnWidth="280" Spacing="{StaticResource CardGap}">
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="{x:Static s:Strings.Diagnose_CheckTitle}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,0" Text="{x:Static s:Strings.Diagnose_CheckText}" />
-                            <CheckBox x:Name="WithOllama" IsChecked="True" Margin="0,12,0,0"
+                            <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Diagnose_CheckText}" />
+                            <CheckBox x:Name="WithOllama" IsChecked="True" Margin="{StaticResource SpaceBlock}"
                                       AutomationProperties.Name="{x:Static s:Strings.Diagnose_WithOllama}">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Diagnose_WithOllama}" />
-                                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{x:Static s:Strings.Diagnose_OllamaText}" />
+                                    <TextBlock Style="{StaticResource OptionHint}" Text="{x:Static s:Strings.Diagnose_OllamaText}" />
                                 </StackPanel>
                             </CheckBox>
-                            <Button x:Name="CheckButton" Content="{x:Static s:Strings.Diagnose_CheckButton}" Style="{DynamicResource AccentButtonStyle}"
-                                    HorizontalAlignment="Left" Margin="0,12,0,0" Click="Check_Click" />
+                            <WrapPanel Style="{StaticResource ActionRow}">
+                                <Button x:Name="CheckButton" Content="{x:Static s:Strings.Diagnose_CheckButton}" Style="{DynamicResource AccentButtonStyle}"
+                                        Margin="{StaticResource SpaceButton}" Click="Check_Click" />
+                            </WrapPanel>
                         </StackPanel>
                     </Border>
                 </app:CardColumns>
 
                 <!-- only while a test runs, like the Updates card -->
-                <DockPanel x:Name="BusyRow" Grid.Row="2" Margin="0,12,0,0" Visibility="Collapsed">
+                <DockPanel x:Name="BusyRow" Grid.Row="2" Margin="{StaticResource SpaceCard}" Visibility="Collapsed">
                     <Button x:Name="CancelButton" DockPanel.Dock="Right" Content="{x:Static s:Strings.Common_Cancel}" Click="Cancel_Click" />
-                    <ProgressBar Height="4" IsIndeterminate="True" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <ProgressBar Height="4" IsIndeterminate="True" VerticalAlignment="Center" Margin="{StaticResource SpaceColumn}" />
                 </DockPanel>
 
-                <app:FillDecorator Grid.Row="3" Margin="0,16,0,0" MinHeight="360">
+                <app:FillDecorator Grid.Row="3" Margin="{StaticResource SpaceCard}" MinHeight="360">
                     <TabControl x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged" Background="Transparent">
                         <!-- the log first: the app's messages say "details are in the log" -->
                         <TabItem x:Name="LogTab" AutomationProperties.AutomationId="LogTab">
                             <TabItem.Header>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{x:Static s:Strings.Diagnose_LogTab}" VerticalAlignment="Center" />
-                                    <Border x:Name="LogBadge" Visibility="Collapsed" CornerRadius="8" Padding="8,0" Margin="8,0,0,0" VerticalAlignment="Center"
+                                    <Border x:Name="LogBadge" Visibility="Collapsed" CornerRadius="8" Padding="8,0" Margin="{StaticResource SpaceInline}" VerticalAlignment="Center"
                                             Background="{DynamicResource SystemFillColorCriticalBackgroundBrush}">
                                         <TextBlock x:Name="LogBadgeText" Style="{StaticResource Caption}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
                                     </Border>
                                 </StackPanel>
                             </TabItem.Header>
-                            <Grid Margin="0,8,0,0">
+                            <Grid Margin="{StaticResource SpaceContent}">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <StackPanel Margin="0,0,0,8">
+                                <StackPanel>
                                     <WrapPanel>
-                                        <ComboBox x:Name="LogFilter" MinWidth="200" SelectedIndex="0" Margin="0,0,8,4" SelectionChanged="LogFilter_Changed"
+                                        <ComboBox x:Name="LogFilter" MinWidth="200" SelectedIndex="0" Margin="{StaticResource SpaceTool}" SelectionChanged="LogFilter_Changed"
                                                   AutomationProperties.AutomationId="LogFilter">
                                             <ComboBoxItem Content="{x:Static s:Strings.Diagnose_LogAll}" />
                                             <ComboBoxItem Content="{x:Static s:Strings.Diagnose_LogWarnings}" />
                                             <ComboBoxItem Content="{x:Static s:Strings.Diagnose_LogErrors}" />
                                         </ComboBox>
-                                        <Button x:Name="LogRefreshButton" Content="{x:Static s:Strings.Common_Refresh}" Margin="0,0,8,4" Click="LogRefresh_Click"
+                                        <Button x:Name="LogRefreshButton" Content="{x:Static s:Strings.Common_Refresh}" Margin="{StaticResource SpaceTool}" Click="LogRefresh_Click"
                                                 AutomationProperties.AutomationId="LogRefreshButton" />
-                                        <Button x:Name="LogFolderButton" Content="{x:Static s:Strings.Common_OpenFolder}" Margin="0,0,8,4" Click="LogFolder_Click" />
+                                        <Button x:Name="LogFolderButton" Content="{x:Static s:Strings.Common_OpenFolder}" Margin="{StaticResource SpaceTool}" Click="LogFolder_Click" />
                                     </WrapPanel>
-                                    <TextBlock x:Name="LogInfo" Style="{StaticResource Caption}" Margin="0,4,0,0" AutomationProperties.AutomationId="LogInfo" />
+                                    <TextBlock x:Name="LogInfo" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="LogInfo" />
                                 </StackPanel>
-                                <Border Grid.Row="1" Style="{StaticResource Card}" Padding="4">
+                                <Border Grid.Row="1" Style="{StaticResource Card}" Padding="4" Margin="{StaticResource SpaceContent}">
                                     <Grid>
                                         <TextBlock x:Name="LogEmpty" Text="{x:Static s:Strings.Diagnose_LogEmpty}" Style="{StaticResource BodySecondary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
@@ -93,7 +95,7 @@
                                                 <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                                                     <Setter Property="Padding" Value="8,4" />
                                                     <Setter Property="MinHeight" Value="0" />
-                                                    <Setter Property="Margin" Value="2,2" />
+                                                    <Setter Property="Margin" Value="{StaticResource SpaceListItem}" />
                                                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                                 </Style>
                                             </ListBox.ItemContainerStyle>
@@ -106,9 +108,9 @@
                                                             <ColumnDefinition Width="Auto" SharedSizeGroup="LogArea" />
                                                             <ColumnDefinition Width="*" />
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Text="{Binding Time}" Style="{StaticResource Caption}" Margin="0,2,12,0" />
-                                                        <TextBlock x:Name="Lvl" Grid.Column="1" Text="{Binding LevelText}" Style="{StaticResource Caption}" Margin="0,2,12,0" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding Area}" Style="{StaticResource Caption}" Margin="0,2,12,0" />
+                                                        <TextBlock Text="{Binding Time}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceColumnCaption}" />
+                                                        <TextBlock x:Name="Lvl" Grid.Column="1" Text="{Binding LevelText}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceColumnCaption}" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding Area}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceColumnCaption}" />
                                                         <TextBlock Grid.Column="3" Text="{Binding Summary}" Style="{StaticResource Body}" />
                                                     </Grid>
                                                     <DataTemplate.Triggers>
@@ -124,7 +126,7 @@
                                         </ListBox>
                                     </Grid>
                                 </Border>
-                                <Grid Grid.Row="2" Margin="0,8,0,0">
+                                <Grid Grid.Row="2" Margin="{StaticResource SpaceContent}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -132,23 +134,23 @@
                                     <TextBox x:Name="LogDetail" IsReadOnly="True" TextWrapping="Wrap" Height="120" VerticalScrollBarVisibility="Auto"
                                              FontFamily="Cascadia Mono, Consolas" AutomationProperties.AutomationId="LogDetail"
                                              Text="{x:Static s:Strings.Diagnose_LogDetailHint}" />
-                                    <StackPanel Grid.Column="1" Margin="8,0,0,0" MaxWidth="180">
+                                    <StackPanel Grid.Column="1" Margin="{StaticResource SpaceInline}" MaxWidth="180">
                                         <Button x:Name="CopyEntryButton" Content="{x:Static s:Strings.Common_Copy}" IsEnabled="False" Click="CopyEntry_Click"
                                                 HorizontalAlignment="Stretch" AutomationProperties.AutomationId="CopyEntryButton" />
-                                        <TextBlock x:Name="CopyStatus" Style="{StaticResource Caption}" Margin="0,4,0,0" AutomationProperties.AutomationId="CopyStatus" />
+                                        <TextBlock x:Name="CopyStatus" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="CopyStatus" />
                                     </StackPanel>
                                 </Grid>
                             </Grid>
                         </TabItem>
                         <TabItem x:Name="ResultsTab" Header="{x:Static s:Strings.Diagnose_ResultsTab}" AutomationProperties.AutomationId="ResultsTab">
-                            <Border Style="{StaticResource Card}" Padding="8" Margin="0,8,0,0">
+                            <Border Style="{StaticResource Card}" Padding="8" Margin="{StaticResource SpaceContent}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
                                     <!-- the outcome of the test (the file ID test ended without one) -->
-                                    <Border x:Name="ResultBox" Style="{StaticResource InfoBox}" Margin="4,4,4,8" Visibility="Collapsed">
+                                    <Border x:Name="ResultBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceAfterItem}" Visibility="Collapsed">
                                         <TextBlock x:Name="ResultText" Style="{StaticResource Body}" AutomationProperties.AutomationId="ResultText" />
                                     </Border>
                                     <TextBlock x:Name="NoResult" Grid.Row="1" Text="{x:Static s:Strings.Diagnose_NoResult}" Style="{StaticResource BodySecondary}"
@@ -166,14 +168,14 @@
                         </TabItem>
                         <!-- Extensions of Windows for HEIC/HEVC/WebP/RAW -->
                         <TabItem x:Name="CodecTab" Header="{x:Static s:Strings.Diagnose_CodecTab}" AutomationProperties.AutomationId="CodecTab">
-                            <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+                            <Border Style="{StaticResource Card}" Margin="{StaticResource SpaceContent}">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                     <StackPanel>
                                         <local:CodecPanel x:Name="Codecs" />
-                                        <WrapPanel Margin="0,16,0,0">
-                                            <Button Content="{x:Static s:Strings.Codec_Recheck}" Margin="0,0,12,0" Click="CodecRecheck_Click"
+                                        <WrapPanel Style="{StaticResource ActionRow}">
+                                            <Button Content="{x:Static s:Strings.Codec_Recheck}" Margin="{StaticResource SpaceButton}" Click="CodecRecheck_Click"
                                                     AutomationProperties.AutomationId="CodecRecheck" />
-                                            <TextBlock x:Name="CodecChecked" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                                            <TextBlock x:Name="CodecChecked" Style="{StaticResource Caption}" Margin="{StaticResource SpaceButton}" VerticalAlignment="Center"
                                                        AutomationProperties.AutomationId="CodecChecked" />
                                         </WrapPanel>
                                     </StackPanel>

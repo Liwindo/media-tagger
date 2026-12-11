@@ -12,7 +12,7 @@
         <!-- remove button inside a tag chip -->
         <Style x:Key="ChipRemove" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="Margin" Value="{StaticResource SpaceInline}" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -35,20 +35,12 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- a status line that takes room only while it says something -->
-        <Style x:Key="CaptionWhenSet" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
-            <Style.Triggers>
-                <Trigger Property="Text" Value="">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
     </UserControl.Resources>
 
     <!-- the page fills the window; only when the window is too low for the preview's minimum height does it scroll as a
          whole (like the review page) -->
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <Border Padding="36,28" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
+    <Border Padding="{StaticResource PageMargin}" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -58,48 +50,48 @@
 
         <StackPanel>
             <TextBlock Text="{x:Static s:Strings.Files_Title}" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="{x:Static s:Strings.Files_Subtitle}" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" />
+            <TextBlock Text="{x:Static s:Strings.Files_Subtitle}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
         </StackPanel>
 
         <StackPanel Grid.Row="1">
             <!-- no Nextcloud account, not set up, database not readable -->
-            <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed" Margin="0,16,0,0">
+            <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Path Style="{StaticResource Icon}" Data="{StaticResource IconError}" Stroke="{DynamicResource SystemFillColorCriticalBrush}"
-                          StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                          StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                     <TextBlock x:Name="ProblemText" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="ProblemText" />
                 </Grid>
             </Border>
             <!-- own tags not in Nextcloud yet (all files) -->
-            <Border x:Name="PendingBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,16,0,0">
+            <Border x:Name="PendingBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                          StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                          StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                     <TextBlock x:Name="PendingInfo" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="PendingInfo" />
                 </Grid>
             </Border>
         </StackPanel>
 
         <!-- empty state (no file in the folder selection) -->
-        <Border x:Name="EmptyBox" Grid.Row="2" Style="{StaticResource EmptyState}" Margin="0,16,0,0" VerticalAlignment="Top" Visibility="Collapsed">
+        <Border x:Name="EmptyBox" Grid.Row="2" Style="{StaticResource EmptyState}" Margin="{StaticResource SpacePage}" VerticalAlignment="Top" Visibility="Collapsed">
             <StackPanel HorizontalAlignment="Center" MaxWidth="560">
                 <Path Style="{StaticResource Icon}" Data="{StaticResource IconTag}" Width="32" Height="32" StrokeThickness="1.6"
                       Stroke="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
-                <TextBlock Text="{x:Static s:Strings.Files_EmptyTitle}" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" Margin="0,12,0,8" />
-                <TextBlock x:Name="EmptyText" Style="{StaticResource BodySecondary}" TextAlignment="Center"
+                <TextBlock Text="{x:Static s:Strings.Files_EmptyTitle}" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" Margin="{StaticResource SpaceBlock}" />
+                <TextBlock x:Name="EmptyText" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" TextAlignment="Center"
                            AutomationProperties.AutomationId="EmptyText" Text="{x:Static s:Strings.Files_EmptyText}" />
             </StackPanel>
         </Border>
 
-        <Grid x:Name="MainArea" Grid.Row="2" Margin="0,16,0,0">
+        <Grid x:Name="MainArea" Grid.Row="2" Margin="{StaticResource SpacePage}">
             <!-- the file list is as wide as the user drags it (splitter; kept per PC), the file view keeps at least 360 px -->
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ListColumn" Width="248" MinWidth="200" />
@@ -111,18 +103,18 @@
             <app:FillDecorator>
             <Border Style="{StaticResource Card}" Padding="4">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Margin="8,8,8,4">
+                    <StackPanel DockPanel.Dock="Top" Margin="{StaticResource InsetListHeader}">
                         <!-- what the box searches, visible without a mouse over it (the tool tip adds "all words must match") -->
-                        <TextBlock Text="{x:Static s:Strings.Files_SearchLabel}" Style="{StaticResource Caption}" Margin="0,0,0,4"
+                        <TextBlock Text="{x:Static s:Strings.Files_SearchLabel}" Style="{StaticResource Caption}"
                                    AutomationProperties.AutomationId="SearchLabel" />
-                        <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" ToolTip="{x:Static s:Strings.Files_SearchTip}"
+                        <TextBox x:Name="SearchBox" Margin="{StaticResource SpaceUnder}" TextChanged="SearchBox_TextChanged" ToolTip="{x:Static s:Strings.Files_SearchTip}"
                                  AutomationProperties.AutomationId="SearchBox" AutomationProperties.Name="{x:Static s:Strings.Files_SearchName}" />
                         <!-- the caption wraps in a narrow list -->
-                        <CheckBox x:Name="OnlyMine" Margin="0,8,0,0" Checked="OnlyMine_Changed" Unchecked="OnlyMine_Changed" AutomationProperties.AutomationId="OnlyMine"
+                        <CheckBox x:Name="OnlyMine" Margin="{StaticResource SpaceContent}" Checked="OnlyMine_Changed" Unchecked="OnlyMine_Changed" AutomationProperties.AutomationId="OnlyMine"
                                   AutomationProperties.Name="{x:Static s:Strings.Files_OnlyMine}">
                             <TextBlock Text="{x:Static s:Strings.Files_OnlyMine}" Style="{StaticResource Body}" />
                         </CheckBox>
-                        <TextBlock x:Name="CountText" Style="{StaticResource Caption}" Margin="0,8,0,0" AutomationProperties.AutomationId="CountText" />
+                        <TextBlock x:Name="CountText" Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" AutomationProperties.AutomationId="CountText" />
                     </StackPanel>
                     <Grid>
                         <ListBox x:Name="FileList" BorderThickness="0" Background="Transparent" SelectionChanged="FileList_SelectionChanged" HorizontalContentAlignment="Stretch"
@@ -132,7 +124,7 @@
                                 <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                                     <Setter Property="Padding" Value="8,4" />
                                     <Setter Property="MinHeight" Value="0" />
-                                    <Setter Property="Margin" Value="2,0" />
+                                    <Setter Property="Margin" Value="{StaticResource SpaceListItem}" />
                                 </Style>
                             </ListBox.ItemContainerStyle>
                             <ListBox.ItemTemplate>
@@ -148,16 +140,16 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
                                         <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="NoWrap" Margin="8,0,0,0"
+                                        <TextBlock Grid.Column="1" Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="NoWrap" Margin="{StaticResource SpaceInline}"
                                                    VerticalAlignment="Center" Foreground="{DynamicResource SystemFillColorSuccessBrush}" />
                                         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Folder}" Style="{StaticResource Caption}" TextWrapping="NoWrap"
-                                                   TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                                                   TextTrimming="CharacterEllipsis" Margin="{StaticResource SpaceUnder}" />
                                     </Grid>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <TextBlock x:Name="ListInfo" Style="{StaticResource BodySecondary}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Top"
-                                   Margin="8,16,8,0" AutomationProperties.AutomationId="ListInfo" />
+                                   Margin="{StaticResource InsetListHeader}" AutomationProperties.AutomationId="ListInfo" />
                     </Grid>
                 </DockPanel>
             </Border>
@@ -187,18 +179,20 @@
                                         AutomationProperties.AutomationId="ClearChoiceButton" />
                             </Grid>
                             <!-- kind and picture type (a sentence: wraps), the path below (may be shortened, whole as tool tip) -->
-                            <TextBlock x:Name="FileMeta" Style="{StaticResource Caption}" Margin="0,4,0,0" AutomationProperties.AutomationId="FileMeta" />
-                            <TextBlock x:Name="FilePath" Style="{StaticResource Caption}" Margin="0,4,0,12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                            <TextBlock x:Name="FileMeta" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="FileMeta" />
+                            <TextBlock x:Name="FilePath" Style="{StaticResource Caption}" Margin="{StaticResource SpaceRow}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                        AutomationProperties.AutomationId="FilePath" />
+                            <!-- what follows depends on the file: every item keeps SpaceAfterItem (the chips SpaceChip) below it -->
+                            <StackPanel Margin="{StaticResource SpaceBlock}">
                             <!-- one group per origin: a heading, then the chips (built in code) -->
                             <StackPanel x:Name="TagPanel" AutomationProperties.AutomationId="TagPanel" />
-                            <TextBlock x:Name="NoTags" Text="{x:Static s:Strings.Files_NoTags}" Style="{StaticResource BodySecondary}" Margin="0,0,0,8"
+                            <TextBlock x:Name="NoTags" Text="{x:Static s:Strings.Files_NoTags}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceAfterItem}"
                                        Visibility="Collapsed" AutomationProperties.AutomationId="NoTags" />
                             <!-- what the shown tags are based on (no token, server not reachable, asking ...) -->
-                            <TextBlock x:Name="ServerInfo" Style="{StaticResource CaptionWhenSet}" Margin="0,0,0,8" AutomationProperties.AutomationId="ServerInfo" />
+                            <TextBlock x:Name="ServerInfo" Style="{StaticResource CaptionWhenSet}" Margin="{StaticResource SpaceAfterItem}" AutomationProperties.AutomationId="ServerInfo" />
                             <!-- label above: beside the input it pushed the input out of the smallest window (layout.ps1) -->
-                            <TextBlock Text="{x:Static s:Strings.Files_AddLabel}" Style="{StaticResource BodyStrong}" Margin="0,8,0,8" />
-                            <Grid>
+                            <TextBlock Text="{x:Static s:Strings.Files_AddLabel}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceParagraph}" />
+                            <Grid Margin="{StaticResource SpaceContent}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" MaxWidth="320" />
                                     <ColumnDefinition Width="Auto" />
@@ -206,17 +200,18 @@
                                 <ComboBox x:Name="TagInput" IsEditable="True" IsTextSearchEnabled="True" StaysOpenOnEdit="True" MinWidth="120"
                                           ToolTip="{x:Static s:Strings.Files_AddTip}"
                                           AutomationProperties.AutomationId="TagInput" AutomationProperties.Name="{x:Static s:Strings.Files_AddName}" />
-                                <Button x:Name="AddButton" Grid.Column="1" Content="{x:Static s:Strings.Files_Add}" Margin="8,0,0,0" Click="Add_Click"
+                                <Button x:Name="AddButton" Grid.Column="1" Content="{x:Static s:Strings.Files_Add}" Margin="{StaticResource SpaceInline}" Click="Add_Click"
                                         AutomationProperties.AutomationId="AddButton" />
                             </Grid>
                             <!-- the result of adding or removing a tag -->
-                            <Border x:Name="TagInfoBox" Style="{StaticResource InfoBox}" Margin="0,12,0,0" Visibility="Collapsed">
+                            <Border x:Name="TagInfoBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                                 <TextBlock x:Name="TagInfo" Style="{StaticResource Body}" AutomationProperties.AutomationId="TagInfo" />
                             </Border>
+                            </StackPanel>
                         </StackPanel>
 
                         <!-- the preview keeps at least 200 px; a lower window lets the page scroll (PageScroll) -->
-                        <app:FillDecorator x:Name="FrameArea" MinHeight="200" Margin="0,16,0,0">
+                        <app:FillDecorator x:Name="FrameArea" MinHeight="200" Margin="{StaticResource SpaceBlock}">
                         <Grid>
                             <ItemsControl x:Name="FrameView" Focusable="False" AutomationProperties.AutomationId="FrameView">
                                 <ItemsControl.ItemsPanel>
@@ -226,7 +221,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Image Source="{Binding}" Stretch="Uniform" Margin="2" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        <Image Source="{Binding}" Stretch="Uniform" Margin="{StaticResource SpaceFrame}" RenderOptions.BitmapScalingMode="HighQuality" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>

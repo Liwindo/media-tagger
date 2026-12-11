@@ -15,12 +15,12 @@
         <!-- Sidebar -->
         <Border x:Name="Sidebar" Grid.Column="0" Background="{DynamicResource LayerFillColorDefaultBrush}"
                 BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,1,0">
-            <DockPanel Margin="12,16,12,12">
+            <DockPanel Margin="{StaticResource SidebarMargin}">
                 <!-- logo and name on the line of the entries' icons (24 px from the edge); the name wraps if a language needs it -->
-                <DockPanel DockPanel.Dock="Top" Margin="12,4,12,16">
+                <DockPanel DockPanel.Dock="Top" Margin="{StaticResource SidebarHeader}">
                     <Image Source="{StaticResource LogoImage}" Width="32" Height="32" VerticalAlignment="Center" />
                     <StackPanel x:Name="SidebarTitle" VerticalAlignment="Center">
-                        <TextBlock Text="{x:Static s:Strings.App_Name}" Style="{StaticResource CardTitle}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static s:Strings.App_Name}" Style="{StaticResource CardTitle}" Margin="{StaticResource SpaceAside}" VerticalAlignment="Center" />
                     </StackPanel>
                 </DockPanel>
 
@@ -38,7 +38,7 @@
                 <!-- the entries scroll when the window is too small for all of them (smallest window, developer field, long
                      texts); the margin keeps them apart from the entries at the bottom -->
                 <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                              Focusable="False" Margin="0,0,0,8">
+                              Focusable="False" Margin="{StaticResource SpaceAfterItem}">
                     <StackPanel>
                         <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" Tag="{StaticResource IconHome}" Content="{x:Static s:Strings.Main_Nav_Overview}" Checked="Nav_Checked" />
                         <RadioButton x:Name="NavFolders" Style="{StaticResource NavItem}" Tag="{StaticResource IconFolder}" Content="{x:Static s:Strings.Main_Nav_Folders}" Checked="Nav_Checked" />

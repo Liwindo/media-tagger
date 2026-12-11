@@ -7,8 +7,8 @@
          open says so in a box (it was only logged). -->
     <StackPanel>
         <TextBlock x:Name="Intro" Style="{StaticResource BodySecondary}" AutomationProperties.AutomationId="CodecIntro" />
-        <StackPanel x:Name="Lines" Margin="0,4,0,0" />
-        <Border x:Name="StoreBox" Style="{StaticResource InfoBox}" Margin="0,12,0,0" Visibility="Collapsed">
+        <StackPanel x:Name="Lines" />
+        <Border x:Name="StoreBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
             <TextBlock x:Name="StoreStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="CodecStoreStatus" />
         </Border>
     </StackPanel>

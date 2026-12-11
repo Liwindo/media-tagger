@@ -191,8 +191,8 @@ public partial class WizardPage : UserControl, IPage, IInstallView
                 var line = new TextBlock
                 {
                     Text = missing.Contains(m) ? L10n.Format(Strings.Wizard_ModelMissing, m, SizeText(m)) : L10n.Format(Strings.Wizard_ModelPresent, m),
-                    Margin = new Thickness(0, 4, 0, 0),
                 };
+                Spacing.Apply(line, Spacing.Row);
                 line.SetResourceReference(StyleProperty, "Body");
                 AutomationProperties.SetAutomationId(line, "Model" + (i + 1));
                 ModelLines.Children.Add(line);
@@ -226,8 +226,8 @@ public partial class WizardPage : UserControl, IPage, IInstallView
             var item = new TextBlock
             {
                 Text = L10n.Format(Strings.Wizard_StepItem, done ? "✓" : "○", i + 1, StepName(s)),
-                Margin = new Thickness(0, 0, 16, 4),
             };
+            Spacing.Apply(item, Spacing.FlowItem);
             item.SetResourceReference(StyleProperty, s == current ? "BodyStrong" : "BodySecondary");
             AutomationProperties.SetAutomationId(item, "Step" + (i + 1));
             StepBar.Children.Add(item);

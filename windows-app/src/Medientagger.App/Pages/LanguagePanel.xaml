@@ -6,15 +6,15 @@
          in the setup assistant. Text styles of Assets/Styles.xaml only. -->
     <StackPanel>
         <!-- wide enough for every entry in every language, also with a known account language (tests\ui\layout.ps1) -->
-        <ComboBox x:Name="LanguageBox" Width="460" HorizontalAlignment="Left" Margin="0,8,0,0" SelectionChanged="Language_Changed"
+        <ComboBox x:Name="LanguageBox" Width="460" HorizontalAlignment="Left" Margin="{StaticResource SpaceContent}" SelectionChanged="Language_Changed"
                   AutomationProperties.AutomationId="LanguageBox" AutomationProperties.Name="{x:Static s:Strings.Setup_Language}" />
-        <TextBlock x:Name="LanguageStatus" Style="{StaticResource Caption}" Margin="0,4,0,0"
+        <TextBlock x:Name="LanguageStatus" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}"
                    Text="{x:Static s:Strings.Setup_LanguageHint}" AutomationProperties.AutomationId="LanguageStatus" />
         <!-- Tag language: set once on the first start, changing it analyses everything again -->
-        <TextBlock Text="{x:Static s:Strings.Setup_TagLanguage}" Style="{StaticResource BodyStrong}" Margin="0,16,0,0" />
-        <ComboBox x:Name="TagLanguageBox" Width="460" HorizontalAlignment="Left" Margin="0,8,0,0" SelectionChanged="TagLanguage_Changed"
+        <TextBlock Text="{x:Static s:Strings.Setup_TagLanguage}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceSection}" />
+        <ComboBox x:Name="TagLanguageBox" Width="460" HorizontalAlignment="Left" Margin="{StaticResource SpaceUnder}" SelectionChanged="TagLanguage_Changed"
                   AutomationProperties.AutomationId="TagLanguageBox" AutomationProperties.Name="{x:Static s:Strings.Setup_TagLanguage}" />
-        <TextBlock x:Name="TagLanguageStatus" Style="{StaticResource Caption}" Margin="0,4,0,0"
+        <TextBlock x:Name="TagLanguageStatus" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}"
                    Text="{x:Static s:Strings.Setup_TagLanguageHint}" AutomationProperties.AutomationId="TagLanguageStatus" />
     </StackPanel>
 </UserControl>

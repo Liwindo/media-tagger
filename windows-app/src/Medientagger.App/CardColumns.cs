@@ -17,7 +17,7 @@ internal sealed class CardColumns : Panel
         nameof(MinColumnWidth), typeof(double), typeof(CardColumns), new FrameworkPropertyMetadata(360.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     public static readonly DependencyProperty SpacingProperty = DependencyProperty.Register(
-        nameof(Spacing), typeof(double), typeof(CardColumns), new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
+        nameof(Spacing), typeof(double), typeof(CardColumns), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
     public int MaxColumns
     {

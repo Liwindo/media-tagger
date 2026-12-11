@@ -8,7 +8,7 @@
          as two texts instead of a label padded with spaces; Space ticks the selected folder. The tree keeps at least 160 px;
          a lower window lets the page scroll (PageScroll), as on the review and analysis pages. -->
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <Border Padding="36,28" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
+        <Border Padding="{StaticResource PageMargin}" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -19,24 +19,24 @@
 
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Folders_Title}" Style="{StaticResource PageTitle}" />
-                    <TextBlock Text="{x:Static s:Strings.Folders_Subtitle}" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" />
+                    <TextBlock Text="{x:Static s:Strings.Folders_Subtitle}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="1">
                     <!-- no account, invalid settings, folders not readable -->
-                    <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                    <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Path Style="{StaticResource Icon}" Data="{StaticResource IconError}" Stroke="{DynamicResource SystemFillColorCriticalBrush}"
-                                  StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                                  StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                             <TextBlock x:Name="ProblemText" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="ProblemText" />
                         </Grid>
                     </Border>
                     <!-- Opened from the setup assistant - the way back -->
-                    <Border x:Name="WizardBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                    <Border x:Name="WizardBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -44,47 +44,47 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                  StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                                  StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                             <TextBlock Grid.Column="1" Style="{StaticResource Body}" VerticalAlignment="Center" Text="{x:Static s:Strings.Folders_WizardHint}" />
-                            <Button Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0" Content="{x:Static s:Strings.Wizard_Return}"
+                            <Button Grid.Column="2" VerticalAlignment="Center" Margin="{StaticResource SpaceAside}" Content="{x:Static s:Strings.Wizard_Return}"
                                     Click="BackToWizard_Click" AutomationProperties.AutomationId="BackToWizardButton" />
                         </Grid>
                     </Border>
                     <!-- first start: the suggested selection is not saved yet -->
-                    <Border x:Name="FolderHintBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                    <Border x:Name="FolderHintBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                  StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                                  StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                             <TextBlock x:Name="FolderHint" Grid.Column="1" Style="{StaticResource Body}" />
                         </Grid>
                     </Border>
                     <!-- Media of the selection that are only online (Nextcloud virtual files) are not analysed -->
-                    <Border x:Name="OnlineHintBox" Style="{StaticResource CautionBox}" Visibility="Collapsed" Margin="0,16,0,0">
+                    <Border x:Name="OnlineHintBox" Style="{StaticResource CautionBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Path Style="{StaticResource Icon}" Data="{StaticResource IconWarning}" Stroke="{DynamicResource SystemFillColorCautionBrush}"
-                                  StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                                  StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
                             <TextBlock x:Name="OnlineHint" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="OnlineHint" />
                         </Grid>
                     </Border>
                 </StackPanel>
 
                 <!-- the folders of all sync folders -->
-                <Border x:Name="TreeCard" Grid.Row="2" Style="{StaticResource Card}" Padding="4,12,4,4" Margin="0,16,0,0">
+                <Border x:Name="TreeCard" Grid.Row="2" Style="{StaticResource Card}" Padding="4,12,4,4" Margin="{StaticResource SpacePage}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock Style="{StaticResource Caption}" Margin="12,0,12,8" Text="{x:Static s:Strings.Folders_FormatsNote}" />
-                        <app:FillDecorator Grid.Row="1" MinHeight="160">
+                        <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource InsetList}" Text="{x:Static s:Strings.Folders_FormatsNote}" />
+                        <app:FillDecorator Grid.Row="1" MinHeight="160" Margin="{StaticResource SpaceContent}">
                             <TreeView x:Name="FolderTreeView" BorderThickness="0" Background="Transparent" KeyDown="FolderTreeView_KeyDown">
                                 <TreeView.ItemContainerStyle>
                                     <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
@@ -97,7 +97,7 @@
                                         <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Focusable="False" AutomationProperties.Name="{Binding Label}">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" TextWrapping="NoWrap" />
-                                                <TextBlock Text="{Binding Details}" Style="{StaticResource BodySecondary}" TextWrapping="NoWrap" Margin="8,0,0,0" />
+                                                <TextBlock Text="{Binding Details}" Style="{StaticResource BodySecondary}" TextWrapping="NoWrap" Margin="{StaticResource SpaceInline}" />
                                             </StackPanel>
                                         </CheckBox>
                                     </HierarchicalDataTemplate>
@@ -108,7 +108,7 @@
                 </Border>
 
                 <!-- what is selected, saved or not, and the two buttons -->
-                <Border x:Name="Footer" Grid.Row="3" Style="{StaticResource Card}" Padding="16,12" Margin="0,16,0,0">
+                <Border x:Name="Footer" Grid.Row="3" Style="{StaticResource Card}" Padding="16,12" Margin="{StaticResource SpaceCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -116,11 +116,11 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock x:Name="FolderSummary" Style="{StaticResource BodyStrong}" />
-                            <TextBlock x:Name="FolderStatus" Style="{StaticResource BodySecondary}" Margin="0,4,0,0" />
+                            <TextBlock x:Name="FolderStatus" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                            <Button x:Name="ReloadFoldersButton" Content="{x:Static s:Strings.Folders_Reload}" IsEnabled="False" Click="ReloadFolders_Click" Margin="0,0,8,0" />
-                            <Button x:Name="SaveFoldersButton" Content="{x:Static s:Strings.Folders_Save}" Style="{DynamicResource AccentButtonStyle}" IsEnabled="False" Click="SaveFolders_Click" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="{StaticResource SpaceAside}">
+                            <Button x:Name="ReloadFoldersButton" Content="{x:Static s:Strings.Folders_Reload}" IsEnabled="False" Click="ReloadFolders_Click" />
+                            <Button x:Name="SaveFoldersButton" Content="{x:Static s:Strings.Folders_Save}" Style="{DynamicResource AccentButtonStyle}" IsEnabled="False" Click="SaveFolders_Click" Margin="{StaticResource SpaceInline}" />
                         </StackPanel>
                     </Grid>
                 </Border>

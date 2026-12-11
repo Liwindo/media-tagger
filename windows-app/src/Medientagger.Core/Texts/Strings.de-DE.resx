@@ -15,9 +15,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="About_Support" xml:space="preserve">
-    <value>Der Medientagger ist kostenlos. Wenn er Ihnen hilft, können Sie seine Entwicklung unterstützen.</value>
-  </data>
   <data name="App_MoveFailed" xml:space="preserve">
     <value>Die lokalen Daten konnten nicht an den neuen Ort verschoben werden (Einzelheiten stehen im Protokoll).
 
@@ -30,7 +27,7 @@ Die Daten bleiben am bisherigen Ort. Der Medientagger wird jetzt beendet – sta
     <value>Die Stichprobe ist geprüft, aber die Fehlerquote liegt nicht unter {0}. Der Lösungs-Assistent zeigt, was Sie tun können.</value>
   </data>
   <data name="Analysis_SampleAuto" xml:space="preserve">
-    <value>Die Stichprobe wird beim ersten Start gezogen: etwa {0} Dateien aus Ihren ausgewählten Ordnern ({1}, {2}). Danach prüfen Sie ihre Tags in der Prüf-Ansicht.</value>
+    <value>Die Stichprobe wird beim ersten Start gezogen: etwa {0} Dateien aus Ihren ausgewählten Ordnern ({1}, {2}). Danach prüfen Sie ihre Tags und Beschreibungen in der Prüf-Ansicht.</value>
   </data>
   <data name="Analysis_SampleAgain" xml:space="preserve">
     <value>{0} davon werden mit den geänderten Einstellungen neu analysiert – „Probelauf starten“. Ihre Markierungen bleiben.</value>
@@ -123,7 +120,7 @@ Von Ihnen wird nichts gesendet; erkannt wird weiterhin nur lokal.</value>
     <value>Ein vom Medientagger gestartetes Ollama läuft nach dem Beenden weiter (für andere Programme nutzbar, belegt aber Grafikspeicher, bis Sie es beenden).</value>
   </data>
   <data name="Setup_RemoveText" xml:space="preserve">
-    <value>Entfernt alle KI-Tags, Beschreibungen und gelesenen Bildtexte, die der Medientagger in Ihre Nextcloud geladen hat – z. B. wenn Sie ihn nicht mehr nutzen.
+    <value>Entfernt alle KI-Tags, Beschreibungen und gelesenen Bildtexte, die der Medientagger in Ihre Nextcloud geladen hat.
 Ihre eigenen Tags bleiben – auch KI-Tags, die Sie in Nextcloud selbst vergeben haben, und die in der Prüf-Ansicht ergänzten. Die Analysen bleiben auf diesem PC.</value>
   </data>
   <data name="Setup_RemoveQuestion" xml:space="preserve">
@@ -225,7 +222,7 @@ Die Fotos werden nur hier analysiert. Zu Ihrem Nextcloud-Server gehen nur die Ta
 
 Gespeichert in: {1}
 
-Von Ihnen und Ihren Fotos wird nichts gesendet. Je nach Verbindung dauert das eine Weile; Sie können abbrechen.
+Von Ihnen und Ihren Fotos wird nichts gesendet. Die Dauer hängt von der Verbindung ab; Sie können abbrechen.
 
 Jetzt herunterladen?</value>
   </data>
@@ -336,10 +333,10 @@ Installiert wird nur nach Ihrer Bestätigung.</value>
     <value>Jede Datei der Stichprobe hat jetzt unter ihren Tags eine Beschreibung. Prüfen Sie sie wie die Tags – danach können die Beschreibungen nach Nextcloud.</value>
   </data>
   <data name="Overview_NamesHintText_One" xml:space="preserve">
-    <value>Namen aus Ihrer Begriffsliste lassen sich jetzt auch auf Fotos erkennen. Einschalten analysiert {0:N0} Datei neu{1}.</value>
+    <value>Seit Version 0.6 können Namen aus Ihrer Begriffsliste auch auf Fotos erkannt werden. Einschalten analysiert {0:N0} Datei neu{1}.</value>
   </data>
   <data name="Overview_NamesHintText_Other" xml:space="preserve">
-    <value>Namen aus Ihrer Begriffsliste lassen sich jetzt auch auf Fotos erkennen. Einschalten analysiert {0:N0} Dateien neu{1}.</value>
+    <value>Seit Version 0.6 können Namen aus Ihrer Begriffsliste auch auf Fotos erkannt werden. Einschalten analysiert {0:N0} Dateien neu{1}.</value>
   </data>
   <data name="Overview_NextRunningText" xml:space="preserve">
     <value>Auf der Seite „Analyse“ können Sie sie verfolgen und pausieren.</value>
@@ -373,7 +370,7 @@ Installiert wird nur nach Ihrer Bestätigung.</value>
 An: Sie wählen andere lokale Modelle. Hochladen braucht dann eine neue, von Ihnen geprüfte Stichprobe.</value>
   </data>
   <data name="Setup_ExpertOnQuestion" xml:space="preserve">
-    <value>Andere Modelle taggen womöglich ungenauer.
+    <value>Andere Modelle sind nicht auf Genauigkeit geprüft.
 
 Wechseln Sie die Modelle, wird jede Datei neu analysiert, und nichts wird hochgeladen, bis Sie eine neue Stichprobe geprüft haben.</value>
   </data>
@@ -397,17 +394,11 @@ Neu analysiert werden: {2}. Hochgeladen wird erst wieder, wenn Sie auf der Seite
   <data name="Overview_ThanksTitle" xml:space="preserve">
     <value>Danke, dass Sie den Medientagger nutzen</value>
   </data>
-  <data name="Overview_ThanksText_One" xml:space="preserve">
-    <value>{0:N0} Datei ist analysiert. Der Medientagger ist kostenlos – wenn er Ihnen hilft, unterstützt eine Spende seine Weiterentwicklung.</value>
-  </data>
-  <data name="Overview_ThanksText_Other" xml:space="preserve">
-    <value>{0:N0} Dateien sind analysiert. Der Medientagger ist kostenlos – wenn er Ihnen hilft, unterstützt eine Spende seine Weiterentwicklung.</value>
-  </data>
   <data name="Overview_YearText_One" xml:space="preserve">
-    <value>Im letzten Jahr hat der Medientagger {0:N0} Datei für Sie analysiert. Er ist kostenlos – wenn er Ihnen hilft, hält Ihre Spende ihn am Laufen.</value>
+    <value>Im letzten Jahr hat der Medientagger {0:N0} Datei für Sie analysiert. Er ist kostenlos; Spenden finanzieren seine Weiterentwicklung.</value>
   </data>
   <data name="Overview_YearText_Other" xml:space="preserve">
-    <value>Im letzten Jahr hat der Medientagger {0:N0} Dateien für Sie analysiert. Er ist kostenlos – wenn er Ihnen hilft, hält Ihre Spende ihn am Laufen.</value>
+    <value>Im letzten Jahr hat der Medientagger {0:N0} Dateien für Sie analysiert. Er ist kostenlos; Spenden finanzieren seine Weiterentwicklung.</value>
   </data>
   <data name="Overview_OtherPcRevoke" xml:space="preserve">
     <value>Analysiert der andere PC nicht mehr? Dann widerrufen Sie seinen Token in Nextcloud unter Persönliche Einstellungen → Medientagger.</value>
@@ -424,9 +415,6 @@ Neu analysiert werden: {2}. Hochgeladen wird erst wieder, wenn Sie auf der Seite
   <data name="Help_Subtitle" xml:space="preserve">
     <value>Wie der Medientagger arbeitet, wo die Anleitung steht und wie Sie ein Problem melden.</value>
   </data>
-  <data name="Help_Step2" xml:space="preserve">
-    <value>Probelauf: Die KI analysiert eine kleine Stichprobe Ihrer Dateien.</value>
-  </data>
   <data name="Help_Step3" xml:space="preserve">
     <value>Prüfen: In der Prüf-Ansicht klicken Sie falsche Tags und Beschreibungen an.</value>
   </data>
@@ -434,12 +422,24 @@ Neu analysiert werden: {2}. Hochgeladen wird erst wieder, wenn Sie auf der Seite
     <value>Suchen: Die Nextcloud-Suche findet Ihre Fotos über Tags, Beschreibungen und Bildtexte.</value>
   </data>
   <data name="Help_GuideText" xml:space="preserve">
-    <value>Die Anleitung auf GitHub (Englisch) erklärt Installation und erste Schritte. Klappt etwas nicht, melden Sie es – das Protokoll unter Diagnose hilft dabei.</value>
+    <value>Die Anleitung auf GitHub (Englisch) erklärt Installation und erste Schritte.
+Funktioniert etwas nicht, können Sie es dort melden; das Protokoll unter Diagnose enthält die Einzelheiten.</value>
   </data>
   <data name="Help_GithubNote" xml:space="preserve">
     <value>Öffnet github.com in Ihrem Browser; GitHub sieht dabei Ihre IP-Adresse.</value>
   </data>
   <data name="Help_PrivacyText" xml:space="preserve">
     <value>Fotos und Videos gehen nur an Ollama auf diesem PC. Ihr Nextcloud-Server bekommt die Tags, Beschreibungen und darin gelesenen Texte.</value>
+  </data>
+  <data name="Analysis_DescribeNames_One" xml:space="preserve">
+    <value>Mit „Namen auf allen Bildtypen“ werden Namen aus Ihrer Begriffsliste auch auf Fotos erkannt.
+Einschalten analysiert {0:N0} Datei neu{1}; danach analysiert der Probelauf die Stichprobe neu, und Sie prüfen ihre geänderten Tags.</value>
+  </data>
+  <data name="Analysis_DescribeNames_Other" xml:space="preserve">
+    <value>Mit „Namen auf allen Bildtypen“ werden Namen aus Ihrer Begriffsliste auch auf Fotos erkannt.
+Einschalten analysiert {0:N0} Dateien neu{1}; danach analysiert der Probelauf die Stichprobe neu, und Sie prüfen ihre geänderten Tags.</value>
+  </data>
+  <data name="Diagnose_Subtitle" xml:space="preserve">
+    <value>Das Protokoll der App und Tests für Verbindung, Tag-Regeln und KI-Modelle. Die Tests laufen nur, wenn Sie sie starten.</value>
   </data>
 </root>

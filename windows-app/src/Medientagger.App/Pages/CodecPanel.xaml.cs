@@ -51,13 +51,13 @@ public partial class CodecPanel : UserControl
                 : need is null ? L10n.Format(Strings.Codec_MissingUnused, CodecName(codec))
                 : L10n.Format(codec == Codec.Hevc ? Strings.Codec_MissingPaid : Strings.Codec_Missing, CodecName(codec),
                     L10n.Plural(need.Files, Strings.Codec_Files_One, Strings.Codec_Files_Other));
-            var line = new TextBlock { Text = text, Margin = new Thickness(0, 12, 0, 0) };
+            var line = Spacing.Apply(new TextBlock { Text = text }, Spacing.Block);
             line.SetResourceReference(StyleProperty, "Body");
             AutomationProperties.SetAutomationId(line, "Codec" + codec);
             Lines.Children.Add(line);
             if (!installed[codec])
             {
-                var store = new Button { Content = Strings.Codec_Store, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+                var store = Spacing.Apply(new Button { Content = Strings.Codec_Store, HorizontalAlignment = HorizontalAlignment.Left }, Spacing.Content);
                 AutomationProperties.SetAutomationId(store, "CodecStore" + codec);
                 var c = codec;
                 store.Click += (_, _) => StatusBox.Show(StoreBox, StoreStatus, OpenStore(session, c) ?? "");

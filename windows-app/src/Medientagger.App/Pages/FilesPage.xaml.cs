@@ -434,8 +434,8 @@ public partial class FilesPage : UserControl, IPage
             {
                 continue;
             }
-            TagPanel.Children.Add(new TextBlock { Text = heading(), Style = (Style)FindResource("Caption"), Margin = new Thickness(0, 0, 0, 4) });
-            var chips = new WrapPanel();
+            TagPanel.Children.Add(new TextBlock { Text = heading(), Style = (Style)FindResource("Caption") });
+            var chips = Spacing.Apply(new WrapPanel(), Spacing.Under);
             foreach (var t in group)
             {
                 n++;
@@ -464,9 +464,9 @@ public partial class FilesPage : UserControl, IPage
                     CornerRadius = new CornerRadius(16),
                     Padding = new Thickness(12, 4, t.Removable ? 4 : 12, 4),
                     BorderThickness = new Thickness(1),
-                    Margin = new Thickness(0, 0, 8, 8),
                     ToolTip = tip(),
                 };
+                Spacing.Apply(chip, Spacing.Chip);
                 chip.SetResourceReference(Border.BackgroundProperty, "SubtleFillColorSecondaryBrush");
                 chip.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
                 chips.Children.Add(chip);

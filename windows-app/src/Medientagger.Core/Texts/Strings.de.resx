@@ -139,7 +139,7 @@ Details: Diagnose → Protokoll</value>
     <value>Diagnose</value>
   </data>
   <data name="Diagnose_Subtitle" xml:space="preserve">
-    <value>Das Protokoll der App und Tests für Verbindung, Tag-Regeln und KI-Modelle – die Tests sind nur bei Problemen oder nach Updates nötig.</value>
+    <value>Das Protokoll der App und Tests für Verbindung, Tag-Regeln und KI-Modelle. Die Tests laufen nur, wenn du sie startest.</value>
   </data>
   <data name="Diagnose_CheckButton" xml:space="preserve">
     <value>Verbindung testen</value>
@@ -253,7 +253,7 @@ Details: Diagnose → Protokoll</value>
     <value>Eigenen Tag „{0}“ gesetzt und gelesen</value>
   </data>
   <data name="Check_AiCannotRemove" xml:space="preserve">
-    <value>Ein KI-Lauf kann den eigenen Tag NICHT entfernen</value>
+    <value>Ein KI-Lauf kann den eigenen Tag nicht entfernen</value>
   </data>
   <data name="Check_ManualRemove" xml:space="preserve">
     <value>Eigenen Tag entfernen funktioniert (Testtag wieder weg)</value>
@@ -337,13 +337,13 @@ Details: Diagnose → Protokoll</value>
     <value>Jede Datei der Stichprobe hat jetzt unter ihren Tags eine Beschreibung. Prüfe sie wie die Tags – danach können die Beschreibungen nach Nextcloud.</value>
   </data>
   <data name="Overview_NamesHintTitle" xml:space="preserve">
-    <value>Neu: Namen auf allen Bildtypen</value>
+    <value>Namen auf allen Bildtypen</value>
   </data>
   <data name="Overview_NamesHintText_One" xml:space="preserve">
-    <value>Namen aus deiner Begriffsliste lassen sich jetzt auch auf Fotos erkennen. Einschalten analysiert {0:N0} Datei neu{1}.</value>
+    <value>Seit Version 0.6 können Namen aus deiner Begriffsliste auch auf Fotos erkannt werden. Einschalten analysiert {0:N0} Datei neu{1}.</value>
   </data>
   <data name="Overview_NamesHintText_Other" xml:space="preserve">
-    <value>Namen aus deiner Begriffsliste lassen sich jetzt auch auf Fotos erkennen. Einschalten analysiert {0:N0} Dateien neu{1}.</value>
+    <value>Seit Version 0.6 können Namen aus deiner Begriffsliste auch auf Fotos erkannt werden. Einschalten analysiert {0:N0} Dateien neu{1}.</value>
   </data>
   <data name="Overview_NamesHintShow" xml:space="preserve">
     <value>Zur Einstellung</value>
@@ -358,7 +358,8 @@ Details: Diagnose → Protokoll</value>
     <value>Nächster Schritt: Fehlerquote senken</value>
   </data>
   <data name="Overview_NextAssistantText" xml:space="preserve">
-    <value>Die Stichprobe hat zu viele falsche Tags. Der Lösungs-Assistent in der Prüf-Ansicht zeigt, was hilft.</value>
+    <value>Die Stichprobe hat zu viele falsche Tags.
+Der Lösungs-Assistent in der Prüf-Ansicht zeigt vier Wege: Begriffe sperren, strenger taggen, Bereiche abschalten, Grenze anheben.</value>
   </data>
   <data name="Overview_NextFullRunTitle" xml:space="preserve">
     <value>Nächster Schritt: vollständiger Lauf</value>
@@ -915,7 +916,7 @@ Danach werden dort auch neue Fotos analysiert.</value>
     <value>Neue Stichprobe</value>
   </data>
   <data name="Analysis_NewSampleTip" xml:space="preserve">
-    <value>Neue Dateien ziehen, die noch in keiner Stichprobe waren – damit die Fehlerquote nach Änderungen ehrlich bleibt</value>
+    <value>Neue Dateien ziehen, die noch in keiner Stichprobe waren – die Fehlerquote wird dann an Dateien gemessen, die bei den Änderungen nicht zu sehen waren</value>
   </data>
   <data name="Analysis_StartTrial" xml:space="preserve">
     <value>Probelauf starten</value>
@@ -993,14 +994,14 @@ Danach werden dort auch neue Fotos analysiert.</value>
     <value>{0} Beschreibungen ließen sich in {1} Versuchen nicht schreiben und werden ausgelassen, bis sich die Dateien ändern (Gründe: Diagnose → Protokoll).</value>
   </data>
   <data name="Analysis_FullHowTo" xml:space="preserve">
-    <value>Der Lauf geht Ordner für Ordner vor und lädt die Ergebnisse laufend hoch; der PC geht währenddessen nicht in den Standby.
+    <value>Der Lauf geht Ordner für Ordner vor und lädt die Tags laufend hoch, die Beschreibungen erst nach bestandener Prüfung; der PC geht dabei nicht in den Standby.
 „Pausieren“ hält sofort an (eine angefangene Datei wird später neu analysiert); „Lauf starten / fortsetzen“ macht an derselben Stelle weiter.</value>
   </data>
   <data name="Analysis_SampleConfigured" xml:space="preserve">
     <value>Die Stichprobe wird beim ersten Start gezogen: Memes aus dem Meme-Ordner, Fotos und einige Videos aus den eingestellten Foto-Ordnern (config.json → trial).</value>
   </data>
   <data name="Analysis_SampleAuto" xml:space="preserve">
-    <value>Die Stichprobe wird beim ersten Start gezogen: etwa {0} Dateien aus deinen ausgewählten Ordnern ({1}, {2}). Danach prüfst du ihre Tags in der Prüf-Ansicht.</value>
+    <value>Die Stichprobe wird beim ersten Start gezogen: etwa {0} Dateien aus deinen ausgewählten Ordnern ({1}, {2}). Danach prüfst du ihre Tags und Beschreibungen in der Prüf-Ansicht.</value>
   </data>
   <data name="Analysis_SampleInfo" xml:space="preserve">
     <value>Stichprobe {0}: {1} ({2}).</value>
@@ -1079,13 +1080,13 @@ Danach: Probelauf starten und die neuen Dateien in der Prüf-Ansicht prüfen.</v
     <value>Sehr streng</value>
   </data>
   <data name="Labels_NormalText" xml:space="preserve">
-    <value>Ein Tag braucht 95 % Sicherheit, und das andere Modell darf widersprechen. Empfohlen.</value>
+    <value>Ein Tag braucht 95 % Sicherheit, und das andere Modell darf widersprechen. Standard.</value>
   </data>
   <data name="Labels_StrictText" xml:space="preserve">
     <value>Beide Modelle müssen sicherer sein (ab 98 %). Weniger, aber noch sicherere Tags.</value>
   </data>
   <data name="Labels_VeryStrictText" xml:space="preserve">
-    <value>Beide Modelle ab 99 %, höchstens 5 Tags je Datei. Deutlich weniger Tags.</value>
+    <value>Beide Modelle ab 99 %, höchstens 5 Tags je Datei. Weniger Tags als „Streng“.</value>
   </data>
   <data name="Labels_Celebrities" xml:space="preserve">
     <value>Prominente erkennen</value>
@@ -1235,7 +1236,8 @@ Danach: Probelauf starten und die neuen Dateien in der Prüf-Ansicht prüfen.</v
     <value>Geprüfte Tags, Beschreibungen und gelesene Texte auf deinen Nextcloud-Server laden (abgelehnte nie, von dir ergänzte Tags als eigene Tags)</value>
   </data>
   <data name="Review_AssistantIntro" xml:space="preserve">
-    <value>Die Stichprobe ist fertig geprüft, aber zu viele Tags sind falsch. Diese Schritte helfen, am besten der Reihe nach.</value>
+    <value>Die Stichprobe ist fertig geprüft, aber zu viele Tags sind falsch.
+Die Schritte gehen vom gezielten zum groben Eingriff: Schritt 1 entfernt einzelne Begriffe, Schritt 4 lässt mehr falsche Tags zu.</value>
   </data>
   <data name="Review_AssistantAfterEach" xml:space="preserve">
     <value>Nach jedem Schritt: auf der Seite „Analyse“ den Probelauf starten und hier erneut prüfen.</value>
@@ -1244,7 +1246,8 @@ Danach: Probelauf starten und die neuen Dateien in der Prüf-Ansicht prüfen.</v
     <value>1 · Falsch erkannte Begriffe sperren</value>
   </data>
   <data name="Review_Step1Text" xml:space="preserve">
-    <value>Gesperrte Begriffe werden nie mehr vergeben, schon vergebene verschwinden sofort. Danach kommt eine neue Stichprobe, damit die Fehlerquote ehrlich bleibt.</value>
+    <value>Gesperrte Begriffe werden nie mehr vergeben, schon vergebene verschwinden sofort.
+Danach kommt eine neue Stichprobe: Die Fehlerquote wird dann an Dateien gemessen, die bei der Auswahl der Sperren nicht zu sehen waren.</value>
   </data>
   <data name="Review_Step1Undo" xml:space="preserve">
     <value>Gesperrte Begriffe kannst du auf der Seite „Freigaben“ wieder zulassen.</value>
@@ -1745,7 +1748,7 @@ Getaggt werden sie nur, wenn eine Datei als Meme bestätigt ist und beide Modell
 Während eines Laufs geht der PC nicht in den Standby (der Bildschirm darf aus).</value>
   </data>
   <data name="Setup_NewPhotosIdle" xml:space="preserve">
-    <value>Im Hintergrund, wenn der PC nicht benutzt wird (empfohlen)</value>
+    <value>Im Hintergrund, wenn der PC nicht benutzt wird</value>
   </data>
   <data name="Setup_StartsAfter" xml:space="preserve">
     <value>Startet nach</value>
@@ -1839,7 +1842,7 @@ An: Du wählst andere lokale Modelle. Hochladen braucht dann eine neue, von dir 
     <value>Expertenmodus einschalten?</value>
   </data>
   <data name="Setup_ExpertOnQuestion" xml:space="preserve">
-    <value>Andere Modelle taggen womöglich ungenauer.
+    <value>Andere Modelle sind nicht auf Genauigkeit geprüft.
 
 Wechselst du die Modelle, wird jede Datei neu analysiert, und nichts wird hochgeladen, bis du eine neue Stichprobe geprüft hast.</value>
   </data>
@@ -2010,7 +2013,7 @@ Das Verschieben dauert je nach Laufwerk einige Minuten. Ohne Verschieben fehlen 
     <value>Alle KI-Daten entfernen …</value>
   </data>
   <data name="Setup_RemoveText" xml:space="preserve">
-    <value>Entfernt alle KI-Tags, Beschreibungen und gelesenen Bildtexte, die der Medientagger in deine Nextcloud geladen hat – z. B. wenn du ihn nicht mehr nutzt.
+    <value>Entfernt alle KI-Tags, Beschreibungen und gelesenen Bildtexte, die der Medientagger in deine Nextcloud geladen hat.
 Deine eigenen Tags bleiben – auch KI-Tags, die du in Nextcloud selbst vergeben hast, und die in der Prüf-Ansicht ergänzten. Die Analysen bleiben auf diesem PC.</value>
   </data>
   <data name="Setup_RemoveNoToken" xml:space="preserve">
@@ -2104,7 +2107,7 @@ Jetzt entfernen?</value>
     <value>✗ Der Lizenzordner fehlt. Eine neue Installation des Medientaggers stellt ihn wieder her.</value>
   </data>
   <data name="About_Support" xml:space="preserve">
-    <value>Der Medientagger ist kostenlos. Wenn er dir hilft, kannst du seine Entwicklung unterstützen.</value>
+    <value>Der Medientagger ist kostenlos. Spenden finanzieren seine Weiterentwicklung.</value>
   </data>
   <data name="About_SupportButton" xml:space="preserve">
     <value>Spendenseite öffnen</value>
@@ -2429,7 +2432,7 @@ Die Fotos werden nur hier analysiert. Zu deinem Nextcloud-Server gehen nur die T
 
 Gespeichert in: {1}
 
-Von dir und deinen Fotos wird nichts gesendet. Je nach Verbindung dauert das eine Weile; du kannst abbrechen.
+Von dir und deinen Fotos wird nichts gesendet. Die Dauer hängt von der Verbindung ab; du kannst abbrechen.
 
 Jetzt herunterladen?</value>
   </data>
@@ -2461,7 +2464,7 @@ Jetzt herunterladen?</value>
     <value>✓ Grafikkarte: {0} ({1}) – geeignet</value>
   </data>
   <data name="Wizard_GpuSlower" xml:space="preserve">
-    <value>⚠ Grafikkarte: {0} ({1}) – erfüllt die Mindestanforderung von 16 GB, ist aber deutlich langsamer als mit 20 GB oder mehr</value>
+    <value>⚠ Grafikkarte: {0} ({1}) – erfüllt die Mindestanforderung von 16 GB, ist aber langsamer als mit 20 GB oder mehr</value>
   </data>
   <data name="Wizard_GpuVerySlow" xml:space="preserve">
     <value>⚠ Grafikkarte: {0} ({1}) – unter der Mindestanforderung von 16 GB: die Analyse wird sehr langsam</value>
@@ -2878,7 +2881,7 @@ Installiert wird nur nach deiner Bestätigung.</value>
     <value>Ollama läuft ohne Speicherbegrenzung</value>
   </data>
   <data name="Overview_MemoryText" xml:space="preserve">
-    <value>Ollama läuft außerhalb des Medientaggers und hebt frühere Anfragen im Arbeitsspeicher auf – bis zu 8 GB je Modell, das bremst den PC.</value>
+    <value>Ollama läuft außerhalb des Medientaggers und hebt frühere Anfragen im Arbeitsspeicher auf – bis zu 8 GB je Modell, die anderen Programmen dann fehlen.</value>
   </data>
   <data name="Overview_MemoryEffect" xml:space="preserve">
     <value>Die Begrenzung ändert kein Ergebnis. Sie gilt für jedes Ollama, das danach startet.</value>
@@ -3100,10 +3103,10 @@ Installiert wird nur nach deiner Bestätigung.</value>
     <value>Danke, dass du den Medientagger nutzt</value>
   </data>
   <data name="Overview_ThanksText_One" xml:space="preserve">
-    <value>{0:N0} Datei ist analysiert. Der Medientagger ist kostenlos – wenn er dir hilft, unterstützt eine Spende seine Weiterentwicklung.</value>
+    <value>{0:N0} Datei ist analysiert. Der Medientagger ist kostenlos; Spenden finanzieren seine Weiterentwicklung.</value>
   </data>
   <data name="Overview_ThanksText_Other" xml:space="preserve">
-    <value>{0:N0} Dateien sind analysiert. Der Medientagger ist kostenlos – wenn er dir hilft, unterstützt eine Spende seine Weiterentwicklung.</value>
+    <value>{0:N0} Dateien sind analysiert. Der Medientagger ist kostenlos; Spenden finanzieren seine Weiterentwicklung.</value>
   </data>
   <data name="Overview_ThanksDonate" xml:space="preserve">
     <value>Spenden</value>
@@ -3118,10 +3121,10 @@ Installiert wird nur nach deiner Bestätigung.</value>
     <value>Ein Jahr mit dem Medientagger</value>
   </data>
   <data name="Overview_YearText_One" xml:space="preserve">
-    <value>Im letzten Jahr hat der Medientagger {0:N0} Datei für dich analysiert. Er ist kostenlos – wenn er dir hilft, hält deine Spende ihn am Laufen.</value>
+    <value>Im letzten Jahr hat der Medientagger {0:N0} Datei für dich analysiert. Er ist kostenlos; Spenden finanzieren seine Weiterentwicklung.</value>
   </data>
   <data name="Overview_YearText_Other" xml:space="preserve">
-    <value>Im letzten Jahr hat der Medientagger {0:N0} Dateien für dich analysiert. Er ist kostenlos – wenn er dir hilft, hält deine Spende ihn am Laufen.</value>
+    <value>Im letzten Jahr hat der Medientagger {0:N0} Dateien für dich analysiert. Er ist kostenlos; Spenden finanzieren seine Weiterentwicklung.</value>
   </data>
   <data name="Common_DonationWhere" xml:space="preserve">
     <value>Spenden gehen über Ko-fi an Liwindo, den Entwickler des Medientaggers.</value>
@@ -3202,7 +3205,7 @@ Installiert wird nur nach deiner Bestätigung.</value>
     <value>Einrichtung: Der Assistent verbindet Nextcloud, den Token und Ollama.</value>
   </data>
   <data name="Help_Step2" xml:space="preserve">
-    <value>Probelauf: Die KI analysiert eine kleine Stichprobe deiner Dateien.</value>
+    <value>Probelauf: Die KI analysiert eine Stichprobe von etwa 50 Dateien.</value>
   </data>
   <data name="Help_Step3" xml:space="preserve">
     <value>Prüfen: In der Prüf-Ansicht klickst du falsche Tags und Beschreibungen an.</value>
@@ -3223,7 +3226,8 @@ Installiert wird nur nach deiner Bestätigung.</value>
     <value>Anleitung und Probleme</value>
   </data>
   <data name="Help_GuideText" xml:space="preserve">
-    <value>Die Anleitung auf GitHub (Englisch) erklärt Installation und erste Schritte. Klappt etwas nicht, melde es – das Protokoll unter Diagnose hilft dabei.</value>
+    <value>Die Anleitung auf GitHub (Englisch) erklärt Installation und erste Schritte.
+Funktioniert etwas nicht, kannst du es dort melden; das Protokoll unter Diagnose enthält die Einzelheiten.</value>
   </data>
   <data name="Help_OpenGuide" xml:space="preserve">
     <value>Anleitung öffnen</value>
@@ -3259,10 +3263,10 @@ Installiert wird nur nach deiner Bestätigung.</value>
     <value>Suchen nach Name, Ordner oder Tag</value>
   </data>
   <data name="Analysis_DescribeTitle" xml:space="preserve">
-    <value>Neu: Beschreibungen</value>
+    <value>Beschreibungen für analysierte Dateien</value>
   </data>
   <data name="Analysis_DescribeWhat" xml:space="preserve">
-    <value>Zu jeder Datei kommt jetzt ein Satz, der beschreibt, was sie zeigt – in Nextcloud findbar wie die Tags.</value>
+    <value>Seit Version 0.6 bekommt jede Datei einen Satz, der beschreibt, was sie zeigt – in Nextcloud findbar wie die Tags.</value>
   </data>
   <data name="Analysis_DescribeCount_One" xml:space="preserve">
     <value>{0:N0} schon analysierte Datei braucht nur diesen Satz{1}; ihre Tags bleiben, wie sie sind.</value>
@@ -3274,13 +3278,16 @@ Installiert wird nur nach deiner Bestätigung.</value>
     <value>Nur Beschreibungen ergänzen</value>
   </data>
   <data name="Analysis_DescribeAfter" xml:space="preserve">
-    <value>Lädt die Sätze laufend hoch und hält danach an – die offenen Dateien bleiben für den vollständigen Lauf.</value>
+    <value>Hält nach dem letzten Satz an – die offenen Dateien bleiben für den vollständigen Lauf.
+Nach Nextcloud gehen die Sätze erst, wenn die Beschreibungen der Stichprobe geprüft sind und unter der Grenze liegen.</value>
   </data>
   <data name="Analysis_DescribeNames_One" xml:space="preserve">
-    <value>Alles neu analysieren lohnt nur mit „Namen auf allen Bildtypen“: Das analysiert {0:N0} Datei neu{1}, danach braucht es eine neue Stichprobe.</value>
+    <value>Mit „Namen auf allen Bildtypen“ werden Namen aus deiner Begriffsliste auch auf Fotos erkannt.
+Einschalten analysiert {0:N0} Datei neu{1}; danach analysiert der Probelauf die Stichprobe neu, und du prüfst ihre geänderten Tags.</value>
   </data>
   <data name="Analysis_DescribeNames_Other" xml:space="preserve">
-    <value>Alles neu analysieren lohnt nur mit „Namen auf allen Bildtypen“: Das analysiert {0:N0} Dateien neu{1}, danach braucht es eine neue Stichprobe.</value>
+    <value>Mit „Namen auf allen Bildtypen“ werden Namen aus deiner Begriffsliste auch auf Fotos erkannt.
+Einschalten analysiert {0:N0} Dateien neu{1}; danach analysiert der Probelauf die Stichprobe neu, und du prüfst ihre geänderten Tags.</value>
   </data>
   <data name="Analysis_DescribedFigure" xml:space="preserve">
     <value>Beschreibungen ergänzt</value>

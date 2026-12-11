@@ -27,24 +27,23 @@ public partial class AnalysisSettingsPanel : UserControl
             var rb = new RadioButton
             {
                 GroupName = "strictness-" + GetHashCode(),
-                Margin = new Thickness(0, 2, 0, 2),
                 Content = new StackPanel
                 {
                     Children =
                     {
                         new TextBlock { Text = AnalysisLabels.Name(s), Style = (Style)FindResource("Body") },
-                        new TextBlock { Text = AnalysisLabels.Description(s), Style = (Style)FindResource("Caption"), Margin = new Thickness(0, 4, 0, 0) },
+                        new TextBlock { Text = AnalysisLabels.Description(s), Style = (Style)FindResource("OptionHint") },
                     },
                 },
             };
             System.Windows.Automation.AutomationProperties.SetAutomationId(rb, "Strictness" + s);
             System.Windows.Automation.AutomationProperties.SetName(rb, AnalysisLabels.Name(s));
             _strictness[s] = rb;
-            StrictnessPanel.Children.Add(rb);
+            StrictnessPanel.Children.Add(Spacing.ApplyInList(rb, StrictnessPanel.Children.Count, Spacing.Option));
         }
         foreach (var a in Enum.GetValues<AnalysisArea>())
         {
-            var cb = new CheckBox { Margin = new Thickness(0, 2, 0, 2) };
+            var cb = Spacing.ApplyInList(new CheckBox(), AreaPanel.Children.Count, Spacing.Option);
             System.Windows.Automation.AutomationProperties.SetAutomationId(cb, "Area" + a);
             _areas[a] = cb;
             AreaPanel.Children.Add(cb);

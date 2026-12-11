@@ -5,22 +5,26 @@
     <!-- The license and the notices of everything
          shipped or downloaded, and an unobtrusive way to donate - the last card of the setup page. The sidebar entry
          "Support" leads here; the overview thanks once after the first finished full run. -->
-    <Border x:Name="Card" Style="{StaticResource Card}" Margin="0,12,0,0">
+    <Border x:Name="Card" Style="{StaticResource Card}">
         <StackPanel>
             <TextBlock Text="{x:Static s:Strings.About_Title}" Style="{StaticResource CardTitle}" />
-            <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0" Text="{x:Static s:Strings.About_License}" />
-            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{x:Static s:Strings.About_LicenseHint}" />
-            <Button x:Name="LicensesButton" Content="{x:Static s:Strings.About_OpenLicenses}" Margin="0,8,0,0" HorizontalAlignment="Left"
-                    Click="Licenses_Click" AutomationProperties.AutomationId="LicensesButton" />
+            <TextBlock Style="{StaticResource Body}" Margin="{StaticResource SpaceContent}" Text="{x:Static s:Strings.About_License}" />
+            <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.About_LicenseHint}" />
+            <WrapPanel Style="{StaticResource ActionRow}">
+                <Button x:Name="LicensesButton" Content="{x:Static s:Strings.About_OpenLicenses}" Margin="{StaticResource SpaceButton}"
+                        Click="Licenses_Click" AutomationProperties.AutomationId="LicensesButton" />
+            </WrapPanel>
             <!-- only once the program has a donation page (Sponsoring.Page, set at the publication) -->
-            <StackPanel x:Name="SupportPanel" Margin="0,16,0,0" Visibility="Collapsed">
+            <StackPanel x:Name="SupportPanel" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                 <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.About_Support}" AutomationProperties.AutomationId="SupportText" />
-                <TextBlock x:Name="SupportWhere" Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{x:Static s:Strings.Common_DonationWhere}"
+                <TextBlock x:Name="SupportWhere" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Common_DonationWhere}"
                            AutomationProperties.AutomationId="SupportWhere" />
-                <Button x:Name="SupportButton" Content="{x:Static s:Strings.About_SupportButton}" Margin="0,8,0,0" HorizontalAlignment="Left"
-                        Click="Support_Click" AutomationProperties.AutomationId="SupportButton" />
+                <WrapPanel Style="{StaticResource ActionRow}">
+                    <Button x:Name="SupportButton" Content="{x:Static s:Strings.About_SupportButton}" Margin="{StaticResource SpaceButton}"
+                            Click="Support_Click" AutomationProperties.AutomationId="SupportButton" />
+                </WrapPanel>
             </StackPanel>
-            <Border x:Name="AboutBox" Style="{StaticResource InfoBox}" Margin="0,8,0,0" Visibility="Collapsed">
+            <Border x:Name="AboutBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                 <TextBlock x:Name="AboutStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="AboutStatus" />
             </Border>
         </StackPanel>

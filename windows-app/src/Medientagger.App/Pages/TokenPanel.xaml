@@ -7,22 +7,22 @@
          The hint in short parts (where to create it; the command for administrators in the code font;
          what happens on saving) instead of one block of 262 characters; the state and every outcome as a box. -->
     <StackPanel>
-        <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,0" Text="{x:Static s:Strings.Setup_TokenWhere}" />
-        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0">
+        <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_TokenWhere}" />
+        <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}">
             <Run Text="{x:Static s:Strings.Setup_TokenAdmin}" /><Run FontFamily="Cascadia Mono, Consolas" Text="{x:Static s:Strings.Setup_TokenCommand}" />
         </TextBlock>
-        <DockPanel Margin="0,12,0,0">
+        <DockPanel Margin="{StaticResource SpaceBlock}">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button x:Name="SaveTokenButton" Content="{x:Static s:Strings.Setup_TokenSave}" Style="{DynamicResource AccentButtonStyle}" Margin="8,0,0,0"
+                <Button x:Name="SaveTokenButton" Content="{x:Static s:Strings.Setup_TokenSave}" Style="{DynamicResource AccentButtonStyle}" Margin="{StaticResource SpaceInline}"
                         Click="SaveToken_Click" AutomationProperties.AutomationId="SaveTokenButton" />
-                <Button x:Name="DeleteTokenButton" Content="{x:Static s:Strings.Setup_TokenDelete}" Margin="8,0,0,0" Click="DeleteToken_Click"
+                <Button x:Name="DeleteTokenButton" Content="{x:Static s:Strings.Setup_TokenDelete}" Margin="{StaticResource SpaceInline}" Click="DeleteToken_Click"
                         AutomationProperties.AutomationId="DeleteTokenButton" />
             </StackPanel>
             <PasswordBox x:Name="TokenBox" ToolTip="{x:Static s:Strings.Setup_TokenBoxTip}" AutomationProperties.AutomationId="TokenBox"
                          AutomationProperties.Name="{x:Static s:Strings.Setup_Token}" />
         </DockPanel>
-        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{x:Static s:Strings.Setup_TokenSafe}" />
-        <Border x:Name="TokenStatusBox" Style="{StaticResource InfoBox}" Margin="0,12,0,0" Visibility="Collapsed">
+        <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_TokenSafe}" />
+        <Border x:Name="TokenStatusBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
             <TextBlock x:Name="TokenStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="TokenStatus" />
         </Border>
     </StackPanel>

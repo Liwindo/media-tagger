@@ -105,7 +105,7 @@ public partial class SetupPage : UserControl, IPage, IInstallView
             var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(title));
             link.Click += (_, _) => ScrollToTop(card);
             AutomationProperties.SetAutomationId(link, "Jump_" + section);
-            JumpBar.Children.Add(new TextBlock(link) { Style = (Style)FindResource("Body"), Margin = new Thickness(0, 0, 16, 4) });
+            JumpBar.Children.Add(Spacing.Apply(new TextBlock(link) { Style = (Style)FindResource("Body") }, Spacing.FlowItem));
         }
     }
 

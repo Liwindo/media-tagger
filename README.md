@@ -7,12 +7,12 @@
 **Local AI tagging of photos, videos and memes for Nextcloud.**<br>
 Private tags, searchable in Nextcloud – your images stay on your PC.
 
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/Liwindo/media-tagger?label=release)](https://github.com/Liwindo/media-tagger/releases/latest)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-0078D4)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Liwindo/media-tagger?label=release&color=0078D4)](https://github.com/Liwindo/media-tagger/releases/latest)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
-![Nextcloud 33–35](https://img.shields.io/badge/Nextcloud-33%E2%80%9335-0082C9?logo=nextcloud&logoColor=white)
-![Local AI with Ollama](https://img.shields.io/badge/AI-local%20with%20Ollama-555555?logo=ollama&logoColor=white)
-[![CodeQL: checked](https://img.shields.io/badge/CodeQL-checked-2EA043?logo=github&logoColor=white)](https://github.com/Liwindo/media-tagger/security)
+![Nextcloud 33–35](https://img.shields.io/badge/Nextcloud-33%E2%80%9335-0078D4?logo=nextcloud&logoColor=white)
+![Local AI with Ollama](https://img.shields.io/badge/AI-local%20with%20Ollama-0078D4?logo=ollama&logoColor=white)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/Liwindo/media-tagger/github-code-scanning%2Fcodeql?label=CodeQL)](https://github.com/Liwindo/media-tagger/security/code-scanning)
 
 [**Download**](https://github.com/Liwindo/media-tagger/releases/latest) ·
 [Installation](#installation) ·
@@ -171,7 +171,8 @@ The *Help* page of the app has these steps, links to this guide and to the issue
   *Always keep on this device* for the folder if you want them tagged.
 - **Updating from 0.5.x:** files analysed before keep their tags and get only the new description. The full run
   does them after all open files; *Analysis → Add only the descriptions* does just them (about a second per file).
-  Analysing everything again is only worth it with *Names on every image type* (*Setup → Analysis*).
+  With *Names on every image type* (*Setup → Analysis*), names from your term list are also recognised on photos;
+  switching it on analyses the files again, and the trial run analyses the sample again for your review.
 - **One analysing PC per Nextcloud account.** Each PC keeps its own database; two PCs would remove each other's tags.
   If another PC of your account has uploaded AI tags, the app names it and starts no full run and no background run
   on this PC until you confirm.

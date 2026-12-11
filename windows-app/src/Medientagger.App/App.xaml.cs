@@ -29,6 +29,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         DispatcherUnhandledException += OnUnhandled;
+        CheckBoxGlyph.AlignToFirstLine();
         AppDomain.CurrentDomain.UnhandledException += (_, a) =>
             Log.Error("App", "Unexpected error - the program ends", a.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, a) =>

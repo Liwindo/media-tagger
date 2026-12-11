@@ -27,7 +27,7 @@ public partial class FormatsPanel : UserControl
         foreach (var group in Enum.GetValues<FormatGroup>())
         {
             var formats = MediaFormats.InGroup(group).ToList();
-            var box = new CheckBox { Content = GroupName(group), Margin = new Thickness(0, 4, 0, 0) };
+            var box = Spacing.ApplyInList(new CheckBox { Content = GroupName(group) }, Groups.Children.Count, Spacing.Option);
             AutomationProperties.SetAutomationId(box, "FormatGroup" + group);
             // Checked/Unchecked, not Click: UI Automation (screen readers, the UI tests) toggles without a click. From
             // "some" (indeterminate) a toggle switches the whole group off, as WPF toggles a two-state box.
@@ -49,10 +49,10 @@ public partial class FormatsPanel : UserControl
             box.Unchecked += (_, _) => Group(false);
             _groups[group] = box;
             Groups.Children.Add(box);
-            var wrap = new WrapPanel { Margin = new Thickness(28, 4, 0, 4) };
+            var wrap = Spacing.Apply(new WrapPanel(), Spacing.IndentOption);
             foreach (var f in formats)
             {
-                var cb = new CheckBox { Content = f.Key.ToUpperInvariant(), Margin = new Thickness(0, 0, 16, 4), MinWidth = 0 };
+                var cb = Spacing.Apply(new CheckBox { Content = f.Key.ToUpperInvariant(), MinWidth = 0 }, Spacing.FlowItem);
                 AutomationProperties.SetAutomationId(cb, "Format_" + f.Key);
                 cb.Checked += (_, _) => Refresh();
                 cb.Unchecked += (_, _) => Refresh();
@@ -63,7 +63,7 @@ public partial class FormatsPanel : UserControl
             {
                 continue; // GIF: the group box is the format
             }
-            var expander = new Expander { Header = L10n.Format(Strings.Formats_Single, formats.Count), Content = wrap, Margin = new Thickness(28, 0, 0, 0) };
+            var expander = Spacing.Apply(new Expander { Header = L10n.Format(Strings.Formats_Single, formats.Count), Content = wrap }, Spacing.IndentOption);
             AutomationProperties.SetAutomationId(expander, "FormatsExpand" + group);
             Groups.Children.Add(expander);
         }

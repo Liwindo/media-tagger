@@ -12,24 +12,24 @@
                 Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
             <!-- buttons wrap into a second row instead of being cut off when their labels are long -->
             <WrapPanel x:Name="ButtonRow" HorizontalAlignment="Right">
-                <Button x:Name="PrimaryButton" MinWidth="96" Margin="8,4,0,4" Style="{DynamicResource AccentButtonStyle}"
+                <Button x:Name="PrimaryButton" MinWidth="96" Margin="{StaticResource SpaceDialogButton}" Style="{DynamicResource AccentButtonStyle}"
                         Click="Choice_Click" AutomationProperties.AutomationId="DialogPrimary" />
-                <Button x:Name="SecondaryButton" MinWidth="96" Margin="8,4,0,4"
+                <Button x:Name="SecondaryButton" MinWidth="96" Margin="{StaticResource SpaceDialogButton}"
                         Click="Choice_Click" AutomationProperties.AutomationId="DialogSecondary" />
-                <Button x:Name="CloseButton" MinWidth="96" Margin="8,4,0,4"
+                <Button x:Name="CloseButton" MinWidth="96" Margin="{StaticResource SpaceDialogButton}"
                         Click="Choice_Click" AutomationProperties.AutomationId="DialogClose" />
             </WrapPanel>
         </Border>
-        <DockPanel Margin="24">
-            <Path x:Name="ToneIcon" DockPanel.Dock="Left" Style="{StaticResource Icon}" Width="24" Height="24" Margin="0,2,16,0"
+        <DockPanel Margin="{StaticResource DialogMargin}">
+            <Path x:Name="ToneIcon" DockPanel.Dock="Left" Style="{StaticResource Icon}" Width="24" Height="24" Margin="{StaticResource SpaceIcon}"
                   VerticalAlignment="Top" StrokeThickness="1.8" />
             <StackPanel>
                 <TextBlock x:Name="Heading" Style="{StaticResource DialogTitle}" AutomationProperties.AutomationId="DialogTitle" />
-                <TextBlock x:Name="Message" Style="{StaticResource Body}" Margin="0,12,0,0" AutomationProperties.AutomationId="DialogMessage" />
+                <TextBlock x:Name="Message" Style="{StaticResource Body}" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="DialogMessage" />
                 <!-- optional: a page to read before deciding (e.g. what is new in an update), opened in the browser -->
-                <Button x:Name="LinkButton" Margin="0,12,0,0" HorizontalAlignment="Left" Visibility="Collapsed" Click="Link_Click"
+                <Button x:Name="LinkButton" Margin="{StaticResource SpaceBlock}" HorizontalAlignment="Left" Visibility="Collapsed" Click="Link_Click"
                         AutomationProperties.AutomationId="DialogLink" />
-                <TextBlock x:Name="LinkFailed" Style="{StaticResource Caption}" Margin="0,8,0,0" Visibility="Collapsed"
+                <TextBlock x:Name="LinkFailed" Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" Visibility="Collapsed"
                            AutomationProperties.AutomationId="DialogLinkFailed" />
             </StackPanel>
         </DockPanel>

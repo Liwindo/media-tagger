@@ -366,7 +366,8 @@ public partial class OverviewPage : UserControl, IPage
     }
 
     /// <summary>
-    /// The next step for a configured account: a running analysis first; before the release the trial run, its review or
+    /// The next step for a configured account: a running analysis first (but sentences of the sample to review come before
+    /// it - the run writes them first, the review can go on meanwhile); before the release the trial run, its review or
     /// the solution assistant; after it the full run until nothing waits any more. After a change of the AI models the
     /// review of the sample counts for nothing: a new sample comes first (<paramref name="freshSample"/>). After a
     /// change of the strictness or tag language the trial run analyses the sample again before anything else
@@ -377,7 +378,7 @@ public partial class OverviewPage : UserControl, IPage
     {
         ArgumentNullException.ThrowIfNull(release);
         var s = release.Stats;
-        return running ? NextStep.Running
+        return running ? (release.Released && sentencesToJudge > 0 && !freshSample && !trialAgain ? NextStep.ReviewSentences : NextStep.Running)
             : freshSample ? NextStep.FreshSample
             : trialAgain ? NextStep.TrialAgain
             : release.Released ? (sentencesToJudge > 0 ? NextStep.ReviewSentences : !fullRunStarted ? NextStep.FullRun : pending > 0 ? NextStep.Continue : NextStep.Done)
