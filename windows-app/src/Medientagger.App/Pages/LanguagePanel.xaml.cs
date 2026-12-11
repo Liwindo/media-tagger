@@ -141,7 +141,7 @@ public partial class LanguagePanel : UserControl
         }
         try
         {
-            var target = TagPipeline.VersionFor(choice, before.Strictness, ctx.Models);
+            var target = ctx.PipelineVersionWith(before with { TagLanguage = choice });
             var (analysed, again) = await Task.Run(() =>
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);

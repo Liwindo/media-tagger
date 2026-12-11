@@ -161,6 +161,39 @@ public sealed record RawReleaseState(int Round, ReviewStats? Stats)
     }
 }
 
+/// <summary>
+/// The measured error rate of the descriptions, apart from the tags: the sentences of the current trial round made with
+/// the current version of the step (not outdated, not empty). A judgement counts while the file's sentence is the one the
+/// user saw; another sentence later makes it void. Released when every such sentence is judged and wrong / judged is
+/// within the user's <see cref="ErrorLimit"/> - a wrong sentence never holds tags back and a wrong tag no sentence.
+/// A judged sentence made again after the recorded release of its round with the same version keeps counting with the
+/// judgement of the sentence the user saw (<see cref="Held"/>), like a held file of the tags.
+/// </summary>
+public sealed record DescriptionReviewStats(int ToReview, int Reviewed, int Wrong, ErrorLimit Limit)
+{
+    /// <summary>Sentences counted with the judgement of an earlier sentence (included in <see cref="Reviewed"/>).</summary>
+    public int Held { get; init; }
+
+    public double? ErrorRate => Reviewed == 0 ? null : (double)Wrong / Reviewed;
+
+    public bool Complete => ToReview > 0 && Reviewed == ToReview;
+
+    public bool Passed => Complete && ErrorRate is { } rate && Limit.Passes(rate);
+
+    public static DescriptionReviewStats Of(Catalog catalog, ErrorLimit limit, string version)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        var round = catalog.MainTrialRound();
+        var files = round > 0 ? catalog.TrialFiles(round).Select(f => f.Id).ToList() : [];
+        var sentences = catalog.CurrentDescriptions(files, version).Where(d => d.Value.Length > 0).ToDictionary(d => d.Key, d => d.Value);
+        var reviews = catalog.DescriptionReviews(sentences.Keys);
+        var after = catalog.DescribedAfterRelease(round, sentences.Keys);
+        var held = reviews.Where(r => sentences[r.Key] != r.Value.Text && after.Contains(r.Key)).Select(r => r.Key).ToHashSet();
+        var judged = reviews.Where(r => sentences[r.Key] == r.Value.Text || held.Contains(r.Key)).ToList();
+        return new DescriptionReviewStats(sentences.Count, judged.Count, judged.Count(r => r.Value.Wrong), limit) { Held = held.Count };
+    }
+}
+
 /// <summary>Why the pipeline did not assign a tag the user says is missing - the input for tuning.</summary>
 public enum MissingCause
 {

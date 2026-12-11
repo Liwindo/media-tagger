@@ -3,7 +3,7 @@
 
     <!-- Desktop app version: shown in the log, the installer (the installer build reads it from here) and the update check.
          Independent of the server app's version. -->
-    <Version>0.5.15</Version>
+    <Version>0.6.0</Version>
     <!-- No git commit in the version: the same sources build the same files in any checkout, so a release build can be
          compared file by file with the tested package. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

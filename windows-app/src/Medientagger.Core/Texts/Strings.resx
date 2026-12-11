@@ -326,7 +326,31 @@ Details: Diagnostics → Log</value>
     <value>Next step: review the sample</value>
   </data>
   <data name="Overview_NextReviewText" xml:space="preserve">
-    <value>On the review page you click the wrong tags. That gives the error rate, which decides on the full run.</value>
+    <value>On the review page you click wrong tags and descriptions. The error rate of the tags decides on the full run.</value>
+  </data>
+  <data name="Overview_PendingSubSentences" xml:space="preserve">
+    <value>+ {0:N0} only the description{1}</value>
+  </data>
+  <data name="Overview_NextSentencesTitle" xml:space="preserve">
+    <value>Next step: review the descriptions</value>
+  </data>
+  <data name="Overview_NextSentencesText" xml:space="preserve">
+    <value>Each file of the sample now has a description under its tags. Review them like the tags – then the descriptions can go to Nextcloud.</value>
+  </data>
+  <data name="Overview_NamesHintTitle" xml:space="preserve">
+    <value>New: names on every image type</value>
+  </data>
+  <data name="Overview_NamesHintText_One" xml:space="preserve">
+    <value>Names from your term list can now also be recognised on photos. Switching it on analyses {0:N0} file again{1}.</value>
+  </data>
+  <data name="Overview_NamesHintText_Other" xml:space="preserve">
+    <value>Names from your term list can now also be recognised on photos. Switching it on analyses {0:N0} files again{1}.</value>
+  </data>
+  <data name="Overview_NamesHintShow" xml:space="preserve">
+    <value>To the setting</value>
+  </data>
+  <data name="Overview_NamesHintDone" xml:space="preserve">
+    <value>Don't show again</value>
   </data>
   <data name="Overview_ToReview" xml:space="preserve">
     <value>Go to the review</value>
@@ -341,7 +365,7 @@ Details: Diagnostics → Log</value>
     <value>Next step: full run</value>
   </data>
   <data name="Overview_NextFullRunText" xml:space="preserve">
-    <value>The sample passed. The full run tags all waiting files and uploads the tags bit by bit.</value>
+    <value>The sample passed. The full run tags all waiting files and uploads the results bit by bit.</value>
   </data>
   <data name="Overview_NextContinueTitle" xml:space="preserve">
     <value>Next step: continue the full run</value>
@@ -368,13 +392,13 @@ Details: Diagnostics → Log</value>
     <value>No sample reviewed yet.</value>
   </data>
   <data name="Overview_GatePassed" xml:space="preserve">
-    <value>Passed: the error rate is below {0}.</value>
+    <value>Tags: passed – the error rate is below {0}.</value>
   </data>
   <data name="Overview_GateOverride" xml:space="preserve">
-    <value>Started anyway, although the error rate is not below {0}.</value>
+    <value>Tags: started anyway, although the error rate is not below {0}.</value>
   </data>
   <data name="Overview_GateComplete" xml:space="preserve">
-    <value>Not passed: the error rate is not below {0}.</value>
+    <value>Tags: not passed – the error rate is not below {0}.</value>
   </data>
   <data name="Overview_GateRemaining_One" xml:space="preserve">
     <value>{0} file still to review.</value>
@@ -392,7 +416,7 @@ Details: Diagnostics → Log</value>
     <value>Finding your photos</value>
   </data>
   <data name="Overview_SearchText" xml:space="preserve">
-    <value>In Nextcloud (browser or app), open the search at the top and type a tag – the results are in the “{0}” section.</value>
+    <value>In the Nextcloud search at the top (browser or app), type a tag or a word of a description or image text – the results are under “{0}”.</value>
   </data>
   <data name="Overview_SearchExamples" xml:space="preserve">
     <value>Tags from your collection: {0}</value>
@@ -661,7 +685,7 @@ New photos in that folder are then analysed too.</value>
     <value>tags are being uploaded</value>
   </data>
   <data name="Reserve_Removal" xml:space="preserve">
-    <value>AI tags are being removed from the server</value>
+    <value>AI data is being removed from the server</value>
   </data>
   <data name="Reserve_Folders" xml:space="preserve">
     <value>the folder selection is being saved</value>
@@ -697,7 +721,7 @@ New photos in that folder are then analysed too.</value>
     <value>✗ Ollama is not running – see Overview or Diagnostics.</value>
   </data>
   <data name="Run_NoToken" xml:space="preserve">
-    <value>✗ No token stored – the full run uploads the tags to Nextcloud as it goes. Enter the token under “Setup”.</value>
+    <value>✗ No token stored – the full run uploads the results to Nextcloud as it goes. Enter the token under “Setup”.</value>
   </data>
   <data name="Run_NothingNew" xml:space="preserve">
     <value>Background: nothing new to analyse.</value>
@@ -739,7 +763,7 @@ New photos in that folder are then analysed too.</value>
     <value>✓ Run finished: {0:N0} analysed, {1:N0} skipped, {2:N0} errors in {3}.</value>
   </data>
   <data name="Run_DoneTrial" xml:space="preserve">
-    <value>✓ Done: {0} analysed, {1} skipped, {2} errors in {3}. Next: review the tags on the review page.</value>
+    <value>✓ Done: {0} analysed, {1} skipped, {2} errors in {3}.{4} Next: review the tags and descriptions on the review page.</value>
   </data>
   <data name="Run_AbortModelErrors" xml:space="preserve">
     <value>{0} AI errors in a row – is Ollama running? (Diagnostics → Log)</value>
@@ -865,7 +889,7 @@ New photos in that folder are then analysed too.</value>
     <value>Analysis</value>
   </data>
   <data name="Analysis_Subtitle" xml:space="preserve">
-    <value>Photos and videos are analysed on this PC and never leave it. Only tags and text read in them go to Nextcloud – during the full run.</value>
+    <value>Photos and videos are analysed only on this PC. Only tags, descriptions and text read in them go to Nextcloud – never during the trial run.</value>
   </data>
   <data name="Analysis_ModeTrial" xml:space="preserve">
     <value>Trial run · ~50 files</value>
@@ -963,8 +987,14 @@ New photos in that folder are then analysed too.</value>
   <data name="Analysis_TimeLeftInfo" xml:space="preserve">
     <value>Estimated time left: {0} (measured: {1:0.0} s per file).</value>
   </data>
+  <data name="Analysis_SentencesGivenUp_One" xml:space="preserve">
+    <value>{0} description could not be written in {1} attempts and is left out until the file changes (reasons: Diagnostics → Log).</value>
+  </data>
+  <data name="Analysis_SentencesGivenUp_Other" xml:space="preserve">
+    <value>{0} descriptions could not be written in {1} attempts and are left out until the files change (reasons: Diagnostics → Log).</value>
+  </data>
   <data name="Analysis_FullHowTo" xml:space="preserve">
-    <value>The run goes folder by folder and uploads the tags continuously; the PC does not go to standby meanwhile.
+    <value>The run goes folder by folder and uploads the results continuously; the PC does not go to standby meanwhile.
 “Pause” stops at once (a file in progress is analysed again later); “Start / continue run” continues at the same place.</value>
   </data>
   <data name="Analysis_SampleConfigured" xml:space="preserve">
@@ -1059,7 +1089,7 @@ Next: start the trial run and review the new files on the review page.</value>
     <value>Both models from 99%, at most 5 tags per file. Clearly fewer tags.</value>
   </data>
   <data name="Labels_Celebrities" xml:space="preserve">
-    <value>Recognise celebrities (only in memes and screenshots)</value>
+    <value>Recognise celebrities</value>
   </data>
   <data name="Labels_Franchises" xml:space="preserve">
     <value>Recognise series, films and games</value>
@@ -1099,6 +1129,24 @@ Next: start the trial run and review the new files on the review page.</value>
   </data>
   <data name="Settings_WhatIsRecognised" xml:space="preserve">
     <value>What is recognised</value>
+  </data>
+  <data name="Settings_NamesOnAllTypes" xml:space="preserve">
+    <value>Names on every image type</value>
+  </data>
+  <data name="Settings_NamesOnAllTypesHint" xml:space="preserve">
+    <value>Recognise names from your term list (celebrities, series, films, games) on photos too, not only on memes and screenshots.</value>
+  </data>
+  <data name="Settings_NamesChange_One" xml:space="preserve">
+    <value>“Names on every image type” {0}: {1:N0} file analysed so far is analysed again at the next start{2}. Your marks stay.</value>
+  </data>
+  <data name="Settings_NamesChange_Other" xml:space="preserve">
+    <value>“Names on every image type” {0}: {1:N0} files analysed so far are analysed again at the next start{2}. Your marks stay.</value>
+  </data>
+  <data name="Settings_SwitchedOn" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="Settings_SwitchedOff" xml:space="preserve">
+    <value>off</value>
   </data>
   <data name="Settings_AreasHint" xml:space="preserve">
     <value>Areas switched off are no longer recognised; their tags disappear at once, at the next upload also from the server. Your own tags stay.</value>
@@ -1146,10 +1194,10 @@ Next: start the trial run and review the new files on the review page.</value>
     <value>Review</value>
   </data>
   <data name="Review_Subtitle" xml:space="preserve">
-    <value>Click the wrong tags, then “Reviewed, next”. Tags you do not click count as correct.</value>
+    <value>Click the wrong tags and a wrong description, then “Reviewed, next”. Anything you do not click counts as correct.</value>
   </data>
   <data name="Review_Keys" xml:space="preserve">
-    <value>Keys: 1–9 clicks a tag, Enter = reviewed, next, ← → moves between files. The previews stay on this PC.</value>
+    <value>Keys: 1–9 clicks a tag, 0 the description, Enter = reviewed, next, ← → moves between files. The previews stay on this PC.</value>
   </data>
   <data name="Review_ListSplitter" xml:space="preserve">
     <value>Drag to change the width of the file list</value>
@@ -1158,7 +1206,7 @@ Next: start the trial run and review the new files on the review page.</value>
     <value>Nothing to review yet</value>
   </data>
   <data name="Review_EmptyText" xml:space="preserve">
-    <value>As soon as the trial run is finished, the files appear here with their tags. If the error rate is below {0}, the full run can start.</value>
+    <value>As soon as the trial run is finished, the files appear here with their tags and descriptions. If the error rate is below {0}, the full run can start.</value>
   </data>
   <data name="Review_EmptyNoneDone" xml:space="preserve">
     <value>The trial run has not finished any file yet – start or continue it on the “Analysis” page.</value>
@@ -1182,10 +1230,10 @@ Next: start the trial run and review the new files on the review page.</value>
     <value>Back to review</value>
   </data>
   <data name="Review_Upload" xml:space="preserve">
-    <value>Upload tags</value>
+    <value>Upload</value>
   </data>
   <data name="Review_UploadTip" xml:space="preserve">
-    <value>Upload the reviewed tags to your Nextcloud server (rejected ones never, the ones you added as your own tags)</value>
+    <value>Upload the reviewed tags, descriptions and read texts to your Nextcloud server (rejected ones never, the tags you added as your own tags)</value>
   </data>
   <data name="Review_AssistantIntro" xml:space="preserve">
     <value>The sample is fully reviewed, but too many tags are wrong. These steps help, best one after the other.</value>
@@ -1302,7 +1350,7 @@ Next: start the trial run and review the new files on the review page.</value>
     <value>Rejected tags are never uploaded, your own tags never removed.</value>
   </data>
   <data name="Review_UploadTitle" xml:space="preserve">
-    <value>Upload tags?</value>
+    <value>Upload to Nextcloud?</value>
   </data>
   <data name="Review_NothingUploaded" xml:space="preserve">
     <value>Nothing uploaded.</value>
@@ -1320,7 +1368,7 @@ Next: start the trial run and review the new files on the review page.</value>
     <value>, {0} rejected by the server</value>
   </data>
   <data name="Review_UploadSearch" xml:space="preserve">
-    <value>To test it, search for a tag in the browser or in the Nextcloud app.</value>
+    <value>To test it, search for a tag or a word of a description in the browser or in the Nextcloud app.</value>
   </data>
   <data name="Review_TokenRejected" xml:space="preserve">
     <value>✗ The server rejects the token – enter it again under “Setup”.</value>
@@ -1444,7 +1492,7 @@ Then a new sample with about {1} files is drawn.</value>
     <value>Approvals</value>
   </data>
   <data name="Approvals_Subtitle" xml:space="preserve">
-    <value>Names the AI recognised on memes and screenshots but does not know yet. They are only tagged once you approve them.</value>
+    <value>Names the AI recognised but does not know yet. They are only tagged once you approve them.</value>
   </data>
   <data name="Approvals_NameTip" xml:space="preserve">
     <value>Adjust the spelling before you approve – this is how the name appears as a tag</value>
@@ -1957,13 +2005,13 @@ Moving takes a few minutes depending on the drive. Without moving, the models ar
     <value>The new location applies as soon as Media Tagger starts Ollama.</value>
   </data>
   <data name="Setup_RemoveTitle" xml:space="preserve">
-    <value>Remove AI tags from the server</value>
+    <value>Remove AI data from the server</value>
   </data>
   <data name="Setup_RemoveButton" xml:space="preserve">
-    <value>Remove all AI tags …</value>
+    <value>Remove all AI data …</value>
   </data>
   <data name="Setup_RemoveText" xml:space="preserve">
-    <value>Removes all AI tags and read image texts that Media Tagger uploaded to your Nextcloud server – e.g. when you no longer want to use it.
+    <value>Removes all AI tags, descriptions and read image texts that Media Tagger uploaded to your Nextcloud server – e.g. when you stop using it.
 Your own tags stay – also AI tags you added yourself in Nextcloud, and the ones you added in the review. The analyses stay on this PC.</value>
   </data>
   <data name="Setup_RemoveNoToken" xml:space="preserve">
@@ -1973,7 +2021,7 @@ Your own tags stay – also AI tags you added yourself in Nextcloud, and the one
     <value>✗ An analysis run is going – pause it on the “Analysis” page first, then try again.</value>
   </data>
   <data name="Setup_RemoveNone" xml:space="preserve">
-    <value>There are no AI tags on the server that Media Tagger uploaded (from this PC).</value>
+    <value>There is no AI data on the server that Media Tagger uploaded (from this PC).</value>
   </data>
   <data name="Setup_RemoveQuestion" xml:space="preserve">
     <value>To be removed from the server: {0} on {1} that Media Tagger uploaded.{2}
@@ -1985,7 +2033,7 @@ Afterwards Media Tagger no longer analyses or uploads in the background. If you 
 Remove now?</value>
   </data>
   <data name="Setup_RemoveQuestionTitle" xml:space="preserve">
-    <value>Remove all AI tags?</value>
+    <value>Remove all AI data?</value>
   </data>
   <data name="Setup_RemoveNothing" xml:space="preserve">
     <value>Nothing removed.</value>
@@ -2333,14 +2381,14 @@ Install the Nextcloud desktop client, sign in and synchronise your photo folders
     <value>Back to the setup assistant</value>
   </data>
   <data name="Wizard_Intro_Token" xml:space="preserve">
-    <value>With the token Media Tagger stores tags and read texts in your Nextcloud. It can neither read nor change your files with it.</value>
+    <value>With the token Media Tagger stores tags, descriptions and read texts in your Nextcloud. It can neither read nor change your files with it.</value>
   </data>
   <data name="Wizard_AccountFirst" xml:space="preserve">
     <value>First Media Tagger needs the Nextcloud account (step 2).</value>
   </data>
   <data name="Wizard_Intro_Ai" xml:space="preserve">
     <value>Ollama runs two AI models on this PC: both suggest tags for your photos, and a tag stays only if both models consider it correct.
-The photos are analysed only here. Only the tags and text read in the photos go to your Nextcloud server.</value>
+The photos are analysed only here. Only the tags, a one-sentence description per file and text read in the photos go to your Nextcloud server.</value>
   </data>
   <data name="Wizard_Checking" xml:space="preserve">
     <value>Checking …</value>
@@ -2457,13 +2505,13 @@ Download now?</value>
   </data>
   <data name="Wizard_Intro_Sample" xml:space="preserve">
     <value>Before all your photos get tags, a trial run analyses about 50 files of your selection.
-Then you review the tags on the review page: only if the error rate is below your limit can the full run start.</value>
+Then you review tags and descriptions on the review page: only if the error rate of the tags is below your limit can the full run start.</value>
   </data>
   <data name="Wizard_SampleOpen" xml:space="preserve">
     <value>The trial run has not run yet. With a suitable graphics card it takes about 10 minutes.</value>
   </data>
   <data name="Wizard_SampleDone" xml:space="preserve">
-    <value>✓ Trial run: {0} analysed. Next: review the tags on the review page.</value>
+    <value>✓ Trial run: {0} analysed. Next: review the tags and descriptions on the review page.</value>
   </data>
   <data name="Wizard_Back" xml:space="preserve">
     <value>Back</value>
@@ -2509,6 +2557,45 @@ Then you review the tags on the review page: only if the error rate is below you
   </data>
   <data name="Setup_RemoveTextsOldServer" xml:space="preserve">
     <value>; image texts not removed – the server app is older than 0.4.0</value>
+  </data>
+  <data name="Common_Descriptions_One" xml:space="preserve">
+    <value>{0:N0} description</value>
+  </data>
+  <data name="Common_Descriptions_Other" xml:space="preserve">
+    <value>{0:N0} descriptions</value>
+  </data>
+  <data name="Common_DescriptionsOldServer" xml:space="preserve">
+    <value> Descriptions were not uploaded: the server app is older than 0.6.0 (the tags are not affected).</value>
+  </data>
+  <data name="Review_UploadDescriptions" xml:space="preserve">
+    <value>Also {0} (one sentence per file on what it shows, for the search).</value>
+  </data>
+  <data name="Setup_RemoveDescriptions" xml:space="preserve">
+    <value> Also {0} (one sentence per file, for the search).</value>
+  </data>
+  <data name="Setup_RemoveDescriptionsOldServer" xml:space="preserve">
+    <value>; descriptions not removed – the server app is older than 0.6.0</value>
+  </data>
+  <data name="Run_Described" xml:space="preserve">
+    <value> {0} written.</value>
+  </data>
+  <data name="Run_DescriptionsUploaded" xml:space="preserve">
+    <value> {0} updated.</value>
+  </data>
+  <data name="Review_RowSentenceWrong" xml:space="preserve">
+    <value>description wrong</value>
+  </data>
+  <data name="Review_SentenceTip" xml:space="preserve">
+    <value>Click (or 0) = this description is wrong</value>
+  </data>
+  <data name="Review_SentencesOpen" xml:space="preserve">
+    <value>Descriptions: {0} of {1} reviewed, {2} wrong.</value>
+  </data>
+  <data name="Review_SentencesPassed" xml:space="preserve">
+    <value>✓ Descriptions: {0} of {1} wrong ({2}, limit {3}) – they go up with the next upload.</value>
+  </data>
+  <data name="Review_SentencesFailed" xml:space="preserve">
+    <value>Descriptions: {0} of {1} wrong ({2}, limit {3}) – above the limit, they are not uploaded.</value>
   </data>
   <data name="Assistant_RaiseText" xml:space="preserve">
     <value>Measured: {0} of {1} tags wrong ({2}){3}.</value>
@@ -3075,5 +3162,137 @@ Nothing is installed without your confirmation.</value>
   </data>
   <data name="Run_OtherPcQuestion" xml:space="preserve">
     <value>AI tags for this Nextcloud account also come from: {0}. Two analysing PCs remove each other's AI tags. If the other PC no longer analyses, revoke its token in Nextcloud instead.</value>
+  </data>
+  <data name="Review_SentenceLabel" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Review_SentenceHint" xml:space="preserve">
+    <value>Click if it is wrong</value>
+  </data>
+  <data name="Review_SentenceHintWrong" xml:space="preserve">
+    <value>Marked as wrong – click again to undo</value>
+  </data>
+  <data name="Overview_SentencesOpen_One" xml:space="preserve">
+    <value>Descriptions: {0} still to review.</value>
+  </data>
+  <data name="Overview_SentencesOpen_Other" xml:space="preserve">
+    <value>Descriptions: {0} still to review.</value>
+  </data>
+  <data name="Overview_SentencesPassed" xml:space="preserve">
+    <value>Descriptions: passed – {0} of {1} wrong ({2}, limit {3}).</value>
+  </data>
+  <data name="Overview_SentencesFailed" xml:space="preserve">
+    <value>Descriptions: not passed – {0} of {1} wrong ({2}, limit {3}); they are not uploaded.</value>
+  </data>
+  <data name="Overview_InNextcloud" xml:space="preserve">
+    <value>Findable in Nextcloud</value>
+  </data>
+  <data name="Main_Nav_Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Help_Title" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Help_Subtitle" xml:space="preserve">
+    <value>How Media Tagger works, where the guide is and how to report a problem.</value>
+  </data>
+  <data name="Help_StepsTitle" xml:space="preserve">
+    <value>In five steps</value>
+  </data>
+  <data name="Help_Step1" xml:space="preserve">
+    <value>Setup: the assistant connects Nextcloud, the token and Ollama.</value>
+  </data>
+  <data name="Help_Step2" xml:space="preserve">
+    <value>Trial run: the AI analyses a small sample of your files.</value>
+  </data>
+  <data name="Help_Step3" xml:space="preserve">
+    <value>Review: on the review page you click wrong tags and descriptions.</value>
+  </data>
+  <data name="Help_Step4" xml:space="preserve">
+    <value>Full run: if the error rate is below the limit, all files are analysed and the results go to Nextcloud.</value>
+  </data>
+  <data name="Help_Step5" xml:space="preserve">
+    <value>Search: the Nextcloud search finds your photos by tag, description and image text.</value>
+  </data>
+  <data name="Help_StepsNext" xml:space="preserve">
+    <value>The overview always shows the next step.</value>
+  </data>
+  <data name="Help_ToOverview" xml:space="preserve">
+    <value>To the overview</value>
+  </data>
+  <data name="Help_GuideTitle" xml:space="preserve">
+    <value>Guide and problems</value>
+  </data>
+  <data name="Help_GuideText" xml:space="preserve">
+    <value>The guide on GitHub explains installation and first steps. If something does not work, report it – the log under Diagnostics helps.</value>
+  </data>
+  <data name="Help_OpenGuide" xml:space="preserve">
+    <value>Open guide</value>
+  </data>
+  <data name="Help_ReportProblem" xml:space="preserve">
+    <value>Report a problem</value>
+  </data>
+  <data name="Help_ToDiagnostics" xml:space="preserve">
+    <value>To Diagnostics</value>
+  </data>
+  <data name="Help_GithubNote" xml:space="preserve">
+    <value>Opens github.com in your browser; GitHub sees your IP address.</value>
+  </data>
+  <data name="Help_OpenFailed" xml:space="preserve">
+    <value>✗ The browser did not open. Address: {0}</value>
+  </data>
+  <data name="Help_PrivacyTitle" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="Help_PrivacyText" xml:space="preserve">
+    <value>Photos and videos go only to Ollama on this PC. Your Nextcloud server receives the tags, descriptions and texts read in them.</value>
+  </data>
+  <data name="Help_PrivacyMore" xml:space="preserve">
+    <value>The privacy notice lists everything Media Tagger sends, and where.</value>
+  </data>
+  <data name="Setup_JumpLabel" xml:space="preserve">
+    <value>On this page:</value>
+  </data>
+  <data name="Review_SubtitleTags" xml:space="preserve">
+    <value>Click the wrong tags, then “Reviewed, next”. Tags you do not click count as correct.</value>
+  </data>
+  <data name="Files_SearchLabel" xml:space="preserve">
+    <value>Search by name, folder or tag</value>
+  </data>
+  <data name="Analysis_DescribeTitle" xml:space="preserve">
+    <value>New: descriptions</value>
+  </data>
+  <data name="Analysis_DescribeWhat" xml:space="preserve">
+    <value>Every file now gets a sentence that describes what it shows – findable in Nextcloud like the tags.</value>
+  </data>
+  <data name="Analysis_DescribeCount_One" xml:space="preserve">
+    <value>{0:N0} file analysed before needs only this sentence{1}; its tags stay as they are.</value>
+  </data>
+  <data name="Analysis_DescribeCount_Other" xml:space="preserve">
+    <value>{0:N0} files analysed before need only this sentence{1}; their tags stay as they are.</value>
+  </data>
+  <data name="Analysis_DescribeButton" xml:space="preserve">
+    <value>Add only the descriptions</value>
+  </data>
+  <data name="Analysis_DescribeAfter" xml:space="preserve">
+    <value>Uploads the sentences as it goes and stops afterwards – the open files stay for the full run.</value>
+  </data>
+  <data name="Analysis_DescribeNames_One" xml:space="preserve">
+    <value>Analysing everything again is only worth it with “Names on every image type”: it analyses {0:N0} file again{1}, then a new sample is needed.</value>
+  </data>
+  <data name="Analysis_DescribeNames_Other" xml:space="preserve">
+    <value>Analysing everything again is only worth it with “Names on every image type”: it analyses {0:N0} files again{1}, then a new sample is needed.</value>
+  </data>
+  <data name="Analysis_DescribedFigure" xml:space="preserve">
+    <value>descriptions added</value>
+  </data>
+  <data name="Run_NoDescriptions" xml:space="preserve">
+    <value>Every analysed file already has its description.</value>
+  </data>
+  <data name="Run_DoneDescriptions" xml:space="preserve">
+    <value>✓ Descriptions added: {0}, {1:N0} errors in {2}.</value>
+  </data>
+  <data name="Run_PausedDescriptions" xml:space="preserve">
+    <value>Paused after {0} – “Add only the descriptions” continues.</value>
   </data>
 </root>

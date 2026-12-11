@@ -42,6 +42,9 @@ public enum NextStep
 
     /// <summary>The full run was started and nothing waits any more.</summary>
     Done,
+
+    /// <summary>Released, and sentences of the sample have no judgement yet (e.g. after the update that brought them).</summary>
+    ReviewSentences,
 }
 
 /// <summary>What the overview says about the memory of an Ollama started elsewhere.</summary>
@@ -83,11 +86,19 @@ public partial class OverviewPage : UserControl, IPage
     /// <summary>How many missing terms the box lists by name.</summary>
     private const int ListedTerms = 40;
 
-    /// <summary>The window is rebuilt (language change): no updates for the old page.</summary>
+    /// <summary>Set by <see cref="Detach"/>: checks still waiting end without a log line.</summary>
+    private bool _detached;
+
+    /// <summary>Cancels the Ollama checks still waiting (the token sources stay local: CA1001).</summary>
+    private Action? _cancelChecks;
+
+    /// <summary>The window is rebuilt (language change): no updates for the old page, its pending checks end.</summary>
     public void Detach()
     {
         _session.UpdatesChanged -= ShowUpdates;
         _session.OtherPcsChanged -= ShowOtherPcs;
+        _detached = true;
+        _cancelChecks?.Invoke();
     }
 
     /// <summary>
@@ -290,20 +301,26 @@ public partial class OverviewPage : UserControl, IPage
             var limit = _session.ErrorLimit;
             var ctx = _session.Context;
             var now = DateTimeOffset.Now;
-            var (counts, review, fresh, trialAgain, top, givenUp, missing, pastYear) = await Task.Run(() =>
+            var (counts, onServer, review, fresh, trialAgain, top, givenUp, missing, pastYear, sentences, judged) = await Task.Run(() =>
             {
                 using var catalog = Catalog.Open(MedientaggerPaths.Database);
                 // Only what the full run takes (now or after the RAW review round) - not a format switched off,
                 // a file above its limit or a RAW file next to its camera picture
-                var counts = ctx is null ? catalog.CountByStatusAndKind() : catalog.CountByStatusAndKind(FileSelection.FilterFor(catalog, ctx.Config).IsPlanned);
+                Func<CatalogFile, bool> planned = ctx is null ? _ => true : FileSelection.FilterFor(catalog, ctx.Config).IsPlanned;
+                var counts = catalog.CountByStatusAndKind(planned);
+                var uploaded = catalog.FilesOnServer();
+                var onServer = uploaded.Count == 0 ? 0 : catalog.Files().Count(f => f.Status != FileStatus.Missing && uploaded.Contains(f.Id) && planned(f));
                 var pipeline = ctx?.PipelineVersion;
-                return (counts, ReleaseState.Of(catalog, limit), pipeline is not null && TagUploader.NeedsFreshSample(catalog, pipeline),
+                return (counts, onServer, ReleaseState.Of(catalog, limit), pipeline is not null && TagUploader.NeedsFreshSample(catalog, pipeline),
                     pipeline is not null && TagUploader.NeedsTrialRun(catalog, pipeline),
                     catalog.TopUploadedTags(SearchExampleCount), GivenUp(catalog, ctx), MissingTerms(catalog, ctx),
-                    catalog.AnalysedSince(DonationAsk.YearBefore(now)));
+                    catalog.AnalysedSince(DonationAsk.YearBefore(now)), ctx is null ? null : SentenceWork.Of(catalog, ctx, limit),
+                    ctx is null ? null : DescriptionReviewStats.Of(catalog, limit, ctx.DescriptionVersion));
             });
             ShowMissingTerms(missing);
             ShowAccuracy(review);
+            ShowSentences(judged);
+            StatOnServer.Text = N0(onServer);
             SearchExamples.Text = top.Count == 0 ? Strings.Overview_SearchNoTags
                 : L10n.Format(Strings.Overview_SearchExamples, string.Join(" · ", top.Select(t => t.Tag)));
             int Sum(Func<FileStatus, MediaKind, bool> pick) => counts.Where(kv => pick(kv.Key.Status, kv.Key.Kind)).Sum(kv => kv.Value);
@@ -317,13 +334,19 @@ public partial class OverviewPage : UserControl, IPage
             ShowCaption(StatDoneSub, done == 0 ? Strings.Overview_NoRunYet : null);
             var pending = Sum((s, _) => s == FileStatus.Pending);
             StatPending.Text = N0(pending);
+            var describeOnly = sentences?.DescribeOnly ?? 0;
+            ShowCaption(StatPendingSub, describeOnly == 0 ? null : L10n.Format(Strings.Overview_PendingSubSentences, describeOnly,
+                sentences!.DescribeOnlyTime is { } t ? $" ({RunEstimate.Text(t)})" : ""));
+            ShowNamesHint(sentences);
             StatSkipped.Text = N0(Sum((s, _) => s is FileStatus.Skipped or FileStatus.Error));
             StatSkippedSub.Text = givenUp > 0
                 ? L10n.Format(Strings.Overview_SkippedSubGivenUp, givenUp, Catalog.MaxAttempts)
                 : Strings.Overview_SkippedSub;
             if (ctx is not null)
             {
-                var step = Next(review, pending, _session.Settings.FullRunStarted, _session.RunActive, fresh, trialAgain);
+                // files that miss only their sentence are work of the full run too (nothing is "done" before they have it)
+                var step = Next(review, pending + describeOnly, _session.Settings.FullRunStarted, _session.RunActive, fresh, trialAgain,
+                    sentences?.ToJudge ?? 0);
                 ShowNext(step);
                 ShowThanks(step, done, pastYear, now);
             }
@@ -349,14 +372,15 @@ public partial class OverviewPage : UserControl, IPage
     /// change of the strictness or tag language the trial run analyses the sample again before anything else
     /// (<paramref name="trialAgain"/>): the full run waits for it, and a review of the old tags would be lost.
     /// </summary>
-    public static NextStep Next(ReleaseState release, int pending, bool fullRunStarted, bool running, bool freshSample = false, bool trialAgain = false)
+    public static NextStep Next(ReleaseState release, int pending, bool fullRunStarted, bool running, bool freshSample = false, bool trialAgain = false,
+        int sentencesToJudge = 0)
     {
         ArgumentNullException.ThrowIfNull(release);
         var s = release.Stats;
         return running ? NextStep.Running
             : freshSample ? NextStep.FreshSample
             : trialAgain ? NextStep.TrialAgain
-            : release.Released ? (!fullRunStarted ? NextStep.FullRun : pending > 0 ? NextStep.Continue : NextStep.Done)
+            : release.Released ? (sentencesToJudge > 0 ? NextStep.ReviewSentences : !fullRunStarted ? NextStep.FullRun : pending > 0 ? NextStep.Continue : NextStep.Done)
             : s.Complete ? NextStep.Assistant
             : s.ToReview > 0 ? NextStep.Review
             : NextStep.Trial;
@@ -369,6 +393,7 @@ public partial class OverviewPage : UserControl, IPage
             NextStep.Setup => (Strings.Overview_NextSetupTitle, Strings.Overview_NextSetupText, Strings.Overview_ToWizard),
             NextStep.Trial => (Strings.Overview_NextTrialTitle, Strings.Overview_NextTrialText, Strings.Overview_ToAnalysis),
             NextStep.Review => (Strings.Overview_NextReviewTitle, Strings.Overview_NextReviewText, Strings.Overview_ToReview),
+            NextStep.ReviewSentences => (Strings.Overview_NextSentencesTitle, Strings.Overview_NextSentencesText, Strings.Overview_ToReview),
             NextStep.Assistant => (Strings.Overview_NextAssistantTitle, Strings.Overview_NextAssistantText, Strings.Overview_ToReview),
             NextStep.FreshSample => (Strings.Overview_NextFreshTitle, Strings.Overview_NextFreshText, Strings.Overview_ToAnalysis),
             NextStep.TrialAgain => (Strings.Overview_NextTrialTitle, Strings.Overview_NextTrialAgainText, Strings.Overview_ToAnalysis),
@@ -383,7 +408,7 @@ public partial class OverviewPage : UserControl, IPage
         NextIcon.Data = (Geometry)FindResource(step switch
         {
             NextStep.Setup => "IconSettings",
-            NextStep.Review or NextStep.Assistant => "IconReview",
+            NextStep.Review or NextStep.Assistant or NextStep.ReviewSentences => "IconReview",
             NextStep.Done => "IconCheck",
             _ => "IconPlay",
         });
@@ -472,13 +497,45 @@ public partial class OverviewPage : UserControl, IPage
 
     private void Next_Click(object sender, RoutedEventArgs e) => _navigate(_nextTarget);
 
+    /// <summary>
+    /// The setting "names on every image type" is off (after the update to it, existing settings keep it off): what
+    /// switching it on would analyse again and about how long, until the user switches it on or closes the hint for good.
+    /// </summary>
+    private void ShowNamesHint(SentenceWork? work)
+    {
+        var show = work is { NamesAgain: > 0 } && _session.Context is { Config.Analysis.NamesOnAllTypes: false } && !_session.Settings.NamesHintDone;
+        NamesHintBox.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (show)
+        {
+            NamesHintText.Text = L10n.Format(work!.NamesAgain == 1 ? Strings.Overview_NamesHintText_One : Strings.Overview_NamesHintText_Other, work.NamesAgain,
+                work.NamesAgainTime is { } t ? $" ({RunEstimate.Text(t)})" : "");
+        }
+    }
+
+    private void NamesHintShow_Click(object sender, RoutedEventArgs e) => _navigate("setup#analysis");
+
+    private void NamesHintDone_Click(object sender, RoutedEventArgs e)
+    {
+        _session.Settings.NamesHintDone = true;
+        try
+        {
+            _session.SaveSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _session.Log.Warn("Overview", "Hint on names on every image type: not saved as closed: " + ex.Message);
+        }
+        _session.Log.Info("Overview", "Hint on names on every image type closed for good (user)");
+        NamesHintBox.Visibility = Visibility.Collapsed;
+    }
+
     /// <summary>Where the next-step button leads - to the place that step means: "the full run can start" to the analysis
     /// page in its full mode, "the solution assistant" to the review page with the assistant open.</summary>
     public static string TargetOf(NextStep step) => step switch
     {
         NextStep.Setup => "wizard",
         NextStep.Trial or NextStep.FreshSample or NextStep.TrialAgain => "analysis#trial",
-        NextStep.Review => "review",
+        NextStep.Review or NextStep.ReviewSentences => "review",
         NextStep.Assistant => "review#assistant",
         NextStep.FullRun or NextStep.Continue => "analysis#full",
         NextStep.Running => "analysis", // the page follows the run that goes
@@ -514,6 +571,26 @@ public partial class OverviewPage : UserControl, IPage
             : s.Complete ? L10n.Format(Strings.Overview_GateComplete, limit)
             : !any ? Strings.Overview_GateLocked
             : L10n.Plural(s.ToReview - s.Reviewed, Strings.Overview_GateRemaining_One, Strings.Overview_GateRemaining_Other);
+    }
+
+    /// <summary>
+    /// The descriptions' own error rate under the tags' (they are released apart from them): what is still to review,
+    /// passed or not - hidden while the sample has no sentence.
+    /// </summary>
+    private void ShowSentences(DescriptionReviewStats? d)
+    {
+        SentenceBox.Visibility = d is { ToReview: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+        if (d is not { ToReview: > 0 })
+        {
+            return;
+        }
+        var limit = d.Limit.Text();
+        SentenceText.Text = !d.Complete
+            ? L10n.Plural(d.ToReview - d.Reviewed, Strings.Overview_SentencesOpen_One, Strings.Overview_SentencesOpen_Other)
+            : L10n.Format(d.Passed ? Strings.Overview_SentencesPassed : Strings.Overview_SentencesFailed, d.Wrong, d.ToReview, _session.Rate(d.ErrorRate ?? 0), limit);
+        SentenceBox.Style = (Style)FindResource(d.Passed ? "SuccessBox" : d.Complete ? "CautionBox" : "InfoBox");
+        SentenceIcon.Data = (Geometry)FindResource(d.Passed ? "IconCheck" : d.Complete ? "IconWarning" : "IconLock");
+        SentenceIcon.Stroke = (Brush)FindResource(d.Passed ? "SystemFillColorSuccessBrush" : d.Complete ? "SystemFillColorCautionBrush" : "AccentTextFillColorPrimaryBrush");
     }
 
     private async Task LoadConnectionsAsync()
@@ -563,6 +640,10 @@ public partial class OverviewPage : UserControl, IPage
                     }
                     catch (Exception e) when (e is ServerApiException or HttpRequestException or TaskCanceledException)
                     {
+                        if (_detached)
+                        {
+                            return;
+                        }
                         _session.Log.Warn("Overview", $"Nextcloud server not reachable: {e.Message}");
                         _serverCheck = (DateTime.UtcNow, Strings.Overview_Unreachable, false);
                     }
@@ -584,10 +665,12 @@ public partial class OverviewPage : UserControl, IPage
         var ollamaOk = state is OllamaStart.AlreadyRunning or OllamaStart.Started;
         if (ollamaOk && ctx is not null)
         {
+            using var cts = new CancellationTokenSource();
+            _cancelChecks += cts.Cancel;
             try
             {
                 using var ollama = new OllamaClient(ctx.Config.Ollama.Host);
-                var models = await ollama.ListModelsAsync();
+                var models = await ollama.ListModelsAsync(cts.Token);
                 var needed = new[] { ctx.Config.Ollama.ProposeModel, ctx.Config.Ollama.VerifyModel };
                 var missing = needed.Where(m => !models.Contains(m)).ToList();
                 ollamaDetail = missing.Count == 0 ? L10n.Format(Strings.Overview_ModelsPresent, ollamaDetail)
@@ -596,9 +679,17 @@ public partial class OverviewPage : UserControl, IPage
             }
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
             {
+                if (_detached)
+                {
+                    return;
+                }
                 _session.Log.Warn("Overview", $"Ollama does not answer: {e.Message}");
                 ollamaDetail = L10n.Format(Strings.Overview_NoAnswer, ollamaDetail);
                 ollamaOk = false;
+            }
+            finally
+            {
+                _cancelChecks -= cts.Cancel;
             }
         }
         rows.Add(new(Strings.Overview_Ollama, ollamaDetail, ollamaOk ? check : state is null ? info : cross, ollamaOk ? ok : state is null ? warn : bad));

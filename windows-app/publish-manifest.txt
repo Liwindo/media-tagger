@@ -28,15 +28,14 @@ de-DE/Medientagger.Core.resources.dll
 Defaults/config.json
 Defaults/vocabulary.en.json
 Defaults/vocabulary.json
-Licenses/dotnet-THIRD-PARTY-NOTICES.txt
-Licenses/LICENSE.txt
-Licenses/README.txt
-Licenses/THIRD-PARTY-NOTICES.txt
-PRIVACY.txt
 DirectWriteForwarder.dll
 e_sqlite3.dll
 hostfxr.dll
 hostpolicy.dll
+Licenses/dotnet-THIRD-PARTY-NOTICES.txt
+Licenses/LICENSE.txt
+Licenses/README.txt
+Licenses/THIRD-PARTY-NOTICES.txt
 Medientagger.Core.dll
 Medientagger.deps.json
 Medientagger.dll
@@ -53,7 +52,7 @@ Microsoft.Win32.Registry.AccessControl.dll
 Microsoft.Win32.Registry.dll
 Microsoft.Win32.SystemEvents.dll
 mscordaccore.dll
-mscordaccore_amd64_amd64_10.0.1526.53008.dll
+mscordaccore_amd64_amd64_10.0.1626.57010.dll
 mscordbi.dll
 mscorlib.dll
 mscorrc.dll
@@ -76,6 +75,7 @@ PresentationFramework-SystemXml.dll
 PresentationFramework-SystemXmlLinq.dll
 PresentationNative_cor3.dll
 PresentationUI.dll
+PRIVACY.txt
 ReachFramework.dll
 SQLitePCLRaw.batteries_v2.dll
 SQLitePCLRaw.core.dll

@@ -22,7 +22,7 @@ use OCP\IUserSession;
  * SECURITY: Nextcloud session only (no #[PublicPage]), CSRF protected (no #[NoCSRFRequired]), user id from the session.
  * The file id is untrusted: only positive integers, and SidebarService answers only for files in the user's own folder
  * (404 otherwise - also for files that exist but belong to someone else). Tags are validated by TagService (400).
- * Answers contain only the file's tags (+ source) and its image text.
+ * Answers contain only the file's tags (+ source), its description and its image text.
  */
 final class SidebarController extends OCSController {
 	public function __construct(
@@ -90,7 +90,7 @@ final class SidebarController extends OCSController {
 		return $this->userSession->getUser()?->getUID();
 	}
 
-	/** @param array{tags: list<array{tag: string, source: string}>, text: ?string}|null $info */
+	/** @param array{tags: list<array{tag: string, source: string}>, description: ?string, text: ?string}|null $info */
 	private static function answer(?array $info): DataResponse {
 		return $info === null ? new DataResponse([], Http::STATUS_NOT_FOUND) : new DataResponse($info);
 	}

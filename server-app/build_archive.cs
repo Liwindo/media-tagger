@@ -127,6 +127,7 @@ static class Builder
     public static readonly string[] PublicLinks =
     [
         "https://github.com/Liwindo/media-tagger",
+        "https://raw.githubusercontent.com/Liwindo/media-tagger",
         "https://github.com/sponsors/Liwindo",
         "https://ko-fi.com/liwindo",
     ];
@@ -373,7 +374,7 @@ static class SelfTest
             var links = Path.Combine(app, "lib", "Links.php");
             File.WriteAllText(links, "<?php\n// " + string.Join("\n// ", Builder.PublicLinks.Select(l => l + " " + l + "/issues")) + "\n");
             Check(Builder.Scan(tmp.FullName, app, [account]).Count == 0, "the project's public links pass the scan");
-            foreach (var other in new[] { Builder.PublicLinks[0] + "-copy", $"https://github.com/{account}/other", $"// by {account}" })
+            foreach (var other in new[] { Builder.PublicLinks[0] + "-copy", $"https://github.com/{account}/other", $"https://raw.githubusercontent.com/{account}/other", $"// by {account}" })
             {
                 File.WriteAllText(links, "<?php\n" + other + "\n");
                 Check(Builder.Scan(tmp.FullName, app, [account]).Any(h => h.EndsWith(": personal identifier of the build machine", StringComparison.Ordinal)),

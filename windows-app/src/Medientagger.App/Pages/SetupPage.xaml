@@ -10,6 +10,10 @@
         <StackPanel Margin="36,28,36,28" MaxWidth="980" HorizontalAlignment="Left">
             <TextBlock Text="{x:Static s:Strings.Setup_Title}" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static s:Strings.Setup_Subtitle}" />
+            <!-- one link per card (the page is several screens long): filled in code, a click puts the card at the top -->
+            <WrapPanel x:Name="JumpBar" Margin="0,12,0,0" AutomationProperties.AutomationId="JumpBar">
+                <TextBlock Text="{x:Static s:Strings.Setup_JumpLabel}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,4" />
+            </WrapPanel>
 
             <!-- no Nextcloud account: what is missing, instead of the reason squeezed into the "user" field -->
             <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Margin="0,16,0,0" Visibility="Collapsed">
@@ -29,7 +33,7 @@
             </Border>
 
             <!-- Account -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="AccountCard" Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Account}" Style="{StaticResource CardTitle}" />
                     <Grid Margin="0,8,0,0">
@@ -64,7 +68,7 @@
             </Border>
 
             <!-- Language: like the Nextcloud account by default; applies at once (the window is rebuilt) -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="LanguageCard" Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Language}" Style="{StaticResource CardTitle}" />
                     <local:LanguagePanel x:Name="LanguagePanel" />
@@ -72,7 +76,7 @@
             </Border>
 
             <!-- Token -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="TokenCard" Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Token}" Style="{StaticResource CardTitle}" />
                     <local:TokenPanel x:Name="TokenPanel" />
@@ -80,7 +84,7 @@
             </Border>
 
             <!-- Start -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="StartCard" Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Start}" Style="{StaticResource CardTitle}" />
                     <CheckBox x:Name="AutostartToggle" Margin="0,8,0,0" Checked="Autostart_Changed" Unchecked="Autostart_Changed"
@@ -156,7 +160,7 @@
             </Border>
 
             <!-- New photos without a click (also continues the full run once started by hand) -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="NewPhotosCard" Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_NewPhotos}" Style="{StaticResource CardTitle}" />
                     <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,12" Text="{x:Static s:Strings.Setup_NewPhotosText}" />
@@ -196,7 +200,7 @@
             </Border>
 
             <!-- Ollama -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="OllamaCard" Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Ollama}" Style="{StaticResource CardTitle}" />
                     <Grid Margin="0,8,0,0">
@@ -228,7 +232,7 @@
             </Border>
 
             <!-- Analysis: strictness + switched-off areas, acceptable error rate (all also offered by the solution assistant) -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="AnalysisCard" Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Analysis}" Style="{StaticResource CardTitle}" />
                     <TextBlock Style="{StaticResource BodySecondary}" Margin="0,4,0,12" Text="{x:Static s:Strings.Setup_AnalysisText}" />
@@ -238,7 +242,7 @@
             </Border>
 
             <!-- File formats and the largest file per kind -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="FormatsCard" Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Formats}" Style="{StaticResource CardTitle}" />
                     <local:FormatsPanel x:Name="FormatsPanel" Margin="0,8,0,0" />
@@ -319,7 +323,7 @@
             </Border>
 
             <!-- Stop using it: take the AI tags off the server again (confirm first, manual tags stay) -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Border x:Name="RemoveCard" Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <DockPanel>
                         <Button x:Name="RemoveAiTagsButton" DockPanel.Dock="Right" Content="{x:Static s:Strings.Setup_RemoveButton}" VerticalAlignment="Top"

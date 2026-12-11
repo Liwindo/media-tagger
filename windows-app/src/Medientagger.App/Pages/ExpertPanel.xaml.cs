@@ -163,7 +163,7 @@ public partial class ExpertPanel : UserControl
             return;
         }
         // the files analysed with other models than the chosen ones (a digest not read yet: see ModelIdentity.VersionSuffix)
-        var target = TagPipeline.VersionFor(ctx.Config.Analysis.TagLanguage, ctx.Config.Analysis.Strictness, ModelIdentity.From(after, ctx.ModelDigests));
+        var target = ctx.PipelineVersionWith(ctx.Config.Analysis, ModelIdentity.From(after, ctx.ModelDigests));
         int analysed;
         try
         {

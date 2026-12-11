@@ -49,6 +49,7 @@ public partial class MainWindow : Window
             [NavFiles] = () => new FilesPage(_session),
             [NavDiagnose] = () => new DiagnosePage(_session),
             [NavSetup] = () => new SetupPage(_session, Navigate),
+            [NavHelp] = () => new HelpPage(_session, Navigate),
             [NavWizard] = () => new WizardPage(_session, Navigate),
         };
         Loaded += (_, _) =>
@@ -71,6 +72,7 @@ public partial class MainWindow : Window
             "files" => NavFiles,
             "diagnostics" => NavDiagnose,
             "setup" => NavSetup,
+            "help" => NavHelp,
             "wizard" => NavWizard,
             _ => NavOverview,
         };
@@ -122,6 +124,7 @@ public partial class MainWindow : Window
         : NavFiles.IsChecked == true ? "files"
         : NavDiagnose.IsChecked == true ? "diagnostics"
         : NavSetup.IsChecked == true ? "setup"
+        : NavHelp.IsChecked == true ? "help"
         : NavWizard.IsChecked == true ? "wizard"
         : "overview";
 

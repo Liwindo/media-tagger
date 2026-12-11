@@ -280,6 +280,51 @@ public sealed partial class Catalog : IDisposable
             checked_at INTEGER NOT NULL
         );
         """,
+        // v18: one sentence per file (DescriptionStep), apart from the tag analysis so either can be made again alone.
+        // descriptions: the sentence ('' = none, e.g. an own video), its variant, the image type it was chosen for, the
+        // version of the step, the file it was made of (size, mtime) and how long the model took (ms, for estimates).
+        // review_descriptions: the sentence the user saw in the review and whether it is wrong (another sentence later
+        // makes the review void). description_uploads: like text_uploads. description_releases: the release of the
+        // sentences per trial round, apart from the tags'. description_failures: failed attempts at a file's sentence
+        // with one version of the step and the file as it was (a changed file or another version starts anew); after
+        // MaxAttempts the file gets no sentence until then or until the user asks to try again.
+        """
+        CREATE TABLE descriptions(
+            file INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+            text TEXT NOT NULL,
+            variant TEXT NOT NULL CHECK(variant IN ('none','plain','meme')),
+            image_type TEXT,
+            version TEXT NOT NULL,
+            described_at INTEGER NOT NULL,
+            size INTEGER NOT NULL,
+            mtime_ms INTEGER NOT NULL,
+            duration_ms INTEGER
+        );
+        CREATE TABLE review_descriptions(
+            file INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+            text TEXT NOT NULL,
+            wrong INTEGER NOT NULL CHECK(wrong IN (0,1)),
+            reviewed_at INTEGER NOT NULL
+        );
+        CREATE TABLE description_uploads(
+            file INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+            file_id INTEGER NOT NULL,
+            hash TEXT NOT NULL,
+            uploaded_at INTEGER NOT NULL
+        );
+        CREATE TABLE description_releases(
+            round INTEGER PRIMARY KEY,
+            version TEXT NOT NULL,
+            released_at INTEGER NOT NULL
+        );
+        CREATE TABLE description_failures(
+            file INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+            version TEXT NOT NULL,
+            attempts INTEGER NOT NULL,
+            size INTEGER NOT NULL,
+            mtime_ms INTEGER NOT NULL
+        );
+        """,
     ];
 
     /// <summary>A file that failed this often with the current pipeline is left out of runs.</summary>
@@ -611,7 +656,7 @@ public sealed partial class Catalog : IDisposable
 
     /// <summary>
     /// Pairs that may be one file renamed or moved in the sync folder: a missing row whose server file id we know (from
-    /// our uploads or image texts) and a row that was never analysed, with the same size, modification time and
+    /// our uploads, image texts or descriptions) and a row that was never analysed, with the same size, modification time and
     /// extension. Only a candidate - <see cref="MovedFiles"/> lets the server confirm it.
     /// </summary>
     public IReadOnlyList<MoveCandidate> MoveCandidates()
@@ -621,7 +666,8 @@ public sealed partial class Catalog : IDisposable
             SELECT o.id, o.remote_path, n.id, n.remote_path FROM files n
             JOIN files o ON o.size = n.size AND o.mtime_ms = n.mtime_ms AND o.kind = n.kind AND o.id <> n.id
             WHERE n.status = 'pending' AND n.analyzed_at IS NULL AND o.status = 'missing'
-              AND (EXISTS (SELECT 1 FROM uploads u WHERE u.file = o.id) OR EXISTS (SELECT 1 FROM text_uploads t WHERE t.file = o.id))
+              AND (EXISTS (SELECT 1 FROM uploads u WHERE u.file = o.id) OR EXISTS (SELECT 1 FROM text_uploads t WHERE t.file = o.id)
+                   OR EXISTS (SELECT 1 FROM description_uploads d WHERE d.file = o.id))
             ORDER BY n.remote_path, o.remote_path
             """, null))
         using (var r = q.ExecuteReader())
@@ -632,7 +678,10 @@ public sealed partial class Catalog : IDisposable
             }
         }
         var ids = new Dictionary<long, IReadOnlySet<long>>();
-        using var known = Cmd("SELECT file_id FROM uploads WHERE file = $f UNION SELECT file_id FROM text_uploads WHERE file = $f", null, "$f");
+        using var known = Cmd("""
+            SELECT file_id FROM uploads WHERE file = $f UNION SELECT file_id FROM text_uploads WHERE file = $f
+            UNION SELECT file_id FROM description_uploads WHERE file = $f
+            """, null, "$f");
         var result = new List<MoveCandidate>();
         foreach (var p in pairs.Where(p => string.Equals(Path.GetExtension(p.OldPath), Path.GetExtension(p.NewPath), StringComparison.OrdinalIgnoreCase)))
         {
@@ -782,7 +831,10 @@ public sealed partial class Catalog : IDisposable
     {
         var ts = at.ToUnixTimeMilliseconds();
         using var tx = _db.BeginTransaction();
-        using (var del = Cmd("DELETE FROM candidates WHERE file = $f; DELETE FROM reanalyse WHERE file = $f", tx, "$f"))
+        // a new tag analysis is also a new chance for the sentence
+        using (var del = Cmd("""
+            DELETE FROM candidates WHERE file = $f; DELETE FROM reanalyse WHERE file = $f; DELETE FROM description_failures WHERE file = $f
+            """, tx, "$f"))
         {
             Run(del, file);
         }
@@ -825,6 +877,174 @@ public sealed partial class Catalog : IDisposable
         tx.Commit();
     }
 
+    // ---- descriptions (one sentence per file, DescriptionStep) ---------------------------------------------------
+
+    /// <summary>
+    /// Stores the sentence of a file ('' = none) made with <paramref name="version"/> for the image type
+    /// <paramref name="imageType"/> of its tag analysis, from the file as it was (<paramref name="size"/>,
+    /// <paramref name="mtimeMs"/>). Replaces an older one; never touches the tags. <paramref name="durationMs"/>: how long
+    /// the model took (null: not asked, e.g. no sentence for an own video).
+    /// </summary>
+    public void SaveDescription(long file, string text, DescriptionVariant variant, string? imageType, string version, DateTimeOffset at,
+        long size, long mtimeMs, long? durationMs = null)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentException.ThrowIfNullOrEmpty(version);
+        using var c = Cmd("""
+            INSERT INTO descriptions(file, text, variant, image_type, version, described_at, size, mtime_ms, duration_ms)
+            VALUES ($f, $t, $va, $it, $v, $at, $s, $m, $d)
+            ON CONFLICT(file) DO UPDATE SET text = $t, variant = $va, image_type = $it, version = $v, described_at = $at, size = $s,
+                mtime_ms = $m, duration_ms = $d
+            """, null, "$f", "$t", "$va", "$it", "$v", "$at", "$s", "$m", "$d");
+        Run(c, file, text, VariantName(variant), (object?)imageType ?? DBNull.Value, version, at.ToUnixTimeMilliseconds(), size, mtimeMs,
+            (object?)durationMs ?? DBNull.Value);
+        using var clear = Cmd("DELETE FROM description_failures WHERE file = $f", null, "$f");
+        Run(clear, file);
+    }
+
+    /// <summary>
+    /// The sentence of a file failed with <paramref name="version"/>: one more attempt for the file as it is
+    /// (<paramref name="size"/>, <paramref name="mtimeMs"/>); another version or a changed file starts counting at 1.
+    /// Returns the attempts so far; at <see cref="MaxAttempts"/> the file is left out (<see cref="NeedingDescription"/>).
+    /// </summary>
+    public int MarkDescriptionFailed(long file, string version, long size, long mtimeMs)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(version);
+        using var c = Cmd("""
+            INSERT INTO description_failures(file, version, attempts, size, mtime_ms) VALUES ($f, $v, 1, $s, $m)
+            ON CONFLICT(file) DO UPDATE SET
+                attempts = CASE WHEN version = $v AND size = $s AND mtime_ms = $m THEN attempts + 1 ELSE 1 END,
+                version = $v, size = $s, mtime_ms = $m
+            RETURNING attempts
+            """, null, "$f", "$v", "$s", "$m");
+        c.Parameters["$f"].Value = file;
+        c.Parameters["$v"].Value = version;
+        c.Parameters["$s"].Value = size;
+        c.Parameters["$m"].Value = mtimeMs;
+        return Convert.ToInt32(c.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Measured time per sentence (ms) and how many sentences it is based on - for estimates (null: none measured).</summary>
+    public (int Files, double? AverageMs) DescriptionTime()
+    {
+        using var q = Cmd("SELECT COUNT(duration_ms), AVG(duration_ms) FROM descriptions WHERE duration_ms IS NOT NULL", null);
+        using var r = q.ExecuteReader();
+        return r.Read() ? (r.GetInt32(0), r.IsDBNull(1) ? null : r.GetDouble(1)) : (0, null);
+    }
+
+    /// <summary>The stored sentences of these files (also outdated ones): file → (text, variant, version).</summary>
+    public IReadOnlyDictionary<long, (string Text, DescriptionVariant Variant, string Version)> Descriptions(IEnumerable<long> files)
+    {
+        var wanted = files.ToHashSet();
+        var result = new Dictionary<long, (string, DescriptionVariant, string)>();
+        using var q = Cmd("SELECT file, text, variant, version FROM descriptions", null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            if (wanted.Contains(r.GetInt64(0)))
+            {
+                result[r.GetInt64(0)] = (r.GetString(1), ParseVariant(r.GetString(2)), r.GetString(3));
+            }
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Those of <paramref name="files"/> whose tags are analysed (the file as it is now) but whose sentence is missing or
+    /// was made with another <paramref name="version"/>, of another state of the file, or for another image type than
+    /// the tag analysis found. Order kept; missing files never.
+    /// </summary>
+    public IReadOnlyList<CatalogFile> NeedingDescription(IEnumerable<CatalogFile> files, string version)
+    {
+        var open = new HashSet<long>();
+        using (var q = Cmd($"""
+            SELECT f.id FROM files f JOIN analyses a ON a.file = f.id LEFT JOIN descriptions d ON d.file = f.id
+            WHERE {CurrentAnalysis} AND ({OutdatedDescription}) AND NOT {DescriptionGivenUp}
+            """, null, "$v"))
+        {
+            q.Parameters["$v"].Value = version;
+            using var r = q.ExecuteReader();
+            while (r.Read())
+            {
+                open.Add(r.GetInt64(0));
+            }
+        }
+        return [.. files.Where(f => f.Status != FileStatus.Missing && open.Contains(f.Id))];
+    }
+
+    /// <summary>
+    /// Whether this file, with its tags analysed as it is now, still needs a sentence of <paramref name="version"/> (see
+    /// <see cref="NeedingDescription"/>); false if its tags are not analysed.
+    /// </summary>
+    public bool NeedsDescription(long file, string version)
+    {
+        using var q = Cmd($"""
+            SELECT COUNT(*) FROM files f JOIN analyses a ON a.file = f.id LEFT JOIN descriptions d ON d.file = f.id
+            WHERE f.id = $f AND {CurrentAnalysis} AND ({OutdatedDescription}) AND NOT {DescriptionGivenUp}
+            """, null, "$f", "$v");
+        q.Parameters["$f"].Value = file;
+        q.Parameters["$v"].Value = version;
+        return Convert.ToInt64(q.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) > 0;
+    }
+
+    /// <summary>
+    /// The sentences of these files that are current: made with <paramref name="version"/> of the file as it is now, for
+    /// the image type of its current tag analysis (the opposite of <see cref="NeedingDescription"/>). '' = no sentence
+    /// for this file (e.g. an own video). File → sentence.
+    /// </summary>
+    public IReadOnlyDictionary<long, string> CurrentDescriptions(IEnumerable<long> files, string version)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(version);
+        var wanted = files.ToHashSet();
+        var result = new Dictionary<long, string>();
+        using var q = Cmd($"""
+            SELECT f.id, d.text FROM files f JOIN analyses a ON a.file = f.id JOIN descriptions d ON d.file = f.id
+            WHERE {CurrentAnalysis} AND NOT ({OutdatedDescription})
+            """, null, "$v");
+        q.Parameters["$v"].Value = version;
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            if (wanted.Contains(r.GetInt64(0)))
+            {
+                result[r.GetInt64(0)] = r.GetString(1);
+            }
+        }
+        return result;
+    }
+
+    /// <summary>The image type the tag analysis of this file found (null: unknown or not analysed).</summary>
+    public string? ImageTypeOf(long file)
+    {
+        using var q = Cmd("SELECT image_type FROM analyses WHERE file = $f", null, "$f");
+        q.Parameters["$f"].Value = file;
+        return q.ExecuteScalar() is string type ? type : null;
+    }
+
+    private const string CurrentAnalysis = "f.status = 'done' AND f.analyzed_size = f.size AND f.analyzed_mtime_ms = f.mtime_ms";
+
+    private const string OutdatedDescription =
+        "d.file IS NULL OR d.version <> $v OR d.size <> f.size OR d.mtime_ms <> f.mtime_ms OR d.image_type IS NOT a.image_type";
+
+    private static readonly string DescriptionGivenUp = $"""
+        EXISTS (SELECT 1 FROM description_failures x WHERE x.file = f.id AND x.version = $v AND x.attempts >= {MaxAttempts}
+            AND x.size = f.size AND x.mtime_ms = f.mtime_ms)
+        """;
+
+    private static string VariantName(DescriptionVariant v) => v switch
+    {
+        DescriptionVariant.Plain => "plain",
+        DescriptionVariant.Meme => "meme",
+        _ => "none",
+    };
+
+    private static DescriptionVariant ParseVariant(string s) => s switch
+    {
+        "plain" => DescriptionVariant.Plain,
+        "meme" => DescriptionVariant.Meme,
+        _ => DescriptionVariant.None,
+    };
+
     /// <summary>Error or skipped, with a short reason (shown in the window and the log).</summary>
     public void MarkFile(long file, FileStatus status, string? detail)
     {
@@ -855,6 +1075,17 @@ public sealed partial class Catalog : IDisposable
         return Convert.ToInt32(q.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    /// <summary>
+    /// Files whose sentence failed <see cref="MaxAttempts"/> times with <paramref name="version"/> of the step and is left
+    /// out of runs (until the file changes, its tags are analysed again or the user asks to try again).
+    /// </summary>
+    public int DescriptionsGivenUp(string version)
+    {
+        using var q = Cmd($"SELECT COUNT(*) FROM files f WHERE f.status <> 'missing' AND {DescriptionGivenUp}", null, "$v");
+        q.Parameters["$v"].Value = version;
+        return Convert.ToInt32(q.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     /// <summary>Files whose latest analysis is at <paramref name="since"/> or later (the yearly request for support).</summary>
     public int AnalysedSince(DateTimeOffset since)
     {
@@ -863,11 +1094,20 @@ public sealed partial class Catalog : IDisposable
         return Convert.ToInt32(q.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    /// <summary>"Try failed files again": every failed file gets new attempts; returns how many.</summary>
+    /// <summary>"Try failed files again": every failed file gets new attempts, also for its sentence; returns how many.</summary>
     public int ResetFailedAttempts()
     {
-        using var c = Cmd("UPDATE files SET attempts = 0 WHERE status = 'error' AND attempts > 0", null);
-        return c.ExecuteNonQuery();
+        using var tx = _db.BeginTransaction();
+        using var count = Cmd("""
+            SELECT COUNT(*) FROM (SELECT id FROM files WHERE status = 'error' AND attempts > 0 UNION SELECT file FROM description_failures)
+            """, tx);
+        var n = Convert.ToInt32(count.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
+        using var c = Cmd("UPDATE files SET attempts = 0 WHERE status = 'error' AND attempts > 0", tx);
+        c.ExecuteNonQuery();
+        using var d = Cmd("DELETE FROM description_failures", tx);
+        d.ExecuteNonQuery();
+        tx.Commit();
+        return n;
     }
 
     /// <summary>
@@ -1274,6 +1514,22 @@ public sealed partial class Catalog : IDisposable
         return list;
     }
 
+    /// <summary>
+    /// The files something of this program is on the server for: a tag (not deleted by the user as far as known), an
+    /// image text or a description - what the Nextcloud search can find already (the overview).
+    /// </summary>
+    public IReadOnlySet<long> FilesOnServer()
+    {
+        var set = new HashSet<long>();
+        using var q = Cmd($"SELECT file FROM uploads WHERE gone_at IS NULL UNION SELECT file FROM {TextUploadsTable} UNION SELECT file FROM {DescriptionUploadsTable}", null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            set.Add(r.GetInt64(0));
+        }
+        return set;
+    }
+
     /// <summary>The server confirmed it added this tag for us (a later manual upload of the same tag upgrades the record).</summary>
     public void RecordUpload(long file, string tag, TagSource source, long fileId, DateTimeOffset at)
     {
@@ -1304,11 +1560,21 @@ public sealed partial class Catalog : IDisposable
     /// Server file and hash of the image text this program last put on the server, per file (only files that have one
     /// there). A different server file than the current one means: not on the current one.
     /// </summary>
-    public IReadOnlyDictionary<long, (long FileId, string Hash)> TextUploads(IEnumerable<long> files)
+    public IReadOnlyDictionary<long, (long FileId, string Hash)> TextUploads(IEnumerable<long> files) => UploadsIn(TextUploadsTable, files);
+
+    /// <summary>The same as <see cref="TextUploads"/> for the descriptions.</summary>
+    public IReadOnlyDictionary<long, (long FileId, string Hash)> DescriptionUploads(IEnumerable<long> files) =>
+        UploadsIn(DescriptionUploadsTable, files);
+
+    private const string TextUploadsTable = "text_uploads";
+    private const string DescriptionUploadsTable = "description_uploads";
+
+    /// <param name="table">One of the two constants above (never input).</param>
+    private Dictionary<long, (long FileId, string Hash)> UploadsIn(string table, IEnumerable<long> files)
     {
         var wanted = files.ToHashSet();
         var map = new Dictionary<long, (long FileId, string Hash)>();
-        using var q = Cmd("SELECT file, file_id, hash FROM text_uploads", null);
+        using var q = Cmd($"SELECT file, file_id, hash FROM {table}", null);
         using var r = q.ExecuteReader();
         while (r.Read())
         {
@@ -1321,10 +1587,15 @@ public sealed partial class Catalog : IDisposable
     }
 
     /// <summary>All image texts this program put on the server: local file and server file id.</summary>
-    public IReadOnlyList<(long File, long FileId)> AllTextUploads()
+    public IReadOnlyList<(long File, long FileId)> AllTextUploads() => AllUploadsIn(TextUploadsTable);
+
+    /// <summary>All descriptions this program put on the server: local file and server file id.</summary>
+    public IReadOnlyList<(long File, long FileId)> AllDescriptionUploads() => AllUploadsIn(DescriptionUploadsTable);
+
+    private List<(long File, long FileId)> AllUploadsIn(string table)
     {
         var list = new List<(long, long)>();
-        using var q = Cmd("SELECT file, file_id FROM text_uploads ORDER BY file_id, file", null);
+        using var q = Cmd($"SELECT file, file_id FROM {table} ORDER BY file_id, file", null);
         using var r = q.ExecuteReader();
         while (r.Read())
         {
@@ -1334,20 +1605,108 @@ public sealed partial class Catalog : IDisposable
     }
 
     /// <summary>The server holds this text (hash) for the file now.</summary>
-    public void RecordTextUpload(long file, long fileId, string hash, DateTimeOffset at)
+    public void RecordTextUpload(long file, long fileId, string hash, DateTimeOffset at) => RecordUploadIn(TextUploadsTable, file, fileId, hash, at);
+
+    /// <summary>The server holds this description (hash) for the file now.</summary>
+    public void RecordDescriptionUpload(long file, long fileId, string hash, DateTimeOffset at) =>
+        RecordUploadIn(DescriptionUploadsTable, file, fileId, hash, at);
+
+    private void RecordUploadIn(string table, long file, long fileId, string hash, DateTimeOffset at)
     {
-        using var c = Cmd("""
-            INSERT INTO text_uploads(file, file_id, hash, uploaded_at) VALUES ($f, $id, $h, $at)
+        using var c = Cmd($"""
+            INSERT INTO {table}(file, file_id, hash, uploaded_at) VALUES ($f, $id, $h, $at)
             ON CONFLICT(file) DO UPDATE SET file_id = excluded.file_id, hash = excluded.hash, uploaded_at = excluded.uploaded_at
             """, null, "$f", "$id", "$h", "$at");
         Run(c, file, fileId, hash, at.ToUnixTimeMilliseconds());
     }
 
     /// <summary>The server holds no text of ours for the file (any more).</summary>
-    public void ForgetTextUpload(long file)
+    public void ForgetTextUpload(long file) => ForgetUploadIn(TextUploadsTable, file);
+
+    /// <summary>The server holds no description of ours for the file (any more).</summary>
+    public void ForgetDescriptionUpload(long file) => ForgetUploadIn(DescriptionUploadsTable, file);
+
+    private void ForgetUploadIn(string table, long file)
     {
-        using var c = Cmd("DELETE FROM text_uploads WHERE file = $f", null, "$f");
+        using var c = Cmd($"DELETE FROM {table} WHERE file = $f", null, "$f");
         Run(c, file);
+    }
+
+    // ---- review of the descriptions -------------------------------------------------------------------------
+
+    /// <summary>
+    /// The user saw sentence <paramref name="text"/> of the file in the review and judged it (<paramref name="wrong"/>).
+    /// Counts only while the file's sentence is still this text.
+    /// </summary>
+    public void SetDescriptionReview(long file, string text, bool wrong, DateTimeOffset at)
+    {
+        using var c = Cmd("""
+            INSERT INTO review_descriptions(file, text, wrong, reviewed_at) VALUES ($f, $t, $w, $at)
+            ON CONFLICT(file) DO UPDATE SET text = excluded.text, wrong = excluded.wrong, reviewed_at = excluded.reviewed_at
+            """, null, "$f", "$t", "$w", "$at");
+        Run(c, file, text, wrong ? 1 : 0, at.ToUnixTimeMilliseconds());
+    }
+
+    /// <summary>The judged sentences of these files: file → (sentence the user saw, wrong).</summary>
+    public IReadOnlyDictionary<long, (string Text, bool Wrong)> DescriptionReviews(IEnumerable<long> files)
+    {
+        var wanted = files.ToHashSet();
+        var map = new Dictionary<long, (string, bool)>();
+        using var q = Cmd("SELECT file, text, wrong FROM review_descriptions", null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            if (wanted.Contains(r.GetInt64(0)))
+            {
+                map[r.GetInt64(0)] = (r.GetString(1), r.GetInt64(2) == 1);
+            }
+        }
+        return map;
+    }
+
+    /// <summary>The sentences of trial round <paramref name="round"/> were released under <paramref name="version"/> (first time kept).</summary>
+    public void RecordDescriptionRelease(int round, string version, DateTimeOffset at)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(version);
+        using var c = Cmd("""
+            INSERT INTO description_releases(round, version, released_at) VALUES ($r, $v, $at)
+            ON CONFLICT(round) DO UPDATE SET version = excluded.version, released_at = excluded.released_at
+            WHERE description_releases.version <> excluded.version
+            """, null, "$r", "$v", "$at");
+        Run(c, round, version, at.ToUnixTimeMilliseconds());
+    }
+
+    /// <summary>The recorded release of the sentences of <paramref name="round"/>, or null.</summary>
+    public (string Version, DateTimeOffset At)? RecordedDescriptionRelease(int round)
+    {
+        using var q = Cmd("SELECT version, released_at FROM description_releases WHERE round = $r", null, "$r");
+        q.Parameters["$r"].Value = round;
+        using var r = q.ExecuteReader();
+        return r.Read() ? (r.GetString(0), DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(1))) : null;
+    }
+
+    /// <summary>
+    /// Those of <paramref name="files"/> whose sentence was made after the recorded release of trial round
+    /// <paramref name="round"/> with the version of that release (none without a recorded release).
+    /// </summary>
+    public IReadOnlySet<long> DescribedAfterRelease(int round, IEnumerable<long> files)
+    {
+        var wanted = files.ToHashSet();
+        var result = new HashSet<long>();
+        using var q = Cmd("""
+            SELECT d.file FROM descriptions d JOIN description_releases rel ON rel.round = $r
+            WHERE d.version = rel.version AND d.described_at > rel.released_at
+            """, null, "$r");
+        q.Parameters["$r"].Value = round;
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            if (wanted.Contains(r.GetInt64(0)))
+            {
+                result.Add(r.GetInt64(0));
+            }
+        }
+        return result;
     }
 
     // ---- review (user marks wrong tags) ----------------------------------------------------------------------

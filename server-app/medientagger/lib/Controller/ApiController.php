@@ -6,6 +6,7 @@ namespace OCA\Medientagger\Controller;
 
 use InvalidArgumentException;
 use OCA\Medientagger\AppInfo\Application;
+use OCA\Medientagger\Service\DescriptionService;
 use OCA\Medientagger\Service\TagService;
 use OCA\Medientagger\Service\TextService;
 use OCA\Medientagger\Service\TokenOwner;
@@ -42,7 +43,7 @@ final class ApiController extends OCSController {
 	private const string BF_ACTION = 'medientagger_token';
 
 	/** What this server version offers beyond 0.3 - the desktop app checks this instead of comparing version numbers. */
-	public const array FEATURES = ['texts', 'devices'];
+	public const array FEATURES = ['texts', 'devices', 'descriptions'];
 
 	/** The token of this request (set by authenticate()). */
 	private ?TokenOwner $owner = null;
@@ -52,6 +53,7 @@ final class ApiController extends OCSController {
 		private TokenService $tokens,
 		private TagService $tags,
 		private TextService $texts,
+		private DescriptionService $descriptions,
 		private IAppManager $appManager,
 		private IUserConfig $userConfig,
 		private IConfig $config,
@@ -203,6 +205,31 @@ final class ApiController extends OCSController {
 	}
 
 	/**
+	 * Stores or removes (empty text) the descriptions the desktop app wrote about images - one sentence per file:
+	 * descriptions = [{fileId, text}, ...]. Same rules as texts/apply.
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[BruteForceProtection(action: self::BF_ACTION)]
+	#[AnonRateLimit(limit: 600, period: 60)]
+	#[ApiRoute(verb: 'POST', url: '/api/v1/descriptions/apply')]
+	public function applyDescriptions(mixed $descriptions = null): DataResponse {
+		$uid = $this->authenticate();
+		if ($uid === null) {
+			return $this->unauthorized();
+		}
+		try {
+			$results = $this->descriptions->apply($uid, $descriptions);
+			if (self::storesText($descriptions)) {
+				$this->noteAiUpload();
+			}
+			return new DataResponse(['results' => $results]);
+		} catch (InvalidArgumentException $e) {
+			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+	}
+
+	/**
 	 * The language the user chose in Nextcloud (e.g. "de" = informal German, "de_DE" = formal), or null when none is
 	 * chosen - then Nextcloud follows the browser and the desktop app follows Windows. An admin's force_language wins,
 	 * as in Nextcloud. Only well-formed codes are passed on.
@@ -239,7 +266,7 @@ final class ApiController extends OCSController {
 		return false;
 	}
 
-	/** At least one image text is stored (an empty text removes one). */
+	/** At least one image text or description is stored (an empty text removes one). */
 	private static function storesText(mixed $texts): bool {
 		if (!is_array($texts)) {
 			return false;

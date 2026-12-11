@@ -14,6 +14,12 @@ public enum RunKind
 
     /// <summary>The full run without a click (new photos / continuing, see <see cref="BackgroundScheduler"/>).</summary>
     Background,
+
+    /// <summary>
+    /// Only the sentences of files whose tags are current (e.g. after the update that brought the sentence), started by
+    /// hand on the analysis page: like the full run (release, uploads), but open files keep waiting for it.
+    /// </summary>
+    Descriptions,
 }
 
 /// <summary>
@@ -275,6 +281,8 @@ public sealed class RunController(AppSession session)
             }
             ctx = ctx with { ModelDigests = session.Context?.ModelDigests ?? ctx.ModelDigests };
             pipeline = ctx.CreatePipeline(vocab);
+            // the sentence per file: a step of its own after the tags, with the same models and language
+            var description = ctx.CreateDescription(vocab);
             log.Info("Analysis", $"Models: {models.Describe()} - pipeline {pipeline.Version}");
             IReadOnlyList<CatalogFile> files;
             if (full)
@@ -318,28 +326,34 @@ public sealed class RunController(AppSession session)
                     await MovedFiles.RelinkAsync(c, srv, DateTimeOffset.UtcNow, log, runCt);
                 });
                 List<long> doneIds;
-                int open;
-                (files, doneIds, open) = await Task.Run(() =>
+                int open, describeOnly, inSelectionCount = 0;
+                (files, doneIds, open, describeOnly) = await Task.Run(() =>
                 {
                     using var c = Catalog.Open(MedientaggerPaths.Database);
                     var inSelection = InSelection(c, ctx.Config);
+                    inSelectionCount = inSelection.Count;
                     // catch-up only for current analyses; outdated ones are uploaded after their new analysis in this run
                     var current = catchUp ? RunUploader.CatchUpFiles(c, inSelection, pipeline, DateTimeOffset.UtcNow, log).ToList() : [];
-                    return ((IReadOnlyList<CatalogFile>)inSelection, current, c.NeedingAnalysis(inSelection, pipeline.Version).Count);
+                    var sentenceOnly = DescriptionOnly(c, inSelection, pipeline.Version, description.Version);
+                    var needing = c.NeedingAnalysis(inSelection, pipeline.Version).Count;
+                    // "only the descriptions": the run gets just these files, the open ones wait for the full run
+                    return (kind == RunKind.Descriptions ? sentenceOnly : inSelection, current, needing, sentenceOnly.Count);
                 });
-                if (kind == RunKind.Background && open == 0 && !catchUp)
+                if (kind == RunKind.Background && open == 0 && describeOnly == 0 && !catchUp)
                 {
                     return new RunOutcome(kind, Strings.Run_NothingNew, null, false, null);
                 }
-                uploader = new RunUploader(MedientaggerPaths.Database, server, log, limit);
+                uploader = new RunUploader(MedientaggerPaths.Database, server, log, limit, description.Version);
                 if (doneIds.Count > 0)
                 {
                     Status?.Invoke(Strings.Run_CatchUp);
                     var catchUpUploader = uploader;
                     await Task.Run(() => catchUpUploader.UploadAsync(doneIds));
                 }
-                log.Info("Analysis", $"{(kind == RunKind.Background ? $"Background run ({reason?.English ?? "without a click"})" : "Full run")}: " +
-                    $"{files.Count} files in the selected folders, {open} open");
+                log.Info("Analysis", kind == RunKind.Descriptions
+                    ? $"Descriptions only: {describeOnly} files with current tags get their sentence; {open} open files wait for the full run"
+                    : $"{(kind == RunKind.Background ? $"Background run ({reason?.English ?? "without a click"})" : "Full run")}: " +
+                      $"{inSelectionCount} files in the selected folders, {open} open" + (describeOnly > 0 ? $", {describeOnly} only the description" : ""));
             }
             else
             {
@@ -359,14 +373,17 @@ public sealed class RunController(AppSession session)
             }
             if (files.Count == 0)
             {
-                return new RunOutcome(kind, full ? Strings.Run_NoFilesFull
+                return new RunOutcome(kind, kind == RunKind.Descriptions ? Strings.Run_NoDescriptions : full ? Strings.Run_NoFilesFull
                     : Strings.Run_NoFilesTrial, null, false, null);
             }
             // Text in the image is read by the local verify model (measured: far better than Windows OCR).
             var up = uploader;
-            var runner = new AnalysisRunner(ctx.Account, pipeline, new OllamaVisionBackend(client, o.ProposeModel, o.VerifyModel), log, MedientaggerPaths.Database)
+            var backend = new OllamaVisionBackend(client, o.ProposeModel, o.VerifyModel);
+            var runner = new AnalysisRunner(ctx.Account, pipeline, backend, log, MedientaggerPaths.Database)
             {
                 TextReader = VisionTextReader.For(client, o.VerifyModel, pipeline.Vocabulary.Language),
+                Description = description,
+                Describer = backend,
                 OnBatch = up is null ? null : batch => up.UploadAsync(batch.Select(f => f.Id)), // full run: upload continuously
                 Files = ctx.Config.Files,
             };
@@ -375,24 +392,35 @@ public sealed class RunController(AppSession session)
             var summary = await Task.Run(() => runner.RunAsync(files, progress, ct));
             var uploaded = up is null ? "" : " " + L10n.Format(Strings.Run_Uploaded, L10n.Plural(up.AddedAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
                     L10n.Plural(up.AddedManual, Strings.Common_ManualTags_One, Strings.Common_ManualTags_Other), up.Removed)
+                + (up.Descriptions > 0 ? L10n.Format(Strings.Run_DescriptionsUploaded, Descriptions(up.Descriptions)) : "")
                 + (up.Pending > 0 ? " " + L10n.Plural(up.Pending, Strings.Run_UploadPending_One, Strings.Run_UploadPending_Other) : "")
                 + (up.NotOnServer > 0 ? " " + L10n.Plural(up.NotOnServer, Strings.Run_NotSyncedYet_One, Strings.Run_NotSyncedYet_Other) : "");
+            var described = summary.Described > 0 ? L10n.Format(Strings.Run_Described, Descriptions(summary.Described)) : "";
             var text = summary.AbortReason is { } abort ? "✗ " + Bg(abort)
-                : summary.Cancelled ? PausedText(summary.Analyzed)
-                : full ? Bg(L10n.Format(Strings.Run_DoneFull, summary.Analyzed, summary.Skipped, summary.Errors, summary.Elapsed.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture)))
-                : L10n.Format(Strings.Run_DoneTrial, summary.Analyzed, summary.Skipped, summary.Errors, summary.Elapsed.ToString(@"mm\:ss", CultureInfo.InvariantCulture));
+                : summary.Cancelled ? PausedText(kind == RunKind.Descriptions ? summary.Described : summary.Analyzed)
+                : kind == RunKind.Descriptions ? L10n.Format(Strings.Run_DoneDescriptions, Descriptions(summary.Described), summary.Errors,
+                    summary.Elapsed.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture))
+                : full ? Bg(L10n.Format(Strings.Run_DoneFull, summary.Analyzed, summary.Skipped, summary.Errors, summary.Elapsed.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture)) + described)
+                : L10n.Format(Strings.Run_DoneTrial, summary.Analyzed, summary.Skipped, summary.Errors, summary.Elapsed.ToString(@"mm\:ss", CultureInfo.InvariantCulture), described);
             if (summary.Cancelled && _pauseReason is not null)
             {
-                log.Info("Analysis", $"{(kind == RunKind.Background ? "Background run" : "Run")} paused ({_pauseReason.English}) after {summary.Analyzed} files");
+                log.Info("Analysis", $"{(kind == RunKind.Background ? "Background run" : "Run")} paused ({_pauseReason.English}) after " +
+                    (kind == RunKind.Descriptions ? $"{summary.Described} descriptions" : $"{summary.Analyzed} files"));
             }
             return new RunOutcome(kind, text + uploaded, summary, summary.Cancelled, _pauseReason, up?.Pending ?? 0);
         }
 
         string Bg(string s) => kind == RunKind.Background ? L10n.Format(Strings.Run_InBackground, s) : s;
 
-        // a paused full run / a cancelled trial run after <analyzed> files
+        static string Descriptions(int n) => L10n.Plural(n, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other);
+
+        // a paused full run / a cancelled trial run after <analyzed> files; "only the descriptions" after <analyzed> sentences
         string PausedText(int analyzed)
         {
+            if (kind == RunKind.Descriptions)
+            {
+                return L10n.Format(Strings.Run_PausedDescriptions, Descriptions(analyzed));
+            }
             var fileCount = L10n.Plural(analyzed, Strings.Common_Files_One, Strings.Common_Files_Other);
             return full ? Bg(L10n.Format(Strings.Run_PausedFull, fileCount, _pauseReason is null ? "" : $" ({_pauseReason.Ui})"))
                 : L10n.Format(Strings.Run_CancelledTrial, fileCount);
@@ -405,6 +433,18 @@ public sealed class RunController(AppSession session)
     /// (<see cref="FileFilter"/>).
     /// </summary>
     public static List<CatalogFile> InSelection(Catalog c, AppConfig cfg) => FileSelection.Of(c.Files(), cfg, FileSelection.FilterFor(c, cfg));
+
+    /// <summary>
+    /// The files of <paramref name="inSelection"/> whose tags are current and that miss only their sentence (of
+    /// <paramref name="descriptionVersion"/>; a sentence left out after its failed attempts does not count): the work of
+    /// <see cref="RunKind.Descriptions"/>, in the order of the selection.
+    /// </summary>
+    public static List<CatalogFile> DescriptionOnly(Catalog c, IReadOnlyList<CatalogFile> inSelection, string pipelineVersion, string descriptionVersion)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        var needing = c.NeedingAnalysis(inSelection, pipelineVersion).Select(f => f.Id).ToHashSet();
+        return [.. c.NeedingDescription(inSelection, descriptionVersion).Where(f => !needing.Contains(f.Id))];
+    }
 
     private static async Task<IReadOnlyList<CatalogFile>> TrialFilesAsync(AppContextInfo ctx) => await Task.Run(() =>
     {

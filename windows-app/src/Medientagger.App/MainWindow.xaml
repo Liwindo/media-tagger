@@ -26,23 +26,31 @@
 
                 <StackPanel x:Name="SidebarBottom" DockPanel.Dock="Bottom">
                     <RadioButton x:Name="NavSetup" Style="{StaticResource NavItem}" Tag="{StaticResource IconSettings}" Content="{x:Static s:Strings.Main_Nav_Setup}" Checked="Nav_Checked" />
+                    <!-- guide, problem reports, privacy notice: where to find what -->
+                    <RadioButton x:Name="NavHelp" Style="{StaticResource NavItem}" Tag="{StaticResource IconQuestion}" Content="{x:Static s:Strings.Main_Nav_Help}" Checked="Nav_Checked"
+                                 AutomationProperties.AutomationId="NavHelp" />
                     <!-- inviting, never in the way: only once there is a donation page; leads to the donation part of the
                          card "About" -->
                     <Button x:Name="SupportLink" Style="{StaticResource NavLink}" Tag="{StaticResource IconHeart}" Content="{x:Static s:Strings.Main_Support}"
                             Visibility="Collapsed" Click="Support_Click" AutomationProperties.AutomationId="SupportLink" />
                 </StackPanel>
 
-                <StackPanel>
-                    <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" Tag="{StaticResource IconHome}" Content="{x:Static s:Strings.Main_Nav_Overview}" Checked="Nav_Checked" />
-                    <RadioButton x:Name="NavFolders" Style="{StaticResource NavItem}" Tag="{StaticResource IconFolder}" Content="{x:Static s:Strings.Main_Nav_Folders}" Checked="Nav_Checked" />
-                    <RadioButton x:Name="NavAnalysis" Style="{StaticResource NavItem}" Tag="{StaticResource IconPlay}" Content="{x:Static s:Strings.Main_Nav_Analysis}" Checked="Nav_Checked" />
-                    <RadioButton x:Name="NavReview" Style="{StaticResource NavItem}" Tag="{StaticResource IconReview}" Content="{x:Static s:Strings.Main_Nav_Review}" Checked="Nav_Checked" />
-                    <RadioButton x:Name="NavApprovals" Style="{StaticResource NavItem}" Tag="{StaticResource IconStar}" Content="{x:Static s:Strings.Main_Nav_Approvals}" Checked="Nav_Checked" />
-                    <RadioButton x:Name="NavFiles" Style="{StaticResource NavItem}" Tag="{StaticResource IconTag}" Content="{x:Static s:Strings.Main_Nav_Files}" Checked="Nav_Checked" />
-                    <RadioButton x:Name="NavDiagnose" Style="{StaticResource NavItem}" Tag="{StaticResource IconPulse}" Content="{x:Static s:Strings.Main_Nav_Diagnose}" Checked="Nav_Checked" />
-                    <!-- the setup assistant: not in the list, opened at the first start or from the setup page -->
-                    <RadioButton x:Name="NavWizard" Style="{StaticResource NavItem}" Visibility="Collapsed" Checked="Nav_Checked" />
-                </StackPanel>
+                <!-- the entries scroll when the window is too small for all of them (smallest window, developer field, long
+                     texts); the margin keeps them apart from the entries at the bottom -->
+                <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              Focusable="False" Margin="0,0,0,8">
+                    <StackPanel>
+                        <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" Tag="{StaticResource IconHome}" Content="{x:Static s:Strings.Main_Nav_Overview}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavFolders" Style="{StaticResource NavItem}" Tag="{StaticResource IconFolder}" Content="{x:Static s:Strings.Main_Nav_Folders}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavAnalysis" Style="{StaticResource NavItem}" Tag="{StaticResource IconPlay}" Content="{x:Static s:Strings.Main_Nav_Analysis}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavReview" Style="{StaticResource NavItem}" Tag="{StaticResource IconReview}" Content="{x:Static s:Strings.Main_Nav_Review}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavApprovals" Style="{StaticResource NavItem}" Tag="{StaticResource IconStar}" Content="{x:Static s:Strings.Main_Nav_Approvals}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavFiles" Style="{StaticResource NavItem}" Tag="{StaticResource IconTag}" Content="{x:Static s:Strings.Main_Nav_Files}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavDiagnose" Style="{StaticResource NavItem}" Tag="{StaticResource IconPulse}" Content="{x:Static s:Strings.Main_Nav_Diagnose}" Checked="Nav_Checked" />
+                        <!-- the setup assistant: not in the list, opened at the first start or from the setup page -->
+                        <RadioButton x:Name="NavWizard" Style="{StaticResource NavItem}" Visibility="Collapsed" Checked="Nav_Checked" />
+                    </StackPanel>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 

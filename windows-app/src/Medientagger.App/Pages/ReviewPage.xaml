@@ -42,6 +42,52 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- The file's sentence: marked wrong like a tag chip (checked = wrong), but a card of its own over the width of
+             the file view - its key and name on top, the sentence, and below it what a click does (also without a mouse
+             over it: the tool tip alone is not seen). -->
+        <Style x:Key="SentenceChip" TargetType="ToggleButton">
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" CornerRadius="8" Padding="12,8" BorderThickness="1"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="Num" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}"
+                                               Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="Label" Text="{x:Static s:Strings.Review_SentenceLabel}" Style="{StaticResource BodyStrong}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                           app:LayoutMarks.Data="True" />
+                                <TextBlock x:Name="Hint" Text="{x:Static s:Strings.Review_SentenceHint}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                <Setter TargetName="Txt" Property="TextDecorations" Value="Strikethrough" />
+                                <Setter TargetName="Hint" Property="Text" Value="{x:Static s:Strings.Review_SentenceHintWrong}" />
+                                <Setter TargetName="Hint" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <!-- A tag the user added as missing: click removes it. -->
         <Style x:Key="MissingChip" TargetType="Button">
             <Setter Property="Margin" Value="0,0,8,8" />
@@ -150,6 +196,9 @@
                            AutomationProperties.AutomationId="MissingTerms" />
                 <TextBlock x:Name="HeldHint" Style="{StaticResource Caption}" Margin="0,4,0,0" Visibility="Collapsed"
                            AutomationProperties.AutomationId="HeldHint" />
+                <!-- the sentences have their own error rate and release (same limit as the tags) -->
+                <TextBlock x:Name="SentenceGate" Style="{StaticResource Body}" Margin="0,8,0,0" Visibility="Collapsed"
+                           AutomationProperties.AutomationId="SentenceGate" />
                 <TextBlock x:Name="UploadInfo" Style="{StaticResource Body}" Margin="0,8,0,0" Visibility="Collapsed"
                            AutomationProperties.AutomationId="UploadInfo" />
             </StackPanel>
@@ -318,6 +367,8 @@
                         <!-- the tags of the AI (click = wrong), then the tags entered as missing (click removes) - one row of chips -->
                         <WrapPanel x:Name="TagPanel" AutomationProperties.AutomationId="TagPanel" />
                         <TextBlock x:Name="NoTags" Text="{x:Static s:Strings.Review_NoTags}" Style="{StaticResource BodySecondary}" Margin="0,0,0,8" Visibility="Collapsed" />
+                        <!-- the sentence of the file (built with the chips; click or 0 = wrong) -->
+                        <ContentControl x:Name="SentenceHost" Focusable="False" Visibility="Collapsed" HorizontalContentAlignment="Stretch" />
                         <!-- question, input (shrinks with the window, never the button) and button; the hint below on its own line:
                              in one horizontal row the button was cut off in a small window (layout test) -->
                         <Grid Margin="0,0,0,8">

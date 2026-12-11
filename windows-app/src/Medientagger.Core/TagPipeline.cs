@@ -52,8 +52,12 @@ public interface IVisionBackend
     Task<double> CrossCheckAsync(byte[] jpeg, string question, CancellationToken ct);
 }
 
-public sealed class OllamaVisionBackend(OllamaClient client, string proposeModel, string verifyModel) : IVisionBackend
+public sealed class OllamaVisionBackend(OllamaClient client, string proposeModel, string verifyModel) : IVisionBackend, IDescriber
 {
+    /// <summary>The description: the proposing model, all frames in one question.</summary>
+    public Task<JsonDocument> DescribeAsync(IReadOnlyList<byte[]> frames, string prompt, JsonObject schema, CancellationToken ct) =>
+        client.AskJsonAsync(proposeModel, frames, prompt, schema, ct);
+
     public Task<JsonDocument> ProposeAsync(byte[] jpeg, string prompt, JsonObject schema, CancellationToken ct) =>
         client.AskJsonAsync(proposeModel, [jpeg], prompt, schema, ct);
 
@@ -73,12 +77,14 @@ public sealed class OllamaVisionBackend(OllamaClient client, string proposeModel
 /// <item>Sensitive tags (listed occasions, every franchise and celebrity) need BOTH models &gt;= <see cref="SensitiveThreshold"/>;
 ///       for all other tags the other model has a veto (&lt; <see cref="VetoThreshold"/> = clearly no = no tag).</item>
 /// <item>Franchises only for a confirmed Meme/Comic/Screenshot/Grafik, celebrities only for a confirmed Meme/Screenshot -
-///       never on own photos. Unknown names are only collected for the approval list.</item>
+///       never on own photos; with names on every image type (a setting) on every type, checked the same way. Unknown
+///       names are only collected for the approval list, never from own photos.</item>
 /// <item>At most <see cref="MaxTags"/> tags, the most certain ones; in doubt none.</item>
 /// </list>
 /// For videos every frame is proposed on; a candidate counts if one frame confirms it.
 /// </summary>
-public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strictness.Normal, ModelIdentity? models = null)
+public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strictness.Normal, ModelIdentity? models = null,
+    bool namesOnAllTypes = false)
 {
     // The thresholds of the strictness level "Normal" (measured p5 values); stricter levels: see <see cref="PipelineLimits"/>.
     public const double Threshold = 0.95;
@@ -99,22 +105,36 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
     /// </summary>
     public const string LogicVersion = "p5"; // p2: meme topics, templates, OCR text; p3: topics also from the meme text; p4: both models propose, every type checked, text read for every file (greetings), sharper Screenshot; p5: veto of the other model
 
+    /// <summary>Part of the version with names on every image type (before the models' part, which must stay last).</summary>
+    public const string NamesOnAllTypesSuffix = "-namen";
+
     /// <summary>
-    /// Logic version, tag language, strictness level and models ("p5", "p5-streng", "p5-en", "p5-en-streng",
-    /// "p5-m1a2b3c4d"): another language, level or model = analyse again. German, "Normal" and the measured models have
-    /// no suffix (the measured p5 analyses stay valid).
+    /// Logic version, tag language, strictness level, names on every image type and models ("p5", "p5-streng", "p5-en",
+    /// "p5-en-streng", "p5-namen", "p5-m1a2b3c4d"): another language, level, name rule or model = analyse again. German,
+    /// "Normal", names only on the usual image types and the measured models have no suffix (the measured p5 analyses
+    /// stay valid).
     /// </summary>
-    public string Version { get; } = VersionFor(vocab.Language, strictness, models);
+    public string Version { get; } = VersionFor(vocab.Language, strictness, models, namesOnAllTypes);
 
     /// <summary>The models of this pipeline; without one given: the default names, digests not read (= the measured pair).</summary>
     public ModelIdentity Models { get; } = models ?? ModelIdentity.From(OllamaSettings.Default, null);
 
-    /// <summary>The <see cref="Version"/> a pipeline with this tag language, strictness and models has (without loading a vocabulary).</summary>
-    public static string VersionFor(string tagLanguage, Strictness strictness, ModelIdentity? models = null) =>
+    /// <summary>
+    /// The <see cref="Version"/> a pipeline with this tag language, strictness, models and name rule has (without loading
+    /// a vocabulary).
+    /// </summary>
+    public static string VersionFor(string tagLanguage, Strictness strictness, ModelIdentity? models = null, bool namesOnAllTypes = false) =>
         LogicVersion + ModelPrompts.For(tagLanguage).VersionSuffix + PipelineLimits.For(strictness).VersionSuffix
+        + (namesOnAllTypes ? NamesOnAllTypesSuffix : "")
         + (models ?? ModelIdentity.From(OllamaSettings.Default, null)).VersionSuffix;
 
     public Strictness Strictness => strictness;
+
+    /// <summary>
+    /// Names (franchises, celebrities) on every image type, checked as before; unknown names then come from everything
+    /// but still images that are photos (or of unknown type). Off: only on the types the vocabulary allows them on.
+    /// </summary>
+    public bool NamesOnAllTypes => namesOnAllTypes;
 
     /// <summary>The thresholds in effect (strictness level).</summary>
     public PipelineLimits Limits { get; } = PipelineLimits.For(strictness);
@@ -127,8 +147,8 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
     /// <summary>The vocabulary this pipeline uses (stored with every result).</summary>
     public string VocabularyFingerprint { get; } = VocabularyChanges.Fingerprint(vocab);
 
-    /// <summary>Stage 1 prompt (both models).</summary>
-    public string ProposalPrompt => Prompts.ProposalPrompt;
+    /// <summary>Stage 1 prompt (both models); with names on every image type its two name lines say so.</summary>
+    public string ProposalPrompt => namesOnAllTypes ? Prompts.ProposalPromptAllNames : Prompts.ProposalPrompt;
 
     private ProposalFields Fields => Prompts.Fields;
 
@@ -237,7 +257,13 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
     public async Task<AnalysisResult> AnalyzeAsync(IReadOnlyList<byte[]> frames, IVisionBackend backend, CancellationToken ct = default) =>
         await AnalyzeAsync(frames, backend, null, ct).ConfigureAwait(false);
 
-    public async Task<AnalysisResult> AnalyzeAsync(IReadOnlyList<byte[]> frames, IVisionBackend backend, ITextReader? textReader, CancellationToken ct = default)
+    public async Task<AnalysisResult> AnalyzeAsync(IReadOnlyList<byte[]> frames, IVisionBackend backend, ITextReader? textReader, CancellationToken ct = default) =>
+        await AnalyzeAsync(frames, backend, textReader, video: false, ct).ConfigureAwait(false);
+
+    /// <param name="video">The frames come from a video (unknown names are collected from videos of every image type
+    /// when names are allowed on every type).</param>
+    public async Task<AnalysisResult> AnalyzeAsync(IReadOnlyList<byte[]> frames, IVisionBackend backend, ITextReader? textReader, bool video,
+        CancellationToken ct = default)
     {
         if (frames.Count == 0)
         {
@@ -289,8 +315,11 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
         {
             type = vocab.PhotoType;
         }
-        var franchiseAllowed = type is not null && vocab.FranchiseTypes.Contains(type);
-        var celebrityAllowed = type is not null && vocab.CelebrityTypes.Contains(type);
+        var franchiseAllowed = namesOnAllTypes || (type is not null && vocab.FranchiseTypes.Contains(type));
+        var celebrityAllowed = namesOnAllTypes || (type is not null && vocab.CelebrityTypes.Contains(type));
+        // names nobody approved yet: never from own photos (a still image of the photo type or of unknown type)
+        var unknownFranchises = namesOnAllTypes ? video || (type is not null && type != vocab.PhotoType) : franchiseAllowed;
+        var unknownCelebrities = namesOnAllTypes ? video || (type is not null && type != vocab.PhotoType) : celebrityAllowed;
         var topicAllowed = type is not null && vocab.TopicTypes.Contains(type);
         var templateAllowed = type is not null && type == vocab.MemeType;
 
@@ -318,7 +347,8 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
             candidates.Add(await CheckAsync(term, CandidateKind.Content, frames, backend, ct).ConfigureAwait(false));
         }
 
-        // 3. Franchises and celebrities from the vocabulary - only for the right image types.
+        // 3. Franchises and celebrities from the vocabulary - only for the right image types (every type with names on
+        //    all types).
         foreach (var (names, kind, allowed) in new[]
         {
             (proposals.SelectMany(p => p.Franchises), CandidateKind.Franchise, franchiseAllowed),
@@ -337,11 +367,11 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
 
         // 4. Unknown names: only collected (approval list), never tagged; and only where they would be allowed at all.
         var unknown = new List<UnknownName>();
-        if (franchiseAllowed)
+        if (unknownFranchises)
         {
             unknown.AddRange(proposals.SelectMany(p => p.OtherFranchises).Distinct(StringComparer.OrdinalIgnoreCase).Select(n => new UnknownName(n, CandidateKind.Franchise)));
         }
-        if (celebrityAllowed)
+        if (unknownCelebrities)
         {
             unknown.AddRange(proposals.SelectMany(p => p.OtherPeople).Distinct(StringComparer.OrdinalIgnoreCase).Select(n => new UnknownName(n, CandidateKind.Celebrity)));
         }

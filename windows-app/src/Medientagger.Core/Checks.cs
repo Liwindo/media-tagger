@@ -53,13 +53,32 @@ public sealed record AppContextInfo(AppLocations Locations, AppConfig Config, Ne
     /// <summary>The configured models with the digests in <see cref="ModelDigests"/>.</summary>
     public ModelIdentity Models => ModelIdentity.From(Config.Ollama, ModelDigests);
 
-    /// <summary>The pipeline with the configured strictness and models (its version decides which files are analysed again).</summary>
-    public TagPipeline CreatePipeline(Vocabulary vocabulary) => new(vocabulary, Config.Analysis.Strictness, Models);
+    /// <summary>
+    /// The pipeline with the configured strictness, models and name rule (its version decides which files are analysed
+    /// again).
+    /// </summary>
+    public TagPipeline CreatePipeline(Vocabulary vocabulary) => new(vocabulary, Config.Analysis.Strictness, Models, Config.Analysis.NamesOnAllTypes);
 
     public TagPipeline CreatePipeline() => CreatePipeline(LoadVocabulary());
 
+    /// <summary>The description step of this configuration: tag language and models as <see cref="CreatePipeline(Vocabulary)"/>.</summary>
+    public DescriptionStep CreateDescription(Vocabulary vocabulary) => new(vocabulary, Models);
+
+    /// <summary>The version of the description step, without reading the vocabulary (its language is the tag language).</summary>
+    public string DescriptionVersion => DescriptionStep.VersionFor(Config.Analysis.TagLanguage, Models);
+
     /// <summary>The version <see cref="CreatePipeline()"/> would have, without reading the vocabulary (its language is the tag language).</summary>
-    public string PipelineVersion => TagPipeline.VersionFor(Config.Analysis.TagLanguage, Config.Analysis.Strictness, Models);
+    public string PipelineVersion => PipelineVersionWith(Config.Analysis);
+
+    /// <summary>
+    /// The pipeline version with other analysis settings or models (null: the configured ones) - every setting that is
+    /// part of the version, for the question how many files a change would analyse again.
+    /// </summary>
+    public string PipelineVersionWith(AnalysisSettings analysis, ModelIdentity? models = null)
+    {
+        ArgumentNullException.ThrowIfNull(analysis);
+        return TagPipeline.VersionFor(analysis.TagLanguage, analysis.Strictness, models ?? Models, analysis.NamesOnAllTypes);
+    }
 
     /// <summary>Reads the selected folders into the catalog (new, changed and vanished files; never our own folders).</summary>
     public ScanSummary ScanSelection(Catalog catalog, DateTimeOffset now)

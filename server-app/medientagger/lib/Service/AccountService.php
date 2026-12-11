@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Medientagger\Service;
 
 use InvalidArgumentException;
+use OCA\Medientagger\Db\DescriptionMapper;
 use OCA\Medientagger\Db\TagMapper;
 use OCA\Medientagger\Db\TextMapper;
 use OCP\IDateTimeFormatter;
@@ -27,6 +28,7 @@ class AccountService {
 		private TokenService $tokens,
 		private TagMapper $tags,
 		private TextMapper $texts,
+		private DescriptionMapper $descriptions,
 		private IDateTimeFormatter $dates,
 		private IL10N $l10n,
 	) {
@@ -53,13 +55,15 @@ class AccountService {
 			];
 		}
 		$aiTags = $this->tags->countForUser($userId, TagMapper::SOURCE_AI);
+		$descriptions = $this->descriptions->countForUser($userId);
 		$texts = $this->texts->countForUser($userId);
 		return [
 			'hasToken' => $devices !== [],
 			'tokenStatus' => $devices === [] ? $this->l10n->t('No token yet.') : '',
 			'devices' => $devices,
-			'hasAiData' => $aiTags + $texts > 0,
-			'aiDataStatus' => $this->l10n->t('Stored on the server: %1$s and %2$s.', [$this->aiTags($aiTags), $this->imageTexts($texts)]),
+			'hasAiData' => $aiTags + $descriptions + $texts > 0,
+			'aiDataStatus' => $this->l10n->t('Stored on the server: %1$s, %2$s and %3$s.',
+				[$this->aiTags($aiTags), $this->descriptionCount($descriptions), $this->imageTexts($texts)]),
 		];
 	}
 
@@ -94,17 +98,20 @@ class AccountService {
 	}
 
 	/**
-	 * Removes the user's AI tags and image texts; manual tags stay (the user's own work).
+	 * Removes the user's AI tags, descriptions and image texts; manual tags stay (the user's own work).
 	 *
-	 * @return array{tags: int, texts: int, message: string}
+	 * @return array{tags: int, descriptions: int, texts: int, message: string}
 	 */
 	public function removeAiData(string $userId): array {
 		$tags = $this->tags->deleteAiForUser($userId);
+		$descriptions = $this->descriptions->deleteAllForUser($userId);
 		$texts = $this->texts->deleteAllForUser($userId);
 		return [
 			'tags' => $tags,
+			'descriptions' => $descriptions,
 			'texts' => $texts,
-			'message' => $this->l10n->t('Removed: %1$s and %2$s.', [$this->aiTags($tags), $this->imageTexts($texts)]),
+			'message' => $this->l10n->t('Removed: %1$s, %2$s and %3$s.',
+				[$this->aiTags($tags), $this->descriptionCount($descriptions), $this->imageTexts($texts)]),
 		];
 	}
 
@@ -114,6 +121,10 @@ class AccountService {
 
 	private function aiTags(int $n): string {
 		return $this->l10n->n('%n AI tag', '%n AI tags', $n);
+	}
+
+	private function descriptionCount(int $n): string {
+		return $this->l10n->n('%n description', '%n descriptions', $n);
 	}
 
 	private function imageTexts(int $n): string {

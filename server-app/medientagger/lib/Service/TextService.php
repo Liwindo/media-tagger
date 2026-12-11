@@ -13,11 +13,14 @@ use OCP\Files\IRootFolder;
 /**
  * Private image texts behind the API (0.4.0). Input arrives as untrusted `mixed` and is validated here; the user id
  * always comes from the authenticated token. Every file id is checked against the user's own folder before writing.
+ * DescriptionService does the same for the descriptions (0.6.0), with its own mapper.
  *
- * @psalm-suppress ClassMustBeFinal Not final: mocked in unit tests.
+ * @psalm-suppress ClassMustBeFinal Not final: mocked in unit tests and extended by DescriptionService.
  */
 class TextService {
 	public const int MAX_ITEMS = 500;
+	/** Name of the request field, for the error messages. */
+	protected const string FIELD = 'texts';
 
 	public function __construct(
 		private TextMapper $mapper,
@@ -55,7 +58,7 @@ class TextService {
 	/** @return list<array{0: int, 1: string, 2: string}> [fileId, text, search form] */
 	private static function parse(mixed $texts): array {
 		if (!is_array($texts) || !array_is_list($texts) || $texts === [] || count($texts) > self::MAX_ITEMS) {
-			throw new InvalidArgumentException('texts must be a non-empty list of at most ' . self::MAX_ITEMS . ' items');
+			throw new InvalidArgumentException(static::FIELD . ' must be a non-empty list of at most ' . self::MAX_ITEMS . ' items');
 		}
 		$out = [];
 		$seen = [];

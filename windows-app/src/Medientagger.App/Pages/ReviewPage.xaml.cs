@@ -24,19 +24,32 @@ public sealed class ReviewRow(CatalogFile file, FileResult result, IEnumerable<s
 
     public bool Reviewed { get; set; } = reviewed;
 
+    /// <summary>The file's current sentence (null: none to judge - not made yet, an own video, another round).</summary>
+    public string? Sentence { get; init; }
+
+    /// <summary>The user judged <see cref="Sentence"/> (marked it or went on with "Geprüft, weiter").</summary>
+    public bool SentenceJudged { get; set; }
+
+    /// <summary>The user marked <see cref="Sentence"/> as wrong.</summary>
+    public bool SentenceWrong { get; set; }
+
+    /// <summary>Something of the file is still to look at: its tags, or a sentence that came later (after the update that brought it).</summary>
+    public bool Open => !Reviewed || (Sentence is not null && !SentenceJudged);
+
     public string Name => File.RemotePath[(File.RemotePath.LastIndexOf('/') + 1)..];
 
     public string Path => File.RemotePath;
 
-    public string Mark => Reviewed ? "✓" : "•";
+    public string Mark => Open ? "•" : "✓";
 
-    public Brush MarkBrush => (Brush)Application.Current.FindResource(Reviewed ? "SystemFillColorSuccessBrush" : "TextFillColorSecondaryBrush");
+    public Brush MarkBrush => (Brush)Application.Current.FindResource(Open ? "TextFillColorSecondaryBrush" : "SystemFillColorSuccessBrush");
 
     public string WrongText => string.Join(" · ", new[]
     {
         Result.Tags.Count == 0 ? Strings.Review_RowNoTags : null,
         Result.Tags.Count(Wrong.Contains) is var n and > 0 ? L10n.Format(Strings.Review_RowWrong, n) : null,
         Missing.Count > 0 ? L10n.Format(Strings.Review_RowMissing, Missing.Count) : null,
+        SentenceWrong ? Strings.Review_RowSentenceWrong : null,
     }.OfType<string>());
 
     /// <summary>Tags seen at the last review (empty if never reviewed): unseen ones are marked "neu".</summary>
@@ -84,6 +97,7 @@ public partial class ReviewPage : UserControl, IPage
     private Vocabulary? _vocab;
     private GateOverride? _override; // "Trotzdem starten" of the current round
     private bool _rawRound; // the shown round is a RAW review round
+    private DescriptionReviewStats? _sentences; // the sentences of the sample: their own error rate and release (null: none)
     private bool _loading;
 
     /// <summary>
@@ -255,7 +269,7 @@ public partial class ReviewPage : UserControl, IPage
         {
             AllBox.Visibility = AllEmptyBox.Visibility = Visibility.Collapsed;
             AssistantArea.Visibility = _assistantWasOpen ? Visibility.Visible : Visibility.Collapsed;
-            Subtitle.Text = Strings.Review_Subtitle;
+            ShowSubtitle();
         }
         OnShown();
     }
@@ -371,21 +385,37 @@ public partial class ReviewPage : UserControl, IPage
         {
             var ctx = _session.Context;
             var log = _session.Log;
-            var (items, hasTrial, vocab, gateOverride, trialRound, rawRound) = await Task.Run(() =>
+            var limit = _session.ErrorLimit;
+            var version = ctx?.DescriptionVersion;
+            var (items, hasTrial, vocab, gateOverride, trialRound, rawRound, sentences, judged, sentenceStats) = await Task.Run(() =>
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 var vocab = ApplyVocabulary(c, ctx, log);
                 var round = c.TrialRound();
                 var raw = round > 0 && round == c.RawTrialRound(); // a RAW review round: decides only about RAW, no "start anyway"
-                return (c.ReviewItems(c.TrialFiles()), c.HasTrial(), vocab, round > 0 && !raw ? c.GateOverrideOf(round) : null, round, raw);
+                var items = c.ReviewItems(c.TrialFiles());
+                // the sentences belong to the main sample (their own release); a RAW round shows only tags
+                var ids = items.Select(i => i.File.Id).ToList();
+                var sentences = version is null || raw ? new Dictionary<long, string>() : c.CurrentDescriptions(ids, version);
+                var stats = version is null || raw ? null : DescriptionReviewStats.Of(c, limit, version);
+                return (items, c.HasTrial(), vocab, round > 0 && !raw ? c.GateOverrideOf(round) : null, round, raw, sentences, c.DescriptionReviews(ids), stats);
             });
             UseVocabulary(vocab);
             _override = gateOverride;
             _round = trialRound;
             _rawRound = rawRound;
+            _sentences = sentenceStats is { ToReview: > 0 } ? sentenceStats : null;
             AllBox.Visibility = AllEmptyBox.Visibility = Visibility.Collapsed;
             var selected = (FileList.SelectedItem as ReviewRow)?.File.Id;
-            _rows = [.. items.Select(i => new ReviewRow(i.File, i.Result, i.Wrong, i.Missing, i.Reviewed) { Seen = i.Seen, Held = i.Held })];
+            _rows = [.. items.Select(i =>
+            {
+                var sentence = sentences.TryGetValue(i.File.Id, out var t) && t.Length > 0 ? t : null;
+                var judgement = sentence is not null && judged.TryGetValue(i.File.Id, out var j) && j.Text == sentence ? j : ((string, bool)?)null;
+                return new ReviewRow(i.File, i.Result, i.Wrong, i.Missing, i.Reviewed)
+                {
+                    Seen = i.Seen, Held = i.Held, Sentence = sentence, SentenceJudged = judgement is not null, SentenceWrong = judgement?.Item2 == true,
+                };
+            })];
             var empty = _rows.Count == 0;
             EmptyBox.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
             StatsBox.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
@@ -402,7 +432,7 @@ public partial class ReviewPage : UserControl, IPage
             }
             FileList.ItemsSource = _rows;
             var start = _rows.FindIndex(r => r.File.Id == selected);
-            FileList.SelectedIndex = start >= 0 ? start : Math.Max(0, _rows.FindIndex(r => !r.Reviewed));
+            FileList.SelectedIndex = start >= 0 ? start : Math.Max(0, _rows.FindIndex(r => r.Open));
             ShowStats();
             Focus();
         }
@@ -463,6 +493,7 @@ public partial class ReviewPage : UserControl, IPage
         // Files the release keeps although a vocabulary change brought them new tags since the user's look
         HeldHint.Visibility = s.Held == 0 ? Visibility.Collapsed : Visibility.Visible;
         HeldHint.Text = L10n.Plural(s.Held, Strings.Review_Held_One, Strings.Review_Held_Other);
+        ShowSentenceStats();
 
         if (s.Complete && !_completeLogged)
         {
@@ -470,6 +501,30 @@ public partial class ReviewPage : UserControl, IPage
             _session.Log.Info("Review", $"Review complete: {s.Wrong} of {s.Tags} tags wrong ({ReviewStats.FormatRate(s.ErrorRate ?? 0, true, s.Limit, english: true)}) in {s.Reviewed} files" +
                 (s.WrongTerms.Count > 0 ? " - wrong: " + string.Join(", ", s.WrongTerms.Select(t => $"{t.Tag} {t.Wrong}/{t.Total}")) : "") +
                 (s.MissingTerms.Count > 0 ? " - missing: " + string.Join(", ", s.MissingTerms.Select(t => $"{t.Tag} {t.Count}")) : ""));
+        }
+    }
+
+    /// <summary>The sentences' own measurement and release, one line under the tags' (none in a RAW round or without sentences).</summary>
+    private void ShowSentenceStats()
+    {
+        ShowSubtitle();
+        SentenceGate.Visibility = _sentences is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_sentences is not { } d)
+        {
+            return;
+        }
+        SentenceGate.Text = !d.Complete
+            ? L10n.Format(Strings.Review_SentencesOpen, d.Reviewed, d.ToReview, d.Wrong)
+            : L10n.Format(d.Passed ? Strings.Review_SentencesPassed : Strings.Review_SentencesFailed, d.Wrong, d.ToReview,
+                _session.Rate(d.ErrorRate ?? 0), d.Limit.Text());
+    }
+
+    /// <summary>What to click on the sample: tags and the description, or only tags where the files have no sentence to judge.</summary>
+    private void ShowSubtitle()
+    {
+        if (!_all)
+        {
+            Subtitle.Text = _sentences is null ? Strings.Review_SubtitleTags : Strings.Review_Subtitle;
         }
     }
 
@@ -518,14 +573,14 @@ public partial class ReviewPage : UserControl, IPage
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 using var client = new ServerClient(ctx.Account.Url, token);
-                return await new TagUploader(c, client, limit).PlanAsync();
+                return await new TagUploader(c, client, limit, ctx.DescriptionVersion).PlanAsync();
             });
             if (plan.NothingToDo)
             {
                 ShowUploadInfo(Strings.Review_NothingToUpload + NotOnServerNote(plan.NotOnServer.Count));
                 return;
             }
-            // the question is about tags; texts alone go up without one (same release, shown in the result)
+            // the question is about tags; texts and descriptions alone go up without one (released already, shown in the result)
             if (plan.Files > 0)
             {
                 var text = L10n.Format(Strings.Review_UploadQuestion, L10n.Plural(plan.AddAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
@@ -537,6 +592,10 @@ public partial class ReviewPage : UserControl, IPage
                 if (plan.Texts > 0)
                 {
                     text += "\n\n" + L10n.Format(Strings.Review_UploadTexts, L10n.Plural(plan.Texts, Strings.Common_ImageTexts_One, Strings.Common_ImageTexts_Other));
+                }
+                if (plan.Descriptions > 0)
+                {
+                    text += "\n\n" + L10n.Format(Strings.Review_UploadDescriptions, L10n.Plural(plan.Descriptions, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other));
                 }
                 text += "\n\n" + Strings.Review_UploadRules + NotOnServerNote(plan.NotOnServer.Count);
                 if (!AppDialog.Confirm(Window.GetWindow(this), DialogTone.Question, Strings.Review_UploadTitle, text, Strings.Dialog_Upload))
@@ -551,18 +610,21 @@ public partial class ReviewPage : UserControl, IPage
                 using var gate = await TagServerLock.EnterAsync(); // no change on the files page in between
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 using var client = new ServerClient(ctx.Account.Url, token);
-                return await new TagUploader(c, client, limit).ExecuteAsync(plan, DateTimeOffset.UtcNow);
+                return await new TagUploader(c, client, limit, ctx.DescriptionVersion).ExecuteAsync(plan, DateTimeOffset.UtcNow);
             });
             var summary = L10n.Format(Strings.Review_UploadSummary, L10n.Plural(s.AddedAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
                 L10n.Plural(s.AddedManual, Strings.Common_ManualTags_One, Strings.Common_ManualTags_Other), s.Removed, L10n.Plural(s.Files, Strings.Common_Files_One, Strings.Common_Files_Other)) +
                           (s.Texts > 0 ? L10n.Format(Strings.Review_UploadTextsDone, L10n.Plural(s.Texts, Strings.Common_ImageTexts_One, Strings.Common_ImageTexts_Other)) : "") +
+                          (s.Descriptions > 0 ? L10n.Format(Strings.Review_UploadTextsDone, L10n.Plural(s.Descriptions, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other)) : "") +
                           (s.GoneByUser > 0 ? L10n.Format(Strings.Review_UploadGone, s.GoneByUser) : "") +
                           (s.Errors > 0 ? L10n.Format(Strings.Review_UploadRejected, s.Errors) : "");
-            _session.Log.Info("Upload", $"{s.AddedAi} AI tags and {s.AddedManual} manual tags uploaded, {s.Removed} removed ({s.Files} files), {s.Texts} image texts updated, " +
+            _session.Log.Info("Upload", $"{s.AddedAi} AI tags and {s.AddedManual} manual tags uploaded, {s.Removed} removed ({s.Files} files), {s.Texts} image texts and {s.Descriptions} descriptions updated, " +
                 $"{s.GoneByUser} deleted by the user, {s.Errors} rejected; {s.NotOnServer} files not on the server" +
-                (s.TextsUnsupported ? "; image texts not uploaded (server app older than 0.4.0)" : ""));
+                (s.TextsUnsupported ? "; image texts not uploaded (server app older than 0.4.0)" : "") +
+                (s.DescriptionsUnsupported ? "; descriptions not uploaded (server app older than 0.6.0)" : ""));
             ShowUploadInfo((s.Errors > 0 ? "⚠ " : "✓ ") + summary + "." + NotOnServerNote(s.NotOnServer) +
-                           (s.TextsUnsupported ? Strings.Common_TextsOldServer : "") + " " + Strings.Review_UploadSearch);
+                           (s.TextsUnsupported ? Strings.Common_TextsOldServer : "") +
+                           (s.DescriptionsUnsupported ? Strings.Common_DescriptionsOldServer : "") + " " + Strings.Review_UploadSearch);
         }
         catch (UploadLockedException locked)
         {
@@ -610,7 +672,7 @@ public partial class ReviewPage : UserControl, IPage
         }
         FileList.ScrollIntoView(row);
         var index = _rows.IndexOf(row);
-        Position.Text = L10n.Format(row.Reviewed ? Strings.Review_PositionReviewed : Strings.Review_Position, index + 1, _rows.Count);
+        Position.Text = L10n.Format(row.Open ? Strings.Review_Position : Strings.Review_PositionReviewed, index + 1, _rows.Count);
         PrevButton.IsEnabled = index > 0;
         FileName.Text = row.Name;
         SampleHint.Visibility = _all && _measured.Contains(row.File.Id) ? Visibility.Visible : Visibility.Collapsed;
@@ -666,6 +728,64 @@ public partial class ReviewPage : UserControl, IPage
             TagPanel.Children.Add(chip);
         }
         BuildMissing(row);
+        BuildSentence(row);
+    }
+
+    /// <summary>The file's sentence under its tags: click (or 0) marks it wrong, like a tag; it has its own error rate.</summary>
+    private void BuildSentence(ReviewRow row)
+    {
+        SentenceHost.Content = null;
+        SentenceHost.Visibility = row.Sentence is null || _all ? Visibility.Collapsed : Visibility.Visible;
+        if (row.Sentence is not { } text || _all)
+        {
+            return;
+        }
+        var chip = new ToggleButton
+        {
+            Content = text,
+            Tag = "0",
+            IsChecked = row.SentenceWrong,
+            Style = (Style)FindResource("SentenceChip"),
+            ToolTip = Strings.Review_SentenceTip,
+        };
+        System.Windows.Automation.AutomationProperties.SetHelpText(chip, Strings.Review_SentenceTip);
+        // a button with text content drops "_" from its automation name as an access key marker, also from a name set
+        // here; doubled, the screen reader gets the model's text as it is (tags cannot contain "_")
+        System.Windows.Automation.AutomationProperties.SetName(chip, text.Replace("_", "__", StringComparison.Ordinal));
+        System.Windows.Automation.AutomationProperties.SetAutomationId(chip, "SentenceChip");
+        chip.Checked += async (_, _) => await SetSentenceWrongAsync(row, true);
+        chip.Unchecked += async (_, _) => await SetSentenceWrongAsync(row, false);
+        SentenceHost.Content = chip;
+    }
+
+    private Task SetSentenceWrongAsync(ReviewRow row, bool wrong) => InOrder(() => SaveSentenceAsync(row, wrong));
+
+    private async Task SaveSentenceAsync(ReviewRow row, bool wrong)
+    {
+        if (row.Sentence is not { } text || _session.Context is not { } ctx)
+        {
+            return;
+        }
+        var limit = _session.ErrorLimit;
+        var version = ctx.DescriptionVersion;
+        try
+        {
+            _sentences = await Task.Run(() =>
+            {
+                using var c = Catalog.Open(MedientaggerPaths.Database);
+                c.SetDescriptionReview(row.File.Id, text, wrong, DateTimeOffset.UtcNow);
+                return DescriptionReviewStats.Of(c, limit, version);
+            });
+            row.SentenceWrong = wrong;
+            row.SentenceJudged = true;
+            row.Changed();
+            ShowStats();
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException)
+        {
+            _session.Log.Error("Review", "Mark of the description not saved", e);
+            BuildSentence(row); // show the stored state again
+        }
     }
 
     /// <summary>The tags entered as missing follow the tags of the AI in the same row of chips (one row less,
@@ -802,6 +922,14 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
+    private void ToggleSentence()
+    {
+        if (SentenceHost.Content is ToggleButton chip)
+        {
+            chip.IsChecked = chip.IsChecked != true; // saved by the Checked/Unchecked handler
+        }
+    }
+
     private async void Next_Click(object sender, RoutedEventArgs e) => await ReviewedAndNextAsync();
 
     private async Task ReviewedAndNextAsync()
@@ -811,10 +939,14 @@ public partial class ReviewPage : UserControl, IPage
             return;
         }
         var all = _all;
+        var limit = _session.ErrorLimit;
+        var version = _session.Context?.DescriptionVersion;
+        DescriptionReviewStats? sentences = null;
         try
         {
             // behind the marks of this file: "reviewed" stores the tags seen, the marks must be in before. Option "all
-            // analysed files": checked only - never a review of the sample
+            // analysed files": checked only - never a review of the sample. The sentence shown counts as judged as it
+            // stands (marked wrong or not).
             await InOrder(() => Task.Run(() =>
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
@@ -825,6 +957,11 @@ public partial class ReviewPage : UserControl, IPage
                 else
                 {
                     c.MarkReviewed(row.File.Id, DateTimeOffset.UtcNow);
+                    if (row.Sentence is { } text && version is not null)
+                    {
+                        c.SetDescriptionReview(row.File.Id, text, row.SentenceWrong, DateTimeOffset.UtcNow);
+                        sentences = DescriptionReviewStats.Of(c, limit, version);
+                    }
                 }
             }));
         }
@@ -835,6 +972,11 @@ public partial class ReviewPage : UserControl, IPage
             return;
         }
         row.Reviewed = true;
+        if (sentences is not null)
+        {
+            row.SentenceJudged = true;
+            _sentences = sentences;
+        }
         row.Changed();
         ShowStats();
         if (all)
@@ -844,10 +986,10 @@ public partial class ReviewPage : UserControl, IPage
             _ = _session.ManualSync.RunAsync();
         }
         var index = _rows.IndexOf(row);
-        var next = _rows.FindIndex(index + 1, r => !r.Reviewed);
+        var next = _rows.FindIndex(index + 1, r => r.Open);
         if (next < 0)
         {
-            next = _rows.FindIndex(r => !r.Reviewed);
+            next = _rows.FindIndex(r => r.Open);
         }
         if (next >= 0)
         {
@@ -888,15 +1030,22 @@ public partial class ReviewPage : UserControl, IPage
         }
         int? digit = e.Key switch
         {
-            >= Key.D1 and <= Key.D9 => e.Key - Key.D0,
-            >= Key.NumPad1 and <= Key.NumPad9 => e.Key - Key.NumPad0,
+            >= Key.D0 and <= Key.D9 => e.Key - Key.D0,
+            >= Key.NumPad0 and <= Key.NumPad9 => e.Key - Key.NumPad0,
             _ => null,
         };
         if (digit is { } d)
         {
             if (!e.IsRepeat) // a digit held a moment too long would switch the mark on, off, on …
             {
-                ToggleChip(d);
+                if (d == 0)
+                {
+                    ToggleSentence();
+                }
+                else
+                {
+                    ToggleChip(d);
+                }
             }
             e.Handled = true;
         }

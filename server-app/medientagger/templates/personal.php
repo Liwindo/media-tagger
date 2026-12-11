@@ -17,7 +17,7 @@ if ($status === null) {
 	data-url-ai-data="<?php p($_['urls']['aiData']); ?>"
 	data-devices="<?php p((string)json_encode($status['devices'])); ?>"
 	data-confirm-revoke="<?php p($l->t('Revoke the token of “%s”? The desktop app on that PC can then no longer upload anything until it gets a new token.', ['{name}'])); ?>"
-	data-confirm-remove="<?php p($l->t('Remove all AI tags and image texts from the server? This cannot be undone.')); ?>"
+	data-confirm-remove="<?php p($l->t('Remove all AI tags, descriptions and image texts from the server? This cannot be undone.')); ?>"
 	data-rename="<?php p($l->t('Rename')); ?>"
 	data-revoke="<?php p($l->t('Revoke')); ?>"
 	data-save="<?php p($l->t('Save')); ?>"
@@ -30,12 +30,12 @@ if ($status === null) {
 	data-msg-copy-failed="<?php p($l->t('The token could not be copied – select it and copy it by hand.')); ?>"
 	data-msg-revoked="<?php p($l->t('The token was revoked.')); ?>">
 	<h2><?php p($l->t('Media Tagger')); ?></h2>
-	<p class="settings-hint"><?php p($l->t('Media Tagger on your PC tags your photos and videos locally and stores the tags here, privately: only you can see them, and the Nextcloud search finds your files by them.')); ?></p>
+	<p class="settings-hint"><?php p($l->t('Media Tagger on your PC tags your photos and videos locally and stores the tags, descriptions and image texts here, privately: only you can see them, and the Nextcloud search finds your files by them.')); ?></p>
 	<p class="settings-hint"><?php p($l->t('For this you need the Media Tagger desktop app for Windows on your PC.')); ?>
 		<a href="https://github.com/Liwindo/media-tagger/releases/latest" target="_blank" rel="noreferrer noopener"><?php p($l->t('Download the Windows app')); ?></a></p>
 
 	<h3><?php p($l->t('Tokens for the desktop app')); ?></h3>
-	<p><?php p($l->t('The desktop app signs in with a token. It can only look up your files by path and read and change your private tags and image texts – it cannot open, change or delete files.')); ?></p>
+	<p><?php p($l->t('The desktop app signs in with a token. It can only look up your files by path and read and change your private tags, descriptions and image texts – it cannot open, change or delete files.')); ?></p>
 	<p><?php p($l->t('Every PC gets a token of its own. The desktop app enters the name of the PC when you save the token there; you can change the name here.')); ?></p>
 	<p id="medientagger-token-status"><?php p($status['tokenStatus']); ?></p>
 	<ul id="medientagger-devices" class="medientagger-devices"></ul>
@@ -51,7 +51,7 @@ if ($status === null) {
 	</p>
 
 	<h3><?php p($l->t('AI data')); ?></h3>
-	<p><?php p($l->t('Removes all AI tags and image texts Media Tagger stored for you. Your own tags stay. Media Tagger on your PC treats the removed AI tags as deleted by you and does not upload them again.')); ?></p>
+	<p><?php p($l->t('Removes all AI tags, descriptions and image texts Media Tagger stored for you. Your own tags stay. Media Tagger on your PC treats the removed AI tags as deleted by you and does not upload them again.')); ?></p>
 	<p id="medientagger-ai-status"><?php p($status['aiDataStatus']); ?></p>
 	<p class="medientagger-buttons">
 		<button id="medientagger-remove-ai" type="button"<?php if (!$status['hasAiData']): ?> hidden<?php endif; ?>><?php p($l->t('Remove all AI data')); ?></button>

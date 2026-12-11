@@ -45,7 +45,7 @@ public sealed record PipelineLimits(double Threshold, double SensitiveThreshold,
 
 /// <summary>
 /// config.json → analysis: { "strictness": "normal" | "strict" | "very-strict", "disabledAreas": [ … ],
-/// "tagLanguage": "de" | "en", "maxErrorPercent": 0.5 … 20 }.
+/// "tagLanguage": "de" | "en", "maxErrorPercent": 0.5 … 20, "namesOnAllTypes": true | false }.
 /// </summary>
 public sealed record AnalysisSettings(Strictness Strictness, IReadOnlySet<AnalysisArea> DisabledAreas)
 {
@@ -64,6 +64,15 @@ public sealed record AnalysisSettings(Strictness Strictness, IReadOnlySet<Analys
     /// of the pipeline - changing it never re-analyses anything. Missing = 2 % (the fixed value of older versions).
     /// </summary>
     public ErrorLimit ErrorLimit { get; init; } = ErrorLimit.Default;
+
+    /// <summary>
+    /// Names (celebrities, franchises) of the vocabulary on every image type, checked like before (both models above
+    /// the sensitive threshold); unknown names are then collected from everything but still images of the photo type.
+    /// Off = only on the image types of <see cref="Vocabulary.CelebrityTypes"/> / <see cref="Vocabulary.FranchiseTypes"/>.
+    /// Part of the pipeline version: switching it re-analyses the analysed files. Missing = off, so an update never
+    /// re-analyses by itself; a config.json created on the first start has it on (<see cref="AppLocations.EnsureConfig"/>).
+    /// </summary>
+    public bool NamesOnAllTypes { get; init; }
 
     /// <summary>Strictness and areas as shipped (the tag language and the error limit do not count: they restrict no tags).</summary>
     public bool IsDefault => Strictness == Strictness.Normal && DisabledAreas.Count == 0;
@@ -141,20 +150,31 @@ public sealed record AnalysisSettings(Strictness Strictness, IReadOnlySet<Analys
             limit = (m.ValueKind == JsonValueKind.Number ? ErrorLimit.FromPercent(m.GetDouble()) : null)
                 ?? throw new ConfigException("analysis.maxErrorPercent must be a number from 0.5 to 20 with at most one decimal place");
         }
-        return new AnalysisSettings(strictness, areas) { TagLanguage = language, ErrorLimit = limit };
+        var namesOnAllTypes = false;
+        if (e.TryGetProperty("namesOnAllTypes", out var n))
+        {
+            namesOnAllTypes = n.ValueKind switch
+            {
+                JsonValueKind.True => true,
+                JsonValueKind.False => false,
+                _ => throw new ConfigException("analysis.namesOnAllTypes must be true or false"),
+            };
+        }
+        return new AnalysisSettings(strictness, areas) { TagLanguage = language, ErrorLimit = limit, NamesOnAllTypes = namesOnAllTypes };
     }
 
     /// <summary>The value of "analysis" in config.json (areas in a fixed order).</summary>
     public string ToJson() =>
         $"{{ \"strictness\": {JsonFileEdit.Json(Key(Strictness))}, \"disabledAreas\": " +
         JsonFileEdit.JsonArray(Enum.GetValues<AnalysisArea>().Where(DisabledAreas.Contains).Select(Key)) +
-        $", \"tagLanguage\": {JsonFileEdit.Json(TagLanguage)}, \"maxErrorPercent\": {ErrorLimit.Json()} }}";
+        $", \"tagLanguage\": {JsonFileEdit.Json(TagLanguage)}, \"maxErrorPercent\": {ErrorLimit.Json()}" +
+        $", \"namesOnAllTypes\": {(NamesOnAllTypes ? "true" : "false")} }}";
 
     public bool Equals(AnalysisSettings? other) =>
         other is not null && Strictness == other.Strictness && DisabledAreas.SetEquals(other.DisabledAreas) && TagLanguage == other.TagLanguage
-        && ErrorLimit == other.ErrorLimit;
+        && ErrorLimit == other.ErrorLimit && NamesOnAllTypes == other.NamesOnAllTypes;
 
-    public override int GetHashCode() => HashCode.Combine(Strictness, DisabledAreas.Count, TagLanguage, ErrorLimit);
+    public override int GetHashCode() => HashCode.Combine(Strictness, DisabledAreas.Count, TagLanguage, ErrorLimit, NamesOnAllTypes);
 
     /// <summary>
     /// Writes the settings into config.json without touching anything else (comments, layout); the result is checked

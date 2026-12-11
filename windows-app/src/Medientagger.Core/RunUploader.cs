@@ -6,7 +6,8 @@ namespace Medientagger.Core;
 /// batch; the next run starts with a catch-up over all analysed files anyway. Same rules as <see cref="TagUploader"/>.
 /// </summary>
 /// <param name="limit">The acceptable error rate in effect when the run started (it cannot be changed during a run).</param>
-public sealed class RunUploader(string databasePath, ITagServer server, AppLog log, ErrorLimit limit)
+/// <param name="descriptionVersion">The version of the description step in effect; null = no descriptions are uploaded.</param>
+public sealed class RunUploader(string databasePath, ITagServer server, AppLog log, ErrorLimit limit, string? descriptionVersion = null)
 {
     private readonly HashSet<long> _pending = [];
 
@@ -24,6 +25,9 @@ public sealed class RunUploader(string databasePath, ITagServer server, AppLog l
     /// <summary>Image texts stored or removed on the server.</summary>
     public int Texts { get; private set; }
 
+    /// <summary>Descriptions stored or removed on the server.</summary>
+    public int Descriptions { get; private set; }
+
     /// <summary>
     /// Analysed files the server does not know yet (the Nextcloud client still uploads them): their tags follow with the
     /// comparison at the start of a later run (counted, logged and named in the run's result).
@@ -31,6 +35,7 @@ public sealed class RunUploader(string databasePath, ITagServer server, AppLog l
     public int NotOnServer { get; private set; }
 
     private bool _toldNoTexts;
+    private bool _toldNoDescriptions;
 
     /// <summary>
     /// The files whose tags the catch-up at the start of a full run may upload: analysed with the pipeline in effect and
@@ -56,7 +61,7 @@ public sealed class RunUploader(string databasePath, ITagServer server, AppLog l
             // plan and execute as one step: a tag the user removes on the "Dateien" page meanwhile is not uploaded again
             using var gate = await TagServerLock.EnterAsync(ct).ConfigureAwait(false);
             using var c = Catalog.Open(databasePath);
-            var uploader = new TagUploader(c, server, limit);
+            var uploader = new TagUploader(c, server, limit, descriptionVersion);
             var plan = await uploader.PlanFilesAsync(ids, ct).ConfigureAwait(false);
             var s = plan.NothingToDo
                 ? new UploadSummary(0, 0, 0, 0, 0, plan.NotOnServer.Count, 0)
@@ -66,12 +71,14 @@ public sealed class RunUploader(string databasePath, ITagServer server, AppLog l
             AddedManual += s.AddedManual;
             Removed += s.Removed;
             Texts += s.Texts;
+            Descriptions += s.Descriptions;
             NotOnServer += s.NotOnServer;
             // also a batch of only files not on the server yet: otherwise the log would not show why nothing went up
-            if (s.Files > 0 || s.GoneByUser > 0 || s.Errors > 0 || s.Texts > 0 || s.NotOnServer > 0)
+            if (s.Files > 0 || s.GoneByUser > 0 || s.Errors > 0 || s.Texts > 0 || s.Descriptions > 0 || s.NotOnServer > 0)
             {
                 log.Info("Upload", $"Run: {s.AddedAi} AI tags and {s.AddedManual} manual uploaded, {s.Removed} removed ({s.Files} files)" +
                                       (s.Texts > 0 ? $", {s.Texts} image texts stored or removed" : "") +
+                                      (s.Descriptions > 0 ? $", {s.Descriptions} descriptions stored or removed" : "") +
                                       (s.GoneByUser > 0 ? $", {s.GoneByUser} deleted by the user" : "") +
                                       (s.Errors > 0 ? $", {s.Errors} rejected" : "") +
                                       (s.NotOnServer > 0 ? $", {s.NotOnServer} not on the server yet" : ""));
@@ -80,6 +87,11 @@ public sealed class RunUploader(string databasePath, ITagServer server, AppLog l
             {
                 _toldNoTexts = true;
                 log.Info("Upload", "Image texts not uploaded: the server app is older than 0.4.0 (tags are uploaded as usual)");
+            }
+            if (s.DescriptionsUnsupported && !_toldNoDescriptions)
+            {
+                _toldNoDescriptions = true;
+                log.Info("Upload", "Descriptions not uploaded: the server app is older than 0.6.0 (tags and texts are uploaded as usual)");
             }
             return s;
         }

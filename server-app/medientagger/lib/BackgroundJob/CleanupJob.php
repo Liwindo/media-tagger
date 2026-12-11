@@ -10,7 +10,7 @@ use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 
-/** Daily removal of tags and image texts whose files were permanently deleted. */
+/** Daily removal of tags, descriptions and image texts whose files were permanently deleted. */
 final class CleanupJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
@@ -26,7 +26,7 @@ final class CleanupJob extends TimedJob {
 	protected function run(mixed $argument): void {
 		$n = $this->cleanup->removeOrphans();
 		if ($n > 0) {
-			$this->logger->info('medientagger: removed {n} tags and texts of deleted files', ['n' => $n, 'app' => 'medientagger']);
+			$this->logger->info('medientagger: removed {n} tags, descriptions and texts of deleted files', ['n' => $n, 'app' => 'medientagger']);
 		}
 	}
 }

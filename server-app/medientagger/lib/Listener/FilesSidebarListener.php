@@ -56,6 +56,7 @@ class FilesSidebarListener implements IEventListener {
 				'removeHint' => $this->l10n->t('Media Tagger does not add back AI tags that you remove here.'),
 				'addLabel' => $this->l10n->t('New tag'),
 				'addButton' => $this->l10n->t('Add'),
+				'descriptionTitle' => $this->l10n->t('Description'),
 				'textTitle' => $this->l10n->t('Text read in the image'),
 				'invalidTag' => $this->l10n->t('Tags may contain letters, digits, spaces and hyphens (at most 64 characters).'),
 				'notAvailable' => $this->l10n->t('This file is not available.'),

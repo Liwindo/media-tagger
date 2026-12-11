@@ -9,11 +9,13 @@ use OCP\IDBConnection;
 
 /**
  * Data access for the private image texts (text the desktop app read in an image), one row per user and file.
+ * DescriptionMapper stores the descriptions (one sentence per file) the same way in a table of their own: every
+ * query names static::TABLE.
  *
  * SECURITY: like TagMapper, every user-facing method takes the user id as an explicit parameter and every query is
  * restricted by it. Callers take the user id from the authenticated token or session, never from request input.
  *
- * @psalm-suppress ClassMustBeFinal Not final: mocked in unit tests.
+ * @psalm-suppress ClassMustBeFinal Not final: mocked in unit tests and extended by DescriptionMapper.
  */
 class TextMapper {
 	public const string TABLE = 'medientagger_texts';
@@ -35,7 +37,7 @@ class TextMapper {
 		}
 		if (isset($current[$fileId])) {
 			$qb = $this->db->getQueryBuilder();
-			$qb->update(self::TABLE)
+			$qb->update(static::TABLE)
 				->set('text', $qb->createNamedParameter($text))
 				->set('text_lc', $qb->createNamedParameter($textLc))
 				->set('updated_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_INT))
@@ -43,7 +45,7 @@ class TextMapper {
 				->andWhere($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
 			return $qb->executeStatement() > 0;
 		}
-		return $this->db->insertIgnoreConflict(self::TABLE, [
+		return $this->db->insertIgnoreConflict(static::TABLE, [
 			'user_id' => $userId,
 			'file_id' => $fileId,
 			'text' => $text,
@@ -55,7 +57,7 @@ class TextMapper {
 	/** @return int number of removed rows (0 or 1) */
 	public function remove(string $userId, int $fileId): int {
 		$qb = $this->db->getQueryBuilder();
-		$qb->delete(self::TABLE)
+		$qb->delete(static::TABLE)
 			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
 			->andWhere($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
 		return $qb->executeStatement();
@@ -70,7 +72,7 @@ class TextMapper {
 	public function findFileIdsByWordPrefix(string $userId, string $termLc, int $max): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('file_id')
-			->from(self::TABLE)
+			->from(static::TABLE)
 			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
 			->andWhere($qb->expr()->like('text_lc', $qb->createNamedParameter('% ' . $this->db->escapeLikeParameter($termLc) . '%')))
 			->orderBy('file_id', 'DESC')
@@ -97,7 +99,7 @@ class TextMapper {
 		foreach (array_chunk($fileIds, 500) as $chunk) {
 			$qb = $this->db->getQueryBuilder();
 			$qb->select('file_id')
-				->from(self::TABLE)
+				->from(static::TABLE)
 				->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
 				->andWhere($qb->expr()->in('file_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
 				->andWhere($qb->expr()->like('text_lc', $qb->createNamedParameter('% ' . $this->db->escapeLikeParameter($termLc) . '%')));
@@ -120,7 +122,7 @@ class TextMapper {
 		foreach (array_chunk($fileIds, 500) as $chunk) {
 			$qb = $this->db->getQueryBuilder();
 			$qb->select('file_id', 'text')
-				->from(self::TABLE)
+				->from(static::TABLE)
 				->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
 				->andWhere($qb->expr()->in('file_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
 			$result = $qb->executeQuery();
@@ -136,7 +138,7 @@ class TextMapper {
 	public function countForUser(string $userId): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'n'))
-			->from(self::TABLE)
+			->from(static::TABLE)
 			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
 		$result = $qb->executeQuery();
 		$n = (int)$result->fetchOne();
@@ -147,7 +149,7 @@ class TextMapper {
 	/** @return int number of removed rows */
 	public function deleteAllForUser(string $userId): int {
 		$qb = $this->db->getQueryBuilder();
-		$qb->delete(self::TABLE)
+		$qb->delete(static::TABLE)
 			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
 		return $qb->executeStatement();
 	}
@@ -155,7 +157,7 @@ class TextMapper {
 	/** @return int number of removed rows (all users) */
 	public function deleteAll(): int {
 		$qb = $this->db->getQueryBuilder();
-		$qb->delete(self::TABLE);
+		$qb->delete(static::TABLE);
 		return $qb->executeStatement();
 	}
 
@@ -167,7 +169,7 @@ class TextMapper {
 	public function getDistinctFileIdsAfter(int $afterId, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('file_id')
-			->from(self::TABLE)
+			->from(static::TABLE)
 			->where($qb->expr()->gt('file_id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
 			->orderBy('file_id', 'ASC')
 			->setMaxResults($limit);
@@ -190,7 +192,7 @@ class TextMapper {
 			return 0;
 		}
 		$qb = $this->db->getQueryBuilder();
-		$qb->delete(self::TABLE)
+		$qb->delete(static::TABLE)
 			->where($qb->expr()->in('file_id', $qb->createNamedParameter($fileIds, IQueryBuilder::PARAM_INT_ARRAY)));
 		return $qb->executeStatement();
 	}

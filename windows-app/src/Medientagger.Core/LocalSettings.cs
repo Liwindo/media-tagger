@@ -90,6 +90,10 @@ public sealed class LocalSettings
     [JsonPropertyName("donationThanksDone")]
     public bool DonationThanksDone { get; set; }
 
+    /// <summary>The overview's hint on the setting "names on every image type" was closed for good ("Don't show again").</summary>
+    [JsonPropertyName("namesHintDone")]
+    public bool NamesHintDone { get; set; }
+
     /// <summary>When the last request for support (the thanks or the yearly one) ended; the next comes a year later.</summary>
     [JsonPropertyName("donationAskedAt")]
     public DateTimeOffset? DonationAskedAt { get; set; }

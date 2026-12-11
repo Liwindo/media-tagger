@@ -8,8 +8,9 @@
  * first - this file writes into the Map itself, so it keeps those rules itself (id, tagName pattern, SVG icon; tested).
  *
  * Texts and addresses come from the server (initial state "medientagger"/"sidebar", translated there). Everything is
- * put into the page with textContent - tags and the image text are user/AI content and are never parsed as HTML.
- * Every tag can be removed here, added tags are the user's own, the image text is read-only.
+ * put into the page with textContent - tags, the description and the image text are user/AI content and are never
+ * parsed as HTML. Every tag can be removed here, added tags are the user's own, description and image text are
+ * read-only (server app 0.6.0: the description, one sentence about what the image shows, above the image text).
  */
 (function (root) {
 	'use strict'
@@ -59,7 +60,8 @@
 
 	/**
 	 * The tab's logic for one element.
-	 * @param {object} view  showTags(list), showText(text|null), message(text), setBusy(bool), clearInput()
+	 * @param {object} view  showTags(list), showDescription(text|null), showText(text|null), message(text), setBusy(bool),
+	 *   clearInput()
 	 *   list entries: {tag, ai, title, removeLabel}
 	 * @param {object} deps  request(method, url, body?) -> Promise<{status, data}>
 	 * @param {object} texts translated texts; urls: {file, add, remove}
@@ -88,6 +90,7 @@
 				title: t.source === 'ai' ? texts.sourceAi : texts.sourceManual,
 				removeLabel: String(texts.remove).replace('{tag}', t.tag),
 			})))
+			view.showDescription(typeof info.description === 'string' && info.description !== '' ? info.description : null)
 			view.showText(typeof info.text === 'string' && info.text !== '' ? info.text : null)
 			view.message(tags.length === 0 ? texts.noTags : '')
 		}
@@ -106,6 +109,7 @@
 				if (r.status !== 200 || !r.data || typeof r.data !== 'object') {
 					if (r.status === 404) { // gone or no longer shared: show nothing of it (load() cleared already)
 						view.showTags([])
+						view.showDescription(null)
 						view.showText(null)
 					}
 					view.message(failure(r.status))
@@ -129,6 +133,7 @@
 		function load(fileId) {
 			state.fileId = fileId
 			view.showTags([])
+			view.showDescription(null)
 			view.showText(null)
 			if (fileId === null) {
 				state.seq++ // forget answers for the previous file
@@ -286,15 +291,23 @@
 			this._message = el('p', 'medientagger-message')
 			this._message.setAttribute('role', 'status')
 			this._message.setAttribute('aria-live', 'polite')
+			this._descriptionBox = el('section', 'medientagger-text medientagger-description')
+			this._descriptionBox.hidden = true
+			this._description = el('p', 'medientagger-text-body')
+			this._descriptionBox.append(el('h3', '', texts.descriptionTitle), this._description)
 			this._textBox = el('section', 'medientagger-text')
 			this._textBox.hidden = true
 			this._text = el('p', 'medientagger-text-body')
 			this._textBox.append(el('h3', '', texts.textTitle), this._text)
-			box.append(this._tags, this._message, form, hint, this._textBox)
+			box.append(this._tags, this._message, form, hint, this._descriptionBox, this._textBox)
 			this.replaceChildren(box)
 
 			const view = {
 				showTags: (list) => this._showTags(list),
+				showDescription: (text) => {
+					this._description.textContent = text || ''
+					this._descriptionBox.hidden = !text
+				},
 				showText: (text) => {
 					this._text.textContent = text || ''
 					this._textBox.hidden = !text

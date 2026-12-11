@@ -74,7 +74,8 @@ public sealed partial record AppLocations(string AppDir, string ConfigDir, strin
     /// First start (or a new settings folder): copies the shipped default config.json and the vocabularies of both tag
     /// languages into <see cref="ConfigDir"/> where they are missing. Never overwrites. A config.json created here gets
     /// the tag language <paramref name="tagLanguage"/> (the window language of the first start),
-    /// so a later change of the window language never changes the tags. Returns the files that were created.
+    /// so a later change of the window language never changes the tags, and names on all image types (an existing
+    /// config.json without the setting keeps it off). Returns the files that were created.
     /// </summary>
     public IReadOnlyList<string> EnsureConfig(string tagLanguage)
     {
@@ -92,7 +93,7 @@ public sealed partial record AppLocations(string AppDir, string ConfigDir, strin
         }
         if (created.Contains(ConfigFile))
         {
-            AnalysisSettings.Save(ConfigFile, AppConfig.Load(ConfigFile).Analysis with { TagLanguage = tagLanguage });
+            AnalysisSettings.Save(ConfigFile, AppConfig.Load(ConfigFile).Analysis with { TagLanguage = tagLanguage, NamesOnAllTypes = true });
         }
         return created;
     }

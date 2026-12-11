@@ -40,5 +40,15 @@
     "prompt": "Analyse the photo and return fitting keywords for a photo search.\nRules:\n- Answer in English only.\n- 5 to 15 keywords, each a singular noun, e.g. 'dog', 'beach', 'sunset'.\n- Only things that are clearly visible. Leave them out if in doubt.\n- No names of people, no age, no origin, no emotions.\n- No generic words like 'photo' or 'image'.\nAnswer as JSON following this schema: {\"tags\": [string], \"description\": string}",
     "tagsDescription": "5-15 short English keywords in the singular",
     "sentenceDescription": "One English sentence describing the image"
+  },
+  "namesOnAllTypes": {
+    "franchises": "- franchises / other_franchises: only if characters, scenes or motifs from a series, film, game or comic are clearly recognisable – on any kind of image, also as a toy, costume or picture within the picture; known ones from the list in franchises, others in other_franchises. Otherwise empty lists.",
+    "people": "- people / other_people: only if a famous person is clearly recognisable – on any kind of image; known ones from the list in people, others in other_people. Never private persons. Otherwise empty lists."
+  },
+  "description": {
+    "field": "sentence",
+    "plain": "Describe in one short English sentence (at most 15 words) what is happening in this image: who or what can be seen, what it is doing and where. Only what is clearly visible; leave it out if in doubt. No names of people, no age, no origin, no feelings. If there is text in the image, describe what is shown and do not copy the text.",
+    "meme": "Describe in one short English sentence (at most 20 words) what this meme is about: who or what can be seen – well-known people and characters by name if they are clearly recognisable – and what the joke or the topic is. Only what is clearly visible or readable; leave it out if in doubt. No names of private persons. Do not copy the text in the image word for word, summarise its meaning.",
+    "videoIntro": "The pictures are still frames from a video. "
   }
 }

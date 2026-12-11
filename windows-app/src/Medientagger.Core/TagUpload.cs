@@ -25,6 +25,9 @@ public sealed record UploadItem(
 {
     /// <summary>A change of the file's tags (texts are counted separately, see <see cref="UploadPlan.Texts"/>).</summary>
     public bool HasServerChange => AddAi.Count > 0 || RemoveAi.Count > 0 || AddManual.Count > 0;
+
+    /// <summary>The description to send, "" = remove ours from the server, null = leave the server's alone.</summary>
+    public string? Description { get; init; }
 }
 
 /// <summary>What an upload would do. Computed from the local review and the current server state.</summary>
@@ -40,9 +43,11 @@ public sealed record UploadPlan(IReadOnlyList<UploadItem> Items, IReadOnlyList<C
     public int Files => Items.Count(i => i.HasServerChange);
     /// <summary>Image texts to store or remove.</summary>
     public int Texts => Items.Count(i => i.Text is not null);
+    /// <summary>Descriptions to store or remove.</summary>
+    public int Descriptions => Items.Count(i => i.Description is not null);
     public bool IsEmpty => Items.Count == 0;
     /// <summary>Nothing to send and nothing to record (a plan of only <see cref="GoneByUser"/> still records locally).</summary>
-    public bool NothingToDo => Files == 0 && GoneByUser == 0 && Texts == 0 && LocalOnly == 0;
+    public bool NothingToDo => Files == 0 && GoneByUser == 0 && Texts == 0 && Descriptions == 0 && LocalOnly == 0;
 }
 
 /// <summary>
@@ -50,7 +55,14 @@ public sealed record UploadPlan(IReadOnlyList<UploadItem> Items, IReadOnlyList<C
 /// older than 0.4.0 - texts were not sent (tags were).
 /// </summary>
 public sealed record UploadSummary(int Files, int AddedAi, int AddedManual, int Removed, int GoneByUser, int NotOnServer, int Errors,
-    int Texts = 0, bool TextsUnsupported = false);
+    int Texts = 0, bool TextsUnsupported = false)
+{
+    /// <summary>Descriptions stored or removed on the server.</summary>
+    public int Descriptions { get; init; }
+
+    /// <summary>The server app is older than 0.6.0: descriptions were not sent (tags and texts were).</summary>
+    public bool DescriptionsUnsupported { get; init; }
+}
 
 /// <summary>The measured error rate does not allow an upload (yet). <see cref="Text"/> says why in the UI language.</summary>
 public sealed class UploadLockedException(LocalText text) : InvalidOperationException(text.English)
@@ -77,11 +89,16 @@ public sealed class UploadLockedException(LocalText text) : InvalidOperationExce
 /// reviewed files, full run for every analysed file; only when it differs from what we sent last (table
 /// <c>text_uploads</c>); a text that is no longer read is removed. Servers without the text endpoint get no texts,
 /// the tags still go up.</item>
+/// <item>The description (one sentence, server app 0.6.0+) has a release of its own (<see cref="DescriptionReviewStats"/>,
+/// only with <paramref name="descriptionVersion"/>): from the review view only judged sentences, full run every current
+/// one; a sentence the user marked wrong is never sent (ours is removed); an outdated one waits for the next description.
+/// Servers without the endpoint get none; tags and texts still go up.</item>
 /// </list>
 /// Idempotent: a second run with nothing changed plans nothing.
 /// </summary>
 /// <param name="limit">The acceptable error rate (config.json → analysis.maxErrorPercent) that releases the uploads.</param>
-public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit limit)
+/// <param name="descriptionVersion">The current version of the description step; null = no descriptions are uploaded.</param>
+public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit limit, string? descriptionVersion = null)
 {
     private static readonly StringComparer Tags = StringComparer.OrdinalIgnoreCase; // the server compares lower-cased tags
 
@@ -178,8 +195,13 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
     private async Task<UploadPlan> PlanCoreAsync(HashSet<long>? fullRun, CancellationToken ct)
     {
         EnsureReleased(catalog, limit);
+        // review view: files whose tags the user looked at, entered missing tags for, or whose sentence the user judged
+        var trialFiles = fullRun is null ? catalog.AllTrialFiles() : [];
+        var judgedFiles = fullRun is null && descriptionVersion is not null
+            ? catalog.DescriptionReviews(trialFiles.Select(f => f.Id)).Keys.ToHashSet()
+            : [];
         var items = fullRun is null
-            ? catalog.ReviewItems(catalog.AllTrialFiles()).Where(i => i.Reviewed || i.Missing.Count > 0).ToList()
+            ? catalog.ReviewItems(trialFiles).Where(i => i.Reviewed || i.Missing.Count > 0 || judgedFiles.Contains(i.File.Id)).ToList()
             : [.. catalog.ReviewItems(catalog.FilesById(fullRun))];
         // RAW files: their AI tags only after a RAW review round passed - the main release does not
         // cover them; tags the user entered as missing are the user's own and go up anyway
@@ -210,6 +232,12 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
         var serverTags = onServer.Count == 0 ? new Dictionary<long, IReadOnlyList<TagEntry>>()
             : await server.QueryAsync(onServer.Select(x => x.FileId).Distinct(), ct).ConfigureAwait(false);
         var sentTexts = server.TextsSupported ? catalog.TextUploads(onServer.Select(x => x.Item.File.Id)) : null;
+        var describing = descriptionVersion is not null && server.DescriptionsSupported;
+        var describeReleased = describing && DescriptionReviewStats.Of(catalog, limit, descriptionVersion!).Passed;
+        var localIds = onServer.Select(x => x.Item.File.Id).ToList();
+        var sentences = describing ? catalog.CurrentDescriptions(localIds, descriptionVersion!) : null;
+        var sentDescriptions = describing ? catalog.DescriptionUploads(localIds) : null;
+        var judgedSentences = describing ? catalog.DescriptionReviews(localIds) : null;
 
         var planned = new List<UploadItem>();
         foreach (var (item, fileId) in onServer)
@@ -244,12 +272,42 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
             var again = addAi.Concat(adopt).Concat(addManual).ToHashSet(Tags);
             var dropped = stale.Where(u => !again.Contains(u.Tag)).Select(u => u.Tag).ToList();
             var text = sentTexts is not null && AiAllowed(item) ? TextChangeOf(item, fileId, sentTexts) : null;
-            if (addAi.Count > 0 || removeAi.Count > 0 || addManual.Count > 0 || gone.Count > 0 || adopt.Count > 0 || dropped.Count > 0 || text is not null)
+            var description = sentences is not null ? DescriptionChangeOf(item, fileId, sentences, sentDescriptions!, judgedSentences!) : null;
+            if (addAi.Count > 0 || removeAi.Count > 0 || addManual.Count > 0 || gone.Count > 0 || adopt.Count > 0 || dropped.Count > 0
+                || text is not null || description is not null)
             {
-                planned.Add(new UploadItem(item.File, fileId, addAi, removeAi, addManual, gone, adopt, dropped, text));
+                planned.Add(new UploadItem(item.File, fileId, addAi, removeAi, addManual, gone, adopt, dropped, text) { Description = description });
             }
         }
         return new UploadPlan(planned, notOnServer, items.Count);
+
+        // The sentence to send, "" to remove ours, null to leave the server alone (no current sentence, not released, not
+        // judged in the review view, RAW without its release, or already there). A sentence the user marked wrong - the
+        // current one or the one on the server - is removed, also without a release.
+        string? DescriptionChangeOf(ReviewItem item, long fileId, IReadOnlyDictionary<long, string> current,
+            IReadOnlyDictionary<long, (long FileId, string Hash)> sent, IReadOnlyDictionary<long, (string Text, bool Wrong)> judged)
+        {
+            var had = sent.TryGetValue(item.File.Id, out var h) ? h : ((long FileId, string Hash)?)null;
+            var text = current.TryGetValue(item.File.Id, out var t) ? t : null;
+            var judgement = judged.TryGetValue(item.File.Id, out var j) ? j : ((string Text, bool Wrong)?)null;
+            if (judgement is { Wrong: true } wrong && (wrong.Text == text || had?.Hash == ImageText.Hash(wrong.Text)))
+            {
+                return had is null ? null : "";
+            }
+            if (!describeReleased || text is null || (!rawReleased && MediaFormats.Of(item.File.RemotePath)?.Group == FormatGroup.Raw))
+            {
+                return null;
+            }
+            if (fullRun is null && judgement?.Text != text)
+            {
+                return null; // review view: only sentences the user judged
+            }
+            if (text.Length == 0)
+            {
+                return had is null ? null : "";
+            }
+            return had is { } s && s.FileId == fileId && s.Hash == ImageText.Hash(text) ? null : text;
+        }
     }
 
     /// <summary>
@@ -349,8 +407,60 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
 
         // texts last: a server without the text endpoint must not cost the tags anything
         var (texts, textsUnsupported) = await ApplyTextsAsync(plan, byId, errors, now, ct).ConfigureAwait(false);
+        var (descriptions, descriptionsUnsupported) = await ApplyDescriptionsAsync(plan, byId, errors, now, ct).ConfigureAwait(false);
         return new UploadSummary(plan.Files, addedAi, addedManual, removed, plan.GoneByUser, plan.NotOnServer.Count, errors.Count,
-            texts, textsUnsupported);
+            texts, textsUnsupported)
+        {
+            Descriptions = descriptions,
+            DescriptionsUnsupported = descriptionsUnsupported,
+        };
+    }
+
+    private async Task<(int Changed, bool Unsupported)> ApplyDescriptionsAsync(UploadPlan plan, Dictionary<long, UploadItem> byId, HashSet<long> errors,
+        DateTimeOffset now, CancellationToken ct)
+    {
+        var changes = plan.Items.Where(i => i.Description is not null).Select(i => new TextChange(i.FileId, i.Description!)).ToList();
+        if (changes.Count == 0)
+        {
+            return (0, false);
+        }
+        IReadOnlyDictionary<long, string> results;
+        try
+        {
+            results = await server.ApplyDescriptionsAsync(changes, ct).ConfigureAwait(false);
+        }
+        catch (DescriptionsNotSupportedException)
+        {
+            return (0, true);
+        }
+        if (changes.Any(c => c.Text.Length > 0)) // a sentence went up: only a passed review plans one (removals need none)
+        {
+            catalog.RecordDescriptionRelease(catalog.MainTrialRound(), descriptionVersion!, now);
+        }
+        var changed = 0;
+        foreach (var (fileId, result) in results)
+        {
+            if (!byId.TryGetValue(fileId, out var item) || item.Description is null)
+            {
+                errors.Add(fileId);
+                continue;
+            }
+            switch (result)
+            {
+                case "stored" or "unchanged" when item.Description.Length > 0:
+                    catalog.RecordDescriptionUpload(item.File.Id, item.FileId, ImageText.Hash(item.Description), now);
+                    changed += result == "stored" ? 1 : 0;
+                    break;
+                case "removed" or "unchanged" when item.Description.Length == 0:
+                    catalog.ForgetDescriptionUpload(item.File.Id);
+                    changed += result == "removed" ? 1 : 0;
+                    break;
+                default:
+                    errors.Add(fileId);
+                    break;
+            }
+        }
+        return (changed, false);
     }
 
     private async Task<(int Changed, bool Unsupported)> ApplyTextsAsync(UploadPlan plan, Dictionary<long, UploadItem> byId, HashSet<long> errors,

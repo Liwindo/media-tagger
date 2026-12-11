@@ -29,18 +29,19 @@ A Windows app analyses the photos, videos and memes in your Nextcloud sync folde
 models ([Ollama](https://ollama.com)) and stores the tags **privately** in Nextcloud: visible only to you and
 searchable in the Nextcloud web interface and the Android app.
 
-- 🔒 **Private** – image data goes only to the local Ollama; Nextcloud receives the tags and the texts read from the
-  images. No telemetry.
+- 🔒 **Private** – image data goes only to the local Ollama; Nextcloud receives the tags, a one-sentence description
+  of each file and the texts read from the images. No telemetry.
 - 🎯 **Precise** – one model suggests tags, a second one has to confirm each of them, and no AI tags are uploaded
   until you have reviewed a random sample.
-- 🔎 **Searchable** – the normal Nextcloud search finds your private tags and the words read from your images.
+- 🔎 **Searchable** – the normal Nextcloud search finds your private tags, the descriptions and the words read from
+  your images.
 - 🔁 **Hands-off** – after the first run, new files are tagged by themselves, for example while the PC is idle.
 - 🌍 **English and German** – for the tags and the user interface (German name: *Medientagger*).
 
 ```mermaid
 flowchart LR
     A["📁 Nextcloud sync folders<br>on your PC"] --> B["🖥️ Media Tagger for Windows<br>two local AI models (Ollama)"]
-    B -- "tags and image texts" --> C["☁️ Your Nextcloud server<br>Media Tagger server app"]
+    B -- "tags, descriptions and image texts" --> C["☁️ Your Nextcloud server<br>Media Tagger server app"]
     C --> D["🔎 Nextcloud search<br>web and Android app"]
 ```
 
@@ -49,13 +50,13 @@ The project has two parts:
 | Part | What it does |
 |---|---|
 | **Windows app** | Picks the folders, analyses the files in two stages, lets you review a random sample before any AI tags are uploaded, and keeps tagging new files in the background. |
-| **Nextcloud server app** (`medientagger`) | Stores the private tags and image texts per user and adds them to the Nextcloud search (Nextcloud 33 to 35). |
+| **Nextcloud server app** (`medientagger`) | Stores the private tags, descriptions and image texts per user and adds them to the Nextcloud search (Nextcloud 33 to 35). |
 
 ## Privacy
 
 - **Your images stay on your PC.** They are only sent to Ollama on `127.0.0.1`. The original files are never changed.
-- **Your Nextcloud server** receives the tags and the text read from each image, through a token that can only manage
-  these tags and texts – it gives no access to the contents of your files. The token is stored encrypted in the
+- **Your Nextcloud server** receives the tags, a one-sentence description and the text read from each image, through a
+  token that can only manage these tags and texts – it gives no access to the contents of your files. The token is stored encrypted in the
   Windows Credential Manager. While a token has no name, the app also sends the Windows computer name of the PC as
   its name, so that you can tell your PCs apart in the Nextcloud personal settings; you can rename it there.
 - **Tags are private:** other users of the same Nextcloud server cannot see them.
@@ -143,16 +144,20 @@ The setup assistant opens on the first start and takes you through six steps:
 4. **AI & hardware** – installs Ollama and downloads the two AI models if they are missing (after asking you), and
    checks your graphics card
 5. **Folders** – choose which sync folders to tag
-6. **Trial run** – analyses the sample; then check it on the *Review* page: click the wrong tags, then *Reviewed, next*
+6. **Trial run** – analyses the sample; then check it on the *Review* page: click the wrong tags and a wrong
+   description (keys 1–9 and 0), then *Reviewed, next*
 
 Then start the **full run** on the *Analysis* page. It can be paused at any time and continues where it stopped, even
-after a restart. Tags are uploaded while it runs. After that, the app tags new photos by itself (when the PC is idle,
+after a restart. Tags and descriptions are uploaded while it runs. After that, the app tags new photos by itself (when the PC is idle,
 at a fixed time or only by hand – your choice under *Setup → New photos*).
 
 **Searching:** in the Nextcloud web interface or the Android app, use the normal search. Matches appear in the section
-“Media Tagger”. Several words narrow the search; words from the text in an image are found too.
+“Media Tagger”. Several words narrow the search; words from the descriptions and from the text in an image are found
+too.
 
 You can also add your own tags to any file on the *Files* page of the app or in the Nextcloud file sidebar.
+
+The *Help* page of the app has these steps, links to this guide and to the issue tracker, and the privacy notice.
 
 ## Good to know
 
@@ -163,13 +168,16 @@ You can also add your own tags to any file on the *Files* page of the app or in 
 - **Size limits:** videos over 100 MB are skipped by default; the limits can be changed under *Setup → File formats*.
 - **Files that are only online** (virtual files of the Nextcloud client) are never downloaded by the app. Choose
   *Always keep on this device* for the folder if you want them tagged.
+- **Updating from 0.5.x:** files analysed before keep their tags and get only the new description. The full run
+  does them after all open files; *Analysis → Add only the descriptions* does just them (about a second per file).
+  Analysing everything again is only worth it with *Names on every image type* (*Setup → Analysis*).
 - **One analysing PC per Nextcloud account.** Each PC keeps its own database; two PCs would remove each other's tags.
   If another PC of your account has uploaded AI tags, the app names it and starts no full run and no background run
   on this PC until you confirm.
 - **The “Tags” field in the Nextcloud file sidebar** shows Nextcloud's own system tags, which are visible to everyone
   on the server. Media Tagger keeps its private tags separately and shows them in its own sidebar tab.
 - **Uninstalling:** *Windows Settings → Apps*. You are asked whether to delete the local data as well. Tags in Nextcloud
-  stay; remove them first with *Setup → Remove all AI tags* in the app or *Remove all AI data* in the Nextcloud
+  stay; remove them first with *Setup → Remove all AI data* in the app or *Remove all AI data* in the Nextcloud
   personal settings.
 
 ## Building from source

@@ -66,6 +66,10 @@ public sealed record TextChange(
 /// <summary>The server app has no text endpoint (older than 0.4.0): tags work, image texts are not uploaded.</summary>
 public sealed class TextsNotSupportedException() : ServerApiException("texts/apply: the server app is older than 0.4.0 (no image texts)", HttpStatusCode.NotFound);
 
+/// <summary>The server app has no description endpoint (older than 0.6.0): tags and texts work, descriptions are not uploaded.</summary>
+public sealed class DescriptionsNotSupportedException()
+    : ServerApiException("descriptions/apply: the server app is older than 0.6.0 (no descriptions)", HttpStatusCode.NotFound);
+
 /// <summary>The part of the server API the tag upload needs (fake in tests).</summary>
 public interface ITagServer
 {
@@ -83,12 +87,21 @@ public interface ITagServer
     /// Throws <see cref="TextsNotSupportedException"/> when the server app is older than 0.4.0.
     /// </summary>
     Task<IReadOnlyDictionary<long, string>> ApplyTextsAsync(IReadOnlyList<TextChange> texts, CancellationToken ct = default);
+
+    /// <summary>False when the server app is known to be too old for descriptions (see <see cref="ApplyDescriptionsAsync"/>).</summary>
+    bool DescriptionsSupported { get; }
+
+    /// <summary>
+    /// Stores or removes ("") the one-sentence descriptions; results as for <see cref="ApplyTextsAsync"/>.
+    /// Throws <see cref="DescriptionsNotSupportedException"/> when the server app is older than 0.6.0.
+    /// </summary>
+    Task<IReadOnlyDictionary<long, string>> ApplyDescriptionsAsync(IReadOnlyList<TextChange> descriptions, CancellationToken ct = default);
 }
 
 /// <summary>
 /// Client for the 'medientagger' Nextcloud app API.
 /// Security properties (covered by tests):
-/// https only with certificate validation; only the five app endpoints below the configured server URL
+/// https only with certificate validation; only the app endpoints below the configured server URL
 /// (allowlist); redirects never followed (could carry the token to another host); no proxy, no cookies;
 /// the token is only ever in a request header - never in URLs, exceptions or ToString(); 401 is not retried
 /// (would feed the server's brute-force throttle), and a token the server rejected is not sent again in this process
@@ -125,6 +138,7 @@ public sealed partial class ServerClient : ITagServer, IDisposable
         ["tags/query"] = HttpMethod.Post,
         ["tags/apply"] = HttpMethod.Post,
         ["texts/apply"] = HttpMethod.Post,
+        ["descriptions/apply"] = HttpMethod.Post,
         ["device"] = HttpMethod.Post,
     };
 
@@ -136,6 +150,9 @@ public sealed partial class ServerClient : ITagServer, IDisposable
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> NoTexts = new(StringComparer.Ordinal);
 
     public static readonly TimeSpan TextsRetryAfter = TimeSpan.FromMinutes(30);
+
+    /// <summary>The same for descriptions/apply (server app older than 0.6.0), asked again after <see cref="TextsRetryAfter"/>.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> NoDescriptions = new(StringComparer.Ordinal);
     private static readonly HashSet<HttpStatusCode> RetryStatus =
         [HttpStatusCode.TooManyRequests, HttpStatusCode.BadGateway, HttpStatusCode.ServiceUnavailable, HttpStatusCode.GatewayTimeout];
 
@@ -340,23 +357,39 @@ public sealed partial class ServerClient : ITagServer, IDisposable
 
     public bool TextsSupported => !NoTexts.TryGetValue(_base.ToString(), out var since) || _time.GetUtcNow() - since >= TextsRetryAfter;
 
-    public async Task<IReadOnlyDictionary<long, string>> ApplyTextsAsync(IReadOnlyList<TextChange> texts, CancellationToken ct = default)
+    public bool DescriptionsSupported =>
+        !NoDescriptions.TryGetValue(_base.ToString(), out var since) || _time.GetUtcNow() - since >= TextsRetryAfter;
+
+    public Task<IReadOnlyDictionary<long, string>> ApplyTextsAsync(IReadOnlyList<TextChange> texts, CancellationToken ct = default) =>
+        ApplyTextLikeAsync("texts/apply", texts, chunk => new { texts = chunk }, NoTexts, () => new TextsNotSupportedException(), ct);
+
+    public Task<IReadOnlyDictionary<long, string>> ApplyDescriptionsAsync(IReadOnlyList<TextChange> descriptions, CancellationToken ct = default) =>
+        ApplyTextLikeAsync("descriptions/apply", descriptions, chunk => new { descriptions = chunk }, NoDescriptions,
+            () => new DescriptionsNotSupportedException(), ct);
+
+    /// <summary>
+    /// texts/apply and descriptions/apply: blocks of <see cref="MaxTexts"/>; a 404 (route unknown = older server app) is
+    /// remembered per server in <paramref name="unsupported"/> and thrown as <paramref name="tooOld"/>.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<long, string>> ApplyTextLikeAsync(string endpoint, IReadOnlyList<TextChange> items,
+        Func<TextChange[], object> body, System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> unsupported,
+        Func<ServerApiException> tooOld, CancellationToken ct)
     {
         var results = new Dictionary<long, string>();
-        foreach (var chunk in texts.Chunk(MaxTexts))
+        foreach (var chunk in items.Chunk(MaxTexts))
         {
             JsonElement d;
             try
             {
-                d = await CallAsync("texts/apply", new { texts = chunk }, ct).ConfigureAwait(false);
+                d = await CallAsync(endpoint, body(chunk), ct).ConfigureAwait(false);
             }
             catch (ServerApiException e) when (e.Status == HttpStatusCode.NotFound && e is not ServerAuthException)
             {
-                NoTexts[_base.ToString()] = _time.GetUtcNow(); // route unknown: server app older than 0.4.0
-                throw new TextsNotSupportedException();
+                unsupported[_base.ToString()] = _time.GetUtcNow(); // route unknown: the server app is too old
+                throw tooOld();
             }
-            NoTexts.TryRemove(_base.ToString(), out _);
-            Read("texts/apply", () =>
+            unsupported.TryRemove(_base.ToString(), out _);
+            Read(endpoint, () =>
             {
                 foreach (var r in d.GetProperty("results").EnumerateArray())
                 {

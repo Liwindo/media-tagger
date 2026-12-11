@@ -7,17 +7,21 @@ OC.L10N.register(
     "No token yet.": "Noch kein Token.",
     "Token created on %s, not used yet.": "Token erstellt am %s, noch nicht benutzt.",
     "Token created on %1$s, last used on %2$s.": "Token erstellt am %1$s, zuletzt benutzt am %2$s.",
-    "Stored on the server: %1$s and %2$s.": "Auf dem Server gespeichert: %1$s und %2$s.",
-    "Removed: %1$s and %2$s.": "Entfernt: %1$s und %2$s.",
+    "Stored on the server: %1$s, %2$s and %3$s.": "Auf dem Server gespeichert: %1$s, %2$s und %3$s.",
+    "Removed: %1$s, %2$s and %3$s.": "Entfernt: %1$s, %2$s und %3$s.",
     "_%n AI tag_::_%n AI tags_": [
         "%n KI-Tag",
         "%n KI-Tags"
+    ],
+    "_%n description_::_%n descriptions_": [
+        "%n Beschreibung",
+        "%n Beschreibungen"
     ],
     "_%n image text_::_%n image texts_": [
         "%n Bildtext",
         "%n Bildtexte"
     ],
-    "Remove all AI tags and image texts from the server? This cannot be undone.": "Alle KI-Tags und Bildtexte vom Server entfernen? Das lässt sich nicht rückgängig machen.",
+    "Remove all AI tags, descriptions and image texts from the server? This cannot be undone.": "Alle KI-Tags, Beschreibungen und Bildtexte vom Server entfernen? Das lässt sich nicht rückgängig machen.",
     "The token was revoked.": "Der Token wurde widerrufen.",
     "Tokens for the desktop app": "Token für die Desktop-App",
     "New token": "Neuer Token",
@@ -33,6 +37,7 @@ OC.L10N.register(
     "Remove tag {tag}": "Tag {tag} entfernen",
     "New tag": "Neuer Tag",
     "Add": "Hinzufügen",
+    "Description": "Beschreibung",
     "Text read in the image": "Im Bild gelesener Text",
     "Tags may contain letters, digits, spaces and hyphens (at most 64 characters).": "Tags dürfen Buchstaben, Ziffern, Leerzeichen und Bindestriche enthalten (höchstens 64 Zeichen).",
     "This file is not available.": "Diese Datei ist nicht verfügbar.",
@@ -40,12 +45,12 @@ OC.L10N.register(
     "Too many attempts – please wait a few minutes.": "Zu viele Versuche – bitte warte ein paar Minuten.",
     "Something went wrong – please reload the page and try again.": "Etwas ist schiefgegangen – bitte lade die Seite neu und versuche es noch einmal.",
     "The token could not be copied – select it and copy it by hand.": "Der Token konnte nicht kopiert werden – markiere ihn und kopiere ihn von Hand.",
-    "Media Tagger on your PC tags your photos and videos locally and stores the tags here, privately: only you can see them, and the Nextcloud search finds your files by them.": "Der Medientagger auf deinem PC versieht deine Fotos und Videos lokal mit Tags und speichert sie hier privat: Nur du siehst sie, und die Nextcloud-Suche findet deine Dateien darüber.",
+    "Media Tagger on your PC tags your photos and videos locally and stores the tags, descriptions and image texts here, privately: only you can see them, and the Nextcloud search finds your files by them.": "Der Medientagger auf deinem PC taggt deine Fotos und Videos lokal und speichert Tags, Beschreibungen und Bildtexte hier privat: Nur du siehst sie, und die Nextcloud-Suche findet deine Dateien darüber.",
     "For this you need the Media Tagger desktop app for Windows on your PC.": "Dafür brauchst du auf deinem PC die Desktop-App Medientagger für Windows.",
     "Download the Windows app": "Windows-App herunterladen",
-    "The desktop app signs in with a token. It can only look up your files by path and read and change your private tags and image texts – it cannot open, change or delete files.": "Mit einem Token meldet sich die Desktop-App an. Sie kann damit nur deine Dateien über ihren Pfad finden und deine privaten Tags und Bildtexte lesen und ändern – Dateien öffnen, ändern oder löschen kann sie nicht.",
+    "The desktop app signs in with a token. It can only look up your files by path and read and change your private tags, descriptions and image texts – it cannot open, change or delete files.": "Mit einem Token meldet sich die Desktop-App an. Sie kann damit nur deine Dateien über ihren Pfad finden und deine privaten Tags, Beschreibungen und Bildtexte lesen und ändern – Dateien öffnen, ändern oder löschen kann sie nicht.",
     "Copy the token now and paste it into the desktop app (Setup → Token). It is shown only this once – after leaving this page nobody can display it again.": "Kopiere den Token jetzt und füge ihn in der Desktop-App ein (Einrichtung → Token). Er wird nur dieses eine Mal angezeigt – nach dem Verlassen der Seite kann ihn niemand mehr anzeigen.",
-    "Removes all AI tags and image texts Media Tagger stored for you. Your own tags stay. Media Tagger on your PC treats the removed AI tags as deleted by you and does not upload them again.": "Entfernt alle KI-Tags und Bildtexte, die der Medientagger für dich gespeichert hat. Deine eigenen Tags bleiben. Der Medientagger auf deinem PC behandelt die entfernten KI-Tags wie von dir gelöscht und lädt sie nicht wieder hoch.",
+    "Removes all AI tags, descriptions and image texts Media Tagger stored for you. Your own tags stay. Media Tagger on your PC treats the removed AI tags as deleted by you and does not upload them again.": "Entfernt alle KI-Tags, Beschreibungen und Bildtexte, die der Medientagger für dich gespeichert hat. Deine eigenen Tags bleiben. Der Medientagger auf deinem PC behandelt die entfernten KI-Tags wie von dir gelöscht und lädt sie nicht wieder hoch.",
     "Your tag": "Dein Tag",
     "Media Tagger does not add back AI tags that you remove here.": "KI-Tags, die du hier entfernst, setzt der Medientagger nicht wieder.",
     "PC without a name": "PC ohne Namen",

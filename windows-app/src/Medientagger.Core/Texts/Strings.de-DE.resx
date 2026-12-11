@@ -51,8 +51,17 @@ Danach: Probelauf starten und die neuen Dateien in der Prüf-Ansicht prüfen.</v
   <data name="Settings_StrictnessChange_Other" xml:space="preserve">
     <value>Strenge „{0}“: {1:N0} schon analysierte Dateien werden beim nächsten Start neu analysiert (vor dem vollständigen Lauf ist das nur die Stichprobe, etwa 10 Minuten). Ihre Markierungen bleiben.</value>
   </data>
+  <data name="Settings_NamesOnAllTypesHint" xml:space="preserve">
+    <value>Namen aus Ihrer Begriffsliste (Prominente, Serien, Filme, Spiele) auch auf Fotos erkennen, nicht nur auf Memes und Screenshots.</value>
+  </data>
+  <data name="Settings_NamesChange_One" xml:space="preserve">
+    <value>„Namen auf allen Bildtypen“ {0}: {1:N0} schon analysierte Datei wird beim nächsten Start neu analysiert{2}. Ihre Markierungen bleiben.</value>
+  </data>
+  <data name="Settings_NamesChange_Other" xml:space="preserve">
+    <value>„Namen auf allen Bildtypen“ {0}: {1:N0} schon analysierte Dateien werden beim nächsten Start neu analysiert{2}. Ihre Markierungen bleiben.</value>
+  </data>
   <data name="Review_UploadTip" xml:space="preserve">
-    <value>Geprüfte Tags auf Ihren Nextcloud-Server laden (abgelehnte nie, von Ihnen ergänzte als eigene Tags)</value>
+    <value>Geprüfte Tags, Beschreibungen und gelesene Texte auf Ihren Nextcloud-Server laden (abgelehnte nie, von Ihnen ergänzte Tags als eigene Tags)</value>
   </data>
   <data name="Review_Step23Text" xml:space="preserve">
     <value>Strenger heißt: weniger, aber sicherere Tags. Die Stichprobe wird danach neu analysiert, Ihre Markierungen bleiben gültig.</value>
@@ -80,7 +89,7 @@ Diese Begriffe werden nie mehr vergeben; schon vergebene Tags verschwinden, beim
 Danach kommt eine neue Stichprobe mit etwa {1} Dateien.</value>
   </data>
   <data name="Approvals_Subtitle" xml:space="preserve">
-    <value>Namen, die die KI auf Memes und Screenshots erkannt hat, aber noch nicht kennt. Getaggt werden sie erst, wenn Sie sie freigeben.</value>
+    <value>Namen, die die KI erkannt hat, aber noch nicht kennt. Getaggt werden sie erst, wenn Sie sie freigeben.</value>
   </data>
   <data name="Approvals_NameTip" xml:space="preserve">
     <value>Schreibweise anpassen, bevor Sie freigeben – so erscheint der Name als Tag</value>
@@ -114,7 +123,7 @@ Von Ihnen wird nichts gesendet; erkannt wird weiterhin nur lokal.</value>
     <value>Ein vom Medientagger gestartetes Ollama läuft nach dem Beenden weiter (für andere Programme nutzbar, belegt aber Grafikspeicher, bis Sie es beenden).</value>
   </data>
   <data name="Setup_RemoveText" xml:space="preserve">
-    <value>Entfernt alle KI-Tags und gelesenen Bildtexte, die der Medientagger auf Ihren Nextcloud-Server geladen hat – z. B. wenn Sie ihn nicht mehr nutzen wollen.
+    <value>Entfernt alle KI-Tags, Beschreibungen und gelesenen Bildtexte, die der Medientagger in Ihre Nextcloud geladen hat – z. B. wenn Sie ihn nicht mehr nutzen.
 Ihre eigenen Tags bleiben – auch KI-Tags, die Sie in Nextcloud selbst vergeben haben, und die in der Prüf-Ansicht ergänzten. Die Analysen bleiben auf diesem PC.</value>
   </data>
   <data name="Setup_RemoveQuestion" xml:space="preserve">
@@ -197,11 +206,11 @@ Danach werden dort auch neue Fotos analysiert.</value>
 Installieren Sie den Nextcloud-Client für Windows, melden Sie sich an und synchronisieren Sie Ihre Fotoordner. Prüfen Sie dann erneut.</value>
   </data>
   <data name="Wizard_Intro_Token" xml:space="preserve">
-    <value>Mit dem Token speichert der Medientagger Tags und gelesene Texte in Ihrer Nextcloud. Dateien kann er damit weder lesen noch ändern.</value>
+    <value>Mit dem Token speichert der Medientagger Tags, Beschreibungen und gelesene Texte in Ihrer Nextcloud. Dateien kann er damit weder lesen noch ändern.</value>
   </data>
   <data name="Wizard_Intro_Ai" xml:space="preserve">
     <value>Ollama führt auf diesem PC zwei KI-Modelle aus: Beide schlagen Tags für Ihre Fotos vor, und ein Tag bleibt nur, wenn beide Modelle ihn für richtig halten.
-Die Fotos werden nur hier analysiert. Zu Ihrem Nextcloud-Server gehen nur die Tags und Text, der in den Fotos gelesen wurde.</value>
+Die Fotos werden nur hier analysiert. Zu Ihrem Nextcloud-Server gehen nur die Tags, je Datei ein Satz als Beschreibung und in den Fotos gelesener Text.</value>
   </data>
   <data name="Wizard_OllamaMissing" xml:space="preserve">
     <value>✗ Ollama ist nicht installiert. Der Assistent kann es für Sie installieren – aus der offiziellen Veröffentlichung von Ollama, vor dem Start geprüft.</value>
@@ -225,10 +234,10 @@ Jetzt herunterladen?</value>
   </data>
   <data name="Wizard_Intro_Sample" xml:space="preserve">
     <value>Bevor alle Ihre Fotos Tags bekommen, analysiert ein Probelauf etwa 50 Dateien Ihrer Auswahl.
-Danach prüfen Sie die Tags in der Prüf-Ansicht: Erst wenn die Fehlerquote unter Ihrer Grenze liegt, kann der vollständige Lauf starten.</value>
+Danach prüfen Sie Tags und Beschreibungen in der Prüf-Ansicht: Erst wenn die Fehlerquote der Tags unter Ihrer Grenze liegt, kann der vollständige Lauf starten.</value>
   </data>
   <data name="Wizard_SampleDone" xml:space="preserve">
-    <value>✓ Probelauf: {0} analysiert. Als Nächstes prüfen Sie die Tags in der Prüf-Ansicht.</value>
+    <value>✓ Probelauf: {0} analysiert. Als Nächstes prüfen Sie die Tags und Beschreibungen in der Prüf-Ansicht.</value>
   </data>
   <data name="Wizard_SkipTip" xml:space="preserve">
     <value>Sie können ihn in der Einrichtung erneut starten.</value>
@@ -321,7 +330,16 @@ Installiert wird nur nach Ihrer Bestätigung.</value>
     <value>Der Probelauf taggt eine Stichprobe von etwa 50 Dateien aus Ihrer Auswahl. Hochgeladen wird dabei noch nichts.</value>
   </data>
   <data name="Overview_NextReviewText" xml:space="preserve">
-    <value>In der Prüf-Ansicht klicken Sie die falschen Tags an. Daraus ergibt sich die Fehlerquote, die über den vollständigen Lauf entscheidet.</value>
+    <value>In der Prüf-Ansicht klicken Sie falsche Tags und Beschreibungen an. Die Fehlerquote der Tags entscheidet über den vollständigen Lauf.</value>
+  </data>
+  <data name="Overview_NextSentencesText" xml:space="preserve">
+    <value>Jede Datei der Stichprobe hat jetzt unter ihren Tags eine Beschreibung. Prüfen Sie sie wie die Tags – danach können die Beschreibungen nach Nextcloud.</value>
+  </data>
+  <data name="Overview_NamesHintText_One" xml:space="preserve">
+    <value>Namen aus Ihrer Begriffsliste lassen sich jetzt auch auf Fotos erkennen. Einschalten analysiert {0:N0} Datei neu{1}.</value>
+  </data>
+  <data name="Overview_NamesHintText_Other" xml:space="preserve">
+    <value>Namen aus Ihrer Begriffsliste lassen sich jetzt auch auf Fotos erkennen. Einschalten analysiert {0:N0} Dateien neu{1}.</value>
   </data>
   <data name="Overview_NextRunningText" xml:space="preserve">
     <value>Auf der Seite „Analyse“ können Sie sie verfolgen und pausieren.</value>
@@ -399,5 +417,29 @@ Neu analysiert werden: {2}. Hochgeladen wird erst wieder, wenn Sie auf der Seite
   </data>
   <data name="Review_SampleHint" xml:space="preserve">
     <value>Diese Datei gehört zur Stichprobe: Was Sie hier markieren, ändert die gemessene Fehlerquote.</value>
+  </data>
+  <data name="Review_Subtitle" xml:space="preserve">
+    <value>Falsche Tags und eine falsche Beschreibung anklicken, dann „Geprüft, weiter“. Was Sie nicht anklicken, gilt als richtig.</value>
+  </data>
+  <data name="Help_Subtitle" xml:space="preserve">
+    <value>Wie der Medientagger arbeitet, wo die Anleitung steht und wie Sie ein Problem melden.</value>
+  </data>
+  <data name="Help_Step2" xml:space="preserve">
+    <value>Probelauf: Die KI analysiert eine kleine Stichprobe Ihrer Dateien.</value>
+  </data>
+  <data name="Help_Step3" xml:space="preserve">
+    <value>Prüfen: In der Prüf-Ansicht klicken Sie falsche Tags und Beschreibungen an.</value>
+  </data>
+  <data name="Help_Step5" xml:space="preserve">
+    <value>Suchen: Die Nextcloud-Suche findet Ihre Fotos über Tags, Beschreibungen und Bildtexte.</value>
+  </data>
+  <data name="Help_GuideText" xml:space="preserve">
+    <value>Die Anleitung auf GitHub (Englisch) erklärt Installation und erste Schritte. Klappt etwas nicht, melden Sie es – das Protokoll unter Diagnose hilft dabei.</value>
+  </data>
+  <data name="Help_GithubNote" xml:space="preserve">
+    <value>Öffnet github.com in Ihrem Browser; GitHub sieht dabei Ihre IP-Adresse.</value>
+  </data>
+  <data name="Help_PrivacyText" xml:space="preserve">
+    <value>Fotos und Videos gehen nur an Ollama auf diesem PC. Ihr Nextcloud-Server bekommt die Tags, Beschreibungen und darin gelesenen Texte.</value>
   </data>
 </root>

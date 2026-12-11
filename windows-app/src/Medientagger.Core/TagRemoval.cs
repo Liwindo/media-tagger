@@ -5,9 +5,15 @@ namespace Medientagger.Core;
 /// them over as manual tags or deleted them) - left alone and never uploaded again for that file.
 /// <see cref="NotAccessible"/>: server files that are gone or no longer accessible - their records stay, a later call
 /// tries again. <see cref="Texts"/>: image texts removed (server app 0.4.0+); <see cref="TextsUnsupported"/>: the server
-/// app has no text endpoint (then it holds no texts of ours either).
+/// app has no text endpoint (then it holds no texts of ours either). <see cref="Descriptions"/> and
+/// <see cref="DescriptionsUnsupported"/>: the same for the descriptions (server app 0.6.0+).
 /// </summary>
-public sealed record RemovalSummary(int Files, int Removed, int Kept, int NotAccessible, int Errors, int Texts = 0, bool TextsUnsupported = false);
+public sealed record RemovalSummary(int Files, int Removed, int Kept, int NotAccessible, int Errors, int Texts = 0, bool TextsUnsupported = false)
+{
+    public int Descriptions { get; init; }
+
+    public bool DescriptionsUnsupported { get; init; }
+}
 
 /// <summary>
 /// "Alle KI-Tags entfernen" (confirm first, manual tags stay): takes every AI tag this
@@ -15,8 +21,8 @@ public sealed record RemovalSummary(int Files, int Removed, int Kept, int NotAcc
 /// are never touched - the server removes with source "ai" only AI tags, so a tag the user took over stays; tags the
 /// program uploaded as manual (entered as missing in the review) are the user's and are not even sent. Works on the
 /// server file ids recorded at upload time (independent of renamed or moved paths). Resumable: every answered block is
-/// recorded locally at once, a second call only sends what is left. The image texts the program uploaded (table
-/// <c>text_uploads</c>) are AI output too and are removed as well.
+/// recorded locally at once, a second call only sends what is left. The image texts and descriptions the program
+/// uploaded (tables <c>text_uploads</c>, <c>description_uploads</c>) are AI output too and are removed as well.
 /// </summary>
 public sealed class AiTagRemoval(Catalog catalog, ITagServer server)
 {
@@ -35,12 +41,16 @@ public sealed class AiTagRemoval(Catalog catalog, ITagServer server)
         return (mine.Count, mine.Select(u => u.FileId).Distinct().Count(), catalog.AllTextUploads().Select(t => t.FileId).Distinct().Count());
     }
 
+    /// <summary>Descriptions this program uploaded and still counts as on the server, per server file (local, no request).</summary>
+    public static int CountDescriptions(Catalog catalog) => catalog.AllDescriptionUploads().Select(t => t.FileId).Distinct().Count();
+
     public async Task<RemovalSummary> RemoveAllAsync(DateTimeOffset now, IProgress<(int Done, int Total)>? progress = null, CancellationToken ct = default)
     {
         var byFileId = catalog.AiUploads().GroupBy(u => u.FileId).ToList();
         // several local files can point at one server file (renamed/moved): one change per server file
         var texts = catalog.AllTextUploads().GroupBy(t => t.FileId).ToList();
-        var total = byFileId.Count + texts.Count;
+        var descriptions = catalog.AllDescriptionUploads().GroupBy(t => t.FileId).ToList();
+        var total = byFileId.Count + texts.Count + descriptions.Count;
         int files = 0, removed = 0, kept = 0, notAccessible = 0, errors = 0, done = 0;
         progress?.Report((0, total));
         foreach (var block in byFileId.Chunk(BlockSize))
@@ -89,50 +99,63 @@ public sealed class AiTagRemoval(Catalog catalog, ITagServer server)
             progress?.Report((done, total));
         }
 
-        int textsRemoved = 0;
-        var textsUnsupported = false;
-        foreach (var block in texts.Chunk(ServerClient.MaxTexts))
+        // Image texts, then descriptions: an older server app without the endpoint holds none of ours; the records stay
+        // for a later try
+        async Task<(int Removed, bool Unsupported)> ClearAsync(List<IGrouping<long, (long File, long FileId)>> uploads,
+            Func<IReadOnlyList<TextChange>, Task<IReadOnlyDictionary<long, string>>> apply, Action<long> forget)
         {
-            ct.ThrowIfCancellationRequested();
-            using var gate = await TagServerLock.EnterAsync(ct).ConfigureAwait(false);
-            var local = block.ToDictionary(g => g.Key, g => g.Select(t => t.File).ToList());
-            IReadOnlyDictionary<long, string> results;
-            try
+            var cleared = 0;
+            foreach (var block in uploads.Chunk(ServerClient.MaxTexts))
             {
-                results = await server.ApplyTextsAsync([.. block.Select(g => new TextChange(g.Key, ""))], ct).ConfigureAwait(false);
-            }
-            catch (TextsNotSupportedException)
-            {
-                textsUnsupported = true; // an older server app holds no texts; the records stay for a later try
-                break;
-            }
-            foreach (var (fileId, result) in results)
-            {
-                if (!local.TryGetValue(fileId, out var localFiles))
+                ct.ThrowIfCancellationRequested();
+                using var gate = await TagServerLock.EnterAsync(ct).ConfigureAwait(false);
+                var local = block.ToDictionary(g => g.Key, g => g.Select(t => t.File).ToList());
+                IReadOnlyDictionary<long, string> results;
+                try
                 {
-                    errors++;
+                    results = await apply([.. block.Select(g => new TextChange(g.Key, ""))]).ConfigureAwait(false);
                 }
-                else if (result is "removed" or "unchanged")
+                catch (Exception e) when (e is TextsNotSupportedException or DescriptionsNotSupportedException)
                 {
-                    foreach (var file in localFiles)
+                    return (cleared, true);
+                }
+                foreach (var (fileId, result) in results)
+                {
+                    if (!local.TryGetValue(fileId, out var localFiles))
                     {
-                        catalog.ForgetTextUpload(file); // gone from the server (unchanged: was not there any more)
+                        errors++;
                     }
-                    textsRemoved += result == "removed" ? 1 : 0;
+                    else if (result is "removed" or "unchanged")
+                    {
+                        foreach (var file in localFiles)
+                        {
+                            forget(file); // gone from the server (unchanged: was not there any more)
+                        }
+                        cleared += result == "removed" ? 1 : 0;
+                    }
+                    else if (result == "not_accessible")
+                    {
+                        notAccessible++;
+                    }
+                    else
+                    {
+                        errors++;
+                    }
                 }
-                else if (result == "not_accessible")
-                {
-                    notAccessible++;
-                }
-                else
-                {
-                    errors++;
-                }
+                done += block.Length;
+                progress?.Report((done, total));
             }
-            done += block.Length;
-            progress?.Report((done, total));
+            return (cleared, false);
         }
-        return new RemovalSummary(files, removed, kept, notAccessible, errors, textsRemoved, textsUnsupported);
+
+        var (textsRemoved, textsUnsupported) = await ClearAsync(texts, c => server.ApplyTextsAsync(c, ct), catalog.ForgetTextUpload).ConfigureAwait(false);
+        var (descriptionsRemoved, descriptionsUnsupported) =
+            await ClearAsync(descriptions, c => server.ApplyDescriptionsAsync(c, ct), catalog.ForgetDescriptionUpload).ConfigureAwait(false);
+        return new RemovalSummary(files, removed, kept, notAccessible, errors, textsRemoved, textsUnsupported)
+        {
+            Descriptions = descriptionsRemoved,
+            DescriptionsUnsupported = descriptionsUnsupported,
+        };
     }
 
     private static IEnumerable<string> Strings(System.Text.Json.JsonElement r, string name) =>

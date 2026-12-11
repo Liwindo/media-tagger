@@ -17,6 +17,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
@@ -80,8 +81,27 @@
                     </Border>
                 </app:CardColumns>
 
+                <!-- files analysed before the sentence existed: what the sentence is, a run of their own for it, and when
+                     analysing everything again is worth it (full run only, while such files wait) -->
+                <Border x:Name="DescribeCard" Grid.Row="5" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed"
+                        AutomationProperties.AutomationId="DescribeCard">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static s:Strings.Analysis_DescribeTitle}" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{x:Static s:Strings.Analysis_DescribeWhat}" Style="{StaticResource Body}" Margin="0,8,0,0" />
+                        <TextBlock x:Name="DescribeCount" Style="{StaticResource Body}" Margin="0,8,0,0" AutomationProperties.AutomationId="DescribeCount" />
+                        <Button x:Name="DescribeButton" Content="{x:Static s:Strings.Analysis_DescribeButton}" HorizontalAlignment="Left" Margin="0,16,0,0"
+                                Click="Describe_Click" AutomationProperties.AutomationId="DescribeButton" />
+                        <TextBlock Text="{x:Static s:Strings.Analysis_DescribeAfter}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <StackPanel x:Name="NamesPanel" Margin="0,12,0,0">
+                            <TextBlock x:Name="NamesText" Style="{StaticResource Caption}" AutomationProperties.AutomationId="DescribeNamesText" />
+                            <Button x:Name="NamesButton" Content="{x:Static s:Strings.Overview_NamesHintShow}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                    Click="NamesSetting_Click" AutomationProperties.AutomationId="DescribeNamesButton" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
                 <!-- the run: its state, its buttons, its figures -->
-                <Border Grid.Row="5" Style="{StaticResource Card}" Margin="0,16,0,0">
+                <Border Grid.Row="6" Style="{StaticResource Card}" Margin="0,16,0,0">
                     <StackPanel>
                         <TextBlock x:Name="RunTitle" Text="{x:Static s:Strings.Analysis_TrialTitle}" Style="{StaticResource CardTitle}" />
                         <TextBlock x:Name="RunInfo" Margin="0,8,0,0" AutomationProperties.AutomationId="RunInfo">
@@ -113,7 +133,7 @@
                         <WrapPanel Margin="0,16,0,0">
                             <StackPanel Style="{StaticResource Figure}">
                                 <TextBlock x:Name="StatDone" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatDone" />
-                                <TextBlock Text="{x:Static s:Strings.Analysis_Analysed}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                                <TextBlock x:Name="StatDoneLabel" Text="{x:Static s:Strings.Analysis_Analysed}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                             </StackPanel>
                             <StackPanel x:Name="TagsFigure" Style="{StaticResource Figure}">
                                 <TextBlock x:Name="StatTags" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatTags" />
@@ -148,7 +168,7 @@
                 </Border>
 
                 <!-- results: the sample's files, or the files the full run analysed last (newest on top) -->
-                <Border Grid.Row="6" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="4,16,4,4">
+                <Border Grid.Row="7" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="4,16,4,4">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />

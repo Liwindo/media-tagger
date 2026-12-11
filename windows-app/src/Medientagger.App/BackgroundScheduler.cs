@@ -198,8 +198,8 @@ public sealed class BackgroundScheduler : IDisposable
         {
             return;
         }
-        // a run that compared with the server (every full run by hand; a background run when asked to) and left nothing over
-        var compared = outcome.Kind == RunKind.Full || _catchUpRequested;
+        // a run that compared with the server (every run by hand; a background run when asked to) and left nothing over
+        var compared = outcome.Kind is RunKind.Full or RunKind.Descriptions || _catchUpRequested;
         if (compared && outcome.Summary is not null && outcome.UploadPending == 0)
         {
             _lastCatchUp = DateTime.Now;

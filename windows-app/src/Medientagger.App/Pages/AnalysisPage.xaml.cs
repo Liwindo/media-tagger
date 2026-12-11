@@ -79,6 +79,7 @@ public partial class AnalysisPage : UserControl, IPage
         }
         UpdateMode();
         SetRunning(true);
+        StatDoneLabel.Text = kind == RunKind.Descriptions ? Strings.Analysis_DescribedFigure : Strings.Analysis_Analysed;
         RunInfo.Text = kind == RunKind.Background ? Strings.Analysis_RunningBackground : Strings.Analysis_Starting;
     }
 
@@ -171,14 +172,19 @@ public partial class AnalysisPage : UserControl, IPage
         CancelButton.Content = Full ? Strings.Analysis_Pause : Strings.Common_Cancel;
         // a measuring tool of the developer mode - and for everybody when the AI models changed (a fresh sample)
         NewSampleButton.Visibility = !Full && _fresh ? Visibility.Visible : Visibility.Collapsed;
-        RetryFailedButton.Visibility = Full && _givenUp > 0 ? Visibility.Visible : Visibility.Collapsed;
+        RetryFailedButton.Visibility = Full && _givenUp > 0 ? Visibility.Visible : Visibility.Collapsed; // tags or sentences
         RetryFailedButton.IsEnabled = !Runs.IsRunning;
+        // the sentences of files analysed before: a card of its own while such files wait (the full run puts them last)
+        DescribeCard.Visibility = Full && _describeOnly > 0 && _session.Context is not null ? Visibility.Visible : Visibility.Collapsed;
+        DescribeButton.IsEnabled = Full && CanStart(Runs.IsRunning);
     }
+
+    private int _describeOnly; // analysed files of the selection that miss only their sentence (full run, last load)
 
     /// <summary>The full run once it is released; the trial run unless the sample is stale for the models.</summary>
     private bool CanStart(bool running) => !running && (Full ? _released : !_fresh);
 
-    private int _givenUp; // files left out after Catalog.MaxAttempts failed attempts
+    private int _givenUp; // files left out after Catalog.MaxAttempts failed attempts (at their tags or their sentence)
 
     /// <summary>"Try failed files again": every failed file gets new attempts at the next run.</summary>
     private async void RetryFailed_Click(object sender, RoutedEventArgs e) => await RetryFailedAsync();
@@ -385,24 +391,34 @@ public partial class AnalysisPage : UserControl, IPage
         if (ctx is null)
         {
             RunInfo.Text = ""; // the problem box says why
+            _describeOnly = 0;
             return;
         }
         try
         {
             var pipe = ctx.CreatePipeline();
             var version = pipe.Version;
+            var sentenceVersion = ctx.DescriptionVersion;
             var limit = _session.ErrorLimit;
-            var (total, open, release, runLock, fresh, requeued, time, givenUp) = await Task.Run(() =>
+            var (total, open, describeOnly, release, runLock, fresh, requeued, time, sentenceTime, givenUp, sentencesGivenUp, namesAgain) = await Task.Run(() =>
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 // a vocabulary change since the last run: queue the affected files now, so the count below is right
                 VocabularyChanges.Apply(c, pipe.Vocabulary, version, DateTimeOffset.UtcNow, _session.Log);
                 var files = RunController.InSelection(c, ctx.Config);
-                return (files.Count, c.NeedingAnalysis(files, version).Count, ReleaseState.Of(c, limit), TagUploader.RunLock(c, limit, version),
+                var needing = c.NeedingAnalysis(files, version).Count;
+                // analysed files that miss only the sentence (e.g. after the update that brought it): a short step each
+                var sentenceOnly = RunController.DescriptionOnly(c, files, version, sentenceVersion).Count;
+                // what "names on every image type" would analyse again (the only reason to analyse everything again)
+                var again = ctx.Config.Analysis.NamesOnAllTypes ? 0
+                    : c.AnalysedWithOtherPipeline(ctx.PipelineVersionWith(ctx.Config.Analysis with { NamesOnAllTypes = true }));
+                return (files.Count, needing, sentenceOnly, ReleaseState.Of(c, limit), TagUploader.RunLock(c, limit, version),
                     TagUploader.NeedsFreshSample(c, version),
-                    c.QueuedForReanalysis().Count(files.Select(f => f.Id).ToHashSet().Contains), c.AnalysisTime(), c.GivenUpCount(version));
+                    c.QueuedForReanalysis().Count(files.Select(f => f.Id).ToHashSet().Contains), c.AnalysisTime(), c.DescriptionTime(),
+                    c.GivenUpCount(version), c.DescriptionsGivenUp(sentenceVersion), again);
             });
-            _givenUp = givenUp;
+            _givenUp = givenUp + sentencesGivenUp;
+            _describeOnly = describeOnly;
             // the same rule as the start of the run: other models or another pipeline lock it as well
             _released = runLock is null;
             _fresh = fresh;
@@ -411,20 +427,38 @@ public partial class AnalysisPage : UserControl, IPage
             RunTitle.Text = Strings.Analysis_FullTitle;
             ResultList.ItemsSource = _rolling; // keeps the files of the last run (also after a pause)
             StatDone.Text = L10n.Format("{0:N0} / {1:N0}", total - open, total);
+            StatDoneLabel.Text = Strings.Analysis_Analysed;
             StatTags.Text = StatSkipped.Text = "–";
-            // remaining time from the measured time per file (the trial sample measures it on this PC)
-            var remaining = open > 0 ? RunEstimate.Remaining(open, time.AverageMs) : null;
+            // remaining time from the measured times (the trial sample measures them on this PC): a new file gets its tags
+            // and its sentence (counted once a sentence is measured), an analysed one only the sentence; unknown while the
+            // tags of open files or the sentences of analysed ones have no measurement
+            var perFile = time.AverageMs is { } tagMs ? tagMs + (sentenceTime.AverageMs ?? 0) : (double?)null;
+            var tagsLeft = RunEstimate.Remaining(open, perFile);
+            var sentencesLeft = RunEstimate.Remaining(describeOnly, sentenceTime.AverageMs);
+            var remaining = (open == 0 && describeOnly == 0) || (open > 0 && tagsLeft is null) || (describeOnly > 0 && sentencesLeft is null)
+                ? null
+                : (TimeSpan?)((open > 0 ? tagsLeft!.Value : TimeSpan.Zero) + (describeOnly > 0 ? sentencesLeft!.Value : TimeSpan.Zero));
             StatTime.Text = remaining is { } r ? RunEstimate.Tile(r) : "–";
             StatTimeLabel.Text = remaining is null ? Strings.Analysis_Time : Strings.Analysis_TimeLeft;
             RunProgress.Value = total == 0 ? 0 : (double)(total - open) / total;
-            // one paragraph each: the files, the time left, the files left out, when the background goes on (the help on
-            // pausing and continuing stands below the buttons, RunHelp)
+            // the analysed files that get only their sentence: their card (DescribeCard) says it, with its own button
+            DescribeCount.Text = L10n.Format(describeOnly == 1 ? Strings.Analysis_DescribeCount_One : Strings.Analysis_DescribeCount_Other, describeOnly,
+                sentencesLeft is { } s ? $" ({RunEstimate.Text(s)})" : "");
+            var namesTime = RunEstimate.Remaining(namesAgain, time.AverageMs);
+            NamesText.Text = L10n.Format(namesAgain == 1 ? Strings.Analysis_DescribeNames_One : Strings.Analysis_DescribeNames_Other, namesAgain,
+                namesTime is { } n ? $" ({RunEstimate.Text(n)})" : "");
+            NamesPanel.Visibility = namesAgain > 0 ? Visibility.Visible : Visibility.Collapsed;
+            // one paragraph each: the files, the time left, the files and the sentences left out, when the background goes
+            // on (the help on pausing and continuing stands below the buttons, RunHelp)
             RunInfo.Text = Paragraphs(
                 requeued > 0
                     ? L10n.Format(Strings.Analysis_FullInfoRequeued, total, total - open, open, requeued)
                     : L10n.Format(Strings.Analysis_FullInfo, total, total - open, open),
-                remaining is { } rest ? L10n.Format(Strings.Analysis_TimeLeftInfo, RunEstimate.Text(rest), time.AverageMs!.Value / 1000) : "",
+                remaining is { } rest ? L10n.Format(Strings.Analysis_TimeLeftInfo, RunEstimate.Text(rest), (open > 0 ? perFile!.Value : sentenceTime.AverageMs!.Value) / 1000) : "",
                 givenUp > 0 ? L10n.Format(givenUp == 1 ? Strings.Analysis_GivenUp_One : Strings.Analysis_GivenUp_Other, givenUp, Catalog.MaxAttempts) : "",
+                sentencesGivenUp > 0
+                    ? L10n.Format(sentencesGivenUp == 1 ? Strings.Analysis_SentencesGivenUp_One : Strings.Analysis_SentencesGivenUp_Other, sentencesGivenUp, Catalog.MaxAttempts)
+                    : "",
                 BackgroundHint());
         }
         catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException or ConfigException or System.Text.Json.JsonException)
@@ -530,9 +564,16 @@ public partial class AnalysisPage : UserControl, IPage
         }
     }
 
-    private async void Start_Click(object sender, RoutedEventArgs e)
+    private async void Start_Click(object sender, RoutedEventArgs e) => await StartAsync(Full ? RunKind.Full : RunKind.Trial);
+
+    /// <summary>"Add only the descriptions": the sentences of the files analysed before, nothing else.</summary>
+    private async void Describe_Click(object sender, RoutedEventArgs e) => await StartAsync(RunKind.Descriptions);
+
+    /// <summary>"Analysing everything again is only worth it with names on every image type": that setting.</summary>
+    private void NamesSetting_Click(object sender, RoutedEventArgs e) => _navigate("setup#analysis");
+
+    internal async Task StartAsync(RunKind kind)
     {
-        var kind = Full ? RunKind.Full : RunKind.Trial;
         if (Runs.CannotStart(kind, out var ctx, out var vocab, out var token) is { } why)
         {
             RunInfo.Text = why;
@@ -544,7 +585,7 @@ public partial class AnalysisPage : UserControl, IPage
             RunInfo.Text = Runs.Reserved is { } other ? L10n.Format(Strings.Common_PleaseWait, other.Ui) : RunInfo.Text;
             return;
         }
-        if (kind == RunKind.Full && !ConfirmOtherPcs())
+        if (kind is RunKind.Full or RunKind.Descriptions && !ConfirmOtherPcs())
         {
             return;
         }
@@ -694,6 +735,7 @@ public partial class AnalysisPage : UserControl, IPage
     private void SetRunning(bool running)
     {
         StartButton.IsEnabled = CanStart(running);
+        DescribeButton.IsEnabled = Full && CanStart(running);
         CancelButton.IsEnabled = running;
         NewSampleButton.IsEnabled = !running && _round > 0;
         RetryFailedButton.IsEnabled = !running;

@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
              xmlns:app="clr-namespace:Medientagger.App">
-    <!-- What happens next first, then the numbers; every row wraps instead of keeping fixed columns -->
+    <!-- Fixed order: hints, the next step, what there is (also in Nextcloud), how to find it, the sample, connections,
+         local data; every row wraps instead of keeping fixed columns -->
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <StackPanel Margin="36,28">
             <Grid>
@@ -128,6 +129,28 @@
                 <TextBlock Text="{x:Static s:Strings.Overview_OtherPcAccepted}" Style="{StaticResource Body}" />
             </Border>
 
+            <!-- the setting "names on every image type" is off (after the update it stays off): what it would cost, the way to it -->
+            <Border x:Name="NamesHintBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="0,16,0,0" AutomationProperties.AutomationId="NamesHintBox">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                          StrokeThickness="1.8" Margin="0,2,12,0" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{x:Static s:Strings.Overview_NamesHintTitle}" Style="{StaticResource BodyStrong}" />
+                        <TextBlock x:Name="NamesHintText" Style="{StaticResource Body}" Margin="0,4,0,0" AutomationProperties.AutomationId="NamesHintText" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button x:Name="NamesHintShowButton" Content="{x:Static s:Strings.Overview_NamesHintShow}" Margin="0,0,8,0"
+                                    Click="NamesHintShow_Click" AutomationProperties.AutomationId="NamesHintShowButton" />
+                            <Button x:Name="NamesHintDoneButton" Content="{x:Static s:Strings.Overview_NamesHintDone}"
+                                    Click="NamesHintDone_Click" AutomationProperties.AutomationId="NamesHintDoneButton" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!-- the next step: depends on where the user is (setup, trial run, review, full run) -->
             <Border x:Name="NextCard" Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="Collapsed">
                 <Grid>
@@ -178,7 +201,7 @@
             </Border>
 
             <!-- the files of the selection: what the full run takes (formats and size limits) -->
-            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,16,20,12">
+            <Border x:Name="StatsCard" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,16,20,12">
                 <WrapPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="StatTotal" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatTotal" />
@@ -190,9 +213,18 @@
                         <TextBlock Text="{x:Static s:Strings.Overview_Tagged}" Style="{StaticResource Body}" Margin="0,4,0,0" />
                         <TextBlock x:Name="StatDoneSub" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                     </StackPanel>
+                    <!-- files with something of this PC in Nextcloud (tags, description or image text): what the search can find
+                         already - "in Nextcloud" alone would be every synced file -->
+                    <StackPanel Style="{StaticResource Figure}">
+                        <TextBlock x:Name="StatOnServer" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatOnServer" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_InNextcloud}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                    </StackPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="StatPending" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatPending" />
                         <TextBlock Text="{x:Static s:Strings.Overview_Pending}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                        <!-- analysed files that get only their sentence (e.g. after the update that brought it) -->
+                        <TextBlock x:Name="StatPendingSub" Style="{StaticResource Caption}" Margin="0,4,0,0" Visibility="Collapsed"
+                                   AutomationProperties.AutomationId="StatPendingSub" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="StatSkipped" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatSkipped" />
@@ -202,9 +234,20 @@
                 </WrapPanel>
             </Border>
 
+            <!-- how to use the result first, then the sample that decides on it -->
             <app:CardColumns Margin="0,16,0,0">
+                <!-- Search help - where to search in Nextcloud, examples from the user's own uploaded tags -->
+                <Border x:Name="SearchCard" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static s:Strings.Overview_SearchTitle}" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="SearchText" Style="{StaticResource Body}" Margin="0,8,0,0" />
+                        <TextBlock x:Name="SearchExamples" Style="{StaticResource Caption}" Margin="0,8,0,0" AutomationProperties.AutomationId="SearchExamples" />
+                        <Button x:Name="OpenNextcloudButton" Content="{x:Static s:Strings.Overview_OpenNextcloud}" Click="OpenNextcloud_Click"
+                                HorizontalAlignment="Left" Margin="0,16,0,0" AutomationProperties.AutomationId="OpenNextcloudButton" />
+                    </StackPanel>
+                </Border>
                 <!-- the measured error rate of the trial sample: the same figures as on the review page -->
-                <Border Style="{StaticResource Card}">
+                <Border x:Name="SampleCard" Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Overview_Sample}" Style="{StaticResource CardTitle}" />
                         <WrapPanel Margin="0,12,0,0">
@@ -233,9 +276,26 @@
                                            AutomationProperties.AutomationId="AccuracyText" />
                             </Grid>
                         </Border>
+                        <!-- the descriptions have their own error rate: without this line "passed" spoke only of the tags -->
+                        <Border x:Name="SentenceBox" Style="{StaticResource InfoBox}" Margin="0,8,0,0" Visibility="Collapsed"
+                                AutomationProperties.AutomationId="SentenceBox">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path x:Name="SentenceIcon" Style="{StaticResource Icon}" Data="{StaticResource IconLock}" StrokeThickness="1.8" Margin="0,0,12,0"
+                                      Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock x:Name="SentenceText" Grid.Column="1" Style="{StaticResource Body}" VerticalAlignment="Center"
+                                           AutomationProperties.AutomationId="SentenceText" />
+                            </Grid>
+                        </Border>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}">
+            </app:CardColumns>
+
+            <app:CardColumns Margin="0,16,0,0">
+                <Border x:Name="ConnectionsCard" Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Overview_Connections}" Style="{StaticResource CardTitle}" Margin="0,0,0,8" />
                         <ItemsControl x:Name="Connections" Focusable="False">
@@ -257,19 +317,6 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </StackPanel>
-                </Border>
-            </app:CardColumns>
-
-            <app:CardColumns Margin="0,16,0,0">
-                <!-- Search help - where to search in Nextcloud, examples from the user's own uploaded tags -->
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Text="{x:Static s:Strings.Overview_SearchTitle}" Style="{StaticResource CardTitle}" />
-                        <TextBlock x:Name="SearchText" Style="{StaticResource Body}" Margin="0,8,0,0" />
-                        <TextBlock x:Name="SearchExamples" Style="{StaticResource Caption}" Margin="0,8,0,0" AutomationProperties.AutomationId="SearchExamples" />
-                        <Button x:Name="OpenNextcloudButton" Content="{x:Static s:Strings.Overview_OpenNextcloud}" Click="OpenNextcloud_Click"
-                                HorizontalAlignment="Left" Margin="0,16,0,0" AutomationProperties.AutomationId="OpenNextcloudButton" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}">

@@ -10,6 +10,14 @@
         <TextBlock Text="{x:Static s:Strings.Settings_WhatIsRecognised}" Style="{StaticResource BodyStrong}" Margin="0,12,0,0" />
         <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,4" Text="{x:Static s:Strings.Settings_AreasHint}" />
         <StackPanel x:Name="AreaPanel" />
+        <!-- names of the approval list on every image type (part of the analysis version: a change analyses again) -->
+        <CheckBox x:Name="NamesBox" Margin="0,8,0,2" AutomationProperties.AutomationId="NamesOnAllTypes"
+                  AutomationProperties.Name="{x:Static s:Strings.Settings_NamesOnAllTypes}">
+            <StackPanel>
+                <TextBlock Text="{x:Static s:Strings.Settings_NamesOnAllTypes}" Style="{StaticResource Body}" />
+                <TextBlock Text="{x:Static s:Strings.Settings_NamesOnAllTypesHint}" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </CheckBox>
         <DockPanel Margin="0,12,0,0">
             <Button x:Name="SaveButton" DockPanel.Dock="Left" Content="{x:Static s:Strings.Settings_Apply}" Style="{DynamicResource AccentButtonStyle}" Click="Save_Click"
                     AutomationProperties.AutomationId="AnalysisSaveButton" />

@@ -2,6 +2,25 @@
 
 All notable changes of the Media Tagger server app. The headings are the versions in `appinfo/info.xml`.
 
+## 0.6.0
+
+### Added
+
+- Descriptions: the desktop app can store one sentence per file about what the image shows
+  (`POST /api/v1/descriptions/apply`, same rules and limits as `texts/apply`; `whoami` lists the feature
+  `descriptions`). They are private like the tags and kept in a table of their own (`medientagger_descriptions`).
+- The Nextcloud search also finds files by a word of their description and shows the matching part of it.
+- The Files sidebar shows the description under the heading "Description", above the text read in the image.
+
+### Changed
+
+- "Remove all AI data" in the personal settings, deleting a user, `occ medientagger:purge` and the daily cleanup of
+  deleted files include the descriptions; the personal settings count them.
+- The app store shows a title image (`<screenshot>` in `appinfo/info.xml`), and its German description names the app
+  "Media Tagger" like the heading of the store page.
+- The personal settings and the store description say that the app stores descriptions and image texts besides the
+  tags.
+
 ## 0.5.3
 
 ### Added

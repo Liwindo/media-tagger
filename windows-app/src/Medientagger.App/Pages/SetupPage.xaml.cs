@@ -21,6 +21,7 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         _session = session;
         _navigate = navigate;
         InitializeComponent();
+        BuildJumpBar();
         LanguagePanel.TagLanguageSaved += () => AnalysisPanel.Show(_session);
         TokenPanel.TokenChanged += () => LanguagePanel.Show(_session); // the "like my account" entry may know the language now
         ExpertPanel.ModelsSaved += ShowModels; // the models in effect
@@ -69,12 +70,42 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         {
             "places" => WizardBox.Visibility == Visibility.Visible ? WizardBox : PlacesCard,
             "updates" => UpdatesCard,
+            "analysis" => AnalysisCard, // the overview's hint on names on every image type
             "about" => AboutCard, // the sidebar entry "Support"
             _ => null,
         };
         if (target is not null)
         {
             _ = Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => ScrollToTop(target));
+        }
+    }
+
+    /// <summary>The cards of the page in their order, as the jump bar lists them: section name, title, card.</summary>
+    internal IReadOnlyList<(string Section, string Title, FrameworkElement Card)> Cards =>
+    [
+        ("account", Strings.Setup_Account, AccountCard),
+        ("language", Strings.Setup_Language, LanguageCard),
+        ("token", Strings.Setup_Token, TokenCard),
+        ("start", Strings.Setup_Start, StartCard),
+        ("updates", Strings.Setup_UpdatesTitle, UpdatesCard),
+        ("newphotos", Strings.Setup_NewPhotos, NewPhotosCard),
+        ("ollama", Strings.Setup_Ollama, OllamaCard),
+        ("analysis", Strings.Setup_Analysis, AnalysisCard),
+        ("formats", Strings.Setup_Formats, FormatsCard),
+        ("places", Strings.Setup_Places, PlacesCard),
+        ("remove", Strings.Setup_RemoveTitle, RemoveCard),
+        ("about", Strings.About_Title, AboutCard),
+    ];
+
+    /// <summary>One link per card above the cards: a click puts that card at the top of the view.</summary>
+    private void BuildJumpBar()
+    {
+        foreach (var (section, title, card) in Cards)
+        {
+            var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(title));
+            link.Click += (_, _) => ScrollToTop(card);
+            AutomationProperties.SetAutomationId(link, "Jump_" + section);
+            JumpBar.Children.Add(new TextBlock(link) { Style = (Style)FindResource("Body"), Margin = new Thickness(0, 0, 16, 4) });
         }
     }
 
@@ -571,19 +602,21 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         RemoveAiTagsButton.IsEnabled = false;
         try
         {
-            var (tags, files, texts) = await Task.Run(() =>
+            var (tags, files, texts, descriptions) = await Task.Run(() =>
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
-                return AiTagRemoval.Count(c);
+                var (t, f, x) = AiTagRemoval.Count(c);
+                return (t, f, x, AiTagRemoval.CountDescriptions(c));
             });
-            if (tags == 0 && texts == 0)
+            if (tags == 0 && texts == 0 && descriptions == 0)
             {
                 RemoveStatus(Strings.Setup_RemoveNone);
                 return;
             }
             var question = L10n.Format(Strings.Setup_RemoveQuestion, L10n.Plural(tags, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
                 L10n.Plural(files, Strings.Common_Files_One, Strings.Common_Files_Other),
-                texts > 0 ? L10n.Format(Strings.Setup_RemoveTexts, L10n.Plural(texts, Strings.Common_ImageTexts_One, Strings.Common_ImageTexts_Other)) : "");
+                (texts > 0 ? L10n.Format(Strings.Setup_RemoveTexts, L10n.Plural(texts, Strings.Common_ImageTexts_One, Strings.Common_ImageTexts_Other)) : "") +
+                (descriptions > 0 ? L10n.Format(Strings.Setup_RemoveDescriptions, L10n.Plural(descriptions, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other)) : ""));
             if (!AppDialog.Confirm(Window.GetWindow(this), DialogTone.Warning, Strings.Setup_RemoveQuestionTitle, question, Strings.Dialog_RemoveAiTags))
             {
                 RemoveStatus(Strings.Setup_RemoveNothing);
@@ -600,7 +633,7 @@ public partial class SetupPage : UserControl, IPage, IInstallView
             {
                 _session.Log.Warn("Upload", "Setting \"full run started\" not reset: " + ex.Message);
             }
-            _session.Log.Info("Upload", $"Remove all AI tags: started ({tags} tags on {files} files, {texts} image texts)");
+            _session.Log.Info("Upload", $"Remove all AI tags: started ({tags} tags on {files} files, {texts} image texts, {descriptions} descriptions)");
             RemoveStatus(Strings.Setup_Removing);
             var progress = new Progress<(int Done, int Total)>(p => RemoveStatus(L10n.Format(Strings.Setup_RemovingProgress, p.Done,
                 L10n.Plural(p.Total, Strings.Common_Files_One, Strings.Common_Files_Other)))); // UI thread
@@ -615,9 +648,12 @@ public partial class SetupPage : UserControl, IPage, IInstallView
                           (s.NotAccessible > 0 ? L10n.Format(Strings.Setup_RemoveNotAccessible, L10n.Plural(s.NotAccessible, Strings.Common_Files_One, Strings.Common_Files_Other)) : "") +
                           (s.Texts > 0 ? L10n.Format(Strings.Setup_RemoveTextsDone, L10n.Plural(s.Texts, Strings.Common_ImageTexts_One, Strings.Common_ImageTexts_Other)) : "") +
                           (s.TextsUnsupported ? Strings.Setup_RemoveTextsOldServer : "") +
+                          (s.Descriptions > 0 ? L10n.Format(Strings.Setup_RemoveTextsDone, L10n.Plural(s.Descriptions, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other)) : "") +
+                          (s.DescriptionsUnsupported ? Strings.Setup_RemoveDescriptionsOldServer : "") +
                           (s.Errors > 0 ? L10n.Format(Strings.Setup_RemoveErrors, s.Errors) : "");
             _session.Log.Info("Upload", $"Remove all AI tags: {s.Removed} AI tags removed from {s.Files} files; {s.Kept} kept (taken over or deleted by the user); " +
                 $"{s.Texts} image texts removed{(s.TextsUnsupported ? " (server app older than 0.4.0: texts not removed)" : "")}; " +
+                $"{s.Descriptions} descriptions removed{(s.DescriptionsUnsupported ? " (server app older than 0.6.0: descriptions not removed)" : "")}; " +
                 $"{s.NotAccessible} files not reachable; {s.Errors} errors");
             RemoveStatus((s.NotAccessible > 0 || s.Errors > 0 ? "⚠ " : "✓ ") + summary +
                                       Strings.Setup_RemoveDone);
@@ -688,23 +724,35 @@ public partial class SetupPage : UserControl, IPage, IInstallView
     /// <summary>The privacy notice in the editor, next to the switch of the update check.</summary>
     private void Privacy_Click(object sender, RoutedEventArgs e)
     {
-        if (!File.Exists(PrivacyFile))
+        if (OpenPrivacyNotice(PrivacyFile, _session.Log, "Setup") is { } failed)
         {
-            StatusBox.Show(UpdateBox, UpdateStatus, Strings.Setup_PrivacyMissing);
-            _session.Log.Warn("Setup", "Privacy notice missing: " + PrivacyFile);
-            return;
+            StatusBox.Show(UpdateBox, UpdateStatus, failed);
+        }
+    }
+
+    /// <summary>
+    /// Opens the privacy notice in the editor (full path; card "Updates" and the help page). Null when it opened,
+    /// otherwise the message for the window - the file is missing or the editor did not start.
+    /// </summary>
+    internal static string? OpenPrivacyNotice(string file, AppLog log, string area)
+    {
+        if (!File.Exists(file))
+        {
+            log.Warn(area, "Privacy notice missing: " + file);
+            return Strings.Setup_PrivacyMissing;
         }
         var psi = new ProcessStartInfo(WindowsPrograms.Notepad) { UseShellExecute = false }; // full path
-        psi.ArgumentList.Add(PrivacyFile);
+        psi.ArgumentList.Add(file);
         try
         {
             StartProcess(psi)?.Dispose();
-            _session.Log.Info("Setup", "Privacy notice opened");
+            log.Info(area, "Privacy notice opened");
+            return null;
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            StatusBox.Show(UpdateBox, UpdateStatus, Strings.Setup_PrivacyFailed);
-            _session.Log.Warn("Setup", "Privacy notice not opened: " + ex.Message);
+            log.Warn(area, "Privacy notice not opened: " + ex.Message);
+            return Strings.Setup_PrivacyFailed;
         }
     }
 

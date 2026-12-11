@@ -40,5 +40,15 @@
     "prompt": "Analysiere das Foto und gib passende Schlagwörter für eine Fotosuche zurück.\nRegeln:\n- Antworte ausschließlich auf Deutsch.\n- 5 bis 15 Schlagwörter, jeweils ein Substantiv im Singular, z. B. 'Hund', 'Strand', 'Sonnenuntergang'.\n- Nur Dinge, die eindeutig sichtbar sind. Im Zweifel weglassen.\n- Keine Namen von Personen, kein Alter, keine Herkunft, keine Gefühle.\n- Keine generischen Wörter wie 'Foto' oder 'Bild'.\nAntworte als JSON nach diesem Schema: {\"tags\": [string], \"description\": string}",
     "tagsDescription": "5-15 kurze deutsche Schlagwörter im Singular",
     "sentenceDescription": "Ein deutscher Satz, der das Bild beschreibt"
+  },
+  "namesOnAllTypes": {
+    "franchises": "- franchises / andere_franchises: nur, wenn Figuren, Szenen oder Motive aus einer Serie, einem Film, Spiel oder Comic eindeutig erkennbar sind – auf jeder Art von Bild, auch als Spielzeug, Kostüm oder Bild im Bild; bekannte aus der Liste in franchises, sonstige in andere_franchises. Sonst leere Listen.",
+    "people": "- personen / andere_personen: nur, wenn eine prominente Person eindeutig erkennbar ist – auf jeder Art von Bild; bekannte aus der Liste in personen, sonstige in andere_personen. Niemals Privatpersonen. Sonst leere Listen."
+  },
+  "description": {
+    "field": "satz",
+    "plain": "Beschreibe in einem kurzen deutschen Satz (höchstens 15 Wörter), was auf diesem Bild passiert: wer oder was ist zu sehen, was tut es und wo. Nur, was eindeutig zu sehen ist; im Zweifel weglassen. Keine Namen von Personen, kein Alter, keine Herkunft, keine Gefühle. Steht Text im Bild, beschreibe, was dargestellt ist, und schreibe den Text nicht ab.",
+    "meme": "Beschreibe in einem kurzen deutschen Satz (höchstens 20 Wörter), worum es in diesem Meme geht: wer oder was ist zu sehen – bekannte Personen und Figuren mit Namen, wenn sie eindeutig erkennbar sind – und was ist der Witz oder das Thema. Nur, was eindeutig zu sehen oder zu lesen ist; im Zweifel weglassen. Keine Namen von Privatpersonen. Text im Bild nicht wörtlich abschreiben, sondern sinngemäß zusammenfassen.",
+    "videoIntro": "Die Bilder sind Standbilder aus einem Video. "
   }
 }

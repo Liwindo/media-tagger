@@ -6,9 +6,10 @@ using Medientagger.Core.Texts;
 namespace Medientagger.App.Pages;
 
 /// <summary>
-/// Strictness and switched-off areas (solution assistant steps 2 + 3, and the setup card "Analyse"). Saving writes
-/// config.json (comments stay), reloads the session and applies the change at once: tags of switched-off areas are
-/// dropped; another strictness re-analyses the analysed files with the next start.
+/// Strictness, switched-off areas and names on every image type (solution assistant steps 2 + 3, and the setup card
+/// "Analyse"). Saving writes config.json (comments stay), reloads the session and applies the change at once: tags of
+/// switched-off areas are dropped; another strictness or a change of the name rule re-analyses the analysed files with
+/// the next start (the question says how many and about how long).
 /// </summary>
 public partial class AnalysisSettingsPanel : UserControl
 {
@@ -69,14 +70,16 @@ public partial class AnalysisSettingsPanel : UserControl
             cb.Content = wrong > 0 ? L10n.Format(Strings.Settings_WrongMarked, AnalysisLabels.Name(area), wrong) : AnalysisLabels.Name(area);
             System.Windows.Automation.AutomationProperties.SetName(cb, AnalysisLabels.Brief(area));
         }
+        NamesBox.IsChecked = a.NamesOnAllTypes;
         IsEnabled = session.Context is not null;
     }
 
-    /// <summary>The chosen strictness and areas; everything else of the analysis settings (the tag language) stays.</summary>
+    /// <summary>The chosen strictness, areas and name rule; everything else of the analysis settings (the tag language) stays.</summary>
     private AnalysisSettings SelectedFrom(AnalysisSettings current) => current with
     {
         Strictness = _strictness.First(kv => kv.Value.IsChecked == true).Key,
         DisabledAreas = _areas.Where(kv => kv.Value.IsChecked != true).Select(kv => kv.Key).ToHashSet(),
+        NamesOnAllTypes = NamesBox.IsChecked == true,
     };
 
     private async void Save_Click(object sender, RoutedEventArgs e) => await SaveAsync();
@@ -104,20 +107,28 @@ public partial class AnalysisSettingsPanel : UserControl
         try
         {
             // only the files analysed with another strictness: back to an earlier one keeps the analyses made with it
-            var target = TagPipeline.VersionFor(after.TagLanguage, after.Strictness, ctx.Models);
-            var (analysed, again) = await Task.Run(() =>
+            var target = ctx.PipelineVersionWith(after);
+            var (analysed, again, time) = await Task.Run(() =>
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
-                return (c.CountByStatus().GetValueOrDefault(FileStatus.Done), c.AnalysedWithOtherPipeline(target));
+                return (c.CountByStatus().GetValueOrDefault(FileStatus.Done), c.AnalysedWithOtherPipeline(target), c.AnalysisTime());
             });
             var off = after.DisabledAreas.Except(before.DisabledAreas).ToList();
             var on = before.DisabledAreas.Except(after.DisabledAreas).ToList();
             var strictness = after.Strictness != before.Strictness;
+            var names = after.NamesOnAllTypes != before.NamesOnAllTypes;
             var lines = new List<string>();
             if (strictness && again > 0)
             {
                 lines.Add(L10n.Format(again == 1 ? Strings.Settings_StrictnessChange_One : Strings.Settings_StrictnessChange_Other,
                     AnalysisLabels.Name(after.Strictness), again));
+            }
+            if (names && again > 0)
+            {
+                // how long: the measured time per file (none measured yet: no estimate)
+                var duration = RunEstimate.Remaining(again, time.AverageMs) is { } t ? $" ({RunEstimate.Text(t)})" : "";
+                lines.Add(L10n.Format(again == 1 ? Strings.Settings_NamesChange_One : Strings.Settings_NamesChange_Other,
+                    after.NamesOnAllTypes ? Strings.Settings_SwitchedOn : Strings.Settings_SwitchedOff, again, duration));
             }
             if (off.Count > 0)
             {
@@ -145,7 +156,8 @@ public partial class AnalysisSettingsPanel : UserControl
             }
             AnalysisSettings.Save(ctx.Locations.ConfigFile, after);
             _session.Log.Info("Settings", $"Analysis: strictness {AnalysisLabels.English(after.Strictness)}, switched off: " +
-                (after.DisabledAreas.Count == 0 ? "nothing" : string.Join(", ", after.DisabledAreas.Order().Select(AnalysisLabels.English))));
+                (after.DisabledAreas.Count == 0 ? "nothing" : string.Join(", ", after.DisabledAreas.Order().Select(AnalysisLabels.English))) +
+                $", names on every image type: {(after.NamesOnAllTypes ? "on" : "off")}");
             _session.Reload();
             if (_session.Context is { } now)
             {
@@ -157,7 +169,7 @@ public partial class AnalysisSettingsPanel : UserControl
                     VocabularyChanges.Apply(c, pipe.Vocabulary, pipe.Version, DateTimeOffset.UtcNow, log);
                 });
             }
-            var next = (strictness && (again > 0 || analysed == 0)) || on.Count > 0 ? Strings.Settings_SavedReanalyse
+            var next = ((strictness || names) && (again > 0 || analysed == 0)) || on.Count > 0 ? Strings.Settings_SavedReanalyse
                 : off.Count > 0 ? Strings.Settings_SavedRemoved
                 : Strings.Settings_SavedAnalysed;
             Info.Text = next;

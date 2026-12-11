@@ -12,6 +12,22 @@ public sealed record ProposalFields(string Type, string Contents, string Franchi
 }
 
 /// <summary>
+/// The one-sentence description of a file: the JSON field of the answer and the question per variant (an ordinary image,
+/// or a meme that may name well-known people and its topic); <see cref="VideoIntro"/> goes before the question for the
+/// frames of a video.
+/// </summary>
+public sealed record DescriptionPrompts(string Field, string Plain, string Meme, string VideoIntro)
+{
+    /// <summary>The answer schema: one string, at most 200 characters.</summary>
+    public JsonObject Schema() => new()
+    {
+        ["type"] = "object",
+        ["properties"] = new JsonObject { [Field] = new JsonObject { ["type"] = "string", ["maxLength"] = 200 } },
+        ["required"] = new JsonArray(Field),
+    };
+}
+
+/// <summary>
 /// Everything the models are asked, per tag language. One data file per language,
 /// <c>Prompts/prompts.&lt;language&gt;.json</c>, built into the program (not editable by users): a new tag language is
 /// a new file here plus <c>vocabulary.&lt;language&gt;.json</c> - no code (further languages without
@@ -42,6 +58,15 @@ public sealed class ModelPrompts
 
     /// <summary>Stage 1 prompt (both models).</summary>
     public required string ProposalPrompt { get; init; }
+
+    /// <summary>
+    /// Stage 1 prompt with names on every image type: <see cref="ProposalPrompt"/> with its two name lines (franchises,
+    /// people) replaced by those of "namesOnAllTypes"; everything else is the same text.
+    /// </summary>
+    public required string ProposalPromptAllNames { get; init; }
+
+    /// <summary>The questions for the one-sentence description (a step of its own, see <see cref="DescriptionStep"/>).</summary>
+    public required DescriptionPrompts Description { get; init; }
 
     /// <summary>Definition of each image type key (<see cref="ImageTypeKeys"/>) for its yes/no question.</summary>
     public required IReadOnlyDictionary<string, string> TypeDefinitions { get; init; }
@@ -186,6 +211,28 @@ public sealed class ModelPrompts
             throw Bad(fileLanguage, "\"yesTokens\" must list the lower-case answer words for yes");
         }
         var check = O(r, "check");
+        var proposal = Text(r, "proposal");
+        var names = O(r, "namesOnAllTypes");
+        var allNames = ReplaceLine(ReplaceLine(proposal, $"- {fields.Franchises} / {fields.OtherFranchises}:", Text(names, "franchises")),
+            $"- {fields.People} / {fields.OtherPeople}:", Text(names, "people"));
+        var d = O(r, "description");
+        var description = new DescriptionPrompts(S(d, "field"), Text(d, "plain"), Text(d, "meme"), Text(d, "videoIntro"));
+        if (!System.Text.RegularExpressions.Regex.IsMatch(description.Field, "^[a-z_]+$"))
+        {
+            throw Bad(fileLanguage, "description.field must consist of a-z and _");
+        }
+        string ReplaceLine(string prompt, string prefix, string line)
+        {
+            // the replacement keeps the line's start (field names), so the rest of the answer is asked the same way
+            var lines = prompt.Split('\n');
+            var at = Enumerable.Range(0, lines.Length).Where(i => lines[i].StartsWith(prefix, StringComparison.Ordinal)).ToList();
+            if (at.Count != 1 || !line.StartsWith(prefix, StringComparison.Ordinal) || line.Contains('\n', StringComparison.Ordinal))
+            {
+                throw Bad(fileLanguage, $"namesOnAllTypes: one line of \"proposal\" and its replacement must start with \"{prefix}\"");
+            }
+            lines[at[0]] = line;
+            return string.Join('\n', lines);
+        }
         return new ModelPrompts
         {
             Language = language,
@@ -193,7 +240,9 @@ public sealed class ModelPrompts
             VersionSuffix = S(r, "versionSuffix"),
             Yes = yes,
             Fields = fields,
-            ProposalPrompt = Text(r, "proposal"),
+            ProposalPrompt = proposal,
+            ProposalPromptAllNames = allNames,
+            Description = description,
             TypeDefinitions = definitions,
             UnknownType = Text(r, "unknownType", "{tag}"),
             Questions = questions,

@@ -7,7 +7,11 @@ namespace Medientagger.Core;
 public sealed record AnalysisProgress(int Done, int Total, int Tagged, int Skipped, int Errors, string? Current, string? LastFile,
     IReadOnlyList<string>? LastTags, TimeSpan Elapsed);
 
-public sealed record RunSummary(int Total, int Analyzed, int Skipped, int Errors, bool Cancelled, string? AbortReason, TimeSpan Elapsed);
+public sealed record RunSummary(int Total, int Analyzed, int Skipped, int Errors, bool Cancelled, string? AbortReason, TimeSpan Elapsed)
+{
+    /// <summary>Files that got a new description in this run (with or without a new tag analysis).</summary>
+    public int Described { get; init; }
+}
 
 /// <summary>
 /// Analyses a list of catalog files: prepare frames (read-only, re-encoded without metadata) -> <see cref="TagPipeline"/>
@@ -38,6 +42,16 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
 
     public int BatchSize { get; init; } = 50;
 
+    /// <summary>
+    /// The description step (one sentence per file) and the model that writes it; without both no file is described.
+    /// Files whose tags are analysed but whose sentence is missing or outdated get only this step (after the files that
+    /// need a tag analysis); a file analysed in this run gets it right after its tags. A failing sentence never undoes
+    /// the tags: it is logged and tried again in the next run.
+    /// </summary>
+    public DescriptionStep? Description { get; init; }
+
+    public IDescriber? Describer { get; init; }
+
     public async Task<RunSummary> RunAsync(IReadOnlyList<CatalogFile> files, IProgress<AnalysisProgress>? progress, CancellationToken ct)
     {
         var clock = Stopwatch.StartNew();
@@ -56,10 +70,17 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
         // files that failed before come last (order otherwise unchanged): a file that always fails cannot block the run;
         // after Catalog.MaxAttempts failed attempts it is left out altogether
         var open = catalog.NeedingAnalysis(files, pipeline.Version);
-        IReadOnlyList<CatalogFile> todo = [.. open.Where(f => f.Status != FileStatus.Error), .. open.Where(f => f.Status == FileStatus.Error)];
-        log.Info("Analysis", $"Run started: {todo.Count} of {files.Count} files open ({pipeline.Version})");
+        var describe = Description is not null && Describer is not null;
+        var tagIds = open.Select(f => f.Id).ToHashSet();
+        IReadOnlyList<CatalogFile> describeOnly = describe
+            ? [.. catalog.NeedingDescription(files, Description!.Version).Where(f => !tagIds.Contains(f.Id))]
+            : [];
+        var describeOnlyIds = describeOnly.Select(f => f.Id).ToHashSet();
+        IReadOnlyList<CatalogFile> todo = [.. open.Where(f => f.Status != FileStatus.Error), .. open.Where(f => f.Status == FileStatus.Error), .. describeOnly];
+        log.Info("Analysis", $"Run started: {todo.Count} of {files.Count} files open ({pipeline.Version})"
+            + (describe ? $", {describeOnly.Count} of them only the description ({Description!.Version})" : ""));
 
-        int done = 0, tagged = 0, skipped = 0, errors = 0, modelErrorsInRow = 0, unexpectedInRow = 0;
+        int done = 0, tagged = 0, skipped = 0, errors = 0, modelErrorsInRow = 0, unexpectedInRow = 0, described = 0;
         LocalText? abort = null;
         var cancelled = false;
         string? lastFile = null;
@@ -85,6 +106,37 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
         }
         progress?.Report(new(0, todo.Count, 0, 0, 0, todo.Count > 0 ? todo[0].RemotePath : null, null, null, clock.Elapsed));
 
+        // One more failed attempt at a file's sentence (for the log): tried again next run, or left out after
+        // Catalog.MaxAttempts until the file changes - a sentence that always fails must not start every background run
+        string Retry(CatalogFile file) =>
+            catalog.MarkDescriptionFailed(file.Id, Description!.Version, file.Size, file.MtimeUnixMs) is var n && n >= Catalog.MaxAttempts
+                ? $"given up after {n} attempts"
+                : "tried again next run";
+
+        // The sentence of one file whose tags are stored. A model error counts towards the stop like one of the tags;
+        // Ollama not answering and a cancellation end the run as always. No sentence is stored on failure.
+        async Task<LocalText?> DescribeAsync(CatalogFile file, IReadOnlyList<byte[]> frames, string? imageType)
+        {
+            var video = file.Kind == MediaKind.Video;
+            var variant = Description!.VariantFor(imageType, video);
+            try
+            {
+                var sw = Stopwatch.StartNew();
+                var text = await Description.DescribeAsync(frames, variant, video, Describer!, ct).ConfigureAwait(false);
+                catalog.SaveDescription(file.Id, text, variant, imageType, Description.Version, DateTimeOffset.UtcNow, file.Size, file.MtimeUnixMs,
+                    variant == DescriptionVariant.None ? null : sw.ElapsedMilliseconds);
+                described++;
+                modelErrorsInRow = 0;
+                return null;
+            }
+            catch (Exception e) when (e is VisionException || (e is TaskCanceledException && !ct.IsCancellationRequested))
+            {
+                modelErrorsInRow++;
+                log.Warn("Analysis", $"Description failed at {file.RemotePath} (tags kept, {Retry(file)}): {e.Message}");
+                return modelErrorsInRow >= MaxConsecutiveModelErrors ? LocalText.Of(nameof(Strings.Run_AbortModelErrors), MaxConsecutiveModelErrors) : null;
+            }
+        }
+
         foreach (var file in todo)
         {
             if (ct.IsCancellationRequested)
@@ -93,6 +145,51 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                 break;
             }
             progress?.Report(new(done, todo.Count, tagged, skipped, errors, file.RemotePath, lastFile, lastTags, clock.Elapsed));
+            if (describeOnlyIds.Contains(file.Id))
+            {
+                // tags analysed already: only the sentence; the file's status and tags stay whatever happens here
+                try
+                {
+                    var frames = await Task.Run(() => Prepare(file, LocalPath(file)), ct).ConfigureAwait(false);
+                    abort = await DescribeAsync(file, frames, catalog.ImageTypeOf(file.Id)).ConfigureAwait(false);
+                    unexpectedInRow = 0;
+                    batch.Add(file);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    cancelled = true;
+                    break;
+                }
+                catch (Exception e) when (e is HttpIOException or HttpRequestException)
+                {
+                    abort = LocalText.Of(nameof(Strings.Run_AbortOllamaGone));
+                    log.Error("Analysis", $"Ollama does not answer (at {file.RemotePath}, description)", e);
+                    break;
+                }
+                catch (Exception e) when (e is ImageException or IOException or UnauthorizedAccessException)
+                {
+                    log.Warn("Analysis", $"Description skipped: {file.RemotePath} ({Retry(file)}) - {e.Message}");
+                }
+                catch (Exception e) when (e is not OperationCanceledException and not OutOfMemoryException and not Microsoft.Data.Sqlite.SqliteException)
+                {
+                    unexpectedInRow++;
+                    log.Error("Analysis", $"Unexpected error at {file.RemotePath} (description, {Retry(file)})", e);
+                    if (unexpectedInRow >= MaxConsecutiveUnexpectedErrors)
+                    {
+                        abort = LocalText.Of(nameof(Strings.Run_AbortUnexpectedErrors), MaxConsecutiveUnexpectedErrors);
+                    }
+                }
+                done++;
+                if (abort is not null)
+                {
+                    break;
+                }
+                if (batch.Count >= BatchSize)
+                {
+                    await FlushAsync().ConfigureAwait(false);
+                }
+                continue;
+            }
             // a known error file failing again says nothing about Ollama or the program: it does not count towards the stops
             var retry = file.Status == FileStatus.Error;
             var sw = Stopwatch.StartNew();
@@ -100,7 +197,7 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
             {
                 var local = LocalPath(file);
                 var frames = await Task.Run(() => Prepare(file, local), ct).ConfigureAwait(false);
-                var result = await pipeline.AnalyzeAsync(frames, backend, TextReader, ct).ConfigureAwait(false);
+                var result = await pipeline.AnalyzeAsync(frames, backend, TextReader, file.Kind == MediaKind.Video, ct).ConfigureAwait(false);
                 catalog.SaveAnalysis(file.Id, result, pipeline.Version, DateTimeOffset.UtcNow, sw.ElapsedMilliseconds, file.Size, file.MtimeUnixMs,
                     pipeline.VocabularyFingerprint);
                 modelErrorsInRow = 0;
@@ -109,6 +206,16 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                 lastFile = file.RemotePath;
                 lastTags = result.Tags;
                 batch.Add(file);
+                // the sentence only if it is missing or outdated (e.g. not after a vocabulary change that kept the type)
+                if (describe && catalog.NeedsDescription(file.Id, Description!.Version))
+                {
+                    abort = await DescribeAsync(file, frames, result.ImageType).ConfigureAwait(false);
+                    if (abort is not null)
+                    {
+                        done++;
+                        break;
+                    }
+                }
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -173,9 +280,10 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
         }
 
         await FlushAsync().ConfigureAwait(false); // also after a pause or abort: what was analysed goes up
-        var summary = new RunSummary(todo.Count, tagged, skipped, errors, cancelled, abort?.Ui, clock.Elapsed);
+        var summary = new RunSummary(todo.Count, tagged, skipped, errors, cancelled, abort?.Ui, clock.Elapsed) { Described = described };
         progress?.Report(new(done, todo.Count, tagged, skipped, errors, null, lastFile, lastTags, clock.Elapsed));
         var text = $"Run {(cancelled ? "cancelled" : abort is null ? "finished" : "stopped (error)")}: {tagged} analysed, " +
+                   (describe ? $"{described} described, " : "") +
                    $"{skipped} skipped, {errors} errors, {clock.Elapsed:hh\\:mm\\:ss}" + (abort is null ? "" : " - " + abort.English);
         if (abort is null)
         {

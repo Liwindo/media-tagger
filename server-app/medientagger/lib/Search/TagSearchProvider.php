@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Medientagger\Search;
 
+use OCA\Medientagger\Db\DescriptionMapper;
 use OCA\Medientagger\Db\TagMapper;
 use OCA\Medientagger\Db\TextMapper;
 use OCA\Medientagger\Service\TagValidator;
@@ -21,9 +22,10 @@ use OCP\Search\SearchResult;
 use OCP\Search\SearchResultEntry;
 
 /**
- * Unified search over the current user's private tags and image texts (0.4.0: a term may also start a word of the
- * text the desktop app read in the image; the result then shows the matching part of the text). 0.4.1: several terms
- * stay complete when one of them is on more than MAX_CANDIDATES files (see matchAllTerms).
+ * Unified search over the current user's private tags, descriptions and image texts (0.4.0: a term may also start a
+ * word of the text the desktop app read in the image; the result then shows the matching part of the text). 0.4.1:
+ * several terms stay complete when one of them is on more than MAX_CANDIDATES files (see matchAllTerms). 0.6.0: the
+ * same for the description (one sentence about what the image shows); its matching part is shown without quotes.
  *
  * Result entries carry the same 'fileId' and 'path' attributes as the core
  * Files provider, so the Android app opens them as files (verified in the
@@ -42,6 +44,7 @@ final class TagSearchProvider implements IProvider {
 	public function __construct(
 		private TagMapper $mapper,
 		private TextMapper $texts,
+		private DescriptionMapper $descriptions,
 		private IRootFolder $rootFolder,
 		private IURLGenerator $urlGenerator,
 		private IPreview $previewManager,
@@ -76,15 +79,17 @@ final class TagSearchProvider implements IProvider {
 		}
 
 		$uid = $user->getUID();
-		// A file matches when EVERY term starts one of its tags or a word of its image text.
+		// A file matches when EVERY term starts one of its tags or a word of its description or image text.
 		$lists = [];
 		$capped = [];
 		foreach ($terms as $term) {
 			$tagIds = $this->mapper->findFileIdsByTagPrefix($uid, $term, self::MAX_CANDIDATES);
 			$textIds = $this->texts->findFileIdsByWordPrefix($uid, $term, self::MAX_CANDIDATES);
+			$descriptionIds = $this->descriptions->findFileIdsByWordPrefix($uid, $term, self::MAX_CANDIDATES);
 			// a full list means: the term is on more files than were returned (the older ones are missing)
-			$capped[] = count($tagIds) >= self::MAX_CANDIDATES || count($textIds) >= self::MAX_CANDIDATES;
-			$ids = array_values(array_unique(array_merge($tagIds, $textIds)));
+			$capped[] = count($tagIds) >= self::MAX_CANDIDATES || count($textIds) >= self::MAX_CANDIDATES
+				|| count($descriptionIds) >= self::MAX_CANDIDATES;
+			$ids = array_values(array_unique(array_merge($tagIds, $textIds, $descriptionIds)));
 			rsort($ids);   // newest id first, as before
 			$lists[] = $ids;
 		}
@@ -110,12 +115,14 @@ final class TagSearchProvider implements IProvider {
 		$ids = array_map(static fn (File $f): int => $f->getId(), $files);
 		$tags = $this->mapper->getTagsForFiles($uid, $ids);
 		$texts = $this->texts->getTextsForFiles($uid, $ids);
+		$descriptions = $this->descriptions->getTextsForFiles($uid, $ids);
 		$entries = [];
 		foreach ($files as $file) {
 			$id = $file->getId();
 			$path = $userFolder->getRelativePath($file->getPath()) ?? '';
 			$excerpt = isset($texts[$id]) ? TextValidator::excerpt($texts[$id], $terms) : null;
-			$entries[] = $this->toEntry($file, $path, $tags[$id] ?? [], $excerpt);
+			$described = isset($descriptions[$id]) ? TextValidator::excerpt($descriptions[$id], $terms) : null;
+			$entries[] = $this->toEntry($file, $path, $tags[$id] ?? [], $described, $excerpt);
 		}
 
 		return $i < $n
@@ -153,7 +160,8 @@ final class TagSearchProvider implements IProvider {
 			}
 			$found = array_flip(array_merge(
 				$this->mapper->filterFileIdsByTagPrefix($uid, $term, $result),
-				$this->texts->filterFileIdsByWordPrefix($uid, $term, $result)));
+				$this->texts->filterFileIdsByWordPrefix($uid, $term, $result),
+				$this->descriptions->filterFileIdsByWordPrefix($uid, $term, $result)));
 			$result = array_values(array_filter($result, static fn (int $id): bool => isset($found[$id])));
 		}
 		return $result;
@@ -161,9 +169,10 @@ final class TagSearchProvider implements IProvider {
 
 	/**
 	 * @param list<string> $tags
+	 * @param ?string $described part of the description around a search term (null if it did not match)
 	 * @param ?string $excerpt part of the image text around a search term (null if the text did not match)
 	 */
-	private function toEntry(File $file, string $path, array $tags, ?string $excerpt): SearchResultEntry {
+	private function toEntry(File $file, string $path, array $tags, ?string $described, ?string $excerpt): SearchResultEntry {
 		$id = $file->getId();
 		$thumbnailUrl = $this->previewManager->isMimeSupported($file->getMimetype())
 			? $this->urlGenerator->linkToRouteAbsolute('core.Preview.getPreviewByFileId', ['x' => 32, 'y' => 32, 'fileId' => $id])
@@ -171,6 +180,9 @@ final class TagSearchProvider implements IProvider {
 		$link = $this->urlGenerator->linkToRoute('files.View.showFile', ['fileid' => $id]);
 
 		$subline = implode(', ', $tags);
+		if ($described !== null) {
+			$subline .= ($subline === '' ? '' : ' · ') . $described;
+		}
 		if ($excerpt !== null) {
 			// quotation marks of the user's language: “…” in English, „…“ in German
 			$subline .= ($subline === '' ? '' : ' · ') . $this->l10n->t('“%s”', [$excerpt]);
