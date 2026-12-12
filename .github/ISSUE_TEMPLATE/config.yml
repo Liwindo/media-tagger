@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Idea or question
+    url: https://github.com/Liwindo/media-tagger/discussions
+    about: Ideas, wishes and questions go to Discussions; issues are for problems only.
+  - name: Security vulnerability
+    url: https://github.com/Liwindo/media-tagger/security/advisories/new
+    about: Please report security problems privately, not as a public issue.
+  - name: Guide
+    url: https://github.com/Liwindo/media-tagger#first-steps
+    about: Installation and first steps.

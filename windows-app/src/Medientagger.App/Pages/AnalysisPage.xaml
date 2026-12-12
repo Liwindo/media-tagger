@@ -65,21 +65,26 @@
                     </Grid>
                 </Border>
 
-                <!-- Ollama and the models in effect -->
-                <app:CardColumns x:Name="InfoCards" Grid.Row="4" Margin="{StaticResource SpaceCard}" Spacing="{StaticResource CardGap}" MaxColumns="3" MinColumnWidth="180">
-                    <Border Style="{StaticResource Card}" Padding="16,12">
-                        <StackPanel>
-                            <TextBlock Text="{x:Static s:Strings.Analysis_Ollama}" Style="{StaticResource BodyStrong}" />
-                            <TextBlock x:Name="OllamaLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="OllamaLine" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource Card}" Padding="16,12">
-                        <StackPanel>
-                            <TextBlock Text="{x:Static s:Strings.Analysis_Models}" Style="{StaticResource BodyStrong}" />
-                            <TextBlock x:Name="ModelsLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="ModelsLine" />
-                        </StackPanel>
-                    </Border>
-                </app:CardColumns>
+                <!-- Ollama and the models in effect; below in full width: another Ollama answers with Windows variables that
+                     change the analysis (named; the app cannot change them) -->
+                <StackPanel Grid.Row="4" Margin="{StaticResource SpaceCard}">
+                    <app:CardColumns x:Name="InfoCards" Spacing="{StaticResource CardGap}" MaxColumns="3" MinColumnWidth="180">
+                        <Border Style="{StaticResource Card}" Padding="16,12">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static s:Strings.Analysis_Ollama}" Style="{StaticResource BodyStrong}" />
+                                <TextBlock x:Name="OllamaLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="OllamaLine" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Padding="16,12">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static s:Strings.Analysis_Models}" Style="{StaticResource BodyStrong}" />
+                                <TextBlock x:Name="ModelsLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="ModelsLine" />
+                            </StackPanel>
+                        </Border>
+                    </app:CardColumns>
+                    <TextBlock x:Name="OllamaVariables" Style="{StaticResource Caption}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed"
+                               AutomationProperties.AutomationId="OllamaVariables" />
+                </StackPanel>
 
                 <!-- files analysed before the sentence existed: what the sentence is, a run of their own for it, and when
                      analysing everything again is worth it (full run only, while such files wait) -->

@@ -26,7 +26,11 @@ public enum RunKind
 /// How a run ended (shown on the analysis page, used by the background scheduler). <see cref="UploadPending"/>: files whose
 /// tags could not be uploaded (the next comparison with the server catches them up).
 /// </summary>
-public sealed record RunOutcome(RunKind Kind, string Text, RunSummary? Summary, bool Paused, LocalText? PauseReason, int UploadPending = 0);
+public sealed record RunOutcome(RunKind Kind, string Text, RunSummary? Summary, bool Paused, LocalText? PauseReason, int UploadPending = 0)
+{
+    /// <summary>A background run paused because other programs need the PC (<see cref="Situation"/>).</summary>
+    public bool HeldBySituation { get; init; }
+}
 
 /// <summary>
 /// The one analysis run at a time - started from the analysis page or by the background scheduler. Keeps Windows from
@@ -36,7 +40,10 @@ public sealed record RunOutcome(RunKind Kind, string Text, RunSummary? Summary, 
 public sealed class RunController(AppSession session)
 {
     private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _segment; // the models' work between two waits
     private LocalText? _pauseReason;
+    private LocalText? _holdReason;
+    private LocalText? _holdHelp;
 
     public bool IsRunning => _cts is not null;
 
@@ -105,6 +112,55 @@ public sealed class RunController(AppSession session)
         _cts?.Cancel();
     }
 
+    /// <summary>Why the run waits (<see cref="Strings.Run_Waiting"/>), or null while it works or is not running.</summary>
+    public LocalText? Waiting { get; private set; }
+
+    /// <summary>The status shown while the run waits (<see cref="WaitingText"/>) - for a page opened during the wait.</summary>
+    public string? WaitingStatus { get; private set; }
+
+    /// <summary>
+    /// The run holds and waits (a run by hand before standby): the request in progress is dropped like at a pause, the
+    /// models are unloaded, and the run goes on by itself once the situation checks are good again. A background run
+    /// pauses instead (its start conditions start it again). <paramref name="help"/>: when it goes on, for the status.
+    /// </summary>
+    public void Hold(LocalText reason, LocalText? help = null)
+    {
+        if (_cts is null)
+        {
+            return;
+        }
+        if (Kind == RunKind.Background)
+        {
+            Pause(reason);
+            return;
+        }
+        _holdReason = reason;
+        _holdHelp = help;
+        _segment?.Cancel();
+    }
+
+    /// <summary>
+    /// The status of a run that waits: the cause; then when it goes on and how the waiting ends (the button of the run);
+    /// further help in paragraphs of its own (one paragraph per line).
+    /// </summary>
+    internal static string WaitingText(LocalText why, LocalText? help, RunKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(why);
+        var end = kind == RunKind.Trial ? Strings.Run_WaitingEndCancel : Strings.Run_WaitingEndPause;
+        var more = help?.Ui.Split('\n', StringSplitOptions.RemoveEmptyEntries) ?? [];
+        return string.Join("\n", [L10n.Format(Strings.Run_Waiting, why.Ui), more.Length > 0 ? more[0] + " " + end : end, .. more.Skip(1)]);
+    }
+
+    /// <summary>A text of the run, in the background with its prefix.</summary>
+    internal static string BackgroundText(string text, RunKind kind) => kind == RunKind.Background ? L10n.Format(Strings.Run_InBackground, text) : text;
+
+    /// <summary>
+    /// The status of a run the system stopped: its reason (one paragraph per line), then what was uploaded before as a
+    /// paragraph of its own, so that no paragraph grows past the length of one.
+    /// </summary>
+    internal static string StoppedText(string reason, RunKind kind, string uploaded = "") =>
+        "✗ " + BackgroundText(reason, kind) + (uploaded.Trim() is { Length: > 0 } up ? "\n" + up : "");
+
     /// <summary>Checks that need no dialog. Returns why the run cannot start, or null.</summary>
     public string? CannotStart(RunKind kind, out AppContextInfo? ctx, out Vocabulary? vocab, out string? token)
     {
@@ -170,6 +226,10 @@ public sealed class RunController(AppSession session)
         var cts = new CancellationTokenSource();
         _cts = cts;
         _pauseReason = null;
+        _holdReason = null;
+        _holdHelp = null;
+        Waiting = null;
+        WaitingStatus = null;
         Kind = kind;
         session.RunActive = true;
         using var awake = new StayAwake(); // UI thread: created and disposed here
@@ -179,7 +239,7 @@ public sealed class RunController(AppSession session)
         var pipeline = ctx.CreatePipeline(vocab);
         var limit = ctx.Config.Analysis.ErrorLimit; // the run keeps the limit it started with
         var o = ctx.Config.Ollama;
-        using var client = new OllamaClient(o.Host);
+        using var client = session.NewOllamaClient(o.Host);
         ServerClient? server = null;
         RunUploader? uploader = null;
         var ollamaAnswered = false;
@@ -210,7 +270,24 @@ public sealed class RunController(AppSession session)
         {
             server?.Dispose();
             // Free the GPU right away (a run keeps the models loaded between files) - not when Ollama never answered.
-            foreach (var m in ollamaAnswered ? new[] { o.ProposeModel, o.VerifyModel } : [])
+            if (ollamaAnswered)
+            {
+                await UnloadAsync();
+            }
+            cts.Dispose();
+            _cts = null;
+            _segment = null;
+            Waiting = null;
+            WaitingStatus = null;
+            Kind = null;
+            session.RunActive = false;
+        }
+        Finished?.Invoke(outcome);
+        return outcome;
+
+        async Task UnloadAsync()
+        {
+            foreach (var m in new[] { o.ProposeModel, o.VerifyModel })
             {
                 try
                 {
@@ -221,13 +298,7 @@ public sealed class RunController(AppSession session)
                     log.Warn("Analysis", $"Model {m} could not be unloaded: {ex.Message}");
                 }
             }
-            cts.Dispose();
-            _cts = null;
-            Kind = null;
-            session.RunActive = false;
         }
-        Finished?.Invoke(outcome);
-        return outcome;
 
         async Task<RunOutcome> BodyAsync()
         {
@@ -387,16 +458,141 @@ public sealed class RunController(AppSession session)
                 OnBatch = up is null ? null : batch => up.UploadAsync(batch.Select(f => f.Id)), // full run: upload continuously
                 Files = ctx.Config.Files,
             };
-            var progress = new Progress<AnalysisProgress>(p => Progress?.Invoke(p)); // created on the UI thread
             var ct = cts.Token;
-            var summary = await Task.Run(() => runner.RunAsync(files, progress, ct));
+            var guard = session.GuardFor(o);
+            await session.EndLeftoversAsync();
+            SituationReading reading;
+            try
+            {
+                reading = await guard.CheckAsync(ct);
+            }
+            catch (OperationCanceledException) when (cts.IsCancellationRequested)
+            {
+                return new RunOutcome(kind, PausedText(0), null, true, _pauseReason);
+            }
+            log.Info("Analysis", "Situation at the start: " + Situation.Describe(reading.Snapshot));
+            var held = reading.Verdict.Go ? null : reading;
+            RunSummary? summary = null;
+            var heldBySituation = false;
+            // The models work in parts: a part ends when the situation holds the run (other programs need the graphics
+            // card or the memory, standby); a run by hand then waits with the models unloaded and goes on by itself, a
+            // background run pauses. What is done stays done - the next part takes the files still open.
+            while (true)
+            {
+                if (held is not null || _holdReason is not null)
+                {
+                    var why = held?.Verdict.Text ?? _holdReason!;
+                    var help = held is not null ? held.Verdict.Help : _holdHelp;
+                    var situation = Situation.Describe((held ?? reading).Snapshot);
+                    if (kind == RunKind.Background)
+                    {
+                        _pauseReason = why;
+                        heldBySituation = held is not null;
+                        log.Info("Analysis", $"Background run paused ({why.English}): {situation}");
+                        if (summary is null)
+                        {
+                            return new RunOutcome(kind, PausedText(0), null, true, why) { HeldBySituation = heldBySituation };
+                        }
+                        summary = summary with { Cancelled = true, AbortReason = null, Systemic = false };
+                        break;
+                    }
+                    log.Info("Analysis", $"Run waits ({why.English}): {situation}");
+                    _holdReason = null;
+                    ShowWaiting(why, help);
+                    try
+                    {
+                        reading = await guard.WaitAsync(ShowWaiting, ct);
+                    }
+                    catch (OperationCanceledException) when (cts.IsCancellationRequested)
+                    {
+                        Waiting = null;
+                        WaitingStatus = null;
+                        log.Info("Analysis", $"Run paused{(_pauseReason is null ? "" : $" ({_pauseReason.English})")} while waiting");
+                        if (summary is null)
+                        {
+                            return new RunOutcome(kind, PausedText(0), null, true, _pauseReason);
+                        }
+                        summary = summary with { Cancelled = true, AbortReason = null, Systemic = false };
+                        break;
+                    }
+                    Waiting = null;
+                    WaitingStatus = null;
+                    held = null;
+                    _holdReason = null; // a standby while waiting: the checks after it decided
+                    log.Info("Analysis", "Run continues: " + Situation.Describe(reading.Snapshot));
+                    Status?.Invoke(Strings.Analysis_Starting);
+                    // Ollama may have ended while the run waited (an update, the user ended its app): asked again and
+                    // started if needed, as before every run
+                    OllamaStart? again;
+                    try
+                    {
+                        again = await session.EnsureOllamaAsync(beforeRun: true).WaitAsync(ct);
+                    }
+                    catch (OperationCanceledException) when (cts.IsCancellationRequested)
+                    {
+                        if (summary is null)
+                        {
+                            return new RunOutcome(kind, PausedText(0), null, true, _pauseReason);
+                        }
+                        summary = summary with { Cancelled = true, AbortReason = null, Systemic = false };
+                        break;
+                    }
+                    if (again is not (OllamaStart.AlreadyRunning or OllamaStart.Started))
+                    {
+                        log.Warn("Analysis", "Ollama does not answer after the wait - run stopped");
+                        if (summary is null)
+                        {
+                            return new RunOutcome(kind, Strings.Run_OllamaDown, null, false, null);
+                        }
+                        summary = summary with { Cancelled = false, AbortReason = AnalysisRunner.StopReason.OllamaGone().Ui, Systemic = true };
+                        break;
+                    }
+                }
+                var part = await PartAsync(reading.Snapshot);
+                summary = Merge(summary, part);
+                if (ct.IsCancellationRequested)
+                {
+                    break;
+                }
+                if (part.Cancelled && (held is not null || _holdReason is not null))
+                {
+                    await UnloadAsync(); // the card is free while the run waits
+                    continue;
+                }
+                if (part.AbortReason is not null && part.Systemic)
+                {
+                    // stopped by the system (time limits, Ollama's errors): when the situation explains it, wait instead
+                    SituationReading after;
+                    try
+                    {
+                        after = await guard.CheckAsync(reading.Snapshot, ct);
+                    }
+                    catch (OperationCanceledException) when (cts.IsCancellationRequested)
+                    {
+                        break;
+                    }
+                    if (!after.Verdict.Go)
+                    {
+                        log.Warn("Analysis", $"The stop is explained by the situation ({after.Verdict.Text.English}) - the run holds instead");
+                        held = after;
+                        summary = summary with { AbortReason = null, Systemic = false };
+                        await UnloadAsync();
+                        continue;
+                    }
+                }
+                break;
+            }
+            if (client.Stats.Summary(OllamaClient.ContextTokens) is { } answers)
+            {
+                log.Info("Analysis", answers); // load times and answer times for the diagnosis of slow runs
+            }
             var uploaded = up is null ? "" : " " + L10n.Format(Strings.Run_Uploaded, L10n.Plural(up.AddedAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
                     L10n.Plural(up.AddedManual, Strings.Common_ManualTags_One, Strings.Common_ManualTags_Other), up.Removed)
                 + (up.Descriptions > 0 ? L10n.Format(Strings.Run_DescriptionsUploaded, Descriptions(up.Descriptions)) : "")
                 + (up.Pending > 0 ? " " + L10n.Plural(up.Pending, Strings.Run_UploadPending_One, Strings.Run_UploadPending_Other) : "")
                 + (up.NotOnServer > 0 ? " " + L10n.Plural(up.NotOnServer, Strings.Run_NotSyncedYet_One, Strings.Run_NotSyncedYet_Other) : "");
             var described = summary.Described > 0 ? L10n.Format(Strings.Run_Described, Descriptions(summary.Described)) : "";
-            var text = summary.AbortReason is { } abort ? "✗ " + Bg(abort)
+            var text = summary.AbortReason is { } abort ? StoppedText(abort, kind, uploaded)
                 : summary.Cancelled ? PausedText(kind == RunKind.Descriptions ? summary.Described : summary.Analyzed)
                 : kind == RunKind.Descriptions ? L10n.Format(Strings.Run_DoneDescriptions, Descriptions(summary.Described), summary.Errors,
                     summary.Elapsed.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture))
@@ -407,10 +603,59 @@ public sealed class RunController(AppSession session)
                 log.Info("Analysis", $"{(kind == RunKind.Background ? "Background run" : "Run")} paused ({_pauseReason.English}) after " +
                     (kind == RunKind.Descriptions ? $"{summary.Described} descriptions" : $"{summary.Analyzed} files"));
             }
-            return new RunOutcome(kind, text + uploaded, summary, summary.Cancelled, _pauseReason, up?.Pending ?? 0);
+            return new RunOutcome(kind, summary.AbortReason is null ? text + uploaded : text, summary, summary.Cancelled, _pauseReason, up?.Pending ?? 0)
+            {
+                HeldBySituation = heldBySituation,
+            };
+
+            // One part of the models' work, watched: holds after the situation stayed bad for a few readings
+            async Task<RunSummary> PartAsync(SystemSnapshot start)
+            {
+                using var segment = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                _segment = segment;
+                try
+                {
+                    var before = summary;
+                    // created on the UI thread; the counts go on from the parts before
+                    var progress = new Progress<AnalysisProgress>(p => Progress?.Invoke(Continued(p, before)));
+                    var watch = guard.WatchAsync(start, segment.Token);
+                    var work = Task.Run(() => runner.RunAsync(files, progress, segment.Token));
+                    if (await Task.WhenAny(work, watch) == watch && watch.IsCompletedSuccessfully)
+                    {
+                        held = await watch;
+                        await segment.CancelAsync();
+                    }
+                    var result = await work;
+                    await segment.CancelAsync();
+                    try
+                    {
+                        await watch;
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        // ended with the part
+                    }
+                    catch (Exception ex) when (ex is not OutOfMemoryException)
+                    {
+                        log.Warn("Analysis", $"Situation not watched in this part: {ex.GetType().Name}: {ex.Message}");
+                    }
+                    return result;
+                }
+                finally
+                {
+                    _segment = null; // never a disposed one for Hold
+                }
+            }
+
+            void ShowWaiting(LocalText why, LocalText? help)
+            {
+                Waiting = why;
+                WaitingStatus = WaitingText(why, help, kind);
+                Status?.Invoke(WaitingStatus);
+            }
         }
 
-        string Bg(string s) => kind == RunKind.Background ? L10n.Format(Strings.Run_InBackground, s) : s;
+        string Bg(string s) => BackgroundText(s, kind);
 
         static string Descriptions(int n) => L10n.Plural(n, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other);
 
@@ -425,6 +670,42 @@ public sealed class RunController(AppSession session)
             return full ? Bg(L10n.Format(Strings.Run_PausedFull, fileCount, _pauseReason is null ? "" : $" ({_pauseReason.Ui})"))
                 : L10n.Format(Strings.Run_CancelledTrial, fileCount);
         }
+    }
+
+    /// <summary>The counts of a run in parts: the files of the parts before plus this one's.</summary>
+    internal static RunSummary Merge(RunSummary? before, RunSummary part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return before is null ? part
+            : new RunSummary(before.Total, before.Analyzed + part.Analyzed, before.Skipped + part.Skipped, before.Errors + part.Errors,
+                part.Cancelled, part.AbortReason, before.Elapsed + part.Elapsed)
+            {
+                Described = before.Described + part.Described,
+                Systemic = part.Systemic,
+            };
+    }
+
+    /// <summary>
+    /// The progress of a later part as one run: the files the parts before have done (the open files then minus those
+    /// still open now) and their counts come first.
+    /// </summary>
+    internal static AnalysisProgress Continued(AnalysisProgress p, RunSummary? before)
+    {
+        ArgumentNullException.ThrowIfNull(p);
+        if (before is null)
+        {
+            return p;
+        }
+        var done = Math.Max(0, before.Total - p.Total);
+        return p with
+        {
+            Done = p.Done + done,
+            Total = p.Total + done,
+            Tagged = p.Tagged + before.Analyzed,
+            Skipped = p.Skipped + before.Skipped,
+            Errors = p.Errors + before.Errors,
+            Elapsed = p.Elapsed + before.Elapsed,
+        };
     }
 
     /// <summary>

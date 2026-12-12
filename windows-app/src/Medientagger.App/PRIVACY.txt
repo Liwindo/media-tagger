@@ -20,9 +20,13 @@ What goes where:
   and at any time under Setup > Updates. GitHub's privacy statement applies.
 
 - Only when you click a button: the list of popular meme templates from imgflip, the Ollama installer from GitHub, the
-  AI models from Ollama, pages of the Microsoft Store, the guide, the problem reports and the release notes on GitHub
-  and the donation page on Ko-fi in your browser. These services see your IP address; their own privacy statements
-  apply.
+  AI models from Ollama, pages of the Microsoft Store, the guide and the release notes on GitHub and the donation page
+  on Ko-fi in your browser. These services see your IP address; their own privacy statements apply.
+
+- Only when you report a problem (Help > Report a problem): the form on GitHub opens in your browser with the program
+  version, the Windows version, the graphics card and the Ollama version in its address. The report the program shows
+  before contains no photos, file or folder names, tags, server addresses or credentials; GitHub receives it only if
+  you paste it into the form and send it.
 
 Kept on this PC: the database with the analysis state and its backups, the logs and the settings in the data folder
 of Media Tagger, and the token in the Windows Credential Manager. Uninstalling asks whether to delete them.
@@ -53,9 +57,14 @@ Was wohin geht:
   der Installation und jederzeit unter Einrichtung > Updates. Es gilt die Datenschutzerklärung von GitHub.
 
 - Nur wenn Sie einen Knopf drücken: die Liste beliebter Meme-Vorlagen von imgflip, der Ollama-Installer von GitHub,
-  die KI-Modelle von Ollama, Seiten des Microsoft Store, die Anleitung, die Problemmeldungen und die Versionshinweise
-  auf GitHub und die Spendenseite bei Ko-fi in Ihrem Browser. Diese Dienste sehen Ihre IP-Adresse; es gelten deren
-  eigene Datenschutzerklärungen.
+  die KI-Modelle von Ollama, Seiten des Microsoft Store, die Anleitung und die Versionshinweise auf GitHub und die
+  Spendenseite bei Ko-fi in Ihrem Browser. Diese Dienste sehen Ihre IP-Adresse; es gelten deren eigene
+  Datenschutzerklärungen.
+
+- Nur wenn Sie ein Problem melden (Hilfe > Problem melden): Das Formular auf GitHub öffnet sich in Ihrem Browser, mit
+  der Programmversion, der Windows-Version, der Grafikkarte und der Ollama-Version in seiner Adresse. Der Bericht, den
+  das Programm vorher zeigt, enthält keine Fotos, Datei- oder Ordnernamen, Tags, Server-Adressen oder Zugangsdaten;
+  GitHub erhält ihn nur, wenn Sie ihn in das Formular einfügen und absenden.
 
 Auf diesem PC bleiben: die Datenbank mit dem Analysestand und ihre Sicherungen, die Protokolle und die Einstellungen im
 Datenordner des Medientaggers sowie der Token in der Windows-Anmeldeinformationsverwaltung. Die Deinstallation fragt,

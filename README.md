@@ -7,11 +7,11 @@
 **Local AI tagging of photos, videos and memes for Nextcloud.**<br>
 Private tags, searchable in Nextcloud – your images stay on your PC.
 
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-0078D4)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/Liwindo/media-tagger?label=release&color=0078D4)](https://github.com/Liwindo/media-tagger/releases/latest)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-6E7781)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Liwindo/media-tagger?label=release&color=2DA44E)](https://github.com/Liwindo/media-tagger/releases/latest)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
-![Nextcloud 33–35](https://img.shields.io/badge/Nextcloud-33%E2%80%9335-0078D4?logo=nextcloud&logoColor=white)
-![Local AI with Ollama](https://img.shields.io/badge/AI-local%20with%20Ollama-0078D4?logo=ollama&logoColor=white)
+![Nextcloud 33–35](https://img.shields.io/badge/Nextcloud-33%E2%80%9335-0082C9?logo=nextcloud&logoColor=white)
+![Local AI with Ollama](https://img.shields.io/badge/AI-local%20with%20Ollama-000000?logo=ollama&logoColor=white)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/Liwindo/media-tagger/github-code-scanning%2Fcodeql?label=CodeQL)](https://github.com/Liwindo/media-tagger/security/code-scanning)
 
 [**Download**](https://github.com/Liwindo/media-tagger/releases/latest) ·
@@ -68,6 +68,8 @@ The project has two parts:
   - Ollama, the AI models and the public list of popular meme templates (imgflip) are downloaded only when you click
     the button for it.
   - The donation page opens in your browser only when you click it.
+  - *Report a problem* opens the issue form on GitHub with the program, Windows, graphics card and Ollama versions in
+    its address; the report the app shows reaches GitHub only if you paste it into the form and send it.
 
 The full privacy notice is shown during setup and can be opened in the app (*Setup → Updates*).
 
@@ -149,7 +151,8 @@ The setup assistant opens on the first start and takes you through six steps:
    description (keys 1–9 and 0), then *Reviewed, next*
 
 Then start the **full run** on the *Analysis* page. It can be paused at any time and continues where it stopped, even
-after a restart. Tags and descriptions are uploaded while it runs. After that, the app tags new photos by itself (when the PC is idle,
+after a restart. While other programs need the graphics card or the memory, it waits and continues by itself; the
+*Analysis* page names those programs. Tags and descriptions are uploaded while it runs. After that, the app tags new photos by itself (when the PC is idle,
 at a fixed time or only by hand – your choice under *Setup → New photos*).
 
 **Searching:** in the Nextcloud web interface or the Android app, use the normal search. Matches appear in the section
@@ -158,7 +161,8 @@ too.
 
 You can also add your own tags to any file on the *Files* page of the app or in the Nextcloud file sidebar.
 
-The *Help* page of the app has these steps, links to this guide and to the issue tracker, and the privacy notice.
+The *Help* page of the app has these steps, a link to this guide, the report for a problem (see
+[Reporting a problem](#reporting-a-problem)) and the privacy notice.
 
 ## Good to know
 
@@ -217,6 +221,14 @@ This writes `medientagger-<version>.tar.gz` to `server-app\build` and prints its
 build stops unless the archive contains exactly the files of the tested release.
 
 </details>
+
+## Reporting a problem
+
+In the app, **Help → Report a problem** shows a short report – versions, graphics card, Ollama, the settings that
+change the analysis, the end of the last runs and the number of warnings and errors – then copies it and opens the
+issue form with the version fields filled in. The report contains no photos, file or folder names, tags, server
+addresses or credentials. Problems with the server app have their own form. Ideas and questions go to
+[Discussions](https://github.com/Liwindo/media-tagger/discussions).
 
 ## License
 

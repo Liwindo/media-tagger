@@ -400,6 +400,7 @@ public partial class OverviewPage : UserControl, IPage
             NextStep.TrialAgain => (Strings.Overview_NextTrialTitle, Strings.Overview_NextTrialAgainText, Strings.Overview_ToAnalysis),
             NextStep.FullRun => (Strings.Overview_NextFullRunTitle, Strings.Overview_NextFullRunText, Strings.Overview_ToAnalysis),
             NextStep.Continue => (Strings.Overview_NextContinueTitle, Strings.Overview_NextContinueText, Strings.Overview_ToAnalysis),
+            NextStep.Running when _session.Runs.Waiting is not null => (Strings.Overview_NextWaitingTitle, Strings.Overview_NextWaitingText, Strings.Overview_ToAnalysis),
             NextStep.Running => (Strings.Overview_NextRunningTitle, Strings.Overview_NextRunningText, Strings.Overview_ToAnalysis),
             _ => (Strings.Overview_NextDoneTitle, Strings.Overview_NextDoneText, (string?)null),
         };
@@ -411,6 +412,7 @@ public partial class OverviewPage : UserControl, IPage
             NextStep.Setup => "IconSettings",
             NextStep.Review or NextStep.Assistant or NextStep.ReviewSentences => "IconReview",
             NextStep.Done => "IconCheck",
+            NextStep.Running when _session.Runs.Waiting is not null => "IconClock",
             _ => "IconPlay",
         });
         NextCard.Visibility = Visibility.Visible;

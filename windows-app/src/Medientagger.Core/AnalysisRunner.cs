@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 
 using Medientagger.Core.Texts;
 
@@ -11,21 +12,62 @@ public sealed record RunSummary(int Total, int Analyzed, int Skipped, int Errors
 {
     /// <summary>Files that got a new description in this run (with or without a new tag analysis).</summary>
     public int Described { get; init; }
+
+    /// <summary>The system stopped the run (Ollama, time limits, the test image) - not a decision that waits for the user.</summary>
+    public bool Systemic { get; init; }
 }
 
 /// <summary>
 /// Analyses a list of catalog files: prepare frames (read-only, re-encoded without metadata) -> <see cref="TagPipeline"/>
 /// -> store the result locally. Idempotent and resumable: files already analysed with the current pipeline are skipped.
-/// A failing file never stops the run (it is marked and logged); only repeated model failures abort it, so a stopped
-/// Ollama does not mark every file as failed. Nothing is uploaded here.
+/// A failure counts against a file only once it is shown to be the file's own: another file succeeds after it, or the
+/// cross-check succeeds - the failing steps for a built-in test image (<see cref="ProbeImage"/>). Failures of the system
+/// (Ollama gone, too slow, its errors, a request too long for the context, anything the test image fails on too) stop the
+/// run without counting against any file. Nothing is uploaded here.
 /// </summary>
 public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipeline, IVisionBackend backend, AppLog log, string databasePath)
 {
     public const int MinImageEdge = 256;
     public const int VideoFrameCount = 3;
+
+    /// <summary>Failures in a row that are not yet shown to be the files' own, after which the cross-check decides.</summary>
     public const int MaxConsecutiveModelErrors = 3;
-    /// <summary>Unexpected exceptions (none of the known file/model errors) in a row that stop the run.</summary>
-    public const int MaxConsecutiveUnexpectedErrors = 3;
+
+    private sealed record PendingFailure(CatalogFile File, bool Description, Exception Error);
+
+    /// <summary>
+    /// What the user reads when the system (not a file) stops a run: what happened, what helps, and that no file was
+    /// charged a failed attempt for it - one paragraph each (the log gets them in one line).
+    /// </summary>
+    public static class StopReason
+    {
+        public static LocalText OllamaGone() => Of(nameof(Strings.Run_AbortOllamaGone), nameof(Strings.Run_AbortOllamaGoneHelp));
+
+        public static LocalText TooSlow() =>
+            Of(nameof(Strings.Run_AbortTooSlow), nameof(Strings.Run_AbortTooSlowHelp), (int)OllamaClient.RequestTimeout.TotalSeconds);
+
+        public static LocalText LoadTooSlow() =>
+            Of(nameof(Strings.Run_AbortLoadTooSlow), nameof(Strings.Run_AbortLoadTooSlowHelp), (int)OllamaClient.LoadTimeout.TotalMinutes);
+
+        public static LocalText OllamaError() => Of(nameof(Strings.Run_AbortOllamaError), nameof(Strings.Run_AbortOllamaErrorHelp));
+
+        public static LocalText Context() => Of(nameof(Strings.Run_AbortContext), nameof(Strings.Run_AbortContextHelp));
+
+        public static LocalText Systemic() => Of(nameof(Strings.Run_AbortSystemic), nameof(Strings.Run_AbortSystemicHelp));
+
+        private static LocalText Of(string what, string help, params object?[] args)
+        {
+            LocalText[] parts = [LocalText.Of(what, args), LocalText.Of(help), LocalText.Of(nameof(Strings.Run_AbortNotCounted))];
+            return new(string.Join("\n", parts.Select(p => p.Ui)), string.Join(" ", parts.Select(p => p.English)));
+        }
+    }
+
+    private enum Verdict
+    {
+        Next,
+        Retry,
+        Stop,
+    }
 
     /// <summary>The size limits per kind (config.json → files). A larger file is skipped and logged -
     /// a safeguard: runs and samples leave such files out beforehand (<see cref="FileFilter"/>).</summary>
@@ -85,12 +127,14 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
         log.Info("Analysis", $"Run started: {todo.Count} of {files.Count} files open ({pipeline.Version})"
             + (describe ? $", {describeOnly.Count} of them only the description ({Description!.Version})" : ""));
 
-        int done = 0, tagged = 0, skipped = 0, errors = 0, modelErrorsInRow = 0, unexpectedInRow = 0, described = 0;
+        int done = 0, tagged = 0, skipped = 0, errors = 0, described = 0, inRow = 0;
         LocalText? abort = null;
         var cancelled = false;
         string? lastFile = null;
         IReadOnlyList<string>? lastTags = null;
         var batch = new List<CatalogFile>();
+        // failures not yet counted against their files: counted once the system is shown to work, dropped when it does not
+        var pending = new List<PendingFailure>();
         async Task FlushAsync()
         {
             if (OnBatch is not null && batch.Count > 0)
@@ -118,164 +162,278 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                 ? $"given up after {n} attempts"
                 : "tried again next run";
 
-        // The sentence of one file whose tags are stored. A model error counts towards the stop like one of the tags;
-        // Ollama not answering and a cancellation end the run as always. No sentence is stored on failure.
-        async Task<LocalText?> DescribeAsync(CatalogFile file, IReadOnlyList<byte[]> frames, string? imageType)
+        // The system works: the failures before were the files' own
+        void CountPending()
+        {
+            foreach (var p in pending)
+            {
+                if (p.Description)
+                {
+                    log.Warn("Analysis", $"Description failed at {p.File.RemotePath} (tags kept, {Retry(p.File)}): {p.Error.Message}");
+                    continue;
+                }
+                errors++;
+                var model = p.Error is VisionException or TaskCanceledException;
+                catalog.MarkFailed(p.File.Id, model ? "AI: " + p.Error.Message : $"Unexpected: {p.Error.GetType().Name}: {p.Error.Message}", pipeline.Version);
+                log.Error("Analysis", model ? $"AI error at {p.File.RemotePath}" : $"Unexpected error at {p.File.RemotePath}", p.Error);
+            }
+            pending.Clear();
+            inRow = 0;
+        }
+
+        void Succeeded()
+        {
+            if (pending.Count > 0)
+            {
+                CountPending();
+            }
+            inRow = 0;
+        }
+
+        // The cross-check: the steps that failed (tag analysis, sentence or both), for the built-in test image - the same
+        // requests and answer checks as for a file, nothing stored. (true, null) if it succeeds, else the failing request's error.
+        async Task<(bool Ok, Exception? Error)> CrossCheckAsync(bool tags, bool sentence)
+        {
+            log.Info("Analysis", $"Cross-check with the test image ({(tags && sentence ? "tags and description" : tags ? "tags" : "description")})");
+            try
+            {
+                IReadOnlyList<byte[]> frames = [ProbeImage.Jpeg];
+                if (tags)
+                {
+                    await pipeline.AnalyzeAsync(frames, backend, TextReader, false, ct).ConfigureAwait(false);
+                }
+                if (sentence)
+                {
+                    await Description!.DescribeAsync(frames, DescriptionVariant.Plain, false, Describer!, ct).ConfigureAwait(false);
+                }
+                return (true, null);
+            }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                cancelled |= ct.IsCancellationRequested;
+                return (false, e);
+            }
+        }
+
+        Task<(bool Ok, Exception? Error)> CrossCheckPendingAsync() =>
+            CrossCheckAsync(pending.Exists(p => !p.Description), pending.Exists(p => p.Description));
+
+        // What the user reads when the system (not a file) failed - from the error of the request that failed last
+        static LocalText Cause(Exception e) => e switch
+        {
+            HttpRequestException or HttpIOException => StopReason.OllamaGone(),
+            TaskCanceledException => StopReason.TooSlow(),
+            VisionException { Kind: VisionFailure.Context } => StopReason.Context(),
+            VisionException { Kind: VisionFailure.Server } => StopReason.OllamaError(),
+            _ => StopReason.Systemic(),
+        };
+
+        // One failed attempt at a file's tags or sentence: what it means for the file and for the run
+        async Task<Verdict> FailedAsync(CatalogFile file, bool sentence, Exception e, int attempt)
+        {
+            var where = sentence ? $"{file.RemotePath}, description" : file.RemotePath;
+            // cancelled (pause, or the app quits and stops its Ollama): a cut connection is part of it, not an error
+            if (ct.IsCancellationRequested && e is OperationCanceledException or HttpIOException or HttpRequestException)
+            {
+                cancelled = true;
+                return Verdict.Stop;
+            }
+            switch (e)
+            {
+                case ImageException when !sentence:
+                    skipped++;
+                    catalog.MarkFile(file.Id, FileStatus.Skipped, e.Message);
+                    log.Warn("Analysis", $"Skipped: {file.RemotePath} - {e.Message}");
+                    return Verdict.Next;
+                case ImageException or IOException or UnauthorizedAccessException when sentence && e is not HttpIOException:
+                    log.Warn("Analysis", $"Description skipped: {file.RemotePath} ({Retry(file)}) - {e.Message}");
+                    return Verdict.Next;
+                // Ollama itself does not answer (stopped, crashed, ended by the program quitting): never the file's fault.
+                // Before the IOException case: HttpIOException (connection cut while reading the answer) is an IOException.
+                case HttpRequestException or HttpIOException:
+                    abort = StopReason.OllamaGone();
+                    log.Error("Analysis", $"Ollama does not answer (at {where}, not counted against the file)", e);
+                    return Verdict.Stop;
+                case IOException or UnauthorizedAccessException:
+                    errors++;
+                    catalog.MarkFailed(file.Id, e.Message, pipeline.Version);
+                    log.Error("Analysis", $"File not readable: {file.RemotePath}", e);
+                    return Verdict.Next;
+                // too long for the model: prompts and picture sizes are fixed, so it is not this file's fault
+                case VisionException { Kind: VisionFailure.Context }:
+                    abort = StopReason.Context();
+                    log.Error("Analysis", $"Request too long for the model's context (at {where}, not counted against the file)", e);
+                    return Verdict.Stop;
+                // no answer in time, or an error of Ollama: the test image tells the system from the file at once
+                case TaskCanceledException or VisionException { Kind: VisionFailure.Server }:
+                {
+                    log.Warn("Analysis", $"{(e is TaskCanceledException ? $"No answer within {OllamaClient.RequestTimeout.TotalSeconds:0} s" : e.Message)} at {where}");
+                    var (ok, error) = await CrossCheckAsync(!sentence, sentence).ConfigureAwait(false);
+                    if (!ok)
+                    {
+                        if (!cancelled)
+                        {
+                            abort = Cause(error!);
+                            log.Error("Analysis", $"The test image failed too ({error!.Message}) - the cause is not the file", error);
+                        }
+                        return Verdict.Stop;
+                    }
+                    if (attempt == 1)
+                    {
+                        log.Info("Analysis", $"The test image was answered - {where} is tried once more");
+                        return Verdict.Retry;
+                    }
+                    pending.Add(new PendingFailure(file, sentence, e));
+                    CountPending(); // the system answers: what failed before and now is the files' own
+                    return Verdict.Next;
+                }
+                // an unusable answer or an unexpected error: the file's own only once the system is shown to work
+                default:
+                {
+                    pending.Add(new PendingFailure(file, sentence, e));
+                    inRow++;
+                    log.Warn("Analysis", $"Failed at {where}: {e.GetType().Name}: {e.Message} (counted once another file succeeds or the test image is answered)");
+                    if (inRow < MaxConsecutiveModelErrors)
+                    {
+                        return Verdict.Next;
+                    }
+                    var (ok, error) = await CrossCheckPendingAsync().ConfigureAwait(false);
+                    if (ok)
+                    {
+                        CountPending();
+                        return Verdict.Next;
+                    }
+                    if (!cancelled)
+                    {
+                        abort = Cause(error!);
+                        log.Error("Analysis", $"{inRow} failures in a row and the test image failed too ({error!.Message}) - the cause is not the files", error);
+                    }
+                    return Verdict.Stop;
+                }
+            }
+        }
+
+        // The sentence of one file whose tags are stored. No sentence is stored on failure.
+        async Task DescribeAsync(CatalogFile file, IReadOnlyList<byte[]> frames, string? imageType)
         {
             var video = file.Kind == MediaKind.Video;
             var variant = Description!.VariantFor(imageType, video);
+            var sw = Stopwatch.StartNew();
+            var text = await Description.DescribeAsync(frames, variant, video, Describer!, ct).ConfigureAwait(false);
+            catalog.SaveDescription(file.Id, text, variant, imageType, Description.Version, DateTimeOffset.UtcNow, file.Size, file.MtimeUnixMs,
+                variant == DescriptionVariant.None ? null : sw.ElapsedMilliseconds);
+            described++;
+        }
+
+        // One file: its tags (unless they are current), then its sentence if it is missing. True: the run ends here.
+        async Task<bool> WorkOnAsync(CatalogFile file)
+        {
+            IReadOnlyList<byte[]>? frames = null;
+            string? imageType;
+            var onlySentence = describeOnlyIds.Contains(file.Id);
+            if (!onlySentence)
+            {
+                for (var attempt = 1; ; attempt++)
+                {
+                    var sw = Stopwatch.StartNew();
+                    try
+                    {
+                        frames ??= await Task.Run(() => Prepare(file, LocalPath(file)), ct).ConfigureAwait(false);
+                        var result = await pipeline.AnalyzeAsync(frames, backend, TextReader, file.Kind == MediaKind.Video, ct).ConfigureAwait(false);
+                        catalog.SaveAnalysis(file.Id, result, pipeline.Version, DateTimeOffset.UtcNow, sw.ElapsedMilliseconds, file.Size, file.MtimeUnixMs,
+                            pipeline.VocabularyFingerprint);
+                        tagged++;
+                        lastFile = file.RemotePath;
+                        lastTags = result.Tags;
+                        imageType = result.ImageType;
+                        batch.Add(file);
+                        Succeeded();
+                        break;
+                    }
+                    // a database problem or running out of memory still stops the run
+                    catch (Exception e) when (e is not OutOfMemoryException and not Microsoft.Data.Sqlite.SqliteException)
+                    {
+                        var verdict = await FailedAsync(file, false, e, attempt).ConfigureAwait(false);
+                        if (verdict != Verdict.Retry)
+                        {
+                            return verdict == Verdict.Stop;
+                        }
+                    }
+                }
+                // the sentence only if it is missing or outdated (e.g. not after a vocabulary change that kept the type)
+                if (!describe || !catalog.NeedsDescription(file.Id, Description!.Version))
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                imageType = catalog.ImageTypeOf(file.Id); // tags analysed already: only the sentence; status and tags stay
+            }
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    frames ??= await Task.Run(() => Prepare(file, LocalPath(file)), ct).ConfigureAwait(false);
+                    await DescribeAsync(file, frames, imageType).ConfigureAwait(false);
+                    if (onlySentence)
+                    {
+                        batch.Add(file);
+                    }
+                    Succeeded();
+                    return false;
+                }
+                catch (Exception e) when (e is not OutOfMemoryException and not Microsoft.Data.Sqlite.SqliteException)
+                {
+                    var verdict = await FailedAsync(file, true, e, attempt).ConfigureAwait(false);
+                    if (verdict != Verdict.Retry)
+                    {
+                        return verdict == Verdict.Stop;
+                    }
+                }
+            }
+        }
+
+        // The models are loaded before the first file, with a time limit of their own (a load may take minutes)
+        if (todo.Count > 0)
+        {
             try
             {
-                var sw = Stopwatch.StartNew();
-                var text = await Description.DescribeAsync(frames, variant, video, Describer!, ct).ConfigureAwait(false);
-                catalog.SaveDescription(file.Id, text, variant, imageType, Description.Version, DateTimeOffset.UtcNow, file.Size, file.MtimeUnixMs,
-                    variant == DescriptionVariant.None ? null : sw.ElapsedMilliseconds);
-                described++;
-                modelErrorsInRow = 0;
-                return null;
+                var loads = await backend.PrepareAsync(ct).ConfigureAwait(false);
+                if (loads.Count > 0)
+                {
+                    log.Info("Analysis", "Models loaded: " + string.Join(", ", loads.Select(l => string.Create(CultureInfo.InvariantCulture, $"{l.Model} {l.Took.TotalSeconds:0.0} s"))));
+                }
             }
-            catch (Exception e) when (e is VisionException || (e is TaskCanceledException && !ct.IsCancellationRequested))
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
-                modelErrorsInRow++;
-                log.Warn("Analysis", $"Description failed at {file.RemotePath} (tags kept, {Retry(file)}): {e.Message}");
-                return modelErrorsInRow >= MaxConsecutiveModelErrors ? LocalText.Of(nameof(Strings.Run_AbortModelErrors), MaxConsecutiveModelErrors) : null;
+                if (ct.IsCancellationRequested)
+                {
+                    cancelled = true;
+                }
+                else
+                {
+                    abort = e is TaskCanceledException ? StopReason.LoadTooSlow() : Cause(e);
+                    log.Error("Analysis", $"Loading the models failed ({e.Message}) - no file was touched", e);
+                }
             }
         }
 
         foreach (var file in todo)
         {
+            if (abort is not null || cancelled)
+            {
+                break;
+            }
             if (ct.IsCancellationRequested)
             {
                 cancelled = true;
                 break;
             }
             progress?.Report(new(done, todo.Count, tagged, skipped, errors, file.RemotePath, lastFile, lastTags, clock.Elapsed));
-            if (describeOnlyIds.Contains(file.Id))
+            if (await WorkOnAsync(file).ConfigureAwait(false))
             {
-                // tags analysed already: only the sentence; the file's status and tags stay whatever happens here
-                try
-                {
-                    var frames = await Task.Run(() => Prepare(file, LocalPath(file)), ct).ConfigureAwait(false);
-                    abort = await DescribeAsync(file, frames, catalog.ImageTypeOf(file.Id)).ConfigureAwait(false);
-                    unexpectedInRow = 0;
-                    batch.Add(file);
-                }
-                // cancelled (pause, or the app quits and stops its Ollama): a cut connection is part of it, not an error
-                catch (Exception e) when (ct.IsCancellationRequested && e is OperationCanceledException or HttpIOException or HttpRequestException)
-                {
-                    cancelled = true;
-                    break;
-                }
-                catch (Exception e) when (e is HttpIOException or HttpRequestException)
-                {
-                    abort = LocalText.Of(nameof(Strings.Run_AbortOllamaGone));
-                    log.Error("Analysis", $"Ollama does not answer (at {file.RemotePath}, description)", e);
-                    break;
-                }
-                catch (Exception e) when (e is ImageException or IOException or UnauthorizedAccessException)
-                {
-                    log.Warn("Analysis", $"Description skipped: {file.RemotePath} ({Retry(file)}) - {e.Message}");
-                }
-                catch (Exception e) when (e is not OperationCanceledException and not OutOfMemoryException and not Microsoft.Data.Sqlite.SqliteException)
-                {
-                    unexpectedInRow++;
-                    log.Error("Analysis", $"Unexpected error at {file.RemotePath} (description, {Retry(file)})", e);
-                    if (unexpectedInRow >= MaxConsecutiveUnexpectedErrors)
-                    {
-                        abort = LocalText.Of(nameof(Strings.Run_AbortUnexpectedErrors), MaxConsecutiveUnexpectedErrors);
-                    }
-                }
-                done++;
-                if (abort is not null)
-                {
-                    break;
-                }
-                if (batch.Count >= BatchSize)
-                {
-                    await FlushAsync().ConfigureAwait(false);
-                }
-                continue;
-            }
-            // a known error file failing again says nothing about Ollama or the program: it does not count towards the stops
-            var retry = file.Status == FileStatus.Error;
-            var sw = Stopwatch.StartNew();
-            try
-            {
-                var local = LocalPath(file);
-                var frames = await Task.Run(() => Prepare(file, local), ct).ConfigureAwait(false);
-                var result = await pipeline.AnalyzeAsync(frames, backend, TextReader, file.Kind == MediaKind.Video, ct).ConfigureAwait(false);
-                catalog.SaveAnalysis(file.Id, result, pipeline.Version, DateTimeOffset.UtcNow, sw.ElapsedMilliseconds, file.Size, file.MtimeUnixMs,
-                    pipeline.VocabularyFingerprint);
-                modelErrorsInRow = 0;
-                unexpectedInRow = 0;
-                tagged++;
-                lastFile = file.RemotePath;
-                lastTags = result.Tags;
-                batch.Add(file);
-                // the sentence only if it is missing or outdated (e.g. not after a vocabulary change that kept the type)
-                if (describe && catalog.NeedsDescription(file.Id, Description!.Version))
-                {
-                    abort = await DescribeAsync(file, frames, result.ImageType).ConfigureAwait(false);
-                    if (abort is not null)
-                    {
-                        done++;
-                        break;
-                    }
-                }
-            }
-            catch (Exception e) when (ct.IsCancellationRequested && e is OperationCanceledException or HttpIOException or HttpRequestException)
-            {
-                cancelled = true;
                 break;
-            }
-            catch (ImageException e)
-            {
-                skipped++;
-                unexpectedInRow = 0;
-                catalog.MarkFile(file.Id, FileStatus.Skipped, e.Message);
-                log.Warn("Analysis", $"Skipped: {file.RemotePath} - {e.Message}");
-            }
-            // Ollama itself does not answer (stopped, crashed, ended by the program quitting): not the file's fault - no
-            // failed attempt (after three the photo would be given up for good). The run ends at once.
-            // Before the IOException branch: HttpIOException (connection cut while reading the answer) is an IOException.
-            catch (Exception e) when (e is HttpRequestException or HttpIOException)
-            {
-                abort = LocalText.Of(nameof(Strings.Run_AbortOllamaGone));
-                log.Error("Analysis", $"Ollama does not answer (at {file.RemotePath}, not counted against the file)", e);
-                break;
-            }
-            catch (Exception e) when (e is VisionException or TaskCanceledException)
-            {
-                errors++;
-                modelErrorsInRow += retry ? 0 : 1;
-                catalog.MarkFailed(file.Id, "AI: " + e.Message, pipeline.Version);
-                log.Error("Analysis", $"AI error at {file.RemotePath}", e);
-                if (modelErrorsInRow >= MaxConsecutiveModelErrors)
-                {
-                    abort = LocalText.Of(nameof(Strings.Run_AbortModelErrors), MaxConsecutiveModelErrors);
-                    break;
-                }
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                errors++;
-                unexpectedInRow = 0;
-                catalog.MarkFailed(file.Id, e.Message, pipeline.Version);
-                log.Error("Analysis", $"File not readable: {file.RemotePath}", e);
-            }
-            // anything else a single file can trigger (decoder, Media Foundation, an odd model answer) marks only this
-            // file; a database problem or running out of memory still stops the run
-            catch (Exception e) when (e is not OperationCanceledException and not OutOfMemoryException and not Microsoft.Data.Sqlite.SqliteException)
-            {
-                errors++;
-                unexpectedInRow += retry ? 0 : 1;
-                catalog.MarkFailed(file.Id, $"Unexpected: {e.GetType().Name}: {e.Message}", pipeline.Version);
-                log.Error("Analysis", $"Unexpected error at {file.RemotePath}", e);
-                if (unexpectedInRow >= MaxConsecutiveUnexpectedErrors)
-                {
-                    abort = LocalText.Of(nameof(Strings.Run_AbortUnexpectedErrors), MaxConsecutiveUnexpectedErrors);
-                    break;
-                }
             }
             done++;
             // outside the file's try: whatever goes wrong with the upload is not this file's fault
@@ -285,8 +443,29 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
             }
         }
 
+        // failures with no file after them: the test image decides; a pause or a stop leaves them uncounted
+        if (pending.Count > 0 && !cancelled && abort is null)
+        {
+            var (ok, error) = await CrossCheckPendingAsync().ConfigureAwait(false);
+            if (ok)
+            {
+                CountPending();
+            }
+            else if (!cancelled)
+            {
+                abort = Cause(error!);
+                log.Error("Analysis", $"The test image failed too ({error!.Message}) - the cause is not the files", error);
+            }
+        }
+        if (pending.Count > 0)
+        {
+            log.Warn("Analysis", $"{pending.Count} failed attempt(s) not counted ({(cancelled ? "the run was paused" : "the cause is not the files")}): "
+                + string.Join(", ", pending.Take(5).Select(p => p.File.RemotePath)) + (pending.Count > 5 ? ", …" : ""));
+            pending.Clear();
+        }
+
         await FlushAsync().ConfigureAwait(false); // also after a pause or abort: what was analysed goes up
-        var summary = new RunSummary(todo.Count, tagged, skipped, errors, cancelled, abort?.Ui, clock.Elapsed) { Described = described };
+        var summary = new RunSummary(todo.Count, tagged, skipped, errors, cancelled, abort?.Ui, clock.Elapsed) { Described = described, Systemic = abort is not null };
         progress?.Report(new(done, todo.Count, tagged, skipped, errors, null, lastFile, lastTags, clock.Elapsed));
         var text = $"Run {(cancelled ? "cancelled" : abort is null ? "finished" : "stopped (error)")}: {tagged} analysed, " +
                    (describe ? $"{described} described, " : "") +

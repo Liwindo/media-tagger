@@ -60,6 +60,20 @@ public sealed class KillOnCloseJob : IDisposable
         }
     }
 
+    /// <summary>Whether the process with this id is in the job; false when it is gone or cannot be opened (another user's).</summary>
+    public bool Contains(int pid)
+    {
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            return IsProcessInJob(p.SafeHandle, _job, out var inJob) && inJob;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Closes the job handle: with <see cref="KillOnClose"/> Windows terminates every process still in the job.</summary>
     public void Dispose() => _job.Dispose();
 
@@ -112,4 +126,9 @@ public sealed class KillOnCloseJob : IDisposable
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool AssignProcessToJobObject(SafeFileHandle job, SafeProcessHandle process);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsProcessInJob(SafeProcessHandle process, SafeFileHandle job, [MarshalAs(UnmanagedType.Bool)] out bool result);
 }

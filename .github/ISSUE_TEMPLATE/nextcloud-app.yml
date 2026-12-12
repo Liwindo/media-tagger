@@ -1,0 +1,71 @@
+name: Problem with the Nextcloud app
+description: The server app (search, personal settings, the connection of the Windows app) does not work as described.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem with the server app "Media Tagger" in Nextcloud.
+
+        This page is public: please do not add photos, names of people, file or folder names, server addresses, user
+        names or tokens – also not in log excerpts. Security problems: please report them privately
+        (Security → Report a vulnerability). Ideas and questions: Discussions.
+  - type: input
+    id: server-app-version
+    attributes:
+      label: Server app version
+      description: Nextcloud → Apps → Media Tagger
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: input
+    id: nextcloud-version
+    attributes:
+      label: Nextcloud version
+      placeholder: "33.0.12"
+    validations:
+      required: true
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP version
+      placeholder: "8.3"
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: Windows app version
+      description: If the problem involves the Windows app (Setup → Updates shows it).
+      placeholder: "0.7.0 (public)"
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: The exact message you saw, where you saw it, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps before it happened
+      description: What you did and whether it happens again.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Nextcloud log (optional)
+      description: The lines of the Nextcloud log that mention "medientagger" – with paths, user names and addresses removed.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I use the latest version of the server app.
+          required: true
+        - label: I searched the existing issues for the same problem.
+          required: true
+        - label: This report contains no photos, names of people, file or folder names, server addresses, user names or tokens.
+          required: true

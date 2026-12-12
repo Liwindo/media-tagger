@@ -16,7 +16,11 @@ public enum NewPhotosMode
     Manual,
 }
 
-/// <summary>Everything the decision needs, read by the caller (the app) right before asking.</summary>
+/// <summary>
+/// Everything the decision needs, read by the caller (the app) right before asking. <see cref="Situation"/>: the verdict
+/// on what else runs on the PC (null: not read); <see cref="SituationSettling"/>: it is good again after a hold, but not
+/// yet for long enough (<see cref="SituationSettle"/>).
+/// </summary>
 public sealed record BackgroundCheck(
     bool FullRunStarted,
     bool Released,
@@ -28,7 +32,9 @@ public sealed record BackgroundCheck(
     bool DisplayKeptOn,
     DateTime Now,
     DateOnly? LastTimedRun,
-    bool OtherPcAnalyses = false);
+    bool OtherPcAnalyses = false,
+    Assessment? Situation = null,
+    bool SituationSettling = false);
 
 /// <summary>The answer: start now (<see cref="Start"/>) or why not; <see cref="RunDate"/> = the day a timed run counts for.</summary>
 public sealed record BackgroundDecision(bool Start, LocalText Reason, DateOnly? RunDate = null);
@@ -37,7 +43,8 @@ public sealed record BackgroundDecision(bool Start, LocalText Reason, DateOnly? 
 /// Rules for runs without a click: configurable, default in the background while the PC is
 /// not used; it also continues the full run once the user has started it by hand (a long run spread over idle times),
 /// and pauses as soon as the PC is used again. Never on battery, never without release, token or Ollama, never while
-/// another PC of the account analyses and the user has not accepted it for this PC.
+/// another PC of the account analyses and the user has not accepted it for this PC. When it would start, other programs
+/// that need the graphics card or the memory still come first (<see cref="Medientagger.Core.Situation"/>).
 /// </summary>
 public static class BackgroundPolicy
 {
@@ -48,6 +55,19 @@ public static class BackgroundPolicy
     public static readonly TimeSpan TimeWindow = TimeSpan.FromHours(2);
 
     public static BackgroundDecision Decide(NewPhotosMode mode, TimeOnly at, TimeSpan idleNeeded, BackgroundCheck s)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        var d = DecideBySettings(mode, at, idleNeeded, s);
+        return !d.Start ? d
+            : s.Situation is { Go: false } held ? new(false, Waits(held.Text))
+            : s.SituationSettling ? new(false, Waits(LocalText.Of(nameof(Strings.Situation_Settling))))
+            : d;
+    }
+
+    // "waiting (other programs use …)", as the setup page shows the other reasons
+    private static LocalText Waits(LocalText why) => new(L10n.Text(nameof(Strings.Bg_Waits), why.Ui), L10n.InEnglish(nameof(Strings.Bg_Waits), why.English));
+
+    private static BackgroundDecision DecideBySettings(NewPhotosMode mode, TimeOnly at, TimeSpan idleNeeded, BackgroundCheck s)
     {
         static BackgroundDecision No(string key) => new(false, LocalText.Of(key));
         if (mode == NewPhotosMode.Manual)

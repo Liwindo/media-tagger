@@ -1,10 +1,50 @@
+using System.Diagnostics;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Medientagger.Core;
 
-public sealed class VisionException(string message) : Exception(message);
+/// <summary>What went wrong in a <see cref="VisionException"/>.</summary>
+public enum VisionFailure
+{
+    /// <summary>The answer cannot be used (empty, cut off, not the expected JSON, no logprobs).</summary>
+    Answer,
+
+    /// <summary>Ollama answered with an error status; its own message is in <see cref="VisionException.OllamaError"/>.</summary>
+    Server,
+
+    /// <summary>The request does not fit into the model's context: Ollama refused it or would cut it.</summary>
+    Context,
+}
+
+public sealed class VisionException : Exception
+{
+    public VisionException(string message)
+        : this(message, VisionFailure.Answer)
+    {
+    }
+
+    public VisionException(string message, VisionFailure kind, int? status = null, string? ollamaError = null)
+        : base(message)
+    {
+        Kind = kind;
+        Status = status;
+        OllamaError = ollamaError;
+    }
+
+    public VisionFailure Kind { get; }
+
+    /// <summary>The HTTP status of an error answer (<see cref="VisionFailure.Server"/>); null otherwise.</summary>
+    public int? Status { get; }
+
+    /// <summary>Ollama's own error message, shortened; null if it sent none.</summary>
+    public string? OllamaError { get; }
+}
+
+/// <summary>Time Ollama took to load a model before the first file.</summary>
+public sealed record ModelLoad(string Model, TimeSpan Took);
 
 public sealed record TagSuggestion(IReadOnlyList<string> Tags, string? Description);
 
@@ -21,29 +61,112 @@ public sealed record PullProgress(string Status, long Completed, long Total);
 public sealed class OllamaClient : IDisposable
 {
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(120);
+
+    /// <summary>
+    /// Limit for loading a model (<see cref="LoadAsync"/>): from a slow disk or under memory pressure a load takes
+    /// minutes, the answers themselves seconds - so the load has a limit of its own and <see cref="RequestTimeout"/> is
+    /// for answers only. Ollama gives up by itself after 5 minutes without progress.
+    /// </summary>
+    public static readonly TimeSpan LoadTimeout = TimeSpan.FromMinutes(10);
+
     public const int MaxOutputTokens = 400;   // JSON with <= 15 tags + one sentence needs far less
     public const int ContextTokens = 8192;    // one image + prompt; default 32k per model filled 24 GB VRAM
     public const string KeepAliveRun = "5m";  // keep loaded between images during a run (one-off checks call UnloadAsync)
 
     private readonly HttpClient _http;
+    private readonly HttpClient _load;
 
     public OllamaClient(string host, HttpMessageHandler? handler = null)
     {
         var uri = AppConfig.ValidateOllamaHost(host);
-        _http = new HttpClient(handler ?? new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false }, true)
+        var h = handler ?? new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false };
+        _http = new HttpClient(h, true)
         {
             BaseAddress = uri,
             Timeout = RequestTimeout,
+        };
+        _load = new HttpClient(h, false) // the same connection pool, only the longer limit
+        {
+            BaseAddress = uri,
+            Timeout = LoadTimeout,
         };
     }
 
     public TimeSpan Timeout => _http.Timeout;
 
-    public void Dispose() => _http.Dispose();
+    /// <summary>What the answers of this client took (for the log at the end of a run).</summary>
+    public OllamaStats Stats { get; } = new();
+
+    public void Dispose()
+    {
+        _load.Dispose();
+        _http.Dispose();
+    }
+
+    /// <summary>
+    /// Loads a model ("POST /api/generate" without a prompt) with the context size of the analysis requests, so they do
+    /// not load it again; limited by <see cref="LoadTimeout"/>. Returns the time the load took (Ollama's
+    /// "load_duration", else the time of the request). An error answer is a <see cref="VisionException"/>.
+    /// </summary>
+    public async Task<TimeSpan> LoadAsync(string model, CancellationToken ct = default)
+    {
+        var body = new JsonObject
+        {
+            ["model"] = AppConfig.ValidateModel(model), // before any request: cloud models never get one
+            ["keep_alive"] = KeepAliveRun,
+            ["options"] = new JsonObject { ["num_ctx"] = ContextTokens },
+        };
+        var sw = Stopwatch.StartNew();
+        using var resp = await _load.PostAsJsonAsync(new Uri("/api/generate", UriKind.Relative), body, ct).ConfigureAwait(false);
+        var text = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+        if (!resp.IsSuccessStatusCode)
+        {
+            throw ServerError(model, resp.StatusCode, text);
+        }
+        var took = sw.Elapsed;
+        try
+        {
+            using var doc = JsonDocument.Parse(text);
+            if (Nanoseconds(doc.RootElement, "load_duration") is { } ns)
+            {
+                took = ns;
+            }
+        }
+        catch (JsonException)
+        {
+            // no usable answer body: the time of the request stands
+        }
+        Stats.Load(model, took);
+        return took;
+    }
+
+    private static TimeSpan? Nanoseconds(JsonElement root, string name) =>
+        root.ValueKind == JsonValueKind.Object && root.TryGetProperty(name, out var v) && v.TryGetInt64(out var ns) && ns >= 0
+            ? TimeSpan.FromTicks(ns / 100)
+            : null;
+
+    /// <summary>An error answer of Ollama as a <see cref="VisionException"/>: a request too long for the context gets its own kind.</summary>
+    internal static VisionException ServerError(string model, HttpStatusCode status, string body)
+    {
+        var message = OllamaMessage(body);
+        var context = message is not null && (message.Contains("context length", StringComparison.OrdinalIgnoreCase)
+                                               || message.Contains("context window", StringComparison.OrdinalIgnoreCase));
+        return new VisionException($"{model}: HTTP {(int)status}{(message is null ? "" : " – " + message)}",
+            context ? VisionFailure.Context : VisionFailure.Server, (int)status, message);
+    }
 
     /// <summary>The installed models ("GET /api/tags"). An answer that cannot be used is an <see cref="HttpRequestException"/>.</summary>
     public Task<IReadOnlyList<string>> ListModelsAsync(CancellationToken ct = default) =>
         GetAsync<IReadOnlyList<string>>("/api/tags", r => [.. r.GetProperty("models").EnumerateArray().Select(m => m.GetProperty("model").GetString() ?? "")], ct);
+
+    /// <summary>
+    /// The models Ollama holds in memory now ("GET /api/ps" → models[].model; an answer without a list means none). An
+    /// answer that cannot be used is an <see cref="HttpRequestException"/>.
+    /// </summary>
+    public Task<IReadOnlyList<string>> LoadedModelsAsync(CancellationToken ct = default) =>
+        GetAsync<IReadOnlyList<string>>("/api/ps", r => r.GetProperty("models") is { ValueKind: JsonValueKind.Array } models
+            ? [.. models.EnumerateArray().Select(m => m.GetProperty("model").GetString() ?? "").Where(n => n.Length > 0)]
+            : [], ct);
 
     /// <summary>
     /// The installed models with Ollama's digest of each ("GET /api/tags" → models[].model / .digest); a model
@@ -194,7 +317,7 @@ public sealed class OllamaClient : IDisposable
         var text = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
         if (!resp.IsSuccessStatusCode)
         {
-            throw new VisionException($"{model}: HTTP {(int)resp.StatusCode}");
+            throw ServerError(model, resp.StatusCode, text);
         }
         using var doc = JsonDocument.Parse(text);
         var root = doc.RootElement;
@@ -208,7 +331,7 @@ public sealed class OllamaClient : IDisposable
     {
         var body = ChatBody(model, jpegs, prompt, MaxOutputTokens);
         body["format"] = schema.DeepClone();
-        using var doc = await PostChatAsync(model, body, ct).ConfigureAwait(false);
+        using var doc = await PostChatAsync(model, body, MaxOutputTokens, ct).ConfigureAwait(false);
         var root = doc.RootElement;
         var content = root.TryGetProperty("message", out var m) && m.TryGetProperty("content", out var c) ? c.GetString() : null;
         var doneReason = root.TryGetProperty("done_reason", out var dr) ? dr.GetString() : null;
@@ -232,10 +355,10 @@ public sealed class OllamaClient : IDisposable
     /// </summary>
     public async Task<double> YesProbabilityAsync(string model, byte[] jpeg, string question, CancellationToken ct = default)
     {
-        var body = ChatBody(model, [jpeg], question, 2);
+        var body = ChatBody(model, [jpeg], question, YesNoTokens);
         body["logprobs"] = true;
         body["top_logprobs"] = 10;
-        using var doc = await PostChatAsync(model, body, ct).ConfigureAwait(false);
+        using var doc = await PostChatAsync(model, body, YesNoTokens, ct).ConfigureAwait(false);
         return YesProbability(model, doc.RootElement);
     }
 
@@ -279,12 +402,16 @@ public sealed class OllamaClient : IDisposable
         },
     };
 
+    /// <summary>Answer tokens of a yes/no question (its probability comes from the first token's logprobs).</summary>
+    public const int YesNoTokens = 2;
+
     /// <summary>Pause before the single retry after a server error (seen once in the trial run, not reproducible).</summary>
     internal static TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(2);
 
-    private async Task<JsonDocument> PostChatAsync(string model, JsonObject body, CancellationToken ct)
+    private async Task<JsonDocument> PostChatAsync(string model, JsonObject body, int maxTokens, CancellationToken ct)
     {
         string text;
+        var sw = Stopwatch.StartNew();
         for (var attempt = 1; ; attempt++)
         {
             using var resp = await _http.PostAsJsonAsync(new Uri("/api/chat", UriKind.Relative), body, ct).ConfigureAwait(false);
@@ -298,20 +425,33 @@ public sealed class OllamaClient : IDisposable
                 await Task.Delay(RetryDelay, ct).ConfigureAwait(false); // transient server error: one retry
                 continue;
             }
-            throw new VisionException($"{model}: HTTP {(int)resp.StatusCode}{ErrorText(text)}");
+            throw ServerError(model, resp.StatusCode, text);
         }
+        JsonDocument doc;
         try
         {
-            return JsonDocument.Parse(text);
+            doc = JsonDocument.Parse(text);
         }
         catch (JsonException)
         {
             throw new VisionException($"{model}: response is not JSON");
         }
+        var root = doc.RootElement;
+        var promptTokens = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("prompt_eval_count", out var pe) && pe.TryGetInt32(out var n) ? n : 0;
+        Stats.Request(model, maxTokens <= YesNoTokens ? "yes/no" : "json", sw.Elapsed, Nanoseconds(root, "load_duration") ?? TimeSpan.Zero, promptTokens);
+        // A request that fills the context leaves no room for the answer - Ollama would cut it or the answer. Such a
+        // request is too long for every file alike (the prompts grow with the term and name lists), not a file's fault.
+        if (promptTokens + maxTokens > ContextTokens)
+        {
+            doc.Dispose();
+            throw new VisionException($"{model}: request of {promptTokens} tokens plus {maxTokens} for the answer exceeds the context of {ContextTokens}",
+                VisionFailure.Context);
+        }
+        return doc;
     }
 
-    /// <summary>Ollama's own error message ({"error": "..."}), shortened, for the log. Never contains image data.</summary>
-    internal static string ErrorText(string body)
+    /// <summary>Ollama's own error message ({"error": "..."}), shortened to 200 characters; null if there is none. Never contains image data.</summary>
+    internal static string? OllamaMessage(string body)
     {
         try
         {
@@ -319,15 +459,18 @@ public sealed class OllamaClient : IDisposable
             if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String)
             {
                 var msg = e.GetString()!.ReplaceLineEndings(" ");
-                return " – " + (msg.Length > 200 ? msg[..200] + "…" : msg);
+                return msg.Length > 200 ? msg[..200] + "…" : msg;
             }
         }
         catch (JsonException)
         {
             // not JSON: no detail
         }
-        return "";
+        return null;
     }
+
+    /// <summary>Ollama's own error message as " – message" for the log ("" without one).</summary>
+    internal static string ErrorText(string body) => OllamaMessage(body) is { } msg ? " – " + msg : "";
 
     public async Task UnloadAsync(string model, CancellationToken ct = default)
     {

@@ -77,11 +77,21 @@ public sealed class OllamaLauncher : IDisposable
         _start = start ?? Process.Start;
     }
 
+    /// <summary>
+    /// Ends the left-over model processes (<see cref="ModelProcesses.Orphans"/>) that the server started here left behind
+    /// - they are in this launcher's job; any other model process is left alone (another Ollama's or another program's).
+    /// </summary>
+    public LeftoverResult EndLeftovers(IReadOnlySet<int> orphans) =>
+        orphans.Count == 0 ? LeftoverResult.None : ModelProcesses.EndOwn(orphans, pid => _job?.Contains(pid) == true, ModelProcesses.Kill);
+
     /// <summary>Models folder for a server started here (OLLAMA_MODELS); null = Ollama's own default. A server that
     /// already runs elsewhere keeps its folder.</summary>
     public string? ModelsDir { get; set; }
 
     public bool StartedByUs => _started is { HasExited: false };
+
+    /// <summary>The Windows variables the last server started here did not get (<see cref="OllamaVariables"/>), as "NAME=value".</summary>
+    public IReadOnlyList<string> ResetVariables { get; private set; } = [];
 
     /// <summary>Ollama's running processes in this session (<see cref="EndInstallerStartedAsync"/>; tests put in their own).</summary>
     public Func<IReadOnlyList<OllamaProcess>> ListProcesses { get; init; } = OllamaProcesses.List;
@@ -196,6 +206,8 @@ public sealed class OllamaLauncher : IDisposable
         {
             psi.Environment["OLLAMA_MODELS"] = ModelsDir; // the models folder chosen in the setup
         }
+        // Ollama's defaults for what changes the analysis, whatever the Windows account sets (OllamaVariables)
+        ResetVariables = OllamaVariables.Reset(psi.Environment);
         _started = _start(psi);
         if (_started is null)
         {

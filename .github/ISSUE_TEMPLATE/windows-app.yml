@@ -1,0 +1,77 @@
+name: Problem with the Windows app
+description: Something in the Windows app does not work as described in the guide.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. In the app, **Help → Report a problem** shows a report, copies it and opens
+        this form with the first four fields filled in. Paste the report under **Report** below.
+
+        The report contains no photos, file or folder names, tags, server addresses or credentials. Please do not add
+        any of these yourself – this page is public. Security problems: please report them privately
+        (Security → Report a vulnerability). Ideas and questions: Discussions.
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      placeholder: "0.7.0 (public)"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "10.0.26100"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card
+      placeholder: "NVIDIA GeForce RTX 4070, 12 GB"
+    validations:
+      required: true
+  - type: input
+    id: ollama
+    attributes:
+      label: Ollama version
+      placeholder: "0.40.22"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: The exact message the app showed (copy it from the page), and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps before it happened
+      description: What you did, on which page, and whether it happens again.
+      placeholder: |
+        1. Started the full run on the "Analysis" page
+        2. After about ten minutes the run stopped
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Paste the report from Help → Report a problem here.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I use the latest version of Media Tagger.
+          required: true
+        - label: I searched the existing issues for the same problem.
+          required: true
+        - label: This report contains no photos, names of people, file or folder names, server addresses or credentials.
+          required: true

@@ -658,6 +658,9 @@ New photos in that folder are then analysed too.</value>
   <data name="Bg_Paused" xml:space="preserve">
     <value>paused ({0})</value>
   </data>
+  <data name="Bg_Standby" xml:space="preserve">
+    <value>sleep mode</value>
+  </data>
   <data name="Bg_ByHand" xml:space="preserve">
     <value>by hand</value>
   </data>
@@ -766,14 +769,44 @@ New photos in that folder are then analysed too.</value>
   <data name="Run_DoneTrial" xml:space="preserve">
     <value>✓ Done: {0} analysed, {1} skipped, {2} errors in {3}.{4} Next: review the tags and descriptions on the review page.</value>
   </data>
-  <data name="Run_AbortModelErrors" xml:space="preserve">
-    <value>{0} AI errors in a row – is Ollama running? (Diagnostics → Log)</value>
+  <data name="Run_AbortTooSlow" xml:space="preserve">
+    <value>Run stopped. Ollama did not answer for {0} seconds, not even to the built-in test image.</value>
   </data>
-  <data name="Run_AbortUnexpectedErrors" xml:space="preserve">
-    <value>{0} unexpected errors in a row – run stopped. (Diagnostics → Log)</value>
+  <data name="Run_AbortTooSlowHelp" xml:space="preserve">
+    <value>Close programs that use the graphics card, then start the run again.</value>
+  </data>
+  <data name="Run_AbortLoadTooSlow" xml:space="preserve">
+    <value>Run stopped. Loading the AI models took longer than {0} minutes.</value>
+  </data>
+  <data name="Run_AbortLoadTooSlowHelp" xml:space="preserve">
+    <value>Close programs that use a lot of memory or graphics memory, then start the run again.</value>
+  </data>
+  <data name="Run_AbortOllamaError" xml:space="preserve">
+    <value>Run stopped. Ollama answered a request with an error.</value>
+  </data>
+  <data name="Run_AbortOllamaErrorHelp" xml:space="preserve">
+    <value>Ollama's message is in the log. If the error comes back: “Report a problem” on the “Help” page.</value>
+  </data>
+  <data name="Run_AbortContext" xml:space="preserve">
+    <value>Run stopped. A request was too long for the AI model.</value>
+  </data>
+  <data name="Run_AbortContextHelp" xml:space="preserve">
+    <value>Report this with “Report a problem” on the “Help” page.</value>
+  </data>
+  <data name="Run_AbortSystemic" xml:space="preserve">
+    <value>Run stopped. The built-in test image could not be analysed either – the cause is not the files.</value>
+  </data>
+  <data name="Run_AbortSystemicHelp" xml:space="preserve">
+    <value>Start the run again later. If the error comes back: “Report a problem” on the “Help” page.</value>
   </data>
   <data name="Run_AbortOllamaGone" xml:space="preserve">
-    <value>Ollama does not answer – run stopped. No file was counted as failed. The next run tries to start Ollama again. (Diagnostics → Log)</value>
+    <value>Run stopped. Ollama does not answer.</value>
+  </data>
+  <data name="Run_AbortOllamaGoneHelp" xml:space="preserve">
+    <value>The next run tries to start Ollama again.</value>
+  </data>
+  <data name="Run_AbortNotCounted" xml:space="preserve">
+    <value>This did not count as a failed attempt for any file. Details are in the log (Diagnostics).</value>
   </data>
   <data name="Run_AbortVocabularyMissing" xml:space="preserve">
     <value>Terms are missing from the term list – no run until “Accept” or “Add back” is chosen on the Overview.</value>
@@ -3228,7 +3261,7 @@ Nothing is installed without your confirmation.</value>
   </data>
   <data name="Help_GuideText" xml:space="preserve">
     <value>The guide on GitHub explains installation and first steps.
-If something does not work, you can report it there; the log under Diagnostics contains the details.</value>
+If something does not work, “Report a problem” puts together a report for GitHub; the log under Diagnostics shows the details on this PC.</value>
   </data>
   <data name="Help_OpenGuide" xml:space="preserve">
     <value>Open guide</value>
@@ -3236,11 +3269,29 @@ If something does not work, you can report it there; the log under Diagnostics c
   <data name="Help_ReportProblem" xml:space="preserve">
     <value>Report a problem</value>
   </data>
+  <data name="Help_ReportIntro" xml:space="preserve">
+    <value>This report helps to find the cause. It contains no photos, file or folder names, tags, server addresses or credentials.</value>
+  </data>
+  <data name="Help_ReportCopy" xml:space="preserve">
+    <value>Copy and open</value>
+  </data>
+  <data name="Help_ReportClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Help_ReportHint" xml:space="preserve">
+    <value>Opens the form on github.com with the version, Windows, graphics card and Ollama version; paste the copied report there under “Report”.</value>
+  </data>
+  <data name="Help_ReportCopied" xml:space="preserve">
+    <value>✓ Report copied – paste it under “Report” in the form and fill in the other fields.</value>
+  </data>
+  <data name="Help_ReportCopyFailed" xml:space="preserve">
+    <value>✗ The report could not be copied – select it in the box above and copy it with Ctrl+C.</value>
+  </data>
   <data name="Help_ToDiagnostics" xml:space="preserve">
     <value>To Diagnostics</value>
   </data>
   <data name="Help_GithubNote" xml:space="preserve">
-    <value>Opens github.com in your browser; GitHub sees your IP address.</value>
+    <value>The guide and the form for problem reports open on github.com in your browser; GitHub sees your IP address.</value>
   </data>
   <data name="Help_OpenFailed" xml:space="preserve">
     <value>✗ The browser did not open. Address: {0}</value>
@@ -3301,5 +3352,53 @@ Switching it on analyses {0:N0} files again{1}; then the trial run analyses the 
   </data>
   <data name="Run_PausedDescriptions" xml:space="preserve">
     <value>Paused after {0} – “Add only the descriptions” continues.</value>
+  </data>
+  <data name="Situation_GraphicsMemory" xml:space="preserve">
+    <value>other programs use {0:0.0} of {1:0.0} GB of graphics memory, most of it {2}</value>
+  </data>
+  <data name="Situation_GraphicsLoad" xml:space="preserve">
+    <value>other programs keep the graphics card busy, most of all {0}</value>
+  </data>
+  <data name="Situation_Memory" xml:space="preserve">
+    <value>the working memory is almost full ({0:0.0} GB free), most of it held by {1}</value>
+  </data>
+  <data name="Situation_Settling" xml:space="preserve">
+    <value>the cause no longer applies – one more check in a minute, then the analysis continues</value>
+  </data>
+  <data name="Run_Waiting" xml:space="preserve">
+    <value>Waiting: {0}.</value>
+  </data>
+  <data name="Situation_Leftover" xml:space="preserve">
+    <value>left-over Ollama processes</value>
+  </data>
+  <data name="Run_WaitingEndPause" xml:space="preserve">
+    <value>“Pause” ends the waiting.</value>
+  </data>
+  <data name="Run_WaitingEndCancel" xml:space="preserve">
+    <value>“Cancel” ends the waiting.</value>
+  </data>
+  <data name="Situation_GraphicsMemoryHelp" xml:space="preserve">
+    <value>The analysis continues on its own once enough graphics memory is free, for example when one of these programs is closed.</value>
+  </data>
+  <data name="Situation_GraphicsLoadHelp" xml:space="preserve">
+    <value>The analysis continues on its own once the graphics card is less busy.</value>
+  </data>
+  <data name="Situation_MemoryHelp" xml:space="preserve">
+    <value>The analysis continues on its own once enough working memory is free.</value>
+  </data>
+  <data name="Situation_StandbyHelp" xml:space="preserve">
+    <value>After the PC wakes up, the analysis continues on its own after two checks a minute apart.</value>
+  </data>
+  <data name="Situation_LeftoverHelp" xml:space="preserve">
+    <value>Left-over Ollama processes (llama-server) end when the PC restarts, or can be ended in Task Manager.</value>
+  </data>
+  <data name="Overview_NextWaitingTitle" xml:space="preserve">
+    <value>An analysis is waiting</value>
+  </data>
+  <data name="Overview_NextWaitingText" xml:space="preserve">
+    <value>It continues on its own as soon as the PC allows it. The “Analysis” page shows what it is waiting for.</value>
+  </data>
+  <data name="Analysis_OllamaVariables" xml:space="preserve">
+    <value>Ollama was started outside Media Tagger, with Windows variables that change the analysis:</value>
   </data>
 </root>

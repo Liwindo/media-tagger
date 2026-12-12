@@ -41,6 +41,10 @@ public partial class AnalysisPage : UserControl, IPage
         if (runs.Kind is { } going)
         {
             OnRunStarted(going); // the page is created on first visit - the background may already be running
+            if (runs.WaitingStatus is { } waiting)
+            {
+                RunInfo.Text = waiting; // ... or a run may already wait
+            }
         }
     }
 
@@ -74,6 +78,10 @@ public partial class AnalysisPage : UserControl, IPage
         if (kind != RunKind.Trial)
         {
             ModeFull.IsChecked = true; // Mode_Changed does nothing while running
+            // a run of the full mode passed the release check at its start; a page opened during the run loads nothing
+            // from the catalog until the run ends, so it takes that from the run
+            _released = true;
+            RunTitle.Text = Strings.Analysis_FullTitle;
             _rolling = [];
             ResultList.ItemsSource = _rolling;
         }
@@ -115,14 +123,20 @@ public partial class AnalysisPage : UserControl, IPage
         }
     }
 
-    private void ShowOllama() => OllamaLine.Text = _session.OllamaState switch
+    private void ShowOllama()
     {
-        OllamaStart.AlreadyRunning => Strings.Overview_OllamaRunning,
-        OllamaStart.Started => Strings.Overview_OllamaStarted,
-        OllamaStart.NotInstalled => Strings.Overview_OllamaNotInstalled,
-        OllamaStart.Failed => Strings.Overview_OllamaFailed,
-        _ => Strings.Overview_OllamaChecking,
-    };
+        OllamaLine.Text = _session.OllamaState switch
+        {
+            OllamaStart.AlreadyRunning => Strings.Overview_OllamaRunning,
+            OllamaStart.Started => Strings.Overview_OllamaStarted,
+            OllamaStart.NotInstalled => Strings.Overview_OllamaNotInstalled,
+            OllamaStart.Failed => Strings.Overview_OllamaFailed,
+            _ => Strings.Overview_OllamaChecking,
+        };
+        var variables = _session.OllamaForeignVariables;
+        OllamaVariables.Text = variables.Count == 0 ? "" : Strings.Analysis_OllamaVariables + "\n" + string.Join(", ", variables);
+        OllamaVariables.Visibility = variables.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     private bool Full => ModeFull.IsChecked == true;
 

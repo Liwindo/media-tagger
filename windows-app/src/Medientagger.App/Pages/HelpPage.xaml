@@ -63,6 +63,22 @@
                     <Border x:Name="GuideBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                         <TextBlock x:Name="GuideStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="GuideStatus" />
                     </Border>
+                    <!-- "Report a problem": the report to paste into the form on GitHub, shown before anything opens -->
+                    <StackPanel x:Name="ReportPanel" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed" AutomationProperties.AutomationId="ReportPanel">
+                        <TextBlock Text="{x:Static s:Strings.Help_ReportIntro}" Style="{StaticResource Body}" />
+                        <TextBox x:Name="ReportText" IsReadOnly="True" TextWrapping="Wrap" Height="200" VerticalScrollBarVisibility="Auto"
+                                 FontFamily="Cascadia Mono, Consolas" Margin="{StaticResource SpaceContent}" AutomationProperties.AutomationId="ReportText" />
+                        <WrapPanel Style="{StaticResource ActionRow}">
+                            <Button x:Name="ReportCopyButton" Content="{x:Static s:Strings.Help_ReportCopy}" Style="{DynamicResource AccentButtonStyle}"
+                                    Margin="{StaticResource SpaceButton}" Click="ReportCopy_Click" AutomationProperties.AutomationId="ReportCopyButton" />
+                            <Button x:Name="ReportCloseButton" Content="{x:Static s:Strings.Help_ReportClose}" Margin="{StaticResource SpaceButton}"
+                                    Click="ReportClose_Click" AutomationProperties.AutomationId="ReportCloseButton" />
+                        </WrapPanel>
+                        <TextBlock Text="{x:Static s:Strings.Help_ReportHint}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" />
+                        <Border x:Name="ReportBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
+                            <TextBlock x:Name="ReportStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="ReportStatus" />
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

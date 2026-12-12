@@ -209,6 +209,82 @@ public sealed class AppSession : IDisposable
         return await client.ListVisionModelsAsync(ct).ConfigureAwait(false);
     };
 
+    /// <summary>Makes the reader of the PC's situation for each new session; the test projects put in one that reads nothing.</summary>
+    internal static Func<ISystemSignals> CreateSignals { get; set; } = () => new WindowsSignals();
+
+    /// <summary>What else runs on the PC (graphics card, working memory), read before and during runs.</summary>
+    internal ISystemSignals Signals { get; set; } = CreateSignals();
+
+    /// <summary>The waits between situation checks (tests: none).</summary>
+    internal Func<TimeSpan, CancellationToken, Task> SituationDelay { get; set; } = Task.Delay;
+
+    /// <summary>How each new session reads the models Ollama holds; the test projects put in one that asks no Ollama.</summary>
+    internal static Func<string, CancellationToken, Task<IReadOnlyList<string>>> DefaultLoadedModels { get; set; } = async (host, ct) =>
+    {
+        using var client = new OllamaClient(host);
+        return await client.LoadedModelsAsync(ct).ConfigureAwait(false);
+    };
+
+    /// <summary>The models Ollama holds in memory at a host (tests put in their own).</summary>
+    internal Func<string, CancellationToken, Task<IReadOnlyList<string>>> ReadLoadedModels { get; set; } = DefaultLoadedModels;
+
+    /// <summary>Makes the Ollama client of a run (tests put in one that talks to a made-up Ollama).</summary>
+    internal Func<string, OllamaClient> NewOllamaClient { get; set; } = host => new OllamaClient(host);
+
+    /// <summary>Finds the model processes whose Ollama is gone; the test projects put in one that finds none.</summary>
+    internal static Func<IReadOnlySet<int>> FindLeftovers { get; set; } = () => ModelProcesses.Orphans(ModelProcesses.Snapshot());
+
+    /// <summary>
+    /// Before a run: ends the model processes the app's own Ollama left behind (they would hold graphics memory until the
+    /// app quits) and logs the others, which stay - another Ollama's or another program's (their memory counts as theirs).
+    /// </summary>
+    internal async Task EndLeftoversAsync()
+    {
+        var orphans = FindLeftovers();
+        if (orphans.Count == 0)
+        {
+            return;
+        }
+        var launcher = Ollama;
+        var r = launcher is null ? new LeftoverResult([], [.. orphans]) : await Task.Run(() => launcher.EndLeftovers(orphans)).ConfigureAwait(true);
+        if (r.Ended.Count > 0)
+        {
+            Log.Info("Analysis", $"Ended {r.Ended.Count} left-over model process(es) of the app's Ollama (pid {string.Join(", ", r.Ended)})");
+        }
+        if (r.NotOurs.Count > 0)
+        {
+            Log.Warn("Analysis", $"Left-over model process(es) of another Ollama or program, not ended: pid {string.Join(", ", r.NotOurs)} - their graphics memory counts as other programs'");
+        }
+        var failed = orphans.Count - r.Ended.Count - r.NotOurs.Count;
+        if (failed > 0)
+        {
+            Log.Warn("Analysis", $"{failed} left-over model process(es) of the app's Ollama could not be ended");
+        }
+    }
+
+    /// <summary>Longest wait for Ollama's list of loaded models; without an answer the check goes on without it.</summary>
+    internal static readonly TimeSpan LoadedModelsTimeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// The guard of a run with the models of <paramref name="o"/>: models Ollama holds besides them count as another
+    /// program's; when Ollama does not answer in time, the check goes on without them.
+    /// </summary>
+    internal SituationGuard GuardFor(OllamaSettings o) =>
+        new(Signals, Situation.NeedOf(o.ProposeModel, o.VerifyModel), async ct =>
+        {
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(LoadedModelsTimeout);
+            try
+            {
+                return Situation.OtherModels(await ReadLoadedModels(o.Host, limit.Token).ConfigureAwait(false), o.ProposeModel, o.VerifyModel);
+            }
+            catch (Exception ex) when ((ex is HttpRequestException or OperationCanceledException) && !ct.IsCancellationRequested)
+            {
+                return [];
+            }
+        })
+        { Delay = SituationDelay };
+
     /// <summary>
     /// Reads the digests from Ollama, keeps them in settings.json and in
     /// <see cref="Context"/> (so the pages and the next run use the same pipeline version) and logs a change of the
@@ -350,6 +426,7 @@ public sealed class AppSession : IDisposable
                 {
                     Log.Info("Ollama", "Answers again (before a run)");
                 }
+                NoteForeignVariables(launcher);
                 break;
             case OllamaStart.Started:
                 if (beforeRun)
@@ -359,6 +436,11 @@ public sealed class AppSession : IDisposable
                 else
                 {
                     Log.Info("Ollama", $"Started: {exe}");
+                }
+                OllamaForeignVariables = [];
+                if (launcher.ResetVariables.Count > 0)
+                {
+                    Log.Info("Ollama", "Runs with Ollama's defaults instead of the Windows variables " + string.Join(", ", launcher.ResetVariables));
                 }
                 if (!launcher.Bind)
                 {
@@ -381,6 +463,32 @@ public sealed class AppSession : IDisposable
                 break;
         }
         return OllamaState;
+    }
+
+    /// <summary>
+    /// Windows variables that change how Ollama works for the analysis (<see cref="OllamaVariables"/>) while an Ollama started
+    /// elsewhere answers - the app cannot change them; empty when the app's own Ollama answers or none is set.
+    /// </summary>
+    public IReadOnlyList<string> OllamaForeignVariables { get; internal set; } = [];
+
+    /// <summary>How each new session reads the Windows variables for Ollama; the test projects put in one that reads none.</summary>
+    internal static Func<IReadOnlyList<string>> DefaultOllamaVariables { get; set; } = () => OllamaVariables.Configured();
+
+    /// <summary>Reads the Windows variables an Ollama started elsewhere may have (tests put in their own).</summary>
+    internal Func<IReadOnlyList<string>> ReadOllamaVariables { get; set; } = DefaultOllamaVariables;
+
+    private string _foreignVariablesLogged = "";
+
+    // another Ollama answers: name what of the account's variables it may run with (once per change)
+    private void NoteForeignVariables(OllamaLauncher launcher)
+    {
+        OllamaForeignVariables = launcher.StartedByUs ? [] : ReadOllamaVariables();
+        var line = string.Join(", ", OllamaForeignVariables);
+        if (line.Length > 0 && line != _foreignVariablesLogged)
+        {
+            Log.Warn("Ollama", "Started elsewhere, with Windows variables that change how it works for the analysis (the app cannot change them): " + line);
+        }
+        _foreignVariablesLogged = line;
     }
 
     /// <summary>An analysis run is going (moving places is refused meanwhile).</summary>
@@ -488,5 +596,6 @@ public sealed class AppSession : IDisposable
         // the log at every quit during a run)
         Runs.Pause();
         Ollama?.Dispose();
+        (Signals as IDisposable)?.Dispose();
     }
 }

@@ -421,12 +421,8 @@ Neu analysiert werden: {2}. Hochgeladen wird erst wieder, wenn Sie auf der Seite
   <data name="Help_Step5" xml:space="preserve">
     <value>Suchen: Die Nextcloud-Suche findet Ihre Fotos über Tags, Beschreibungen und Bildtexte.</value>
   </data>
-  <data name="Help_GuideText" xml:space="preserve">
-    <value>Die Anleitung auf GitHub (Englisch) erklärt Installation und erste Schritte.
-Funktioniert etwas nicht, können Sie es dort melden; das Protokoll unter Diagnose enthält die Einzelheiten.</value>
-  </data>
   <data name="Help_GithubNote" xml:space="preserve">
-    <value>Öffnet github.com in Ihrem Browser; GitHub sieht dabei Ihre IP-Adresse.</value>
+    <value>Die Anleitung und das Formular für Problemmeldungen öffnen sich auf github.com in Ihrem Browser; GitHub sieht dabei Ihre IP-Adresse.</value>
   </data>
   <data name="Help_PrivacyText" xml:space="preserve">
     <value>Fotos und Videos gehen nur an Ollama auf diesem PC. Ihr Nextcloud-Server bekommt die Tags, Beschreibungen und darin gelesenen Texte.</value>

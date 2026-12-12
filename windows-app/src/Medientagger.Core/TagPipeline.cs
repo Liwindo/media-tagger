@@ -50,10 +50,58 @@ public interface IVisionBackend
 
     /// <summary>Stage 1 model asked the same yes/no question (second opinion for sensitive tags).</summary>
     Task<double> CrossCheckAsync(byte[] jpeg, string question, CancellationToken ct);
+
+    /// <summary>
+    /// Loads the models before the first file - a load can take minutes, so it has a time limit of its own instead of
+    /// the one for answers. Returns what each load took. Default: nothing to load.
+    /// </summary>
+    Task<IReadOnlyList<ModelLoad>> PrepareAsync(CancellationToken ct) => Task.FromResult<IReadOnlyList<ModelLoad>>([]);
+}
+
+/// <summary>
+/// The built-in test image of the cross-check that tells a file's own failure from one of the system: the run puts it
+/// through the same steps as the failing files (<see cref="AnalysisRunner"/>). Blue sky over a green field; always the
+/// same array instance.
+/// </summary>
+public static class ProbeImage
+{
+    private static readonly Lazy<byte[]> Image = new(Create);
+
+    public static byte[] Jpeg => Image.Value;
+
+    private static byte[] Create()
+    {
+        const int w = 512, h = 384;
+        var pixels = new byte[w * h * 3];
+        for (var y = 0; y < h; y++)
+        {
+            var (b, g, r) = y < h / 2 ? ((byte)220, (byte)140, (byte)60) : ((byte)50, (byte)150, (byte)40);
+            for (var x = 0; x < w; x++)
+            {
+                var i = ((y * w) + x) * 3;
+                (pixels[i], pixels[i + 1], pixels[i + 2]) = (b, g, r);
+            }
+        }
+        var bmp = System.Windows.Media.Imaging.BitmapSource.Create(w, h, 96, 96, System.Windows.Media.PixelFormats.Bgr24, null, pixels, w * 3);
+        bmp.Freeze();
+        return ImagePreparer.EncodeJpeg(bmp);
+    }
 }
 
 public sealed class OllamaVisionBackend(OllamaClient client, string proposeModel, string verifyModel) : IVisionBackend, IDescriber
 {
+    private IEnumerable<string> Models => new[] { proposeModel, verifyModel }.Distinct(StringComparer.Ordinal);
+
+    public async Task<IReadOnlyList<ModelLoad>> PrepareAsync(CancellationToken ct)
+    {
+        var loads = new List<ModelLoad>();
+        foreach (var m in Models)
+        {
+            loads.Add(new ModelLoad(m, await client.LoadAsync(m, ct).ConfigureAwait(false)));
+        }
+        return loads;
+    }
+
     /// <summary>The description: the proposing model, all frames in one question.</summary>
     public Task<JsonDocument> DescribeAsync(IReadOnlyList<byte[]> frames, string prompt, JsonObject schema, CancellationToken ct) =>
         client.AskJsonAsync(proposeModel, frames, prompt, schema, ct);

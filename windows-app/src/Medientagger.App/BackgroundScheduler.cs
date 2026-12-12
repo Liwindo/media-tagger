@@ -27,6 +27,7 @@ public sealed class BackgroundScheduler : IDisposable
     private readonly AppSession _session;
     private readonly DispatcherTimer _check;
     private readonly DispatcherTimer _watch;
+    private readonly SituationSettle _settle = new();
     private DateTime _restUntil = DateTime.MinValue;
     private DateTime? _lastCatchUp;
     private bool _checking;
@@ -41,6 +42,30 @@ public sealed class BackgroundScheduler : IDisposable
         _watch.Tick += (_, _) => Watch();
         session.Runs.Started += OnStarted;
         session.Runs.Finished += OnFinished;
+        Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
+    }
+
+    // Raised on a thread of its own shortly before Windows goes to sleep: the run pauses in an orderly way (synchronously,
+    // before the sleep) instead of losing the request in progress
+    private void OnPowerModeChanged(object? sender, Microsoft.Win32.PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == Microsoft.Win32.PowerModes.Suspend)
+        {
+            _watch.Dispatcher.Invoke(PauseForSleep);
+        }
+    }
+
+    /// <summary>
+    /// Stops the work of a run because the PC goes to sleep: a run by hand waits and goes on by itself after the wake-up
+    /// (<see cref="RunController.Hold"/>), a background run pauses and starts again by its rules.
+    /// </summary>
+    internal void PauseForSleep()
+    {
+        var runs = _session.Runs;
+        if (runs.IsRunning && !runs.IsPausing)
+        {
+            runs.Hold(LocalText.Of(nameof(Strings.Bg_Standby)), LocalText.Of(nameof(Strings.Situation_StandbyHelp)));
+        }
     }
 
     /// <summary>Why the last check did (not) start a run - shown on the setup page.</summary>
@@ -108,8 +133,12 @@ public sealed class BackgroundScheduler : IDisposable
         var cheapOk = s.Mode != NewPhotosMode.Manual && s.FullRunStarted && ctx is not null;
         var released = false;
         var hasToken = false;
+        Assessment? situation = null;
+        var settling = false;
         if (cheapOk)
         {
+            situation = (await _session.GuardFor(ctx!.Config.Ollama).CheckAsync(CancellationToken.None)).Verdict;
+            settling = _settle.Settling(situation.Go);
             try
             {
                 var limit = _session.ErrorLimit;
@@ -145,7 +174,9 @@ public sealed class BackgroundScheduler : IDisposable
             DisplayKeptOn: UserActivity.DisplayKeptOn,
             Now: now,
             LastTimedRun: s.LastTimedRunDate,
-            OtherPcAnalyses: _session.UnacceptedOtherPcs.Count > 0);
+            OtherPcAnalyses: _session.UnacceptedOtherPcs.Count > 0,
+            Situation: situation,
+            SituationSettling: settling);
     }
 
     /// <summary>
@@ -194,6 +225,10 @@ public sealed class BackgroundScheduler : IDisposable
     private void OnFinished(RunOutcome outcome)
     {
         _watch.Stop();
+        if (outcome.HeldBySituation)
+        {
+            _settle.Held();
+        }
         if (outcome.Kind == RunKind.Trial)
         {
             return;
@@ -246,6 +281,7 @@ public sealed class BackgroundScheduler : IDisposable
     {
         _check.Stop();
         _watch.Stop();
+        Microsoft.Win32.SystemEvents.PowerModeChanged -= OnPowerModeChanged; // a static event: kept alive otherwise
         _session.Runs.Started -= OnStarted;
         _session.Runs.Finished -= OnFinished;
     }
