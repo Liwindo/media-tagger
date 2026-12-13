@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Medientagger – lokale KI-Tags für Fotos, Videos und Memes in Nextcloud</title>
+<meta name="description" content="Der Medientagger analysiert die Fotos, Videos und Memes in deinen Nextcloud-Sync-Ordnern mit lokalen KI-Modellen auf deinem eigenen Windows-PC. Die Nextcloud-Suche findet sie dann über Tags, eine Beschreibung und den Text im Bild. Die Bilder bleiben auf deinem PC.">
+<link rel="canonical" href="https://liwindo.github.io/media-tagger/de/">
+<link rel="alternate" hreflang="en" href="https://liwindo.github.io/media-tagger/">
+<link rel="alternate" hreflang="de" href="https://liwindo.github.io/media-tagger/de/">
+<link rel="alternate" hreflang="x-default" href="https://liwindo.github.io/media-tagger/">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Medientagger – lokale KI-Tags für Fotos in Nextcloud">
+<meta property="og:description" content="Tags, eine Beschreibung und der Text im Bild für deine Fotos, Videos und Memes – erstellt von lokaler KI auf deinem PC, durchsuchbar in Nextcloud.">
+<meta property="og:url" content="https://liwindo.github.io/media-tagger/de/">
+<meta property="og:image" content="https://liwindo.github.io/media-tagger/store-image.png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Medientagger: ein gezeichnetes Bild von Hügeln mit seinen Tags und seiner Beschreibung, gefunden von der Nextcloud-Suche">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Medientagger","alternateName":"Media Tagger",
+"applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11","inLanguage":"de",
+"description":"Taggt Fotos, Videos und Memes in Nextcloud mit lokalen KI-Modellen auf dem eigenen PC und macht sie über die Nextcloud-Suche auffindbar.",
+"url":"https://liwindo.github.io/media-tagger/de/","downloadUrl":"https://github.com/Liwindo/media-tagger/releases/latest",
+"license":"https://www.gnu.org/licenses/agpl-3.0.html","isAccessibleForFree":true,
+"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
+"author":{"@type":"Person","name":"Liwindo","url":"https://github.com/Liwindo"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="./"><img src="../assets/icon.svg" alt="" width="36" height="36">Medientagger</a>
+      <nav class="topnav" aria-label="Abschnitte">
+        <a href="#how">So funktioniert es</a>
+        <a href="#privacy">Datenschutz</a>
+        <a href="#requirements">Voraussetzungen</a>
+        <a href="#questions">Fragen</a>
+        <a href="../" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>Medientagger</h1>
+        <p class="lead">Fotos, Videos und Memes in Nextcloud nach ihrem Inhalt finden.</p>
+        <p class="sub">Eine Windows-App taggt deine Dateien mit lokalen KI-Modellen auf deinem eigenen PC. Die
+          Nextcloud-Suche findet sie dann über ihre Tags, eine Beschreibung in einem Satz und den Text im Bild. Die
+          Bilder bleiben auf deinem PC.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/latest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+            Für Windows herunterladen</a>
+          <a class="button secondary" href="https://apps.nextcloud.com/apps/medientagger">Nextcloud-Server-App</a>
+        </div>
+        <ul class="facts">
+          <li>Kostenlos und quelloffen</li>
+          <li>Ohne Konto, ohne Cloud-Dienst</li>
+          <li>Deutsch und Englisch</li>
+        </ul>
+      </div>
+
+      <div class="mock" role="img" aria-label="Beispiel: Die Nextcloud-Suche nach „sonnige Hügel“ findet ein Foto von grünen Hügeln über seine Tags und seine Beschreibung">
+        <div class="mock-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          sonnige Hügel
+        </div>
+        <p class="mock-label">Medientagger</p>
+        <div class="mock-result">
+          <img src="../assets/hills.svg" alt="" width="150" height="103">
+          <div>
+            <p class="mock-file">IMG_2041.jpg</p>
+            <ul class="chips"><li>Hügel</li><li>Wiese</li><li>Sonne</li><li>Himmel</li></ul>
+            <p class="mock-desc">Grüne Hügel unter einem klaren blauen Himmel, rechts oben die Sonne.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="how">
+    <div class="wrap">
+      <h2>So funktioniert es</h2>
+      <p class="intro">Der Medientagger besteht aus zwei Teilen: einer App für deinen Nextcloud-Server, die die Tags
+        speichert und in die Suche bringt, und einer App für Windows, die die Dateien auf deinem PC analysiert.</p>
+      <div class="cards">
+        <div class="card">
+          <div class="step-head"><span class="step-no">1</span>
+            <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="6" width="26" height="11" rx="3"/><rect x="7" y="23" width="26" height="11" rx="3"/><path d="M12 11.5h2M12 28.5h2"/></svg></div>
+          <h3>Server-App installieren</h3>
+          <p>Die Administration installiert den Medientagger aus dem Nextcloud App Store (Nextcloud 33 bis 35). Die Tags
+            jedes Benutzers bleiben privat.</p>
+        </div>
+        <div class="card">
+          <div class="step-head"><span class="step-no">2</span>
+            <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="30" height="20" rx="3"/><path d="M15 33h10M20 27v6"/></svg></div>
+          <h3>Windows-App installieren</h3>
+          <p>Auf einem PC mit dem Nextcloud-Client. Der Einrichtungs-Assistent installiert Ollama und die beiden
+            KI-Modelle, falls sie fehlen.</p>
+        </div>
+        <div class="card">
+          <div class="step-head"><span class="step-no">3</span>
+            <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="20" r="7"/><path d="M20 20h15M30 20v6M35 20v4"/></svg></div>
+          <h3>Mit einem Token verbinden</h3>
+          <p>In den persönlichen Einstellungen von Nextcloud unter <em>Medientagger</em> einen Token erstellen und in die
+            App einfügen. Dann die Ordner wählen und eine Stichprobe prüfen.</p>
+        </div>
+      </div>
+      <p class="after">Nach dem ersten vollständigen Lauf taggt die App neue Dateien selbst: wenn der PC ruht, zu einer
+        festen Zeit oder nur, wenn du sie startest.</p>
+    </div>
+  </section>
+
+  <section id="search">
+    <div class="wrap">
+      <h2>Was die Suche findet</h2>
+      <p class="intro">Zu jeder Datei bekommt der Nextcloud-Server bis zu drei Arten von Text. Die Suche findet die
+        Datei über jede davon.</p>
+      <div class="finds">
+        <div class="finds-picture">
+          <img src="../assets/beach.svg" alt="Zeichnung eines Strands mit gestreiftem Sonnenschirm, einem Ball und einem Eiskiosk mit dem Schild „GELATO“" width="360" height="240">
+          <p>Ein gezeichnetes Beispiel. Das könnte der Medientagger zu so einem Bild speichern:</p>
+        </div>
+        <div class="finds-list">
+          <div class="card">
+            <span class="kind">Tags</span>
+            <ul class="chips"><li>Strand</li><li>Meer</li><li>Sonnenschirm</li><li>Ball</li><li>Kiosk</li></ul>
+            <p>Begriffe aus einer festen Liste, auf Deutsch oder Englisch. Namen von Prominenten, Serien oder
+              Meme-Vorlagen erst, wenn du sie freigibst.</p>
+          </div>
+          <div class="card">
+            <span class="kind">Beschreibung</span>
+            <p class="quote">Ein Sandstrand mit gestreiftem Sonnenschirm, einem Ball und einem Eiskiosk am Meer.</p>
+            <p>Ein Satz je Datei dazu, was das Bild zeigt. Die Suche findet die Wörter dieses Satzes.</p>
+          </div>
+          <div class="card">
+            <span class="kind">Text im Bild</span>
+            <p class="quote"><span class="read">GELATO</span></p>
+            <p>Text, der sich in einem Bild lesen lässt, zum Beispiel auf Schildern, in Screenshots oder in Memes.</p>
+          </div>
+        </div>
+      </div>
+      <p class="where">Die Treffer erscheinen in der Weboberfläche von Nextcloud und in der Android-App, im Abschnitt
+        <em>Medientagger</em> der Suche. Andere Benutzer des Servers sehen deine Tags nicht.</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>Die Bilder bleiben auf deinem PC</h2>
+      <p class="intro">Die Analyse läuft auf deinem eigenen Computer. Dein Nextcloud-Server bekommt nur Text.</p>
+      <div class="flow">
+        <div class="box pc">
+          <div class="box-head">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="30" height="20" rx="3"/><path d="M15 33h10M20 27v6"/></svg>
+            <h3>Dein PC</h3>
+          </div>
+          <ul>
+            <li>Fotos, Videos und Memes in den Nextcloud-Sync-Ordnern</li>
+            <li>Zwei KI-Modelle in Ollama, nur auf diesem PC erreichbar (127.0.0.1)</li>
+            <li>Die Originaldateien werden nie verändert</li>
+          </ul>
+        </div>
+        <div class="arrow">
+          <svg viewBox="0 0 72 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h60"/><path d="M54 4l10 8-10 8"/></svg>
+          nur Text: Tags, Beschreibung, Bildtext
+        </div>
+        <div class="box cloud">
+          <div class="box-head">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 30h17a7 7 0 0 0 0-14 10 10 0 0 0-19 2 6 6 0 0 0 2 12z"/></svg>
+            <h3>Dein Nextcloud-Server</h3>
+          </div>
+          <ul>
+            <li>Speichert die Texte je Benutzer, nur für diesen sichtbar</li>
+            <li>Bringt sie in die Nextcloud-Suche</li>
+          </ul>
+        </div>
+      </div>
+      <ul class="points">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <span>Der Token der Windows-App kann nur diese Tags und Texte verwalten. Er gibt keinen Zugriff auf den Inhalt
+            deiner Dateien.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <span>Keine Telemetrie: Der Entwickler bekommt nichts.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <span>Die wöchentliche Suche nach neuen Versionen fragt bei GitHub an. Sie lässt sich abschalten.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <span>Ollama und die KI-Modelle werden erst geladen, wenn du auf den Knopf dafür klickst.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="accuracy">
+    <div class="wrap">
+      <h2>Geprüft vor dem Hochladen</h2>
+      <p class="intro">KI-Tags kommen erst nach diesen Schritten in Nextcloud.</p>
+      <ol class="gate">
+        <li><strong>Zwei Modelle</strong>Ein Modell schlägt Tags vor, ein zweites muss jeden davon bestätigen.</li>
+        <li><strong>Deine Stichprobe</strong>Die App wählt etwa 50 zufällige Dateien, und du markierst die falschen
+          Tags.</li>
+        <li><strong>Deine Grenze</strong>Nur wenn der Anteil falscher Tags unter deiner Grenze liegt (Standard 2 %), lädt
+          der vollständige Lauf Tags hoch.</li>
+        <li><strong>Deine Korrekturen</strong>Ein Tag, den du später als falsch markierst, wird aus Nextcloud entfernt und
+          für diese Datei nie wieder gesetzt.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="requirements">
+    <div class="wrap">
+      <h2>Voraussetzungen</h2>
+      <p class="intro">Die Windows-App braucht eine Grafikkarte mit genug Grafikspeicher für die beiden KI-Modelle.</p>
+      <table class="req">
+        <tr><th scope="row">System</th><td>Windows 10 (ab Version 2004) oder Windows 11, 64 Bit</td></tr>
+        <tr><th scope="row">Grafikkarte</th><td>Mindestens 16 GB Grafikspeicher. Mit 16 bis 20 GB ist die Analyse
+          langsamer, darunter sehr langsam; die App warnt, hält dich aber nicht auf.</td></tr>
+        <tr><th scope="row">Arbeitsspeicher und Festplatte</th><td>Mindestens 16 GB Arbeitsspeicher und etwa 20 GB freier
+          Speicherplatz für Ollama und die KI-Modelle</td></tr>
+        <tr><th scope="row">Nextcloud-Client</th><td>Der Nextcloud-Desktop-Client mit eingerichtetem Konto</td></tr>
+        <tr><th scope="row">Nextcloud-Server</th><td>Version 33 bis 35, mit der Server-App Medientagger</td></tr>
+        <tr><th scope="row">Dateitypen</th><td>JPG, PNG, GIF, HEIC, WebP, BMP, TIFF, gängige Videoformate (MP4, MOV, MKV,
+          AVI und weitere); RAW, wenn du es einschaltest</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="wrap">
+      <h2>Fragen</h2>
+      <div class="faq">
+        <details>
+          <summary>Verändert der Medientagger meine Dateien?</summary>
+          <p>Nein. Tags, Beschreibungen und Bildtexte liegen getrennt auf deinem Nextcloud-Server. Die Originaldateien
+            bleiben, wie sie sind.</p>
+        </details>
+        <details>
+          <summary>Wer sieht meine Tags?</summary>
+          <p>Nur du. Andere Benutzer desselben Nextcloud-Servers sehen sie nicht. Die Tags, die Nextcloud selbst in der
+            Datei-Seitenleiste zeigt, sehen alle Benutzer des Servers; der Medientagger zeigt seine Tags in einem
+            eigenen Reiter.</p>
+        </details>
+        <details>
+          <summary>Was kostet es?</summary>
+          <p>Nichts. Der Medientagger ist kostenlos und quelloffen unter der Lizenz AGPL-3.0-or-later. Spenden über Ko-fi
+            oder GitHub Sponsors sind freiwillig.</p>
+        </details>
+        <details>
+          <summary>Läuft er unter macOS oder Linux?</summary>
+          <p>Die App, die die Dateien analysiert, läuft unter Windows 10 und 11. Die Server-App läuft auf jedem
+            Nextcloud-Server der Versionen 33 bis 35, unabhängig von dessen Betriebssystem.</p>
+        </details>
+        <details>
+          <summary>Kann ich eigene Tags vergeben?</summary>
+          <p>Ja, auf der Seite <em>Dateien</em> der App oder in der Datei-Seitenleiste von Nextcloud. Die KI entfernt
+            deine eigenen Tags nie.</p>
+        </details>
+        <details>
+          <summary>Wie entferne ich die Tags wieder?</summary>
+          <p>Mit <em>Einrichtung → Alle KI-Daten entfernen</em> in der App oder <em>Alle KI-Daten entfernen</em> in den
+            persönlichen Einstellungen von Nextcloud. Deine eigenen Tags bleiben.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <h2>Medientagger herunterladen</h2>
+          <p>Auf der Release-Seite unter <em>Assets</em> die Datei <em>Medientagger-Setup-…exe</em> laden. Das Setup
+            installiert für deinen Windows-Benutzer, ohne Administratorrechte.</p>
+        </div>
+        <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          Für Windows herunterladen</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <nav aria-label="Links">
+      <a href="https://github.com/Liwindo/media-tagger">Quellcode und Anleitung (Englisch)</a>
+      <a href="https://github.com/Liwindo/media-tagger/issues/new/choose">Problem melden</a>
+      <a href="https://github.com/Liwindo/media-tagger/discussions">Diskussionen</a>
+      <a href="https://ko-fi.com/liwindo">Ko-fi</a>
+      <a href="https://github.com/sponsors/Liwindo">GitHub Sponsors</a>
+      <a href="../" hreflang="en" lang="en">English</a>
+    </nav>
+    <p>Medientagger · AGPL-3.0-or-later</p>
+  </div>
+</footer>
+</body>
+</html>
