@@ -42,6 +42,8 @@
         <StackPanel Margin="{StaticResource PageMargin}">
             <TextBlock Text="{x:Static s:Strings.Approvals_Title}" Style="{StaticResource PageTitle}" />
             <TextBlock Text="{x:Static s:Strings.Approvals_Subtitle}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
+            <!-- every term of the list, to add or remove one: the page "Term list" -->
+            <TextBlock x:Name="TermsNote" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceParagraph}" AutomationProperties.AutomationId="ApprovalsTermsNote" />
 
             <!-- boxes and cards: CardStack puts CardGap between the shown ones -->
             <app:CardStack Margin="{StaticResource SpacePage}" Spacing="{StaticResource CardGap}">
@@ -86,9 +88,9 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Term}" Style="{StaticResource Body}" VerticalAlignment="Center" />
                                         <Button Grid.Column="1" Margin="{StaticResource SpaceAside}" Content="{x:Static s:Strings.Approvals_Unblock}" Click="Unblock_Click"
-                                                AutomationProperties.Name="{Binding StringFormat={x:Static s:Strings.Approvals_UnblockFor}}" />
+                                                AutomationProperties.Name="{Binding Term, StringFormat={x:Static s:Strings.Approvals_UnblockFor}}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

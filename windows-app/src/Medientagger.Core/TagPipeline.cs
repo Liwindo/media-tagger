@@ -88,33 +88,60 @@ public static class ProbeImage
     }
 }
 
-public sealed class OllamaVisionBackend(OllamaClient client, string proposeModel, string verifyModel) : IVisionBackend, IDescriber
+/// <summary>
+/// The models of a run in Ollama. With a <see cref="ModelGate"/> every request first passes the gate, which decides
+/// whether both models stay loaded or only one at a time (the text reader of <see cref="TextReader"/> too).
+/// </summary>
+public sealed class OllamaVisionBackend(OllamaClient client, string proposeModel, string verifyModel, ModelGate? gate = null) : IVisionBackend, IDescriber
 {
-    private IEnumerable<string> Models => new[] { proposeModel, verifyModel }.Distinct(StringComparer.Ordinal);
-
     public async Task<IReadOnlyList<ModelLoad>> PrepareAsync(CancellationToken ct)
     {
+        if (gate is not null)
+        {
+            return await gate.PrepareAsync(proposeModel, ct).ConfigureAwait(false); // the analysis starts with the proposing model
+        }
         var loads = new List<ModelLoad>();
-        foreach (var m in Models)
+        foreach (var m in new[] { proposeModel, verifyModel }.Distinct(StringComparer.Ordinal))
         {
             loads.Add(new ModelLoad(m, await client.LoadAsync(m, ct).ConfigureAwait(false)));
         }
         return loads;
     }
 
+    /// <summary>Reads the text in the images with the checking model.</summary>
+    public VisionTextReader TextReader(string language) => new((jpeg, prompt, schema, ct) => AskAsync(verifyModel, [jpeg], prompt, schema, ct), language);
+
     /// <summary>The description: the proposing model, all frames in one question.</summary>
     public Task<JsonDocument> DescribeAsync(IReadOnlyList<byte[]> frames, string prompt, JsonObject schema, CancellationToken ct) =>
-        client.AskJsonAsync(proposeModel, frames, prompt, schema, ct);
+        AskAsync(proposeModel, frames, prompt, schema, ct);
 
     public Task<JsonDocument> ProposeAsync(byte[] jpeg, string prompt, JsonObject schema, CancellationToken ct) =>
-        client.AskJsonAsync(proposeModel, [jpeg], prompt, schema, ct);
+        AskAsync(proposeModel, [jpeg], prompt, schema, ct);
 
     public Task<JsonDocument> ProposeSecondAsync(byte[] jpeg, string prompt, JsonObject schema, CancellationToken ct) =>
-        client.AskJsonAsync(verifyModel, [jpeg], prompt, schema, ct);
+        AskAsync(verifyModel, [jpeg], prompt, schema, ct);
 
-    public Task<double> VerifyAsync(byte[] jpeg, string question, CancellationToken ct) => client.YesProbabilityAsync(verifyModel, jpeg, question, ct);
+    public Task<double> VerifyAsync(byte[] jpeg, string question, CancellationToken ct) => YesAsync(verifyModel, jpeg, question, ct);
 
-    public Task<double> CrossCheckAsync(byte[] jpeg, string question, CancellationToken ct) => client.YesProbabilityAsync(proposeModel, jpeg, question, ct);
+    public Task<double> CrossCheckAsync(byte[] jpeg, string question, CancellationToken ct) => YesAsync(proposeModel, jpeg, question, ct);
+
+    private async Task<JsonDocument> AskAsync(string model, IReadOnlyList<byte[]> jpegs, string prompt, JsonObject schema, CancellationToken ct)
+    {
+        if (gate is not null)
+        {
+            await gate.EnterAsync(model, ct).ConfigureAwait(false);
+        }
+        return await client.AskJsonAsync(model, jpegs, prompt, schema, ct).ConfigureAwait(false);
+    }
+
+    private async Task<double> YesAsync(string model, byte[] jpeg, string question, CancellationToken ct)
+    {
+        if (gate is not null)
+        {
+            await gate.EnterAsync(model, ct).ConfigureAwait(false);
+        }
+        return await client.YesProbabilityAsync(model, jpeg, question, ct).ConfigureAwait(false);
+    }
 }
 
 /// <summary>
@@ -310,6 +337,14 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
 
     /// <param name="video">The frames come from a video (unknown names are collected from videos of every image type
     /// when names are allowed on every type).</param>
+    /// <remarks>
+    /// The requests are grouped by model, so that a file needs two model switches when only one model fits into the
+    /// graphics memory at a time: the proposing model proposes on every frame; the checking model proposes, checks the
+    /// image type, reads the text and checks every candidate; the proposing model then cross-checks the confirmed ones
+    /// (the description of the run follows with the same model). A meme whose text asks for topics adds one round: the
+    /// proposing model finds topics in the text, the checking model checks the new ones. The answers are put together
+    /// in the order of the steps below, so the result does not depend on the order of the requests.
+    /// </remarks>
     public async Task<AnalysisResult> AnalyzeAsync(IReadOnlyList<byte[]> frames, IVisionBackend backend, ITextReader? textReader, bool video,
         CancellationToken ct = default)
     {
@@ -318,19 +353,21 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
             throw new ArgumentException("no frames", nameof(frames));
         }
         var schema = ProposalSchema();
-        var proposals = new List<Proposal>();
+        // both models propose on every frame; everything is verified below
+        var first = new List<Proposal>();
         foreach (var f in frames)
         {
-            // both models propose (each frame); everything is verified below
-            using (var doc = await backend.ProposeAsync(f, ProposalPrompt, schema, ct).ConfigureAwait(false))
-            {
-                proposals.Add(ParseProposal(doc.RootElement));
-            }
-            using (var doc = await backend.ProposeSecondAsync(f, ProposalPrompt, schema, ct).ConfigureAwait(false))
-            {
-                proposals.Add(ParseProposal(doc.RootElement));
-            }
+            using var doc = await backend.ProposeAsync(f, ProposalPrompt, schema, ct).ConfigureAwait(false);
+            first.Add(ParseProposal(doc.RootElement));
         }
+        var second = new List<Proposal>();
+        foreach (var f in frames)
+        {
+            using var doc = await backend.ProposeSecondAsync(f, ProposalPrompt, schema, ct).ConfigureAwait(false);
+            second.Add(ParseProposal(doc.RootElement));
+        }
+        // frame by frame, the proposing model's first: this order decides ties (votes, the tag limit)
+        var proposals = first.Zip(second).SelectMany(p => new[] { p.First, p.Second }).ToList();
 
         var candidates = new List<Candidate>();
 
@@ -377,11 +414,10 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
         // text is still checked on the image.
         var text = textReader is not null ? await textReader.ReadAsync(frames, ct).ConfigureAwait(false) : null;
         var topics = proposals.SelectMany(p => p.Topics).ToList();
-        if (topicAllowed && !string.IsNullOrWhiteSpace(text) && vocab.MemeTopics.Count > 0)
+        var askTopics = topicAllowed && !string.IsNullOrWhiteSpace(text) && vocab.MemeTopics.Count > 0;
+        if (askTopics)
         {
-            topics.AddRange(TopicsInText(text));
-            using var doc = await backend.ProposeAsync(frames[0], TopicPrompt(text), TopicSchema(), ct).ConfigureAwait(false);
-            topics.AddRange(Strings(doc.RootElement, Fields.Topics).Where(vocab.MemeTopics.Contains).Take(MaxTopics));
+            topics.AddRange(TopicsInText(text!));
         }
 
         // 2. Content terms (union over frames and both models, in proposal order), then greetings found in the text.
@@ -390,28 +426,50 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
         {
             contents.AddRange(GreetingsInText(text));
         }
-        foreach (var term in contents.Distinct(StringComparer.Ordinal))
-        {
-            candidates.Add(await CheckAsync(term, CandidateKind.Content, frames, backend, ct).ConfigureAwait(false));
-        }
 
         // 3. Franchises and celebrities from the vocabulary - only for the right image types (every type with names on
-        //    all types).
-        foreach (var (names, kind, allowed) in new[]
-        {
-            (proposals.SelectMany(p => p.Franchises), CandidateKind.Franchise, franchiseAllowed),
-            (proposals.SelectMany(p => p.People), CandidateKind.Celebrity, celebrityAllowed),
-            (topics, CandidateKind.Topic, topicAllowed),
-            (proposals.SelectMany(p => p.Templates), CandidateKind.Template, templateAllowed),
-        })
-        {
-            foreach (var name in names.Distinct(StringComparer.Ordinal))
+        //    all types); then topics and templates.
+        IEnumerable<(string Tag, CandidateKind Kind, bool Allowed)> Steps() =>
+            new[]
             {
-                candidates.Add(allowed
-                    ? await CheckAsync(name, kind, frames, backend, ct).ConfigureAwait(false)
-                    : new Candidate(name, kind, null, null, false, "image type does not fit"));
+                (Tags: contents.AsEnumerable(), Kind: CandidateKind.Content, Allowed: true),
+                (Tags: proposals.SelectMany(p => p.Franchises), Kind: CandidateKind.Franchise, Allowed: franchiseAllowed),
+                (Tags: proposals.SelectMany(p => p.People), Kind: CandidateKind.Celebrity, Allowed: celebrityAllowed),
+                (Tags: topics.AsEnumerable(), Kind: CandidateKind.Topic, Allowed: topicAllowed),
+                (Tags: proposals.SelectMany(p => p.Templates), Kind: CandidateKind.Template, Allowed: templateAllowed),
+            }.SelectMany(g => g.Tags.Distinct(StringComparer.Ordinal).Select(tag => (tag, g.Kind, g.Allowed)));
+
+        var checks = new Dictionary<(CandidateKind, string), Check>();
+        async Task CheckNewAsync()
+        {
+            foreach (var (tag, kind, allowed) in Steps())
+            {
+                if (allowed && !checks.ContainsKey((kind, tag)))
+                {
+                    checks[(kind, tag)] = await CheckAsync(tag, kind, frames, backend, ct).ConfigureAwait(false);
+                }
             }
         }
+        await CheckNewAsync().ConfigureAwait(false);
+        if (askTopics)
+        {
+            // stage 1 asked again with the text; its topics are checked like all others
+            using (var doc = await backend.ProposeAsync(frames[0], TopicPrompt(text!), TopicSchema(), ct).ConfigureAwait(false))
+            {
+                topics.AddRange(Strings(doc.RootElement, Fields.Topics).Where(vocab.MemeTopics.Contains).Take(MaxTopics));
+            }
+            await CheckNewAsync().ConfigureAwait(false);
+        }
+        foreach (var (tag, kind, allowed) in Steps())
+        {
+            if (allowed && checks[(kind, tag)] is { Confirmed: true, Cross: null } c)
+            {
+                c.Cross = await MaxOverFramesAsync(frames, c.Question, backend.CrossCheckAsync, c.Needed, ct).ConfigureAwait(false);
+            }
+        }
+        candidates.AddRange(Steps().Select(s => s.Allowed
+            ? checks[(s.Kind, s.Tag)].Result()
+            : new Candidate(s.Tag, s.Kind, null, null, false, "image type does not fit")));
 
         // 4. Unknown names: only collected (approval list), never tagged; and only where they would be allowed at all.
         var unknown = new List<UnknownName>();
@@ -484,24 +542,38 @@ public sealed class TagPipeline(Vocabulary vocab, Strictness strictness = Strict
         ["required"] = new JsonArray(Fields.Topics),
     };
 
-    private async Task<Candidate> CheckAsync(string tag, CandidateKind kind, IReadOnlyList<byte[]> frames, IVisionBackend backend, CancellationToken ct)
+    /// <summary>
+    /// One candidate between the check model's answer and the other model's second opinion. The second opinion is asked
+    /// only for a confirmed candidate: for sensitive tags it must agree at the strict threshold; for all other tags it
+    /// only has a veto (it must not clearly say no). Measured on a reviewed trial: veto at 0.5 stopped all 3 tags the
+    /// user marked wrong and kept 122 of 123 correct ones.
+    /// </summary>
+    private sealed class Check(string tag, CandidateKind kind, bool sensitive, double threshold, double needed, string question, double p)
+    {
+        public string Question => question;
+
+        /// <summary>What the other model must reach.</summary>
+        public double Needed => needed;
+
+        public bool Confirmed => p >= threshold;
+
+        public double? Cross { get; set; }
+
+        public Candidate Result() =>
+            !Confirmed ? new Candidate(tag, kind, p, null, false, $"check model {Percent(p)}")
+            : Cross is not { } cross ? throw new InvalidOperationException($"no cross-check for the confirmed candidate {tag}")
+            : cross >= needed ? new Candidate(tag, kind, p, cross, true, null)
+            : new Candidate(tag, kind, p, cross, false, sensitive ? $"sensitive: cross-check {Percent(cross)}" : $"cross-check {Percent(cross)}");
+    }
+
+    /// <summary>The check model's answer for one candidate (the second opinion follows in <see cref="Check.Cross"/>).</summary>
+    private async Task<Check> CheckAsync(string tag, CandidateKind kind, IReadOnlyList<byte[]> frames, IVisionBackend backend, CancellationToken ct)
     {
         var sensitive = kind is CandidateKind.Franchise or CandidateKind.Celebrity or CandidateKind.Template || vocab.IsSensitive(tag);
         var threshold = sensitive ? Limits.SensitiveThreshold : Limits.Threshold;
         var question = Question(tag, kind);
         var p = await MaxOverFramesAsync(frames, question, backend.VerifyAsync, threshold, ct).ConfigureAwait(false);
-        if (p < threshold)
-        {
-            return new Candidate(tag, kind, p, null, false, $"check model {Percent(p)}");
-        }
-        // Second opinion of the other model: for sensitive tags it must agree at the strict threshold; for all other
-        // tags it only has a veto (it must not clearly say no). Measured on a reviewed trial: veto at 0.5
-        // stopped all 3 tags the user marked wrong and kept 122 of 123 correct ones.
-        var needed = sensitive ? threshold : Limits.VetoThreshold;
-        var cross = await MaxOverFramesAsync(frames, question, backend.CrossCheckAsync, needed, ct).ConfigureAwait(false);
-        return cross >= needed
-            ? new Candidate(tag, kind, p, cross, true, null)
-            : new Candidate(tag, kind, p, cross, false, sensitive ? $"sensitive: cross-check {Percent(cross)}" : $"cross-check {Percent(cross)}");
+        return new Check(tag, kind, sensitive, threshold, sensitive ? threshold : Limits.VetoThreshold, question, p);
     }
 
     private static async Task<double> MaxOverFramesAsync(IReadOnlyList<byte[]> frames, string question,

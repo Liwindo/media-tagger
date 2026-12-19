@@ -7,8 +7,10 @@ namespace Medientagger.App;
 /// from the "Dateien" page when it opens and after a new tag, and from the background check (every minute; while tags
 /// stay pending at most every <see cref="RetryEvery"/>). Independent of the release of the trial (that is about AI tags)
 /// and of the "Neue Fotos" mode. An unreachable server is logged once per streak, not every few minutes. UI thread.
-/// Also the other way: AI tags the user marked wrong in a file checked in the review view's option "all
-/// analysed files" come off the server (<see cref="Catalog.PendingWrongUploads"/>) - removing needs no release either.
+/// Also the other way: AI tags and sentences the user marked wrong in a file checked in the review view's option "all
+/// analysed files" come off the server (<see cref="Catalog.PendingWrongUploads"/>, <see cref="Catalog.PendingWrongDescriptions"/>)
+/// - removing needs no release either. With the descriptions on, the user's own sentences go up and taken back ones come
+/// off (<see cref="ManualTags.SendOwnDescriptions"/>).
 /// </summary>
 public sealed class ManualTagSync(AppSession session)
 {
@@ -19,14 +21,20 @@ public sealed class ManualTagSync(AppSession session)
     private bool _failing;
     private DateTime _next = DateTime.MinValue;
 
-    /// <summary>Tags still waiting after the last attempt (null = not known yet).</summary>
+    /// <summary>Tags and own sentences still waiting after the last attempt (null = not known yet).</summary>
     public int? Pending { get; private set; }
 
+    /// <summary>At the last attempt the own sentences waited for a server app that tells them from the models' (1.0.0+).</summary>
+    public bool OwnDescriptionsNeedServerApp { get; private set; }
+
     /// <summary>
-    /// AI tags marked wrong in a checked file (review view, "all analysed files") still on the server after the last
-    /// attempt (null = not known yet).
+    /// AI tags and sentences marked wrong in a checked file (review view, "all analysed files"), and the sentences and
+    /// texts a switch set to "remove", still on the server after the last attempt (null = not known yet).
     /// </summary>
     public int? PendingRemovals { get; private set; }
+
+    /// <summary>An attempt is in progress.</summary>
+    internal bool Running => _running;
 
     /// <summary>Raised after every attempt (the "Dateien" page shows <see cref="Pending"/>).</summary>
     public event Action? Changed;
@@ -45,10 +53,15 @@ public sealed class ManualTagSync(AppSession session)
         _running = true;
         try
         {
+            // a switch set to "remove" (descriptions or image texts): this app's own ones go off the server
+            var removeDescriptions = ctx.Config.Analysis.Descriptions == ContentSwitch.Remove;
+            var removeTexts = ctx.Config.Analysis.ImageTexts == ContentSwitch.Remove;
+            var sendOwn = ctx.DescriptionVersion is not null; // own sentences wait while the descriptions are off
             var (count, removals) = await Task.Run(() =>
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
-                return (c.PendingManualCount(), c.PendingWrongCount());
+                return (c.PendingManualCount() + (sendOwn ? c.PendingOwnDescriptionCount() : 0), c.PendingWrongCount() + c.PendingWrongDescriptionCount()
+                    + ManualTags.PendingClears(c, removeDescriptions, removeTexts));
             });
             string? token = null;
             if (count + removals > 0)
@@ -72,7 +85,8 @@ public sealed class ManualTagSync(AppSession session)
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 using var client = new ServerClient(ctx.Account.Url, token);
-                return await new ManualTags(c, client).SyncPendingAsync(DateTimeOffset.UtcNow);
+                return await new ManualTags(c, client) { RemoveDescriptions = removeDescriptions, RemoveTexts = removeTexts, SendOwnDescriptions = sendOwn }
+                    .SyncPendingAsync(DateTimeOffset.UtcNow);
             });
             if (s.Uploaded > 0)
             {
@@ -84,9 +98,27 @@ public sealed class ManualTagSync(AppSession session)
                 session.Log.Info("Upload", $"AI tags marked wrong in checked files: {s.Removed} removed from the server" +
                     (s.RemovalsPending > 0 ? $", {s.RemovalsPending} still waiting" : ""));
             }
+            if (s.DescriptionsRemoved > 0)
+            {
+                session.Log.Info("Upload", $"Descriptions marked wrong in checked files: {s.DescriptionsRemoved} removed from the server" +
+                    (s.DescriptionRemovalsPending > 0 ? $", {s.DescriptionRemovalsPending} still waiting" : ""));
+            }
+            if (s.DescriptionsCleared + s.TextsCleared > 0)
+            {
+                session.Log.Info("Upload", $"Switched off with removal: {s.DescriptionsCleared} descriptions and {s.TextsCleared} image texts " +
+                    "removed from the server" + (s.ClearsPending > 0 ? $", {s.ClearsPending} still waiting" : ""));
+            }
+            if (s.OwnDescriptions > 0)
+            {
+                session.Log.Info("Upload", $"Own descriptions: {s.OwnDescriptions} stored or removed on the server" +
+                    (s.OwnDescriptionsPending > 0 ? $", {s.OwnDescriptionsPending} still waiting" : ""));
+            }
             _failing = false;
-            (Pending, PendingRemovals) = (s.StillPending, s.RemovalsPending);
-            _next = s.StillPending + s.RemovalsPending == 0 ? DateTime.MinValue : DateTime.Now + RetryEvery;
+            var removalsLeft = s.RemovalsPending + s.DescriptionRemovalsPending + s.ClearsPending;
+            var left = s.StillPending + s.OwnDescriptionsPending;
+            OwnDescriptionsNeedServerApp = s.OwnDescriptionsNeedServerApp;
+            (Pending, PendingRemovals) = (left, removalsLeft);
+            _next = left + removalsLeft == 0 ? DateTime.MinValue : DateTime.Now + RetryEvery;
         }
         catch (Exception e) when (ManualTags.IsServerFailure(e) || e is Microsoft.Data.Sqlite.SqliteException or UnauthorizedAccessException)
         {

@@ -1,0 +1,105 @@
+<UserControl x:Class="Medientagger.App.Pages.SentencePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
+             xmlns:app="clr-namespace:Medientagger.App"
+             Focusable="False">
+    <!-- The sentence of a file, the same in the review view and on the page "Dateien": the sentence of the models as a
+         card to mark wrong, the user's own sentence (or a sentence only to read) as a card with its label, below them
+         "Bearbeiten" and for an own sentence "Beschreibung der KI verwenden"; editing replaces the card with a text box.
+         Shared text styles and spacing roles only. -->
+    <UserControl.Resources>
+        <!-- The file's sentence: marked wrong like a tag chip (checked = wrong), but a card of its own over the width of
+             the file view - its key and name on top, the sentence, and below it what a click does (also without a mouse
+             over it: the tool tip alone is not seen). -->
+        <Style x:Key="SentenceChip" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" CornerRadius="8" Padding="12,8" BorderThickness="1"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="Num" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}"
+                                               Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="Label" Text="{x:Static s:Strings.Review_SentenceLabel}" Style="{StaticResource BodyStrong}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="{StaticResource SpaceUnder}"
+                                           app:LayoutMarks.Data="True" />
+                                <TextBlock x:Name="Hint" Text="{x:Static s:Strings.Review_SentenceHint}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- no key for it on the page (only the review view has the key 0) -->
+                            <Trigger Property="Tag" Value="{x:Null}">
+                                <Setter TargetName="Num" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                <Setter TargetName="Txt" Property="TextDecorations" Value="Strikethrough" />
+                                <Setter TargetName="Hint" Property="Text" Value="{x:Static s:Strings.Review_SentenceHintWrong}" />
+                                <Setter TargetName="Hint" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- The user's own sentence or a sentence only to read: the card of the sentence without the marking. -->
+        <Style x:Key="SentenceCard" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+        </Style>
+    </UserControl.Resources>
+
+    <!-- the gap after the whole sentence block, once: its buttons sit under the card like every row of buttons -->
+    <StackPanel Margin="{StaticResource SpaceAfterItem}">
+        <ContentControl x:Name="ChipHost" Focusable="False" HorizontalContentAlignment="Stretch" />
+        <Border x:Name="TextCard" Style="{StaticResource SentenceCard}" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="TextLabel" Style="{StaticResource BodyStrong}" AutomationProperties.AutomationId="SentenceLabel" />
+                <TextBlock x:Name="PlainText" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="{StaticResource SpaceUnder}" app:LayoutMarks.Data="True"
+                           AutomationProperties.AutomationId="SentenceText" />
+                <TextBlock x:Name="StateText" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Visibility="Collapsed"
+                           AutomationProperties.AutomationId="SentenceState" />
+            </StackPanel>
+        </Border>
+        <WrapPanel x:Name="Actions" Style="{StaticResource ActionRow}" Visibility="Collapsed">
+            <Button x:Name="EditButton" Content="{x:Static s:Strings.Sentence_Edit}" Margin="{StaticResource SpaceButton}" Click="Edit_Click"
+                    AutomationProperties.AutomationId="SentenceEditButton" AutomationProperties.Name="{x:Static s:Strings.Sentence_EditName}" />
+            <Button x:Name="UseModelButton" Content="{x:Static s:Strings.Sentence_UseModel}" Margin="{StaticResource SpaceButton}" Click="UseModel_Click"
+                    AutomationProperties.AutomationId="SentenceUseModelButton" />
+        </WrapPanel>
+        <!-- what the last action did (saved, taken back, not saved) -->
+        <TextBlock x:Name="InfoText" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" TextWrapping="Wrap" Visibility="Collapsed"
+                   AutomationProperties.AutomationId="SentenceInfo" />
+        <StackPanel x:Name="EditArea" Visibility="Collapsed">
+            <TextBlock Text="{x:Static s:Strings.Sentence_OwnLabel}" Style="{StaticResource BodyStrong}" />
+            <TextBox x:Name="EditBox" Margin="{StaticResource SpaceUnder}" TextWrapping="Wrap" AcceptsReturn="False" KeyDown="EditBox_KeyDown" TextChanged="EditBox_TextChanged"
+                     AutomationProperties.AutomationId="SentenceEditBox" AutomationProperties.Name="{x:Static s:Strings.Sentence_EditBoxName}" />
+            <TextBlock Text="{x:Static s:Strings.Sentence_EditHint}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
+            <WrapPanel Style="{StaticResource ActionRow}">
+                <Button x:Name="ApplyButton" Content="{x:Static s:Strings.Sentence_Apply}" Style="{DynamicResource AccentButtonStyle}" Margin="{StaticResource SpaceButton}"
+                        Click="Apply_Click" AutomationProperties.AutomationId="SentenceApplyButton" />
+                <Button x:Name="CancelButton" Content="{x:Static s:Strings.Common_Cancel}" Margin="{StaticResource SpaceButton}" Click="Cancel_Click"
+                        AutomationProperties.AutomationId="SentenceCancelButton" />
+            </WrapPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

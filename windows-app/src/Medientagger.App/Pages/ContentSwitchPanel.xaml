@@ -1,0 +1,34 @@
+<UserControl x:Class="Medientagger.App.Pages.ContentSwitchPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core">
+    <!-- Descriptions and image texts on or off (config.json → analysis.descriptions / imageTexts). A click applies at
+         once; turning one off asks whether the ones already on the server are removed. Under the descriptions, while they
+         are on: own sentences on or off (analysis.ownDescriptions; off only hides the editing). Shared text styles only. -->
+    <StackPanel>
+        <TextBlock Text="{x:Static s:Strings.Settings_BesidesTags}" Style="{StaticResource BodyStrong}" />
+        <CheckBox x:Name="DescriptionsBox" Margin="{StaticResource SpaceUnder}" Checked="Switch_Changed" Unchecked="Switch_Changed" AutomationProperties.AutomationId="DescriptionsSwitch"
+                  AutomationProperties.Name="{x:Static s:Strings.Settings_Descriptions}">
+            <StackPanel>
+                <TextBlock Text="{x:Static s:Strings.Settings_Descriptions}" Style="{StaticResource Body}" />
+                <TextBlock Text="{x:Static s:Strings.Settings_DescriptionsHint}" Style="{StaticResource OptionHint}" />
+            </StackPanel>
+        </CheckBox>
+        <CheckBox x:Name="OwnBox" Margin="{StaticResource IndentOption}" Checked="Own_Changed" Unchecked="Own_Changed" AutomationProperties.AutomationId="OwnDescriptionsSwitch"
+                  AutomationProperties.Name="{x:Static s:Strings.Settings_OwnDescriptions}">
+            <StackPanel>
+                <TextBlock Text="{x:Static s:Strings.Settings_OwnDescriptions}" Style="{StaticResource Body}" />
+                <TextBlock Text="{x:Static s:Strings.Settings_OwnDescriptionsHint}" Style="{StaticResource OptionHint}" />
+            </StackPanel>
+        </CheckBox>
+        <CheckBox x:Name="TextsBox" Margin="{StaticResource SpaceOption}" Checked="Switch_Changed" Unchecked="Switch_Changed" AutomationProperties.AutomationId="ImageTextsSwitch"
+                  AutomationProperties.Name="{x:Static s:Strings.Settings_ImageTexts}">
+            <StackPanel>
+                <TextBlock Text="{x:Static s:Strings.Settings_ImageTexts}" Style="{StaticResource Body}" />
+                <TextBlock Text="{x:Static s:Strings.Settings_ImageTextsHint}" Style="{StaticResource OptionHint}" />
+            </StackPanel>
+        </CheckBox>
+        <TextBlock x:Name="Info" Style="{StaticResource Body}" Margin="{StaticResource SpaceUnder}" Visibility="Collapsed"
+                   AutomationProperties.AutomationId="ContentSwitchInfo" />
+    </StackPanel>
+</UserControl>

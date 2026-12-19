@@ -4,6 +4,17 @@ using Medientagger.Core.Texts;
 
 namespace Medientagger.App.Pages;
 
+/// <summary>One frame of a preview and its name for screen readers ("Preview 2 of 4"; a single picture: "Preview") -
+/// computed when the frame is shown, in the window's language.</summary>
+internal sealed record PreviewFrame(BitmapSource Image, string Name)
+{
+    public override string ToString() => Name; // UI Automation name
+
+    public static IReadOnlyList<PreviewFrame>? Of(IReadOnlyList<BitmapSource>? frames) =>
+        frames?.Select((f, i) => new PreviewFrame(f, frames.Count == 1 ? Strings.Review_PreviewImage
+            : L10n.Format(Strings.Review_PreviewFrame, i + 1, frames.Count))).ToList();
+}
+
 /// <summary>
 /// The frames the models see (an image, or the stills of a video), decoded off the UI thread and kept only in memory -
 /// they never leave the PC. A few recent files stay cached (also while still loading). Review view and "Dateien" page.

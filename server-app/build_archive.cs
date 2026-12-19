@@ -120,7 +120,7 @@ static class Builder
     }
 
     /// <summary>
-    /// The project's public addresses (repository, donation pages). They carry the public account name, which may equal
+    /// The project's public addresses (repository, project page, donation pages). They carry the public account name, which may equal
     /// a name of the build machine; only these addresses - alone or with a path below them - are exempt from the
     /// personal-identifier check, any other occurrence of the name still fails the build.
     /// </summary>
@@ -130,6 +130,7 @@ static class Builder
         "https://raw.githubusercontent.com/Liwindo/media-tagger",
         "https://github.com/sponsors/Liwindo",
         "https://ko-fi.com/liwindo",
+        "https://liwindo.github.io/media-tagger",
     ];
 
     /// <summary>Identifiers of whoever builds - discovered at runtime, never written down.</summary>
@@ -374,7 +375,7 @@ static class SelfTest
             var links = Path.Combine(app, "lib", "Links.php");
             File.WriteAllText(links, "<?php\n// " + string.Join("\n// ", Builder.PublicLinks.Select(l => l + " " + l + "/issues")) + "\n");
             Check(Builder.Scan(tmp.FullName, app, [account]).Count == 0, "the project's public links pass the scan");
-            foreach (var other in new[] { Builder.PublicLinks[0] + "-copy", $"https://github.com/{account}/other", $"https://raw.githubusercontent.com/{account}/other", $"// by {account}" })
+            foreach (var other in new[] { Builder.PublicLinks[0] + "-copy", $"https://github.com/{account}/other", $"https://raw.githubusercontent.com/{account}/other", $"https://{account}.github.io/other", $"{account}.github.io/media-tagger", $"// by {account}" })
             {
                 File.WriteAllText(links, "<?php\n" + other + "\n");
                 Check(Builder.Scan(tmp.FullName, app, [account]).Any(h => h.EndsWith(": personal identifier of the build machine", StringComparison.Ordinal)),

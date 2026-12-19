@@ -4,13 +4,17 @@ namespace Medientagger.Core;
 
 /// <summary>
 /// What Ollama's answers took during one run, for one line in the log at its end: per model and kind of question the
-/// number, median and maximum; every load (the explicit one before the first file and loads Ollama did inside a request,
-/// e.g. after its model process restarted); the longest request against the context size. Thread-safe.
+/// number, median and maximum; the loads (the explicit ones and loads Ollama did inside a request, e.g. after its model
+/// process restarted) - each one, or with more than <see cref="LoadsListed"/> of a model and kind their number, median and
+/// maximum (one model at a time loads twice per file); the longest request against the context size. Thread-safe.
 /// </summary>
 public sealed class OllamaStats
 {
     /// <summary>A load inside a request shorter than this is a model that was still loaded (Ollama reports a few ms).</summary>
     public static readonly TimeSpan NoticeableLoad = TimeSpan.FromSeconds(1);
+
+    /// <summary>Loads of one model and kind listed one by one; more are summed up.</summary>
+    public const int LoadsListed = 3;
 
     private readonly Lock _gate = new();
     private readonly Dictionary<(string Model, string Kind), List<double>> _seconds = [];
@@ -68,7 +72,16 @@ public sealed class OllamaStats
                 var s = kv.Value.Order().ToList();
                 return string.Create(inv, $"{kv.Key.Model} {kv.Key.Kind} n={s.Count} median {s[s.Count / 2]:0.0} s max {s[^1]:0.0} s");
             });
-            var loads = _loads.Select(l => string.Create(inv, $"{l.Model} {l.Took.TotalSeconds:0.0} s{(l.InRequest ? " (in a request)" : "")}"));
+            var loads = _loads.GroupBy(l => (l.Model, l.InRequest)).SelectMany(g =>
+            {
+                var where = g.Key.InRequest ? " (in a request)" : "";
+                if (g.Count() <= LoadsListed)
+                {
+                    return g.Select(l => string.Create(inv, $"{l.Model} {l.Took.TotalSeconds:0.0} s{where}"));
+                }
+                var s = g.Select(l => l.Took.TotalSeconds).Order().ToList();
+                return [string.Create(inv, $"{g.Key.Model} n={s.Count} median {s[s.Count / 2]:0.0} s max {s[^1]:0.0} s{where}")];
+            });
             return "Ollama answers: " + (_seconds.Count == 0 ? "none" : string.Join("; ", parts))
                 + (_loads.Count == 0 ? "" : "; loads: " + string.Join(", ", loads))
                 + (_longestPrompt == 0 ? "" : string.Create(inv, $"; longest request {_longestPrompt} of {contextTokens} tokens"));

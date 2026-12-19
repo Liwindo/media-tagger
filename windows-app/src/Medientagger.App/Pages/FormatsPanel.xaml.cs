@@ -97,7 +97,7 @@ public partial class FormatsPanel : UserControl
         CheckingCodec = true;
         try
         {
-            _rawCodec = await Task.Run(() => MediaCodecs.IsInstalled(Codec.Raw));
+            _rawCodec = await Task.Run(() => CodecPanel.IsInstalled(Codec.Raw));
         }
         catch (Exception e) when (e is System.Runtime.InteropServices.COMException or InvalidCastException)
         {

@@ -32,14 +32,8 @@ internal static class JsonFileEdit
         var original = File.ReadAllBytes(path);
         var bom = original.AsSpan().StartsWith(Encoding.UTF8.Preamble);
         var text = Encoding.UTF8.GetString(bom ? original[3..] : original);
-        var bytes = Encoding.UTF8.GetBytes(text).ToList();
-        foreach (var e in edits(text).OrderByDescending(e => e.Start))
-        {
-            bytes.RemoveRange(e.Start, e.End - e.Start);
-            bytes.InsertRange(e.Start, Encoding.UTF8.GetBytes(e.Text));
-        }
         var tmp = path + ".tmp";
-        File.WriteAllBytes(tmp, [.. (bom ? Encoding.UTF8.Preamble.ToArray() : []), .. bytes]);
+        File.WriteAllBytes(tmp, [.. (bom ? Encoding.UTF8.Preamble.ToArray() : []), .. RenderBytes(text, edits(text))]);
         try
         {
             if (!check(tmp))
@@ -52,6 +46,28 @@ internal static class JsonFileEdit
         {
             File.Delete(tmp);
         }
+    }
+
+    /// <summary>The text of the file without a byte order mark (what the edits are computed on).</summary>
+    public static string Read(string path)
+    {
+        var original = File.ReadAllBytes(path);
+        var bom = original.AsSpan().StartsWith(Encoding.UTF8.Preamble);
+        return Encoding.UTF8.GetString(bom ? original[3..] : original);
+    }
+
+    /// <summary>The text after the edits (computed on <paramref name="text"/>) - nothing is written.</summary>
+    public static string Render(string text, IEnumerable<Edit> edits) => Encoding.UTF8.GetString(RenderBytes(text, edits));
+
+    private static byte[] RenderBytes(string text, IEnumerable<Edit> edits)
+    {
+        var bytes = Encoding.UTF8.GetBytes(text).ToList();
+        foreach (var e in edits.OrderByDescending(e => e.Start))
+        {
+            bytes.RemoveRange(e.Start, e.End - e.Start);
+            bytes.InsertRange(e.Start, Encoding.UTF8.GetBytes(e.Text));
+        }
+        return [.. bytes];
     }
 
     /// <summary>Byte ranges of every top-level property value.</summary>
@@ -186,6 +202,128 @@ internal static class JsonFileEdit
             }
         }
         return AppendProperty(text, property, $"{Json(member)}: [{item}]");
+    }
+
+    /// <summary>
+    /// Removes the string <paramref name="item"/> from the top-level array <paramref name="property"/> or, with
+    /// <paramref name="member"/>, from the array <paramref name="member"/> of the top-level object
+    /// <paramref name="property"/> ("categories": { "Tiere": [...] }). Null if it is not there.
+    /// </summary>
+    public static Edit? RemoveItem(string text, string property, string? member, string item) =>
+        RemoveChild(text, property, member, (ref Utf8JsonReader r) => r.TokenType == JsonTokenType.String && r.GetString() == item, objectMembers: false);
+
+    /// <summary>Removes the member <paramref name="name"/> ("name": value) from the top-level object <paramref name="property"/>. Null if it is not there.</summary>
+    public static Edit? RemoveMember(string text, string property, string name) =>
+        RemoveChild(text, property, null, (ref Utf8JsonReader r) => r.TokenType == JsonTokenType.PropertyName && r.GetString() == name, objectMembers: true);
+
+    private delegate bool ChildMatch(ref Utf8JsonReader reader);
+
+    /// <summary>
+    /// One child of a container out, with exactly one separating comma: an item in the middle takes the comma after it
+    /// (and the line, if it stood alone on it), the last item the comma before it, the only item leaves an empty
+    /// container. Everything else stays byte for byte.
+    /// </summary>
+    private static Edit? RemoveChild(string text, string property, string? member, ChildMatch match, bool objectMembers)
+    {
+        var bytes = Encoding.UTF8.GetBytes(text);
+        var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        // find the container
+        var inProperty = false;
+        var found = false;
+        while (!found && reader.Read())
+        {
+            if (reader.TokenType != JsonTokenType.PropertyName)
+            {
+                continue;
+            }
+            if (reader.CurrentDepth == 1)
+            {
+                inProperty = reader.GetString() == property;
+                if (inProperty && member is null)
+                {
+                    reader.Read();
+                    found = true;
+                }
+            }
+            else if (inProperty && member is not null && reader.CurrentDepth == 2 && reader.GetString() == member)
+            {
+                reader.Read();
+                found = true;
+            }
+        }
+        var open = objectMembers ? JsonTokenType.StartObject : JsonTokenType.StartArray;
+        if (!found || reader.TokenType != open)
+        {
+            return null;
+        }
+        var containerStart = (int)reader.TokenStartIndex;
+        var depth = reader.CurrentDepth;
+        var children = new List<(int Start, int End)>();
+        var hit = -1;
+        while (reader.Read() && !(reader.CurrentDepth == depth && reader.TokenType is JsonTokenType.EndArray or JsonTokenType.EndObject))
+        {
+            if (reader.CurrentDepth != depth + 1)
+            {
+                continue;
+            }
+            var start = (int)reader.TokenStartIndex;
+            var isHit = hit < 0 && match(ref reader);
+            if (objectMembers)
+            {
+                reader.Read(); // the value of the member
+            }
+            if (reader.TokenType is JsonTokenType.StartArray or JsonTokenType.StartObject)
+            {
+                reader.Skip();
+            }
+            if (isHit)
+            {
+                hit = children.Count;
+            }
+            children.Add((start, (int)reader.BytesConsumed));
+        }
+        var containerEnd = (int)reader.BytesConsumed;
+        if (hit < 0)
+        {
+            return null;
+        }
+        if (children.Count == 1)
+        {
+            return new Edit(containerStart, containerEnd, objectMembers ? "{}" : "[]");
+        }
+        if (hit == children.Count - 1)
+        {
+            return new Edit(children[hit - 1].End, children[hit].End, ""); // ", last"
+        }
+        var s = children[hit].Start;
+        var e = children[hit].End;
+        static bool Blank(byte b) => b is (byte)' ' or (byte)'\t';
+        while (e < bytes.Length && Blank(bytes[e]))
+        {
+            e++;
+        }
+        if (e >= bytes.Length || bytes[e] != (byte)',')
+        {
+            return new Edit(s, children[hit + 1].Start, ""); // a comment between: up to the next item
+        }
+        e++;
+        while (e < bytes.Length && Blank(bytes[e]))
+        {
+            e++;
+        }
+        if (e < bytes.Length && bytes[e] is (byte)'\r' or (byte)'\n')
+        {
+            // the item ended its line: no blanks left behind; alone on its line: the whole line goes
+            while (s > 0 && Blank(bytes[s - 1]))
+            {
+                s--;
+            }
+            if (s > 0 && bytes[s - 1] == (byte)'\n')
+            {
+                e += bytes[e] == (byte)'\r' && e + 1 < bytes.Length && bytes[e + 1] == (byte)'\n' ? 2 : 1;
+            }
+        }
+        return new Edit(s, e, "");
     }
 
     private static Edit NewProperty(string text, string property, string value)

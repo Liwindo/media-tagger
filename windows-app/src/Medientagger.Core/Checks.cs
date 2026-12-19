@@ -44,6 +44,16 @@ public sealed record AppContextInfo(AppLocations Locations, AppConfig Config, Ne
         return vocab.WithDisabled(Config.Analysis.DisabledAreas);
     }
 
+    /// <summary>The vocabulary file of the tag language as written (blocked terms and switched-off areas included) - the term list page.</summary>
+    public Vocabulary LoadVocabularyFile() => Vocabulary.LoadFile(VocabularyFile);
+
+    /// <summary>
+    /// The vocabulary in effect as it would be after adding <paramref name="term"/> to <paramref name="place"/> (nothing is
+    /// written) - to count the files it would analyse again before asking.
+    /// </summary>
+    public Vocabulary VocabularyWithAdded(string term, TermPlace place) =>
+        Core.VocabularyFile.WithAdded(VocabularyFile, term, place).WithDisabled(Config.Analysis.DisabledAreas);
+
     /// <summary>
     /// Ollama's digests of the installed models as last read on this PC (settings.json, "modelDigests"; a run reads
     /// them fresh before it starts). Empty until Ollama answered once: the pages then assume the measured pair.
@@ -61,11 +71,36 @@ public sealed record AppContextInfo(AppLocations Locations, AppConfig Config, Ne
 
     public TagPipeline CreatePipeline() => CreatePipeline(LoadVocabulary());
 
-    /// <summary>The description step of this configuration: tag language and models as <see cref="CreatePipeline(Vocabulary)"/>.</summary>
-    public DescriptionStep CreateDescription(Vocabulary vocabulary) => new(vocabulary, Models);
+    /// <summary>
+    /// The description step of this configuration: tag language and models as <see cref="CreatePipeline(Vocabulary)"/>;
+    /// null when the descriptions are switched off (<see cref="AnalysisSettings.Descriptions"/>).
+    /// </summary>
+    public DescriptionStep? CreateDescription(Vocabulary vocabulary) =>
+        Config.Analysis.Descriptions == ContentSwitch.On ? new(vocabulary, Models) : null;
 
-    /// <summary>The version of the description step, without reading the vocabulary (its language is the tag language).</summary>
-    public string DescriptionVersion => DescriptionStep.VersionFor(Config.Analysis.TagLanguage, Models);
+    /// <summary>
+    /// The version of the description step, without reading the vocabulary (its language is the tag language); null when
+    /// the descriptions are switched off - then no page shows, reviews or uploads a sentence.
+    /// </summary>
+    public string? DescriptionVersion =>
+        Config.Analysis.Descriptions == ContentSwitch.On ? DescriptionStep.VersionFor(Config.Analysis.TagLanguage, Models) : null;
+
+    /// <summary>The texts read in the images go to Nextcloud (<see cref="AnalysisSettings.ImageTexts"/> on).</summary>
+    public bool SendsImageTexts => Config.Analysis.ImageTexts == ContentSwitch.On;
+
+    /// <summary>
+    /// The upload of the review view with the switches of this configuration: sentences only with the descriptions on,
+    /// texts only with the image texts on.
+    /// </summary>
+    public TagUploader CreateUploader(Catalog catalog, ITagServer server, ErrorLimit limit) =>
+        new(catalog, server, limit, DescriptionVersion, SendsImageTexts);
+
+    /// <summary>
+    /// The continuous upload of a run with the switches of this configuration; <paramref name="descriptionVersion"/> is the
+    /// version of the run's description step (null: the descriptions are off).
+    /// </summary>
+    public RunUploader CreateRunUploader(string databasePath, ITagServer server, AppLog log, ErrorLimit limit, string? descriptionVersion) =>
+        new(databasePath, server, log, limit, descriptionVersion, SendsImageTexts);
 
     /// <summary>The version <see cref="CreatePipeline()"/> would have, without reading the vocabulary (its language is the tag language).</summary>
     public string PipelineVersion => PipelineVersionWith(Config.Analysis);
@@ -225,6 +260,11 @@ public static class Checks
                 }
             }
             report.Report(CheckStep.Of(null, nameof(Strings.Check_JudgeYourself)));
+            if (await OnProcessorAsync(ollama, models, ct).ConfigureAwait(false) is { } cpu)
+            {
+                report.Report(CheckStep.Of(!cpu, cpu ? nameof(Strings.Check_OnProcessor) : nameof(Strings.Check_OnGraphicsCard)));
+                failures += cpu ? 1 : 0;
+            }
         }
         finally
         {
@@ -242,6 +282,24 @@ public static class Checks
             }
         }
         return failures;
+    }
+
+    /// <summary>
+    /// Whether Ollama holds <paramref name="models"/> on the processor: true when each one listed lies with 0 bytes in
+    /// graphics memory, false when one lies there, null when none is listed or the list cannot be read in time.
+    /// </summary>
+    internal static async Task<bool?> OnProcessorAsync(OllamaClient ollama, IReadOnlyList<string> models, CancellationToken ct)
+    {
+        try
+        {
+            var sizes = await ollama.GraphicsMemoryAsync(ct).ConfigureAwait(false);
+            var listed = sizes.Where(p => models.Any(m => Situation.FullModelName(m) == Situation.FullModelName(p.Key))).Select(p => p.Value).ToList();
+            return listed.Count == 0 ? null : listed.All(v => v == 0);
+        }
+        catch (Exception e) when (e is HttpRequestException || (e is TaskCanceledException && !ct.IsCancellationRequested))
+        {
+            return null;
+        }
     }
 
     /// <summary>The first file (any type) directly in a sync folder or its first subfolders - only its path is sent (resolve).</summary>

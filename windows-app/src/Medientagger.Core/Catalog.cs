@@ -325,6 +325,17 @@ public sealed partial class Catalog : IDisposable
             mtime_ms INTEGER NOT NULL
         );
         """,
+        // v19: the user's own sentence per file (OwnDescription): it goes to the server as the user's own, no sentence of
+        // the models replaces it, and the sentence step leaves its file out (files of a sample excepted, their sentences
+        // are measured). description_uploads.source: whose sentence the server holds from us ('ai' = the models').
+        """
+        CREATE TABLE own_descriptions(
+            file INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+            text TEXT NOT NULL,
+            written_at INTEGER NOT NULL
+        );
+        ALTER TABLE description_uploads ADD COLUMN source TEXT NOT NULL DEFAULT 'ai' CHECK(source IN ('ai','manual'));
+        """,
     ];
 
     /// <summary>A file that failed this often with the current pipeline is left out of runs.</summary>
@@ -952,14 +963,15 @@ public sealed partial class Catalog : IDisposable
     /// <summary>
     /// Those of <paramref name="files"/> whose tags are analysed (the file as it is now) but whose sentence is missing or
     /// was made with another <paramref name="version"/>, of another state of the file, or for another image type than
-    /// the tag analysis found. Order kept; missing files never.
+    /// the tag analysis found. Order kept; missing files never; a file with the user's own sentence only in a sample
+    /// (<see cref="SetOwnDescription"/>).
     /// </summary>
     public IReadOnlyList<CatalogFile> NeedingDescription(IEnumerable<CatalogFile> files, string version)
     {
         var open = new HashSet<long>();
         using (var q = Cmd($"""
             SELECT f.id FROM files f JOIN analyses a ON a.file = f.id LEFT JOIN descriptions d ON d.file = f.id
-            WHERE {CurrentAnalysis} AND ({OutdatedDescription}) AND NOT {DescriptionGivenUp}
+            WHERE {CurrentAnalysis} AND ({OutdatedDescription}) AND NOT {DescriptionGivenUp} AND NOT {OwnSentence}
             """, null, "$v"))
         {
             q.Parameters["$v"].Value = version;
@@ -980,7 +992,7 @@ public sealed partial class Catalog : IDisposable
     {
         using var q = Cmd($"""
             SELECT COUNT(*) FROM files f JOIN analyses a ON a.file = f.id LEFT JOIN descriptions d ON d.file = f.id
-            WHERE f.id = $f AND {CurrentAnalysis} AND ({OutdatedDescription}) AND NOT {DescriptionGivenUp}
+            WHERE f.id = $f AND {CurrentAnalysis} AND ({OutdatedDescription}) AND NOT {DescriptionGivenUp} AND NOT {OwnSentence}
             """, null, "$f", "$v");
         q.Parameters["$f"].Value = file;
         q.Parameters["$v"].Value = version;
@@ -1021,10 +1033,100 @@ public sealed partial class Catalog : IDisposable
         return q.ExecuteScalar() is string type ? type : null;
     }
 
+    /// <summary>
+    /// The user's own sentence for a file (<see cref="OwnDescription.Clean"/>ed, not empty): replaces an earlier one. It
+    /// goes to the server as the user's own and no sentence of the models replaces it.
+    /// </summary>
+    public void SetOwnDescription(long file, string text, DateTimeOffset at)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        using var c = Cmd("""
+            INSERT INTO own_descriptions(file, text, written_at) VALUES ($f, $t, $at)
+            ON CONFLICT(file) DO UPDATE SET text = excluded.text, written_at = excluded.written_at
+            """, null, "$f", "$t", "$at");
+        Run(c, file, text, at.ToUnixTimeMilliseconds());
+    }
+
+    /// <summary>"Use the sentence of the models": the file's own sentence goes (false: there was none).</summary>
+    public bool RemoveOwnDescription(long file)
+    {
+        using var c = Cmd("DELETE FROM own_descriptions WHERE file = $f", null, "$f");
+        c.Parameters["$f"].Value = file;
+        return c.ExecuteNonQuery() > 0;
+    }
+
+    /// <summary>The user's own sentences of these files: file → sentence.</summary>
+    public IReadOnlyDictionary<long, string> OwnDescriptions(IEnumerable<long> files)
+    {
+        var wanted = files.ToHashSet();
+        var result = new Dictionary<long, string>();
+        using var q = Cmd("SELECT file, text FROM own_descriptions", null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            if (wanted.Contains(r.GetInt64(0)))
+            {
+                result[r.GetInt64(0)] = r.GetString(1);
+            }
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Own sentences the server does not hold as such yet (no record, another text, or recorded as the models'): file and
+    /// sentence. Files gone locally are left out.
+    /// </summary>
+    public IReadOnlyList<(long File, string Text)> PendingOwnDescriptions()
+    {
+        var list = new List<(long, string)>();
+        using var q = Cmd("""
+            SELECT o.file, o.text, u.hash, u.source FROM own_descriptions o JOIN files f ON f.id = o.file
+            LEFT JOIN description_uploads u ON u.file = o.file
+            WHERE f.status <> 'missing' ORDER BY o.file
+            """, null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            if (r.IsDBNull(2) || r.GetString(3) != "manual" || r.GetString(2) != ImageText.Hash(r.GetString(1)))
+            {
+                list.Add((r.GetInt64(0), r.GetString(1)));
+            }
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// Own sentences on the server whose file has none any more ("use the sentence of the models"): file and server file.
+    /// They come off the server; the sentence of the models follows with the next comparison. Files gone locally are left
+    /// out.
+    /// </summary>
+    public IReadOnlyList<(long File, long FileId)> PendingOwnDescriptionRemovals()
+    {
+        var list = new List<(long, long)>();
+        using var q = Cmd("""
+            SELECT u.file, u.file_id FROM description_uploads u JOIN files f ON f.id = u.file
+            WHERE u.source = 'manual' AND f.status <> 'missing' AND NOT EXISTS (SELECT 1 FROM own_descriptions o WHERE o.file = u.file)
+            ORDER BY u.file
+            """, null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            list.Add((r.GetInt64(0), r.GetInt64(1)));
+        }
+        return list;
+    }
+
+    /// <summary>Own sentences and their removals still to go to the server (<see cref="PendingOwnDescriptions"/>, <see cref="PendingOwnDescriptionRemovals"/>).</summary>
+    public int PendingOwnDescriptionCount() => PendingOwnDescriptions().Count + PendingOwnDescriptionRemovals().Count;
+
     private const string CurrentAnalysis = "f.status = 'done' AND f.analyzed_size = f.size AND f.analyzed_mtime_ms = f.mtime_ms";
 
     private const string OutdatedDescription =
         "d.file IS NULL OR d.version <> $v OR d.size <> f.size OR d.mtime_ms <> f.mtime_ms OR d.image_type IS NOT a.image_type";
+
+    // the user's own sentence stands for the file - except in a sample, whose sentences of the models are measured
+    private const string OwnSentence =
+        "(EXISTS (SELECT 1 FROM own_descriptions o WHERE o.file = f.id) AND NOT EXISTS (SELECT 1 FROM trial t WHERE t.file = f.id))";
 
     private static readonly string DescriptionGivenUp = $"""
         EXISTS (SELECT 1 FROM description_failures x WHERE x.file = f.id AND x.version = $v AND x.attempts >= {MaxAttempts}
@@ -1515,6 +1617,36 @@ public sealed partial class Catalog : IDisposable
     }
 
     /// <summary>
+    /// Per term (term list page): the files whose current analysis gives it as an AI tag (not marked wrong in the review),
+    /// and the server files this program uploaded it to as an AI tag (not deleted by the user as far as known).
+    /// </summary>
+    public IReadOnlyDictionary<string, (int Files, int OnServer)> TermUse()
+    {
+        var use = new Dictionary<string, (int Files, int OnServer)>(StringComparer.Ordinal);
+        using (var q = Cmd("""
+            SELECT c.tag, COUNT(*) FROM candidates c
+            WHERE c.accepted = 1 AND NOT EXISTS (SELECT 1 FROM review_marks m WHERE m.file = c.file AND m.tag = c.tag)
+            GROUP BY c.tag
+            """, null))
+        using (var r = q.ExecuteReader())
+        {
+            while (r.Read())
+            {
+                use[r.GetString(0)] = (r.GetInt32(1), 0);
+            }
+        }
+        using (var q = Cmd("SELECT tag, COUNT(DISTINCT file_id) FROM uploads WHERE source = 'ai' AND gone_at IS NULL GROUP BY tag", null))
+        using (var r = q.ExecuteReader())
+        {
+            while (r.Read())
+            {
+                use[r.GetString(0)] = (use.GetValueOrDefault(r.GetString(0)).Files, r.GetInt32(1));
+            }
+        }
+        return use;
+    }
+
+    /// <summary>
     /// The files something of this program is on the server for: a tag (not deleted by the user as far as known), an
     /// image text or a description - what the Nextcloud search can find already (the overview).
     /// </summary>
@@ -1589,13 +1721,34 @@ public sealed partial class Catalog : IDisposable
     /// <summary>All image texts this program put on the server: local file and server file id.</summary>
     public IReadOnlyList<(long File, long FileId)> AllTextUploads() => AllUploadsIn(TextUploadsTable);
 
-    /// <summary>All descriptions this program put on the server: local file and server file id.</summary>
-    public IReadOnlyList<(long File, long FileId)> AllDescriptionUploads() => AllUploadsIn(DescriptionUploadsTable);
+    /// <summary>
+    /// All sentences of the models this program put on the server: local file and server file id. The user's own ones are
+    /// not among them - "remove all AI tags" and the switch "remove" leave them.
+    /// </summary>
+    public IReadOnlyList<(long File, long FileId)> AllDescriptionUploads() => AllUploadsIn(DescriptionUploadsTable, "WHERE source = 'ai'");
 
-    private List<(long File, long FileId)> AllUploadsIn(string table)
+    /// <summary>Those of these files whose sentence on the server is the user's own (recorded with source "manual").</summary>
+    public IReadOnlySet<long> OwnDescriptionUploads(IEnumerable<long> files)
+    {
+        var wanted = files.ToHashSet();
+        var set = new HashSet<long>();
+        using var q = Cmd("SELECT file FROM description_uploads WHERE source = 'manual'", null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            if (wanted.Contains(r.GetInt64(0)))
+            {
+                set.Add(r.GetInt64(0));
+            }
+        }
+        return set;
+    }
+
+    /// <param name="where">A fixed condition of the callers above (never input).</param>
+    private List<(long File, long FileId)> AllUploadsIn(string table, string where = "")
     {
         var list = new List<(long, long)>();
-        using var q = Cmd($"SELECT file, file_id FROM {table} ORDER BY file_id, file", null);
+        using var q = Cmd($"SELECT file, file_id FROM {table} {where} ORDER BY file_id, file", null);
         using var r = q.ExecuteReader();
         while (r.Read())
         {
@@ -1607,9 +1760,16 @@ public sealed partial class Catalog : IDisposable
     /// <summary>The server holds this text (hash) for the file now.</summary>
     public void RecordTextUpload(long file, long fileId, string hash, DateTimeOffset at) => RecordUploadIn(TextUploadsTable, file, fileId, hash, at);
 
-    /// <summary>The server holds this description (hash) for the file now.</summary>
-    public void RecordDescriptionUpload(long file, long fileId, string hash, DateTimeOffset at) =>
-        RecordUploadIn(DescriptionUploadsTable, file, fileId, hash, at);
+    /// <summary>The server holds this description (hash) for the file now; <paramref name="own"/>: the user's own sentence.</summary>
+    public void RecordDescriptionUpload(long file, long fileId, string hash, DateTimeOffset at, bool own = false)
+    {
+        using var c = Cmd("""
+            INSERT INTO description_uploads(file, file_id, hash, uploaded_at, source) VALUES ($f, $id, $h, $at, $s)
+            ON CONFLICT(file) DO UPDATE SET file_id = excluded.file_id, hash = excluded.hash, uploaded_at = excluded.uploaded_at,
+                source = excluded.source
+            """, null, "$f", "$id", "$h", "$at", "$s");
+        Run(c, file, fileId, hash, at.ToUnixTimeMilliseconds(), own ? "manual" : "ai");
+    }
 
     private void RecordUploadIn(string table, long file, long fileId, string hash, DateTimeOffset at)
     {
@@ -1789,6 +1949,36 @@ public sealed partial class Catalog : IDisposable
 
     /// <summary>How many records <see cref="PendingWrongUploads"/> would return (cheap, for the background check).</summary>
     public int PendingWrongCount() => Convert.ToInt32(ScalarCmd(PendingWrongSql("COUNT(*)")), System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Sentences this program put on the server that the user marked wrong and then checked the file with "Geprüft, weiter"
+    /// in the option "all analysed files": they come off the server like AI tags (<see cref="PendingWrongUploads"/>,
+    /// <see cref="ManualTags.SyncPendingAsync"/>). Only where the server holds the very sentence marked wrong (hash of the
+    /// upload record); a mark set after the last check waits for the next one. Files gone locally are left out.
+    /// </summary>
+    public IReadOnlyList<(long File, long FileId)> PendingWrongDescriptions()
+    {
+        var list = new List<(long, long)>();
+        using var q = Cmd("""
+            SELECT u.file, u.file_id, u.hash, r.text FROM description_uploads u
+            JOIN review_descriptions r ON r.file = u.file AND r.wrong = 1
+            JOIN checked_files k ON k.file = u.file AND k.checked_at >= r.reviewed_at
+            JOIN files f ON f.id = u.file
+            WHERE u.source = 'ai' AND f.status <> 'missing' ORDER BY u.file
+            """, null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            if (r.GetString(2) == ImageText.Hash(r.GetString(3)))
+            {
+                list.Add((r.GetInt64(0), r.GetInt64(1)));
+            }
+        }
+        return list;
+    }
+
+    /// <summary>How many sentences <see cref="PendingWrongDescriptions"/> would return.</summary>
+    public int PendingWrongDescriptionCount() => PendingWrongDescriptions().Count;
 
     private static string PendingWrongSql(string columns) => $"""
         SELECT {columns} FROM uploads u

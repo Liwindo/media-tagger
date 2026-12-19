@@ -110,10 +110,30 @@ public enum RemoveOutcome
 }
 
 /// <summary>
-/// One automatic sync: manual tags uploaded and still waiting; AI tags marked wrong in a checked file taken off the server
-/// and still waiting.
+/// One automatic sync: manual tags uploaded and still waiting; AI tags and sentences marked wrong in a checked file taken
+/// off the server and still waiting.
 /// </summary>
-public sealed record ManualSyncSummary(int Uploaded, int StillPending, int Removed = 0, int RemovalsPending = 0);
+public sealed record ManualSyncSummary(int Uploaded, int StillPending, int Removed = 0, int RemovalsPending = 0,
+    int DescriptionsRemoved = 0, int DescriptionRemovalsPending = 0)
+{
+    /// <summary>Own sentences taken off the server because the descriptions were switched off with "remove".</summary>
+    public int DescriptionsCleared { get; init; }
+
+    /// <summary>Own image texts taken off the server because the image texts were switched off with "remove".</summary>
+    public int TextsCleared { get; init; }
+
+    /// <summary>Own sentences and texts such a switch still has to take off (tried again later).</summary>
+    public int ClearsPending { get; init; }
+
+    /// <summary>The user's own sentences stored on the server, and taken back ones removed there.</summary>
+    public int OwnDescriptions { get; init; }
+
+    /// <summary>The user's own sentences and their removals still waiting (file not synced, older server app, …).</summary>
+    public int OwnDescriptionsPending { get; init; }
+
+    /// <summary>They wait because the server app does not tell the user's own sentences from the models' (older than 1.0.0).</summary>
+    public bool OwnDescriptionsNeedServerApp { get; init; }
+}
 
 /// <summary>
 /// Manual tags in the window: every file of the folder selection can get the user's own tags
@@ -338,8 +358,48 @@ public sealed class ManualTags(Catalog catalog, ITagServer? server)
     }
 
     /// <summary>
+    /// The sentence of the models <paramref name="text"/> of <paramref name="file"/> is wrong (page "Dateien", like removing
+    /// a tag there): where the server holds this very sentence of this app it comes off at once, and only then is the mark
+    /// stored - without the server's answer nothing changes (<see cref="RemoveOutcome.Failed"/>). Not on the server: only
+    /// the mark (<see cref="RemoveOutcome.NotUploaded"/>). The mark keeps the sentence from ever going up for this file.
+    /// The user's own sentence on the server is never touched.
+    /// </summary>
+    public async Task<(RemoveOutcome Outcome, string? Error)> MarkDescriptionWrongAsync(CatalogFile file, string text, DateTimeOffset now, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        using var gate = await TagServerLock.EnterAsync(ct).ConfigureAwait(false);
+        var ours = catalog.DescriptionUploads([file.Id]).TryGetValue(file.Id, out var sent) && sent.Hash == ImageText.Hash(text)
+                   && !catalog.OwnDescriptionUploads([file.Id]).Contains(file.Id);
+        if (ours)
+        {
+            if (server is null)
+            {
+                return (RemoveOutcome.Failed, "no token");
+            }
+            try
+            {
+                var result = server.DescriptionsSupported
+                    ? (await server.ApplyDescriptionsAsync([new TextChange(sent.FileId, "")], ct).ConfigureAwait(false)).GetValueOrDefault(sent.FileId)
+                    : null;
+                if (result is not ("removed" or "unchanged" or "not_accessible"))
+                {
+                    return (RemoveOutcome.Failed, result ?? "descriptions not supported");
+                }
+            }
+            catch (Exception e) when ((IsServerFailure(e) || e is DescriptionsNotSupportedException) && !ct.IsCancellationRequested)
+            {
+                return (RemoveOutcome.Failed, e.Message);
+            }
+            catalog.ForgetDescriptionUpload(file.Id);
+        }
+        catalog.SetDescriptionReview(file.Id, text, true, now);
+        return (ours ? RemoveOutcome.Removed : RemoveOutcome.NotUploaded, null);
+    }
+
+    /// <summary>
     /// Manual tags not on the server yet (any file), uploaded now; files not on the server stay pending. Then the AI tags
-    /// the user marked wrong in a checked file (<see cref="Catalog.PendingWrongUploads"/>) come off.
+    /// and the sentences the user marked wrong in a checked file (<see cref="Catalog.PendingWrongUploads"/>,
+    /// <see cref="Catalog.PendingWrongDescriptions"/>) come off.
     /// </summary>
     public async Task<ManualSyncSummary> SyncPendingAsync(DateTimeOffset now, CancellationToken ct = default)
     {
@@ -349,7 +409,192 @@ public sealed class ManualTags(Catalog catalog, ITagServer? server)
         var uploaded = pending.Count == 0 ? 0 : await UploadManualAsync(pending, now, ct).ConfigureAwait(false);
         var wrong = catalog.PendingWrongUploads();
         var removed = wrong.Count == 0 ? 0 : await RemoveWrongAsync(wrong, now, ct).ConfigureAwait(false);
-        return new ManualSyncSummary(uploaded, pending.Count - uploaded, removed, wrong.Count == 0 ? 0 : catalog.PendingWrongCount());
+        var sentences = catalog.PendingWrongDescriptions();
+        var (sentencesRemoved, sentencesLeft) = sentences.Count == 0 ? (0, 0) : await RemoveWrongDescriptionsAsync(sentences, ct).ConfigureAwait(false);
+        var ownSentences = RemoveDescriptions ? catalog.AllDescriptionUploads() : [];
+        var (sentencesCleared, sentencesUncleared) = ownSentences.Count == 0 ? (0, 0)
+            : await ClearOwnAsync(ownSentences, server.DescriptionsSupported, c => server!.ApplyDescriptionsAsync(c, ct), catalog.ForgetDescriptionUpload)
+                .ConfigureAwait(false);
+        var ownTexts = RemoveTexts ? catalog.AllTextUploads() : [];
+        var (textsCleared, textsUncleared) = ownTexts.Count == 0 ? (0, 0)
+            : await ClearOwnAsync(ownTexts, server.TextsSupported, c => server!.ApplyTextsAsync(c, ct), catalog.ForgetTextUpload).ConfigureAwait(false);
+        var (ownDone, ownLeft, ownTooOld) = SendOwnDescriptions ? await SyncOwnDescriptionsAsync(now, ct).ConfigureAwait(false) : (0, 0, false);
+        return new ManualSyncSummary(uploaded, pending.Count - uploaded, removed, wrong.Count == 0 ? 0 : catalog.PendingWrongCount(),
+            sentencesRemoved, sentencesLeft)
+        {
+            DescriptionsCleared = sentencesCleared,
+            TextsCleared = textsCleared,
+            ClearsPending = sentencesUncleared + textsUncleared,
+            OwnDescriptions = ownDone,
+            OwnDescriptionsPending = ownLeft,
+            OwnDescriptionsNeedServerApp = ownTooOld,
+        };
+    }
+
+    /// <summary>
+    /// The descriptions are on: the user's own sentences go to the server at once, as the user's own, and taken back ones
+    /// come off (<see cref="Catalog.PendingOwnDescriptions"/>, <see cref="Catalog.PendingOwnDescriptionRemovals"/>).
+    /// </summary>
+    public bool SendOwnDescriptions { get; init; }
+
+    /// <summary>
+    /// Sends the user's own sentences not on the server yet (source "manual") and removes the taken back ones. Waits
+    /// without a server app that knows whose a sentence is, for files not on the server yet and on any other answer.
+    /// </summary>
+    private async Task<(int Done, int Pending, bool TooOld)> SyncOwnDescriptionsAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        var send = catalog.PendingOwnDescriptions();
+        var remove = catalog.PendingOwnDescriptionRemovals();
+        if (send.Count + remove.Count == 0)
+        {
+            return (0, 0, false);
+        }
+        if (!server!.DescriptionsSupported || !await server.DescriptionSourcesSupportedAsync(ct).ConfigureAwait(false))
+        {
+            return (0, send.Count + remove.Count, true);
+        }
+        var files = catalog.FilesById(send.Select(s => s.File)).ToDictionary(f => f.Id);
+        var resolved = files.Count == 0 ? new Dictionary<string, RemoteFile?>()
+            : await server.ResolveAsync(files.Values.Select(f => f.RemotePath).Distinct(StringComparer.Ordinal), ct).ConfigureAwait(false);
+        // one change per server file: (local file, change)
+        var changes = new Dictionary<long, (long File, TextChange Change)>();
+        foreach (var (file, text) in send)
+        {
+            if (files.TryGetValue(file, out var f) && resolved.GetValueOrDefault(f.RemotePath) is { } rf)
+            {
+                changes.TryAdd(rf.Id, (file, new TextChange(rf.Id, text, TextChange.Manual)));
+            }
+        }
+        foreach (var (file, fileId) in remove)
+        {
+            changes.TryAdd(fileId, (file, new TextChange(fileId, "", TextChange.Manual)));
+        }
+        var done = 0;
+        foreach (var block in changes.Values.Chunk(ServerClient.MaxTexts))
+        {
+            IReadOnlyDictionary<long, string> results;
+            try
+            {
+                results = await server.ApplyDescriptionsAsync([.. block.Select(b => b.Change)], ct).ConfigureAwait(false);
+            }
+            catch (DescriptionsNotSupportedException)
+            {
+                return (done, catalog.PendingOwnDescriptionCount(), true);
+            }
+            foreach (var (file, change) in block)
+            {
+                var result = results.GetValueOrDefault(change.FileId);
+                if (change.Text.Length > 0 && result is "stored" or "unchanged")
+                {
+                    catalog.RecordDescriptionUpload(file, change.FileId, ImageText.Hash(change.Text), now, own: true);
+                    done += result == "stored" ? 1 : 0;
+                }
+                else if (change.Text.Length == 0 && result is "removed" or "unchanged" or "not_accessible")
+                {
+                    catalog.ForgetDescriptionUpload(file);
+                    done += result == "removed" ? 1 : 0;
+                }
+            }
+        }
+        return (done, catalog.PendingOwnDescriptionCount(), false);
+    }
+
+    /// <summary>
+    /// Takes sentences marked wrong off the server ("" = remove ours). Removed, or none of ours there any more: the record
+    /// goes, the mark stays - the sentence is never sent again. A server file that is gone: nothing of ours on the current
+    /// one, the record goes. A server app without descriptions or any other answer: pending, tried again later.
+    /// </summary>
+    private async Task<(int Removed, int Pending)> RemoveWrongDescriptionsAsync(IReadOnlyList<(long File, long FileId)> wrong, CancellationToken ct)
+    {
+        if (!server!.DescriptionsSupported)
+        {
+            return (0, wrong.Count);
+        }
+        var removed = 0;
+        foreach (var block in wrong.Chunk(ServerClient.MaxTexts))
+        {
+            IReadOnlyDictionary<long, string> results;
+            try
+            {
+                results = await server.ApplyDescriptionsAsync([.. block.Select(w => w.FileId).Distinct().Select(id => new TextChange(id, ""))], ct)
+                    .ConfigureAwait(false);
+            }
+            catch (DescriptionsNotSupportedException)
+            {
+                return (removed, catalog.PendingWrongDescriptionCount()); // no descriptions on this server: tried again later
+            }
+            foreach (var (file, fileId) in block)
+            {
+                var result = results.GetValueOrDefault(fileId);
+                if (result is "removed" or "unchanged" or "not_accessible")
+                {
+                    catalog.ForgetDescriptionUpload(file);
+                    removed += result == "removed" ? 1 : 0;
+                }
+            }
+        }
+        return (removed, catalog.PendingWrongDescriptionCount());
+    }
+
+    /// <summary>
+    /// The descriptions were switched off with "remove" (<see cref="ContentSwitch.Remove"/>): every sentence this app put
+    /// on the server is taken off at the next synchronisation.
+    /// </summary>
+    public bool RemoveDescriptions { get; init; }
+
+    /// <summary>The image texts were switched off with "remove": every text this app put on the server is taken off.</summary>
+    public bool RemoveTexts { get; init; }
+
+    /// <summary>Sentences and texts this app put on the server that a switch "remove" still has to take off.</summary>
+    public static int PendingClears(Catalog catalog, bool removeDescriptions, bool removeTexts)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return (removeDescriptions ? AiTagRemoval.CountDescriptions(catalog) : 0) + (removeTexts ? AiTagRemoval.Count(catalog).Texts : 0);
+    }
+
+    /// <summary>
+    /// Takes the given sentences or texts of this app off the server ("" = remove ours). Removed, not there any more or
+    /// the server file not reachable: the record goes. A server app without the endpoint or any other answer: pending.
+    /// </summary>
+    private static async Task<(int Removed, int Pending)> ClearOwnAsync(IReadOnlyList<(long File, long FileId)> own, bool supported,
+        Func<IReadOnlyList<TextChange>, Task<IReadOnlyDictionary<long, string>>> apply, Action<long> forget)
+    {
+        var blocks = own.GroupBy(o => o.FileId).Chunk(ServerClient.MaxTexts).ToList(); // one change per server file
+        if (!supported)
+        {
+            return (0, blocks.Sum(b => b.Length));
+        }
+        var removed = 0;
+        var pending = 0;
+        for (var i = 0; i < blocks.Count; i++)
+        {
+            IReadOnlyDictionary<long, string> results;
+            try
+            {
+                results = await apply([.. blocks[i].Select(g => new TextChange(g.Key, ""))]).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is TextsNotSupportedException or DescriptionsNotSupportedException)
+            {
+                return (removed, pending + blocks.Skip(i).Sum(b => b.Length)); // tried again later
+            }
+            foreach (var g in blocks[i])
+            {
+                var result = results.GetValueOrDefault(g.Key);
+                if (result is "removed" or "unchanged" or "not_accessible")
+                {
+                    foreach (var (file, _) in g)
+                    {
+                        forget(file);
+                    }
+                    removed += result == "removed" ? 1 : 0;
+                }
+                else
+                {
+                    pending++;
+                }
+            }
+        }
+        return (removed, pending);
     }
 
     private async Task<int> UploadManualAsync(IReadOnlyList<(CatalogFile File, string Tag)> pending, DateTimeOffset now, CancellationToken ct)

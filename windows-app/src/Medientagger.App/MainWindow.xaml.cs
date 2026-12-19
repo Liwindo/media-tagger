@@ -44,18 +44,80 @@ public partial class MainWindow : Window
             [NavOverview] = () => new OverviewPage(_session, Navigate),
             [NavFolders] = () => new FoldersPage(_session, Navigate),
             [NavAnalysis] = () => new AnalysisPage(_session, Navigate),
-            [NavReview] = () => new ReviewPage(_session),
-            [NavApprovals] = () => new ApprovalsPage(_session),
+            [NavReview] = () => new ReviewPage(_session, Navigate),
+            [NavApprovals] = () => new ApprovalsPage(_session, Navigate),
+            [NavTerms] = () => new TermListPage(_session, Navigate),
             [NavFiles] = () => new FilesPage(_session),
             [NavDiagnose] = () => new DiagnosePage(_session),
             [NavSetup] = () => new SetupPage(_session, Navigate),
             [NavHelp] = () => new HelpPage(_session, Navigate),
             [NavWizard] = () => new WizardPage(_session, Navigate),
         };
-        Loaded += (_, _) =>
+        _session.ViewChanged += OnViewChanged;
+        _session.Log.ProblemWritten += OnProblemWritten;
+        Loaded += async (_, _) =>
         {
             Navigate(startPage ?? "overview");
+            await CheckProblemsAsync();
         };
+    }
+
+    /// <summary>The log has a warning or an error the page "Diagnostics" was not opened for since.</summary>
+    internal bool NewProblem { get; private set; }
+
+    /// <summary>
+    /// The navigation entries of the view in effect. "Simple" hides "Approvals", "Term list" and "Diagnostics", but an entry shows
+    /// while its page is open (a link led there), and "Diagnostics" also while the log has something new.
+    /// </summary>
+    internal void ShowNavigation()
+    {
+        var simple = _session.View == AppView.Simple;
+        NavApprovals.Visibility = !simple || NavApprovals.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        NavTerms.Visibility = !simple || NavTerms.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        NavDiagnose.Visibility = !simple || NavDiagnose.IsChecked == true || NewProblem ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnViewChanged()
+    {
+        ShowNavigation();
+        (PageHost.Content as IPage)?.OnShown(); // the open page shows what the view shows
+        _ = CheckProblemsAsync();
+    }
+
+    /// <summary>Raised by the log on the writing thread.</summary>
+    private void OnProblemWritten(DateTimeOffset at) => Dispatcher.BeginInvoke(() =>
+    {
+        NewProblem = true;
+        ShowNavigation();
+    });
+
+    /// <summary>"Simple": reads whether the log has a warning or error since the last visit of "Diagnostics".</summary>
+    internal async Task CheckProblemsAsync()
+    {
+        if (_session.View == AppView.Simple && !NewProblem)
+        {
+            var since = _session.Settings.DiagnoseSeenAt;
+            var log = _session.Log;
+            var found = await Task.Run(() => log.HasProblemSince(since));
+            // meanwhile a new problem (keeps it) or a visit of the page (the result is old)
+            NewProblem |= found && _session.Settings.DiagnoseSeenAt == since;
+        }
+        ShowNavigation();
+    }
+
+    /// <summary>The page "Diagnostics" was opened: what the log holds now has been seen.</summary>
+    private void NoteDiagnoseSeen()
+    {
+        NewProblem = false;
+        _session.Settings.DiagnoseSeenAt = DateTimeOffset.Now;
+        try
+        {
+            _session.SaveSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _session.Log.Info("App", "Last visit of the diagnostics page not saved: " + ex.Message); // not a warning: that would count as new
+        }
     }
 
     /// <summary>Navigation target names used by pages ("folders", "analysis", ...), optionally with a place on the page
@@ -69,6 +131,7 @@ public partial class MainWindow : Window
             "analysis" => NavAnalysis,
             "review" => NavReview,
             "approvals" => NavApprovals,
+            "terms" => NavTerms,
             "files" => NavFiles,
             "diagnostics" => NavDiagnose,
             "setup" => NavSetup,
@@ -121,6 +184,7 @@ public partial class MainWindow : Window
         : NavAnalysis.IsChecked == true ? "analysis"
         : NavReview.IsChecked == true ? "review"
         : NavApprovals.IsChecked == true ? "approvals"
+        : NavTerms.IsChecked == true ? "terms"
         : NavFiles.IsChecked == true ? "files"
         : NavDiagnose.IsChecked == true ? "diagnostics"
         : NavSetup.IsChecked == true ? "setup"
@@ -131,6 +195,8 @@ public partial class MainWindow : Window
     /// <summary>This window is being replaced: no page may keep listening to the session.</summary>
     public void Detach()
     {
+        _session.ViewChanged -= OnViewChanged;
+        _session.Log.ProblemWritten -= OnProblemWritten;
         foreach (var page in _pages.Values.OfType<IPage>())
         {
             page.Detach();
@@ -148,6 +214,11 @@ public partial class MainWindow : Window
             page = _factories[rb]();
             _pages[rb] = page;
         }
+        if (rb == NavDiagnose)
+        {
+            NoteDiagnoseSeen();
+        }
+        ShowNavigation(); // an entry the view hides shows while its page is open
         PageHost.Content = page;
         (page as IPage)?.OnShown();
     }

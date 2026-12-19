@@ -43,7 +43,7 @@ final class ApiController extends OCSController {
 	private const string BF_ACTION = 'medientagger_token';
 
 	/** What this server version offers beyond 0.3 - the desktop app checks this instead of comparing version numbers. */
-	public const array FEATURES = ['texts', 'devices', 'descriptions'];
+	public const array FEATURES = ['texts', 'devices', 'descriptions', 'descriptionSources'];
 
 	/** The token of this request (set by authenticate()). */
 	private ?TokenOwner $owner = null;
@@ -206,7 +206,8 @@ final class ApiController extends OCSController {
 
 	/**
 	 * Stores or removes (empty text) the descriptions the desktop app wrote about images - one sentence per file:
-	 * descriptions = [{fileId, text}, ...]. Same rules as texts/apply.
+	 * descriptions = [{fileId, text, source?}, ...]. Same rules as texts/apply; source 'ai' (default) or 'manual' (the
+	 * user's own sentence, never replaced or removed by an 'ai' one - DescriptionService).
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -220,7 +221,7 @@ final class ApiController extends OCSController {
 		}
 		try {
 			$results = $this->descriptions->apply($uid, $descriptions);
-			if (self::storesText($descriptions)) {
+			if (self::storesText($descriptions, aiOnly: true)) {
 				$this->noteAiUpload();
 			}
 			return new DataResponse(['results' => $results]);
@@ -266,13 +267,17 @@ final class ApiController extends OCSController {
 		return false;
 	}
 
-	/** At least one image text or description is stored (an empty text removes one). */
-	private static function storesText(mixed $texts): bool {
+	/**
+	 * At least one image text or description is stored (an empty text removes one). $aiOnly: only sentences of the
+	 * models count - the user's own sentence does not make a PC an analysing one.
+	 */
+	private static function storesText(mixed $texts, bool $aiOnly = false): bool {
 		if (!is_array($texts)) {
 			return false;
 		}
 		foreach ($texts as $t) {
-			if (is_array($t) && is_string($t['text'] ?? null) && trim($t['text']) !== '') {
+			if (is_array($t) && is_string($t['text'] ?? null) && trim($t['text']) !== ''
+				&& !($aiOnly && ($t['source'] ?? 'ai') !== 'ai')) {
 				return true;
 			}
 		}

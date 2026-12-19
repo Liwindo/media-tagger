@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Medientagger – lokale KI-Tags für Fotos, Videos und Memes in Nextcloud</title>
-<meta name="description" content="Der Medientagger analysiert die Fotos, Videos und Memes in deinen Nextcloud-Sync-Ordnern mit lokalen KI-Modellen auf deinem eigenen Windows-PC. Die Nextcloud-Suche findet sie dann über Tags, eine Beschreibung und den Text im Bild. Die Bilder bleiben auf deinem PC.">
+<title>Medientagger – Fotos in Nextcloud nach ihrem Inhalt finden, mit lokaler KI</title>
+<meta name="description" content="Fotos, Videos und Memes in Nextcloud danach finden, was sie zeigen. Der Medientagger analysiert sie mit lokalen KI-Modellen auf deinem eigenen Windows-PC; die Nextcloud-Suche findet sie dann über Tags, eine Beschreibung und den Text im Bild. Die Bilder bleiben auf deinem PC.">
 <link rel="canonical" href="https://liwindo.github.io/media-tagger/de/">
 <link rel="alternate" hreflang="en" href="https://liwindo.github.io/media-tagger/">
 <link rel="alternate" hreflang="de" href="https://liwindo.github.io/media-tagger/de/">
@@ -13,7 +13,7 @@
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Medientagger – lokale KI-Tags für Fotos in Nextcloud">
+<meta property="og:title" content="Medientagger – Fotos in Nextcloud nach ihrem Inhalt finden">
 <meta property="og:description" content="Tags, eine Beschreibung und der Text im Bild für deine Fotos, Videos und Memes – erstellt von lokaler KI auf deinem PC, durchsuchbar in Nextcloud.">
 <meta property="og:url" content="https://liwindo.github.io/media-tagger/de/">
 <meta property="og:image" content="https://liwindo.github.io/media-tagger/store-image.png">
@@ -39,6 +39,7 @@
     <div class="topbar">
       <a class="brand" href="./"><img src="../assets/icon.svg" alt="" width="36" height="36">Medientagger</a>
       <nav class="topnav" aria-label="Abschnitte">
+        <a href="#search">Was die Suche findet</a>
         <a href="#how">So funktioniert es</a>
         <a href="#privacy">Datenschutz</a>
         <a href="#requirements">Voraussetzungen</a>
@@ -78,7 +79,7 @@
           <div>
             <p class="mock-file">IMG_2041.jpg</p>
             <ul class="chips"><li>Hügel</li><li>Wiese</li><li>Sonne</li><li>Himmel</li></ul>
-            <p class="mock-desc">Grüne Hügel unter einem klaren blauen Himmel, rechts oben die Sonne.</p>
+            <p class="mock-desc">Grüne Hügel unter blauem Himmel an einem sonnigen Tag.</p>
           </div>
         </div>
       </div>
@@ -87,11 +88,46 @@
 </header>
 
 <main id="main">
+  <section id="search">
+    <div class="wrap">
+      <h2>Was die Suche findet</h2>
+      <p class="intro">Zu jeder Datei bekommt der Nextcloud-Server bis zu drei Arten von Text. Die Suche findet die
+        Datei über jede davon.</p>
+      <div class="finds">
+        <div class="finds-picture">
+          <img src="../assets/beach.svg" alt="Zeichnung eines Strands mit gestreiftem Sonnenschirm, einem Ball und einem Eiskiosk mit dem Schild „GELATO“" width="360" height="240">
+          <p>Ein gezeichnetes Beispiel: Das könnte der Medientagger zu so einem Bild speichern. Die Suche nach
+            <em>Strand</em>, <em>Sonnenschirm</em> oder <em>Gelato</em> findet es.</p>
+        </div>
+        <div class="finds-list">
+          <div class="card">
+            <span class="kind">Tags</span>
+            <ul class="chips"><li>Strand</li><li>Meer</li><li>Eis</li><li>Schild</li></ul>
+            <p>Begriffe aus einer festen Liste, auf Deutsch oder Englisch. Namen von Prominenten, Serien oder
+              Meme-Vorlagen erst, wenn du sie freigibst.</p>
+          </div>
+          <div class="card">
+            <span class="kind">Beschreibung</span>
+            <p class="quote">Ein Sandstrand mit gestreiftem Sonnenschirm, einem Ball und einem Eiskiosk am Meer.</p>
+            <p>Ein Satz je Datei dazu, was das Bild zeigt. Die Suche findet die Wörter dieses Satzes.</p>
+          </div>
+          <div class="card">
+            <span class="kind">Text im Bild</span>
+            <p class="quote"><span class="read">GELATO</span></p>
+            <p>Text, der sich in einem Bild lesen lässt, zum Beispiel auf Schildern, in Screenshots oder in Memes.</p>
+          </div>
+        </div>
+      </div>
+      <p class="where">Die Treffer erscheinen in der Weboberfläche von Nextcloud und in der Android-App, im Abschnitt
+        <em>Medientagger</em> der Suche. Andere Benutzer des Servers sehen deine Tags nicht.</p>
+    </div>
+  </section>
+
   <section id="how">
     <div class="wrap">
       <h2>So funktioniert es</h2>
       <p class="intro">Der Medientagger besteht aus zwei Teilen: einer App für deinen Nextcloud-Server, die die Tags
-        speichert und in die Suche bringt, und einer App für Windows, die die Dateien auf deinem PC analysiert.</p>
+        speichert und in die Suche bringt, und einer App für Windows, die die Dateien auf deinem PC analysiert. Die Server-App ist nur zusammen mit der Windows-App nutzbar.</p>
       <div class="cards">
         <div class="card">
           <div class="step-head"><span class="step-no">1</span>
@@ -117,40 +153,6 @@
       </div>
       <p class="after">Nach dem ersten vollständigen Lauf taggt die App neue Dateien selbst: wenn der PC ruht, zu einer
         festen Zeit oder nur, wenn du sie startest.</p>
-    </div>
-  </section>
-
-  <section id="search">
-    <div class="wrap">
-      <h2>Was die Suche findet</h2>
-      <p class="intro">Zu jeder Datei bekommt der Nextcloud-Server bis zu drei Arten von Text. Die Suche findet die
-        Datei über jede davon.</p>
-      <div class="finds">
-        <div class="finds-picture">
-          <img src="../assets/beach.svg" alt="Zeichnung eines Strands mit gestreiftem Sonnenschirm, einem Ball und einem Eiskiosk mit dem Schild „GELATO“" width="360" height="240">
-          <p>Ein gezeichnetes Beispiel. Das könnte der Medientagger zu so einem Bild speichern:</p>
-        </div>
-        <div class="finds-list">
-          <div class="card">
-            <span class="kind">Tags</span>
-            <ul class="chips"><li>Strand</li><li>Meer</li><li>Sonnenschirm</li><li>Ball</li><li>Kiosk</li></ul>
-            <p>Begriffe aus einer festen Liste, auf Deutsch oder Englisch. Namen von Prominenten, Serien oder
-              Meme-Vorlagen erst, wenn du sie freigibst.</p>
-          </div>
-          <div class="card">
-            <span class="kind">Beschreibung</span>
-            <p class="quote">Ein Sandstrand mit gestreiftem Sonnenschirm, einem Ball und einem Eiskiosk am Meer.</p>
-            <p>Ein Satz je Datei dazu, was das Bild zeigt. Die Suche findet die Wörter dieses Satzes.</p>
-          </div>
-          <div class="card">
-            <span class="kind">Text im Bild</span>
-            <p class="quote"><span class="read">GELATO</span></p>
-            <p>Text, der sich in einem Bild lesen lässt, zum Beispiel auf Schildern, in Screenshots oder in Memes.</p>
-          </div>
-        </div>
-      </div>
-      <p class="where">Die Treffer erscheinen in der Weboberfläche von Nextcloud und in der Android-App, im Abschnitt
-        <em>Medientagger</em> der Suche. Andere Benutzer des Servers sehen deine Tags nicht.</p>
     </div>
   </section>
 
@@ -221,8 +223,9 @@
       <p class="intro">Die Windows-App braucht eine Grafikkarte mit genug Grafikspeicher für die beiden KI-Modelle.</p>
       <table class="req">
         <tr><th scope="row">System</th><td>Windows 10 (ab Version 2004) oder Windows 11, 64 Bit</td></tr>
-        <tr><th scope="row">Grafikkarte</th><td>Mindestens 16 GB Grafikspeicher. Mit 16 bis 20 GB ist die Analyse
-          langsamer, darunter sehr langsam; die App warnt, hält dich aber nicht auf.</td></tr>
+        <tr><th scope="row">Grafikkarte</th><td>Mindestens 16 GB Grafikspeicher, empfohlen 24 GB. Mit 16 bis 24 GB
+          arbeiten die beiden KI-Modelle meist nacheinander, jede Datei dauert dann etwa viermal so lange. Unter 16 GB
+          bietet die App die Analyse an, getestet ist sie damit nicht; vor dem ersten Lauf fragt die App einmal nach.</td></tr>
         <tr><th scope="row">Arbeitsspeicher und Festplatte</th><td>Mindestens 16 GB Arbeitsspeicher und etwa 20 GB freier
           Speicherplatz für Ollama und die KI-Modelle</td></tr>
         <tr><th scope="row">Nextcloud-Client</th><td>Der Nextcloud-Desktop-Client mit eingerichtetem Konto</td></tr>
@@ -257,6 +260,11 @@
           <summary>Läuft er unter macOS oder Linux?</summary>
           <p>Die App, die die Dateien analysiert, läuft unter Windows 10 und 11. Die Server-App läuft auf jedem
             Nextcloud-Server der Versionen 33 bis 35, unabhängig von dessen Betriebssystem.</p>
+        </details>
+        <details>
+          <summary>Funktioniert die Server-App ohne die Windows-App?</summary>
+          <p>Nein. Die Server-App speichert Tags, Beschreibungen und Bildtexte und nimmt sie in die Suche auf. Analysiert
+            werden die Dateien nur von der Windows-App, auf einem PC mit passender Grafikkarte.</p>
         </details>
         <details>
           <summary>Kann ich eigene Tags vergeben?</summary>

@@ -51,7 +51,7 @@ if ($status === null) {
 	</p>
 
 	<h3><?php p($l->t('AI data')); ?></h3>
-	<p><?php p($l->t('Removes all AI tags, descriptions and image texts Media Tagger stored for you. Your own tags stay. Media Tagger on your PC treats the removed AI tags as deleted by you and does not upload them again.')); ?></p>
+	<p><?php p($l->t('Removes all AI tags, descriptions and image texts Media Tagger stored for you. Your own tags and descriptions stay. Media Tagger on your PC treats the removed AI tags as deleted by you and does not upload them again.')); ?></p>
 	<p id="medientagger-ai-status"><?php p($status['aiDataStatus']); ?></p>
 	<p class="medientagger-buttons">
 		<button id="medientagger-remove-ai" type="button"<?php if (!$status['hasAiData']): ?> hidden<?php endif; ?>><?php p($l->t('Remove all AI data')); ?></button>

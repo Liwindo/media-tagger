@@ -22,6 +22,7 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         _navigate = navigate;
         InitializeComponent();
         BuildJumpBar();
+        TextLink.Show(AnalysisText, Strings.Setup_AnalysisText, Strings.Common_ToApprovals, "approvals", navigate, "AnalysisTextLink");
         LanguagePanel.TagLanguageSaved += () => AnalysisPanel.Show(_session);
         TokenPanel.TokenChanged += () => LanguagePanel.Show(_session); // the "like my account" entry may know the language now
         ExpertPanel.ModelsSaved += ShowModels; // the models in effect
@@ -71,18 +72,66 @@ public partial class SetupPage : UserControl, IPage, IInstallView
             "places" => WizardBox.Visibility == Visibility.Visible ? WizardBox : PlacesCard,
             "updates" => UpdatesCard,
             "analysis" => AnalysisCard, // the overview's hint on names on every image type
+            "formats" => FormatsCard, // the folders page's note on the formats that count
             "about" => AboutCard, // the sidebar entry "Support"
             _ => null,
         };
-        if (target is not null)
+        if (target is null)
         {
-            _ = Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => ScrollToTop(target));
+            return;
+        }
+        if (Cards.FirstOrDefault(c => c.Section == section) is { Card: Border card } && card.Visibility != Visibility.Visible)
+        {
+            RevealHidden(card); // a link leads to a card the view hides: shown until the page is shown again
+        }
+        _ = Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => ScrollToTop(target));
+    }
+
+    /// <summary>Sections of the cards the view "Simple" hides (with their link in the jump bar).</summary>
+    internal static readonly IReadOnlySet<string> HiddenInSimple = new HashSet<string>(StringComparer.Ordinal) { "ollama", "analysis", "formats", "places" };
+
+    /// <summary>The line in a card that a link opened although the view hides it; null while none is shown.</summary>
+    internal TextBlock? ShownByLinkNote { get; private set; }
+
+    private readonly Dictionary<string, FrameworkElement> _jumpLinks = new(StringComparer.Ordinal);
+
+    /// <summary>Shows or hides the cards and details of the view in effect; a card a link revealed is hidden again.</summary>
+    private void ApplyView()
+    {
+        var simple = _session.View == AppView.Simple;
+        if (ShownByLinkNote is { Parent: Panel holder })
+        {
+            holder.Children.Remove(ShownByLinkNote);
+        }
+        ShownByLinkNote = null;
+        foreach (var (section, _, card) in Cards)
+        {
+            var shown = !(simple && HiddenInSimple.Contains(section));
+            card.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+            if (_jumpLinks.TryGetValue(section, out var link))
+            {
+                link.Visibility = card.Visibility;
+            }
+        }
+        IdleRow.Visibility = AtRow.Visibility = simple ? Visibility.Collapsed : Visibility.Visible;
+        ViewPanel.Show(_session);
+    }
+
+    private void RevealHidden(Border card)
+    {
+        card.Visibility = Visibility.Visible;
+        if (card.Child is Panel content && ShownByLinkNote is null)
+        {
+            ShownByLinkNote = Spacing.Apply(new TextBlock { Text = Strings.Setup_ShownByLink, Style = (Style)FindResource("Caption") }, Spacing.Under);
+            System.Windows.Automation.AutomationProperties.SetAutomationId(ShownByLinkNote, "ShownByLinkNote");
+            content.Children.Insert(Math.Min(1, content.Children.Count), ShownByLinkNote); // under the card title
         }
     }
 
     /// <summary>The cards of the page in their order, as the jump bar lists them: section name, title, card.</summary>
     internal IReadOnlyList<(string Section, string Title, FrameworkElement Card)> Cards =>
     [
+        ("view", Strings.View_Title, ViewCard),
         ("account", Strings.Setup_Account, AccountCard),
         ("language", Strings.Setup_Language, LanguageCard),
         ("token", Strings.Setup_Token, TokenCard),
@@ -105,7 +154,9 @@ public partial class SetupPage : UserControl, IPage, IInstallView
             var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(title));
             link.Click += (_, _) => ScrollToTop(card);
             AutomationProperties.SetAutomationId(link, "Jump_" + section);
-            JumpBar.Children.Add(Spacing.Apply(new TextBlock(link) { Style = (Style)FindResource("Body") }, Spacing.FlowItem));
+            var item = Spacing.Apply(new TextBlock(link) { Style = (Style)FindResource("Body") }, Spacing.FlowItem);
+            _jumpLinks[section] = item;
+            JumpBar.Children.Add(item);
         }
     }
 
@@ -146,6 +197,7 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         {
             var ctx = _session.Context;
             AnalysisPanel.Show(_session);
+            ContentPanel.Show(_session);
             LanguagePanel.Show(_session);
             LimitPanel.Show(_session);
             FormatsPanel.Show(_session);
@@ -186,6 +238,7 @@ public partial class SetupPage : UserControl, IPage, IInstallView
 
             ShowPlaces();
             AboutCard.Show(_session, _session.SponsorPage);
+            ApplyView();
         }
         finally
         {
@@ -985,6 +1038,8 @@ public partial class SetupPage : UserControl, IPage, IInstallView
 /// computed when the row is built (a getter would translate in a dispatcher context of the old language).</summary>
 public sealed record SyncFolderRow(string Local, string Detail)
 {
+    public override string ToString() => $"{Local} {Detail}"; // UI Automation name
+
     public static SyncFolderRow Of(SyncFolder f) => new(f.Local, L10n.Format(Strings.Setup_FolderLine, f.Remote,
         f.Paused ? Strings.Setup_FolderPaused : f.VirtualFiles ? Strings.Setup_FolderVirtual : Strings.Setup_FolderActive));
 }

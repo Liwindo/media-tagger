@@ -7,7 +7,10 @@ using Medientagger.Core.Texts;
 
 namespace Medientagger.App.Pages;
 
-public sealed record ConnectionRow(string Label, string Detail, Geometry Icon, Brush Brush);
+public sealed record ConnectionRow(string Label, string Detail, Geometry Icon, Brush Brush)
+{
+    public override string ToString() => $"{Label}: {Detail}"; // UI Automation name (the icon repeats the state)
+}
 
 /// <summary>What the overview offers as the next step: the way through setup, trial run, review and full run.</summary>
 public enum NextStep
@@ -156,10 +159,55 @@ public partial class OverviewPage : UserControl, IPage
         {
             ShowNext(NextStep.Setup);
         }
+        ShowTechnique();
 
         await LoadStatsAsync();
+        await ShowNamesWaitingAsync();
         await LoadConnectionsAsync();
     }
+
+    /// <summary>A connection shows an error (no token, server, Ollama, models) - as last checked.</summary>
+    private bool _connectionFailed;
+
+    /// <summary>
+    /// The cards "Connections" and "Local on this PC": the view "Simple" shows the connections only while one fails
+    /// (something to act on), the local data not at all.
+    /// </summary>
+    private void ShowTechnique()
+    {
+        var simple = _session.View == AppView.Simple;
+        ConnectionsCard.Visibility = !simple || _connectionFailed ? Visibility.Visible : Visibility.Collapsed;
+        LocalCard.Visibility = simple ? Visibility.Collapsed : Visibility.Visible;
+        TechRow.Visibility = ConnectionsCard.Visibility == Visibility.Visible || LocalCard.Visibility == Visibility.Visible
+            ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>View "Simple": new names waiting for a decision - the page "Approvals" is not in the navigation then.</summary>
+    private async Task ShowNamesWaitingAsync()
+    {
+        var waiting = 0;
+        if (_session.View == AppView.Simple && _session.Context is { } ctx)
+        {
+            try
+            {
+                var vocab = ctx.LoadVocabulary();
+                waiting = await Task.Run(() =>
+                {
+                    using var c = Catalog.Open(MedientaggerPaths.Database);
+                    return Approvals.Pending(c, vocab).Count;
+                });
+            }
+            catch (Exception e) when (e is ConfigException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException
+                                          or Microsoft.Data.Sqlite.SqliteException)
+            {
+                waiting = 0; // the page "Approvals" reports what it cannot read
+            }
+        }
+        NamesWaitingText.Text = waiting == 0 ? "" : L10n.Plural(waiting, Strings.Overview_NamesWaiting_One, Strings.Overview_NamesWaiting_Other);
+        NamesWaitingBox.Visibility = waiting == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void NamesWaiting_Click(object sender, RoutedEventArgs e) => _navigate("approvals");
 
     private void ShowProblem(string? problem)
     {
@@ -697,6 +745,8 @@ public partial class OverviewPage : UserControl, IPage
         }
         rows.Add(new(Strings.Overview_Ollama, ollamaDetail, ollamaOk ? check : state is null ? info : cross, ollamaOk ? ok : state is null ? warn : bad));
         Connections.ItemsSource = rows;
+        _connectionFailed = rows.Any(r => ReferenceEquals(r.Brush, bad));
+        ShowTechnique();
     }
 
     private void Folders_Click(object sender, RoutedEventArgs e) => _navigate("folders");

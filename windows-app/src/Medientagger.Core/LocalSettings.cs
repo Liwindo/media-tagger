@@ -109,6 +109,53 @@ public sealed class LocalSettings
     [JsonPropertyName("acceptedOtherPcs")]
     public List<string> AcceptedOtherPcs { get; set; } = [];
 
+    /// <summary>
+    /// The graphics card below the minimum requirement for which the user chose "Analyse anyway"
+    /// (<see cref="HardwareCheck.CardKey"/>: name and size); another card asks again. Null: not asked yet.
+    /// </summary>
+    [JsonPropertyName("untestedCardAccepted")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? UntestedCardAccepted { get; set; }
+
+    /// <summary>The last run found Ollama holding the models on the processor; kept until a load lies in graphics memory again.</summary>
+    [JsonPropertyName("ollamaOnProcessor")]
+    public bool OllamaOnProcessor { get; set; }
+
+    /// <summary>
+    /// Seconds per GB the models took to load in the last run that measured it, when that was slow
+    /// (<see cref="SlowLoad"/> and more); null: fast, or not measured yet.
+    /// </summary>
+    [JsonPropertyName("slowLoadSecondsPerGb")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? SlowLoadSecondsPerGb { get; set; }
+
+    /// <summary>
+    /// From this many seconds per GB loading counts as slow: from an internal SSD measured 0.5-0.8 s per GB, a hard disk or
+    /// a network drive reads at a few hundred MB per second at most.
+    /// </summary>
+    public const double SlowLoad = 3.0;
+
+    /// <summary>
+    /// Takes in what a run measured: <paramref name="onProcessor"/> (null: not read) and the load speed
+    /// <paramref name="secondsPerGb"/> (null: too few loads). True when something changed.
+    /// </summary>
+    public bool Remember(bool? onProcessor, double? secondsPerGb)
+    {
+        var changed = false;
+        if (onProcessor is { } cpu && cpu != OllamaOnProcessor)
+        {
+            OllamaOnProcessor = cpu;
+            changed = true;
+        }
+        if (secondsPerGb is { } s)
+        {
+            double? slow = s >= SlowLoad ? Math.Round(s, 1) : null;
+            changed |= slow != SlowLoadSecondsPerGb;
+            SlowLoadSecondsPerGb = slow;
+        }
+        return changed;
+    }
+
     /// <summary>When the update check last asked (ISO 8601); null = never.</summary>
     [JsonPropertyName("lastUpdateCheck")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -126,6 +173,29 @@ public sealed class LocalSettings
     }
 
     private List<StoredUpdateStatus> _lastUpdateStatus = [];
+
+    /// <summary>
+    /// What the window shows: "simple" or "all" (<see cref="AppView"/>). Not in the file: "all" - an existing settings
+    /// file without it comes from an update, which keeps everything in view. A new installation (no file yet) starts with
+    /// "simple" (<see cref="Load"/>).
+    /// </summary>
+    [JsonPropertyName("view")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? View { get; set; }
+
+    /// <summary>The view in effect: "simple" only when stored so, anything else shows everything.</summary>
+    [JsonIgnore]
+    public AppView ViewMode => View == SimpleView ? AppView.Simple : AppView.All;
+
+    public const string SimpleView = "simple";
+    public const string AllView = "all";
+
+    public static string Key(AppView view) => view == AppView.Simple ? SimpleView : AllView;
+
+    /// <summary>The page "Diagnostics" was last opened then; warnings and errors after it are new.</summary>
+    [JsonPropertyName("diagnoseSeenAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? DiagnoseSeenAt { get; set; }
 
     /// <summary>Width of the file list on the review page in px, as the user dragged it; null = the default.</summary>
     [JsonPropertyName("reviewListWidth")]
@@ -166,11 +236,15 @@ public sealed class LocalSettings
     public DateOnly? LastTimedRunDate => DateOnly.TryParseExact(LastTimedRun, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
         System.Globalization.DateTimeStyles.None, out var d) ? d : null;
 
+    /// <summary>
+    /// The stored settings. No file: a new installation - the defaults with the view "simple". A file that cannot be read
+    /// gives the defaults without a view (= "all"): it was written before, so nothing disappears from view by itself.
+    /// </summary>
     public static LocalSettings Load(string path)
     {
         try
         {
-            return File.Exists(path) ? JsonSerializer.Deserialize<LocalSettings>(File.ReadAllText(path), Json) ?? new() : new();
+            return File.Exists(path) ? JsonSerializer.Deserialize<LocalSettings>(File.ReadAllText(path), Json) ?? new() : new() { View = SimpleView };
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {

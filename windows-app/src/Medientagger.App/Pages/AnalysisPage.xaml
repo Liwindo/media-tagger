@@ -67,7 +67,7 @@
 
                 <!-- Ollama and the models in effect; below in full width: another Ollama answers with Windows variables that
                      change the analysis (named; the app cannot change them) -->
-                <StackPanel Grid.Row="4" Margin="{StaticResource SpaceCard}">
+                <StackPanel x:Name="OllamaArea" Grid.Row="4" Margin="{StaticResource SpaceCard}">
                     <app:CardColumns x:Name="InfoCards" Spacing="{StaticResource CardGap}" MaxColumns="3" MinColumnWidth="180">
                         <Border Style="{StaticResource Card}" Padding="16,12">
                             <StackPanel>
@@ -84,6 +84,10 @@
                     </app:CardColumns>
                     <TextBlock x:Name="OllamaVariables" Style="{StaticResource Caption}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed"
                                AutomationProperties.AutomationId="OllamaVariables" />
+                    <!-- what applies to this PC for good (card, processor, loading), in every view -->
+                    <Border x:Name="PcNoteBox" Style="{StaticResource CautionBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
+                        <TextBlock x:Name="PcNote" Style="{StaticResource Body}" AutomationProperties.AutomationId="PcNote" />
+                    </Border>
                 </StackPanel>
 
                 <!-- files analysed before the sentence existed: what the sentence is, a run of their own for it, and when

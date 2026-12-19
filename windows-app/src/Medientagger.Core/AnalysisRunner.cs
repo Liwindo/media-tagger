@@ -41,23 +41,49 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
     /// </summary>
     public static class StopReason
     {
-        public static LocalText OllamaGone() => Of(nameof(Strings.Run_AbortOllamaGone), nameof(Strings.Run_AbortOllamaGoneHelp));
+        public static LocalText OllamaGone() => Of(LocalText.Of(nameof(Strings.Run_AbortOllamaGone)), nameof(Strings.Run_AbortOllamaGoneHelp));
 
-        public static LocalText TooSlow() =>
-            Of(nameof(Strings.Run_AbortTooSlow), nameof(Strings.Run_AbortTooSlowHelp), (int)OllamaClient.RequestTimeout.TotalSeconds);
+        public static LocalText TooSlow() => Of(TooSlowWhat(), nameof(Strings.Run_AbortTooSlowHelp));
 
-        public static LocalText LoadTooSlow() =>
-            Of(nameof(Strings.Run_AbortLoadTooSlow), nameof(Strings.Run_AbortLoadTooSlowHelp), (int)OllamaClient.LoadTimeout.TotalMinutes);
+        public static LocalText LoadTooSlow() => Of(LoadTooSlowWhat(), nameof(Strings.Run_AbortLoadTooSlowHelp));
 
-        public static LocalText OllamaError() => Of(nameof(Strings.Run_AbortOllamaError), nameof(Strings.Run_AbortOllamaErrorHelp));
+        public static LocalText OllamaError() => Of(LocalText.Of(nameof(Strings.Run_AbortOllamaError)), nameof(Strings.Run_AbortOllamaErrorHelp));
 
-        public static LocalText Context() => Of(nameof(Strings.Run_AbortContext), nameof(Strings.Run_AbortContextHelp));
+        public static LocalText Unload() =>
+            Of(LocalText.Of(nameof(Strings.Run_AbortUnload), (int)ModelGate.UnloadWait.TotalSeconds), nameof(Strings.Run_AbortRestartHelp));
 
-        public static LocalText Systemic() => Of(nameof(Strings.Run_AbortSystemic), nameof(Strings.Run_AbortSystemicHelp));
+        public static LocalText Context() => Of(LocalText.Of(nameof(Strings.Run_AbortContext)), nameof(Strings.Run_AbortContextHelp));
 
-        private static LocalText Of(string what, string help, params object?[] args)
+        public static LocalText Systemic() => Of(SystemicWhat(), nameof(Strings.Run_AbortSystemicHelp));
+
+        /// <summary>
+        /// A stop whose cause can lie in the PC - a time limit, or the test image failing too - with <paramref name="help"/>
+        /// in place of its own help; null for every other <paramref name="reason"/> (<see cref="LocalText.Ui"/> of a stop
+        /// reason): those keep theirs.
+        /// </summary>
+        public static LocalText? WithHelp(string reason, LocalText help)
         {
-            LocalText[] parts = [LocalText.Of(what, args), LocalText.Of(help), LocalText.Of(nameof(Strings.Run_AbortNotCounted))];
+            ArgumentNullException.ThrowIfNull(help);
+            (LocalText What, LocalText Own)[] fromThePc =
+            [
+                (TooSlowWhat(), TooSlow()),
+                (LoadTooSlowWhat(), LoadTooSlow()),
+                (SystemicWhat(), Systemic()),
+            ];
+            return fromThePc.FirstOrDefault(s => s.Own.Ui == reason) is { What: { } what } ? Of(what, help) : null;
+        }
+
+        private static LocalText TooSlowWhat() => LocalText.Of(nameof(Strings.Run_AbortTooSlow), (int)OllamaClient.RequestTimeout.TotalSeconds);
+
+        private static LocalText LoadTooSlowWhat() => LocalText.Of(nameof(Strings.Run_AbortLoadTooSlow), (int)OllamaClient.LoadTimeout.TotalMinutes);
+
+        private static LocalText SystemicWhat() => LocalText.Of(nameof(Strings.Run_AbortSystemic));
+
+        private static LocalText Of(LocalText what, string help) => Of(what, LocalText.Of(help));
+
+        private static LocalText Of(LocalText what, LocalText help)
+        {
+            LocalText[] parts = [what, help, LocalText.Of(nameof(Strings.Run_AbortNotCounted))];
             return new(string.Join("\n", parts.Select(p => p.Ui)), string.Join(" ", parts.Select(p => p.English)));
         }
     }
@@ -94,6 +120,9 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
     public DescriptionStep? Description { get; init; }
 
     public IDescriber? Describer { get; init; }
+
+    /// <summary>Called before the work on every file starts (on the run's thread): the place for changes between two files.</summary>
+    public Action? BeforeFile { get; init; }
 
     public async Task<RunSummary> RunAsync(IReadOnlyList<CatalogFile> files, IProgress<AnalysisProgress>? progress, CancellationToken ct)
     {
@@ -225,6 +254,9 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
             TaskCanceledException => StopReason.TooSlow(),
             VisionException { Kind: VisionFailure.Context } => StopReason.Context(),
             VisionException { Kind: VisionFailure.Server } => StopReason.OllamaError(),
+            ModelSwitchException { UnloadTimedOut: true } => StopReason.Unload(),
+            ModelSwitchException { InnerException: TaskCanceledException } => StopReason.LoadTooSlow(),
+            ModelSwitchException { InnerException: HttpRequestException or VisionException } => StopReason.OllamaError(),
             _ => StopReason.Systemic(),
         };
 
@@ -248,6 +280,12 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                 case ImageException or IOException or UnauthorizedAccessException when sentence && e is not HttpIOException:
                     log.Warn("Analysis", $"Description skipped: {file.RemotePath} ({Retry(file)}) - {e.Message}");
                     return Verdict.Next;
+                // one model at a time: loading the next one or freeing the other failed - never the file's fault, like
+                // loading the models before the first file
+                case ModelSwitchException:
+                    abort = Cause(e);
+                    log.Error("Analysis", $"Switching the AI models failed (at {where}, not counted against the file)", e);
+                    return Verdict.Stop;
                 // Ollama itself does not answer (stopped, crashed, ended by the program quitting): never the file's fault.
                 // Before the IOException case: HttpIOException (connection cut while reading the answer) is an IOException.
                 case HttpRequestException or HttpIOException:
@@ -431,6 +469,7 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                 break;
             }
             progress?.Report(new(done, todo.Count, tagged, skipped, errors, file.RemotePath, lastFile, lastTags, clock.Elapsed));
+            BeforeFile?.Invoke();
             if (await WorkOnAsync(file).ConfigureAwait(false))
             {
                 break;

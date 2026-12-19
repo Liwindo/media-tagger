@@ -215,6 +215,9 @@ public sealed partial record Vocabulary(
     /// <summary>The vocabulary in effect: the file without its blocked terms (see <see cref="WithDisabled"/> for the areas).</summary>
     public static Vocabulary Load(string path) => LoadFile(path).WithoutBlocked();
 
+    /// <summary>The vocabulary in effect from the text of a file (a change that is not written yet, see <see cref="VocabularyFile.WithAdded"/>).</summary>
+    internal static Vocabulary FromText(string json) => Parse(json).WithoutBlocked();
+
     /// <summary>The file as written (blocked terms still in their lists) - for changing the file (<see cref="VocabularyFile"/>).</summary>
     internal static Vocabulary LoadFile(string path)
     {

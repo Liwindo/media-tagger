@@ -4,8 +4,8 @@
 {
   // "server": { "url": "https://..." },   // only needed if the Nextcloud client has more than one account
 
-  // The AI models are prescribed by the program (measured for precision). Own models only in the expert mode
-  // (setup, "Local AI"), which writes "expertMode", "proposeModel" and "verifyModel" here.
+  // The AI models are prescribed by the program (measured for precision). Own models only with "Choose the AI models
+  // yourself" (setup, "Local AI"), which writes "expertMode", "proposeModel" and "verifyModel" here.
   "ollama": {
     "host": "http://127.0.0.1:11434"        // must be on this PC - images never leave it
   },

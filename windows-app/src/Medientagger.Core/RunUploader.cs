@@ -7,7 +7,9 @@ namespace Medientagger.Core;
 /// </summary>
 /// <param name="limit">The acceptable error rate in effect when the run started (it cannot be changed during a run).</param>
 /// <param name="descriptionVersion">The version of the description step in effect; null = no descriptions are uploaded.</param>
-public sealed class RunUploader(string databasePath, ITagServer server, AppLog log, ErrorLimit limit, string? descriptionVersion = null)
+/// <param name="imageTexts">The texts read in the images go to Nextcloud (false: none are sent or removed).</param>
+public sealed class RunUploader(string databasePath, ITagServer server, AppLog log, ErrorLimit limit, string? descriptionVersion = null,
+    bool imageTexts = true)
 {
     private readonly HashSet<long> _pending = [];
 
@@ -61,7 +63,7 @@ public sealed class RunUploader(string databasePath, ITagServer server, AppLog l
             // plan and execute as one step: a tag the user removes on the "Dateien" page meanwhile is not uploaded again
             using var gate = await TagServerLock.EnterAsync(ct).ConfigureAwait(false);
             using var c = Catalog.Open(databasePath);
-            var uploader = new TagUploader(c, server, limit, descriptionVersion);
+            var uploader = new TagUploader(c, server, limit, descriptionVersion, imageTexts);
             var plan = await uploader.PlanFilesAsync(ids, ct).ConfigureAwait(false);
             var s = plan.NothingToDo
                 ? new UploadSummary(0, 0, 0, 0, 0, plan.NotOnServer.Count, 0)

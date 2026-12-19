@@ -120,30 +120,80 @@ public static partial class VocabularyChanges
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(vocab);
+        var plan = Plan(catalog, vocab, pipelineVersion, accept);
+        if (plan.Missing.Count > 0)
+        {
+            return new VocabularyChangeSummary([], [], [], catalog.PendingReanalysis()) { Missing = plan.Missing };
+        }
+        if (plan.Old.Count == 0)
+        {
+            if (catalog.VocabularySnapshot(plan.Fingerprint) is null || catalog.AppliedVocabulary(vocab.Language) != plan.Fingerprint)
+            {
+                catalog.ApplyVocabularyChange(plan.Fingerprint, Snapshot(vocab), vocab.Language, [.. vocab.AllTerms], pipelineVersion, [], new Dictionary<long, string>(), now);
+            }
+            return new VocabularyChangeSummary([], [], [], catalog.PendingReanalysis());
+        }
+        var (fingerprint, old, added, removed, changed, queue) = (plan.Fingerprint, plan.Old, plan.Added, plan.Removed, plan.Changed, plan.Queue);
+
+        // logged once per change: files waiting for their new analysis keep the old vocabulary, so every later check
+        // would find the same difference again and log it at every check for days
+        var waiting = catalog.QueuedForReanalysis();
+        var newlyQueued = queue.Keys.Count(f => !waiting.Contains(f));
+        var moved = plan.OldFiles.Count(f => !queue.ContainsKey(f) && !waiting.Contains(f));
+        catalog.ApplyVocabularyChange(fingerprint, Snapshot(vocab), vocab.Language, [.. vocab.AllTerms], pipelineVersion, old, queue, now);
+        var summary = new VocabularyChangeSummary([.. added], [.. removed], [.. changed], catalog.PendingReanalysis());
+        if (log is not null && newlyQueued + moved > 0 && (added.Count + removed.Count + changed.Count > 0 || queue.Count > 0))
+        {
+            static string List(IReadOnlyCollection<string> s) => s.Count == 0 ? "-" : string.Join(", ", s.Take(20)) + (s.Count > 20 ? $" … (+{s.Count - 20})" : "");
+            log.Info("Vocabulary", $"Vocabulary changed - new: {List(added)}; removed: {List(removed)}; rule changed: {List(changed)} " +
+                $"-> {queue.Count} files to analyse again, {summary.Queued} open in total");
+        }
+        return summary;
+    }
+
+    /// <summary>
+    /// How many files <see cref="Apply"/> would newly queue for <paramref name="vocab"/> (not counting those already
+    /// waiting) - read only, nothing is recorded. 0 while terms are missing (the change would be held back).
+    /// </summary>
+    public static int Preview(Catalog catalog, Vocabulary vocab, string pipelineVersion)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(vocab);
+        var plan = Plan(catalog, vocab, pipelineVersion, null);
+        if (plan.Missing.Count > 0 || plan.Queue.Count == 0)
+        {
+            return 0;
+        }
+        var waiting = catalog.QueuedForReanalysis();
+        return plan.Queue.Keys.Count(f => !waiting.Contains(f));
+    }
+
+    /// <summary>What a change of the vocabulary means for the analyses of a pipeline version, computed without writing anything.</summary>
+    private sealed record Planned(string Fingerprint, IReadOnlyList<string> Missing, IReadOnlyList<string> Old, IReadOnlyList<long> OldFiles,
+        SortedSet<string> Added, SortedSet<string> Removed, SortedSet<string> Changed, Dictionary<long, string> Queue);
+
+    private static Planned Plan(Catalog catalog, Vocabulary vocab, string pipelineVersion, IReadOnlyCollection<string>? accept)
+    {
         var fingerprint = Fingerprint(vocab);
+        var added = new SortedSet<string>(StringComparer.Ordinal);
+        var removed = new SortedSet<string>(StringComparer.Ordinal);
+        var changed = new SortedSet<string>(StringComparer.Ordinal);
+        var queue = new Dictionary<long, string>();
         var missing = MissingTerms(catalog, vocab, fingerprint, accept);
         if (missing.Count > 0)
         {
-            return new VocabularyChangeSummary([], [], [], catalog.PendingReanalysis()) { Missing = missing };
+            return new(fingerprint, missing, [], [], added, removed, changed, queue);
         }
         var current = Entries(vocab).ToDictionary(e => e.Term, StringComparer.Ordinal);
         var groups = catalog.AnalysesByVocabulary(pipelineVersion);
         var old = groups.Keys.Where(k => k != fingerprint).ToList();
         if (old.Count == 0)
         {
-            if (catalog.VocabularySnapshot(fingerprint) is null || catalog.AppliedVocabulary(vocab.Language) != fingerprint)
-            {
-                catalog.ApplyVocabularyChange(fingerprint, Snapshot(vocab), vocab.Language, [.. vocab.AllTerms], pipelineVersion, [], new Dictionary<long, string>(), now);
-            }
-            return new VocabularyChangeSummary([], [], [], catalog.PendingReanalysis());
+            return new(fingerprint, [], [], [], added, removed, changed, queue);
         }
 
         List<(long File, string Tag, string Kind)>? candidates = null;
         List<(long File, string Name, CandidateKind Kind)>? unknown = null;
-        var added = new SortedSet<string>(StringComparer.Ordinal);
-        var removed = new SortedSet<string>(StringComparer.Ordinal);
-        var changed = new SortedSet<string>(StringComparer.Ordinal);
-        var queue = new Dictionary<long, string>();
         foreach (var key in old)
         {
             var files = groups[key];
@@ -246,21 +296,7 @@ public static partial class VocabularyChanges
                 }
             }
         }
-
-        // logged once per change: files waiting for their new analysis keep the old vocabulary, so every later check
-        // would find the same difference again and log it at every check for days
-        var waiting = catalog.QueuedForReanalysis();
-        var newlyQueued = queue.Keys.Count(f => !waiting.Contains(f));
-        var moved = old.Sum(k => groups[k].Count(f => !queue.ContainsKey(f.File) && !waiting.Contains(f.File)));
-        catalog.ApplyVocabularyChange(fingerprint, Snapshot(vocab), vocab.Language, [.. vocab.AllTerms], pipelineVersion, old, queue, now);
-        var summary = new VocabularyChangeSummary([.. added], [.. removed], [.. changed], catalog.PendingReanalysis());
-        if (log is not null && newlyQueued + moved > 0 && (added.Count + removed.Count + changed.Count > 0 || queue.Count > 0))
-        {
-            static string List(IReadOnlyCollection<string> s) => s.Count == 0 ? "-" : string.Join(", ", s.Take(20)) + (s.Count > 20 ? $" … (+{s.Count - 20})" : "");
-            log.Info("Vocabulary", $"Vocabulary changed - new: {List(added)}; removed: {List(removed)}; rule changed: {List(changed)} " +
-                $"-> {queue.Count} files to analyse again, {summary.Queued} open in total");
-        }
-        return summary;
+        return new(fingerprint, [], old, [.. old.SelectMany(k => groups[k].Select(f => f.File))], added, removed, changed, queue);
     }
 
     /// <summary>The terms of the vocabulary last applied that are missing from <paramref name="vocab"/> (read only).</summary>

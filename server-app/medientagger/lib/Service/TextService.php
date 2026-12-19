@@ -21,6 +21,8 @@ class TextService {
 	public const int MAX_ITEMS = 500;
 	/** Name of the request field, for the error messages. */
 	protected const string FIELD = 'texts';
+	/** Whether each item may name its source ('ai' or 'manual'; missing = 'ai'). The image texts have none. */
+	protected const bool SOURCES = false;
 
 	public function __construct(
 		private TextMapper $mapper,
@@ -40,22 +42,29 @@ class TextService {
 		$userFolder = $this->rootFolder->getUserFolder($userId);
 		$now = $this->time->getTime();
 		$results = [];
-		foreach ($parsed as [$fileId, $text, $textLc]) {
+		foreach ($parsed as [$fileId, $text, $textLc, $source]) {
 			if (!($userFolder->getFirstNodeById($fileId) instanceof File)) {
 				$results[] = ['fileId' => $fileId, 'result' => 'not_accessible'];
 				continue;
 			}
-			if ($text === '') {
-				$result = $this->mapper->remove($userId, $fileId) > 0 ? 'removed' : 'unchanged';
-			} else {
-				$result = $this->mapper->set($userId, $fileId, $text, $textLc, $now) ? 'stored' : 'unchanged';
-			}
-			$results[] = ['fileId' => $fileId, 'result' => $result];
+			$results[] = ['fileId' => $fileId, 'result' => $this->store($userId, $fileId, $text, $textLc, $source, $now)];
 		}
 		return $results;
 	}
 
-	/** @return list<array{0: int, 1: string, 2: string}> [fileId, text, search form] */
+	/**
+	 * Stores ($text not empty) or removes the text of one accessible file; $source is 'ai' for the image texts.
+	 *
+	 * @return 'stored'|'removed'|'unchanged'
+	 */
+	protected function store(string $userId, int $fileId, string $text, string $textLc, string $source, int $now): string {
+		if ($text === '') {
+			return $this->mapper->remove($userId, $fileId) > 0 ? 'removed' : 'unchanged';
+		}
+		return $this->mapper->set($userId, $fileId, $text, $textLc, $now) ? 'stored' : 'unchanged';
+	}
+
+	/** @return list<array{0: int, 1: string, 2: string, 3: string}> [fileId, text, search form, source] */
 	private static function parse(mixed $texts): array {
 		if (!is_array($texts) || !array_is_list($texts) || $texts === [] || count($texts) > self::MAX_ITEMS) {
 			throw new InvalidArgumentException(static::FIELD . ' must be a non-empty list of at most ' . self::MAX_ITEMS . ' items');
@@ -71,8 +80,15 @@ class TextService {
 				throw new InvalidArgumentException('a fileId may appear only once');
 			}
 			$seen[$t['fileId']] = true;
+			$source = 'ai';
+			if (static::SOURCES && array_key_exists('source', $t)) {
+				if (!is_string($t['source']) || !in_array($t['source'], ['ai', 'manual'], true)) {
+					throw new InvalidArgumentException("source must be 'ai' or 'manual'");
+				}
+				$source = $t['source'];
+			}
 			[$text, $textLc] = TextValidator::normalize($t['text']);
-			$out[] = [$t['fileId'], $text, $textLc];
+			$out[] = [$t['fileId'], $text, $textLc, $source];
 		}
 		return $out;
 	}

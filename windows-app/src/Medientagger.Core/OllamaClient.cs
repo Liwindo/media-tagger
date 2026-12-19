@@ -58,7 +58,7 @@ public sealed record PullProgress(string Status, long Completed, long Total);
 /// Minimal Ollama client. Images only ever go to a loopback Ollama. Every request has hard limits so
 /// nothing can run (or hold the GPU) indefinitely.
 /// </summary>
-public sealed class OllamaClient : IDisposable
+public sealed class OllamaClient : IDisposable, IModelHost
 {
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(120);
 
@@ -150,7 +150,8 @@ public sealed class OllamaClient : IDisposable
     {
         var message = OllamaMessage(body);
         var context = message is not null && (message.Contains("context length", StringComparison.OrdinalIgnoreCase)
-                                               || message.Contains("context window", StringComparison.OrdinalIgnoreCase));
+                                               || message.Contains("context window", StringComparison.OrdinalIgnoreCase)
+                                               || message.Contains("context size", StringComparison.OrdinalIgnoreCase));
         return new VisionException($"{model}: HTTP {(int)status}{(message is null ? "" : " – " + message)}",
             context ? VisionFailure.Context : VisionFailure.Server, (int)status, message);
     }
@@ -167,6 +168,28 @@ public sealed class OllamaClient : IDisposable
         GetAsync<IReadOnlyList<string>>("/api/ps", r => r.GetProperty("models") is { ValueKind: JsonValueKind.Array } models
             ? [.. models.EnumerateArray().Select(m => m.GetProperty("model").GetString() ?? "").Where(n => n.Length > 0)]
             : [], ct);
+
+    /// <summary>
+    /// How much of each loaded model lies in graphics memory ("GET /api/ps" → models[].size_vram; 0: on the processor); a
+    /// model without the field is left out. An answer that cannot be used is an <see cref="HttpRequestException"/>.
+    /// </summary>
+    public Task<IReadOnlyDictionary<string, long>> GraphicsMemoryAsync(CancellationToken ct = default) =>
+        GetAsync<IReadOnlyDictionary<string, long>>("/api/ps", r =>
+        {
+            var sizes = new Dictionary<string, long>(StringComparer.Ordinal);
+            if (r.TryGetProperty("models", out var models) && models.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var m in models.EnumerateArray())
+                {
+                    if (m.TryGetProperty("model", out var n) && n.GetString() is { Length: > 0 } name
+                        && m.TryGetProperty("size_vram", out var v) && v.TryGetInt64(out var bytes) && bytes >= 0)
+                    {
+                        sizes[name] = bytes;
+                    }
+                }
+            }
+            return sizes;
+        }, ct);
 
     /// <summary>
     /// The installed models with Ollama's digest of each ("GET /api/tags" → models[].model / .digest); a model

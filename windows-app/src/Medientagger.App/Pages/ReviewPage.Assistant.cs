@@ -80,7 +80,7 @@ public partial class ReviewPage
         if (SolutionAssistant.RaiseSuggestion(s) is { } raise)
         {
             RaiseIntro.Visibility = Visibility.Visible;
-            RaiseLimit.Text = L10n.Format(Strings.Assistant_RaiseLimit, raise.Text());
+            TextLink.Show(RaiseLimit, L10n.Format(Strings.Assistant_RaiseLimit, raise.Text()), Strings.Common_ToSetting, "setup#analysis", _navigate, "RaiseLimitLink");
             AssistantLimit.Visibility = Visibility.Visible;
             AssistantLimit.Show(_session, raise);
         }

@@ -101,7 +101,7 @@ public partial class CodecPanel : UserControl
     {
         try
         {
-            return MediaCodecs.IsInstalled(codec);
+            return IsInstalled(codec);
         }
         catch (Exception e) when (e is System.Runtime.InteropServices.ExternalException or InvalidCastException)
         {
@@ -128,6 +128,10 @@ public partial class CodecPanel : UserControl
             return L10n.Format(Strings.Codec_StoreFailed, CodecName(codec));
         }
     }
+
+    /// <summary>Whether an extension of Windows is installed (tests replace it: what the PC running them has installed
+    /// must not decide a test).</summary>
+    internal static Func<Codec, bool> IsInstalled { get; set; } = MediaCodecs.IsInstalled;
 
     /// <summary>Starts the program for the Store address (tests replace it: the Store never opens there).</summary>
     internal static Func<ProcessStartInfo, Process?> StartProcess { get; set; } = Process.Start;

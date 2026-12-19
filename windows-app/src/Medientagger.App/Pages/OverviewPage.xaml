@@ -153,6 +153,25 @@
                 </Grid>
             </Border>
 
+            <!-- view "Simple" (the page "Approvals" is not in the navigation then): new names wait for a decision -->
+            <Border x:Name="NamesWaitingBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" AutomationProperties.AutomationId="NamesWaitingBox">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconStar}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                          StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="NamesWaitingText" Style="{StaticResource Body}" AutomationProperties.AutomationId="NamesWaitingText" />
+                        <WrapPanel Style="{StaticResource ActionRow}">
+                            <Button Content="{x:Static s:Strings.Common_ToApprovals}" Margin="{StaticResource SpaceButton}"
+                                    Click="NamesWaiting_Click" AutomationProperties.AutomationId="NamesWaitingButton" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!-- the next step: depends on where the user is (setup, trial run, review, full run) -->
             <Border x:Name="NextCard" Style="{StaticResource Card}" Visibility="Collapsed">
                 <Grid>
@@ -298,7 +317,8 @@
                 </Border>
             </app:CardColumns>
 
-            <app:CardColumns Spacing="{StaticResource CardGap}">
+            <!-- the technique: view "Simple" shows the connections only when one fails, and not the local data -->
+            <app:CardColumns x:Name="TechRow" Spacing="{StaticResource CardGap}">
                 <Border x:Name="ConnectionsCard" Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Overview_Connections}" Style="{StaticResource CardTitle}" />
@@ -338,7 +358,7 @@
                         </ItemsControl>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}">
+                <Border x:Name="LocalCard" Style="{StaticResource Card}">
                     <StackPanel x:Name="LocalLines">
                         <TextBlock Text="{x:Static s:Strings.Overview_Local}" Style="{StaticResource CardTitle}" />
                         <TextBlock Text="{x:Static s:Strings.Overview_LocalData}" Style="{StaticResource FieldLabel}" Margin="{StaticResource SpaceContent}" />

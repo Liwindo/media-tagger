@@ -14,7 +14,7 @@ public sealed record SentenceWork(int DescribeOnly, TimeSpan? DescribeOnlyTime, 
         ArgumentNullException.ThrowIfNull(ctx);
         var files = FileSelection.Of(catalog.Files(), ctx.Config, FileSelection.FilterFor(catalog, ctx.Config));
         var needing = catalog.NeedingAnalysis(files, ctx.PipelineVersion).Select(f => f.Id).ToHashSet();
-        var describeOnly = catalog.NeedingDescription(files, ctx.DescriptionVersion).Count(f => !needing.Contains(f.Id));
+        var describeOnly = ctx.DescriptionVersion is { } version ? catalog.NeedingDescription(files, version).Count(f => !needing.Contains(f.Id)) : 0;
         var sentences = DescriptionReviewStats.Of(catalog, limit, ctx.DescriptionVersion);
         var namesAgain = ctx.Config.Analysis.NamesOnAllTypes ? 0
             : catalog.AnalysedWithOtherPipeline(ctx.PipelineVersionWith(ctx.Config.Analysis with { NamesOnAllTypes = true }));

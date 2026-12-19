@@ -58,10 +58,19 @@ public sealed record TagChange(
 
 public enum TagSource { Ai, Manual }
 
-/// <summary>The text read in a file's images for the server's private text search (server app 0.4.0+); "" removes it.</summary>
+/// <summary>
+/// The text read in a file's images for the server's private text search (server app 0.4.0+), or a file's description;
+/// "" removes it. <paramref name="Source"/> only for descriptions (server app 1.0.0+, <see cref="ITagServer.DescriptionSourcesSupportedAsync"/>):
+/// "manual" = the user's own sentence; not sent when null (the server takes "ai").
+/// </summary>
 public sealed record TextChange(
     [property: JsonPropertyName("fileId")] long FileId,
-    [property: JsonPropertyName("text")] string Text);
+    [property: JsonPropertyName("text")] string Text,
+    [property: JsonPropertyName("source"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Source = null)
+{
+    /// <summary>The source of the user's own sentence.</summary>
+    public const string Manual = "manual";
+}
 
 /// <summary>The server app has no text endpoint (older than 0.4.0): tags work, image texts are not uploaded.</summary>
 public sealed class TextsNotSupportedException() : ServerApiException("texts/apply: the server app is older than 0.4.0 (no image texts)", HttpStatusCode.NotFound);
@@ -96,6 +105,12 @@ public interface ITagServer
     /// Throws <see cref="DescriptionsNotSupportedException"/> when the server app is older than 0.6.0.
     /// </summary>
     Task<IReadOnlyDictionary<long, string>> ApplyDescriptionsAsync(IReadOnlyList<TextChange> descriptions, CancellationToken ct = default);
+
+    /// <summary>
+    /// The server app tells the user's own sentences from those of the models (1.0.0+, feature "descriptionSources" in
+    /// whoami). Without it an own sentence would be stored as one of the models - and go with "remove all AI data".
+    /// </summary>
+    Task<bool> DescriptionSourcesSupportedAsync(CancellationToken ct = default);
 }
 
 /// <summary>
@@ -153,6 +168,10 @@ public sealed partial class ServerClient : ITagServer, IDisposable
 
     /// <summary>The same for descriptions/apply (server app older than 0.6.0), asked again after <see cref="TextsRetryAfter"/>.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> NoDescriptions = new(StringComparer.Ordinal);
+
+    /// <summary>Per server: whether whoami lists "descriptionSources", and when it was asked (a "no" is asked again after <see cref="TextsRetryAfter"/>).</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (bool Supported, DateTimeOffset At)> DescriptionSources =
+        new(StringComparer.Ordinal);
     private static readonly HashSet<HttpStatusCode> RetryStatus =
         [HttpStatusCode.TooManyRequests, HttpStatusCode.BadGateway, HttpStatusCode.ServiceUnavailable, HttpStatusCode.GatewayTimeout];
 
@@ -366,6 +385,20 @@ public sealed partial class ServerClient : ITagServer, IDisposable
     public Task<IReadOnlyDictionary<long, string>> ApplyDescriptionsAsync(IReadOnlyList<TextChange> descriptions, CancellationToken ct = default) =>
         ApplyTextLikeAsync("descriptions/apply", descriptions, chunk => new { descriptions = chunk }, NoDescriptions,
             () => new DescriptionsNotSupportedException(), ct);
+
+    public async Task<bool> DescriptionSourcesSupportedAsync(CancellationToken ct = default)
+    {
+        var key = _base.ToString();
+        if (DescriptionSources.TryGetValue(key, out var known) && (known.Supported || _time.GetUtcNow() - known.At < TextsRetryAfter))
+        {
+            return known.Supported;
+        }
+        var d = await CallAsync("whoami", null, ct).ConfigureAwait(false);
+        var supported = Read("whoami", () => d.TryGetProperty("features", out var features) && features.ValueKind == JsonValueKind.Array
+            && features.EnumerateArray().Any(f => f.ValueKind == JsonValueKind.String && f.GetString() == "descriptionSources"));
+        DescriptionSources[key] = (supported, _time.GetUtcNow());
+        return supported;
+    }
 
     /// <summary>
     /// texts/apply and descriptions/apply: blocks of <see cref="MaxTexts"/>; a 404 (route unknown = older server app) is

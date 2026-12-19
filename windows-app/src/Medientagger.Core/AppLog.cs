@@ -33,8 +33,14 @@ public sealed partial class AppLog
     private const string TimeFormat = "yyyy-MM-ddTHH:mm:ss.fffzzz";
 
     private readonly Func<DateTimeOffset> _clock;
+    /// <summary>How long a line waits for another writer to free the file before it is dropped.</summary>
+    private static readonly TimeSpan WriteWait = TimeSpan.FromSeconds(2);
+
     private readonly Lock _gate = new();
     private string? _cappedFile;
+
+    /// <summary>The last line was not written (e.g. a program keeps the file open): the next ones try once, without waiting.</summary>
+    private bool _held;
 
     public AppLog(string directory, Func<DateTimeOffset>? clock = null)
     {
@@ -81,12 +87,57 @@ public sealed partial class AppLog
                     line = string.Join('\t', now.ToString(TimeFormat, CultureInfo.InvariantCulture), LevelName(LogLevel.Warning), "Log",
                         $"Daily limit of {MaxFileBytes / (1024 * 1024)} MB reached - further entries today are dropped.") + "\n";
                 }
-                AppendExclusive(file, Encoding.UTF8.GetBytes(line));
+                AppendExclusive(file, Encoding.UTF8.GetBytes(line), wait: !_held);
+                _held = false;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
-                // Nowhere to report this; logging must never break the program.
+                // Nowhere to report this; logging must never break the program. The next lines do not wait again.
+                _held = true;
             }
+        }
+        if (level >= LogLevel.Warning)
+        {
+            ProblemWritten?.Invoke(now);
+        }
+    }
+
+    /// <summary>
+    /// A warning or an error was written (its time). Raised on the writing thread, which may be any thread.
+    /// </summary>
+    public event Action<DateTimeOffset>? ProblemWritten;
+
+    /// <summary>
+    /// The log holds a warning or an error later than <paramref name="since"/> (null: any). Reads only the files of the
+    /// days since then.
+    /// </summary>
+    public bool HasProblemSince(DateTimeOffset? since)
+    {
+        var firstDay = since is { } s ? s.ToLocalTime().Date.AddDays(-1) : DateTime.MinValue; // a day more: other offsets
+        foreach (var file in LogFiles().Where(f => f.Date >= firstDay).OrderByDescending(f => f.Date).Select(f => f.Path))
+        {
+            foreach (var line in ReadLines(file))
+            {
+                if (TryParse(line, out var entry) && entry.Level >= LogLevel.Warning && (since is null || entry.Time > since))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static string[] ReadLines(string file)
+    {
+        try
+        {
+            using var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(fs, Encoding.UTF8);
+            return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return [];
         }
     }
 
@@ -178,10 +229,14 @@ public sealed partial class AppLog
     };
 
     // FileMode.Append is not an atomic append across handles (it seeks to the end once). So only one writer at a time:
-    // the file is opened without write sharing (readers stay allowed); another instance writing right now -> short retry.
-    private static void AppendExclusive(string file, byte[] bytes)
+    // the file is opened without write sharing (readers stay allowed); another writer holding it -> retry until
+    // WriteWait is over. Counted in time, not in attempts: under load a writer that gets no processor time holds the file
+    // much longer than a few attempts last. With wait = false (the last line found the file held past the wait, see
+    // _held) a single attempt.
+    private static void AppendExclusive(string file, byte[] bytes, bool wait)
     {
-        for (var attempt = 0; ; attempt++)
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
         {
             try
             {
@@ -189,7 +244,7 @@ public sealed partial class AppLog
                 fs.Write(bytes);
                 return;
             }
-            catch (IOException) when (attempt < 50 && File.Exists(file))
+            catch (IOException) when (wait && waited.Elapsed < WriteWait && File.Exists(file))
             {
                 Thread.Sleep(5);
             }

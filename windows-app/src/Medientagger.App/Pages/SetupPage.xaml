@@ -23,6 +23,15 @@
                 <TextBlock x:Name="ProblemText" Style="{StaticResource Body}" AutomationProperties.AutomationId="SetupProblem" />
             </Border>
 
+            <!-- View: how much the window shows (first card; switching writes only this value) -->
+            <Border x:Name="ViewCard" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{x:Static s:Strings.View_Title}" Style="{StaticResource CardTitle}" />
+                    <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.View_Text}" />
+                    <local:ViewPanel x:Name="ViewPanel" />
+                </StackPanel>
+            </Border>
+
             <!-- Setup assistant: step by step through what a first start needs -->
             <Border Style="{StaticResource Card}">
                 <DockPanel>
@@ -179,7 +188,7 @@
                                  AutomationProperties.Name="{x:Static s:Strings.Setup_NewPhotosIdle}">
                         <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_NewPhotosIdle}" />
                     </RadioButton>
-                    <DockPanel Margin="{StaticResource IndentOption}">
+                    <DockPanel x:Name="IdleRow" Margin="{StaticResource IndentOption}">
                         <TextBlock DockPanel.Dock="Left" Text="{x:Static s:Strings.Setup_StartsAfter}" Style="{StaticResource BodySecondary}" VerticalAlignment="Center" />
                         <TextBox x:Name="IdleMinutesBox" DockPanel.Dock="Left" Width="64" Margin="{StaticResource SpaceInline}" HorizontalContentAlignment="Right"
                                  LostFocus="IdleMinutes_Commit" KeyDown="Commit_KeyDown" AutomationProperties.AutomationId="IdleMinutesBox"
@@ -190,7 +199,7 @@
                                  AutomationProperties.AutomationId="NewPhotosTime" AutomationProperties.Name="{x:Static s:Strings.Setup_NewPhotosTime}">
                         <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_NewPhotosTime}" />
                     </RadioButton>
-                    <DockPanel Margin="{StaticResource IndentOption}">
+                    <DockPanel x:Name="AtRow" Margin="{StaticResource IndentOption}">
                         <TextBlock DockPanel.Dock="Left" Text="{x:Static s:Strings.Setup_At}" Style="{StaticResource BodySecondary}" VerticalAlignment="Center" />
                         <TextBox x:Name="AtBox" DockPanel.Dock="Left" Width="72" Margin="{StaticResource SpaceInline}" HorizontalContentAlignment="Center"
                                  LostFocus="At_Commit" KeyDown="Commit_KeyDown" AutomationProperties.AutomationId="AtBox"
@@ -244,12 +253,14 @@
                 </StackPanel>
             </Border>
 
-            <!-- Analysis: strictness + switched-off areas, acceptable error rate (all also offered by the solution assistant) -->
+            <!-- Analysis: strictness + switched-off areas, descriptions and image texts, acceptable error rate (strictness,
+                 areas and the error rate also offered by the solution assistant) -->
             <Border x:Name="AnalysisCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Setup_Analysis}" Style="{StaticResource CardTitle}" />
-                    <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_AnalysisText}" />
+                    <TextBlock x:Name="AnalysisText" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="AnalysisText" />
                     <local:AnalysisSettingsPanel x:Name="AnalysisPanel" Margin="{StaticResource SpaceBlock}" />
+                    <local:ContentSwitchPanel x:Name="ContentPanel" Margin="{StaticResource SpaceSection}" />
                     <local:ErrorLimitPanel x:Name="LimitPanel" Margin="{StaticResource SpaceSection}" />
                 </StackPanel>
             </Border>

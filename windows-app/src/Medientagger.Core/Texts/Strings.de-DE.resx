@@ -120,13 +120,13 @@ Von Ihnen wird nichts gesendet; erkannt wird weiterhin nur lokal.</value>
     <value>Ein vom Medientagger gestartetes Ollama läuft nach dem Beenden weiter (für andere Programme nutzbar, belegt aber Grafikspeicher, bis Sie es beenden).</value>
   </data>
   <data name="Setup_RemoveText" xml:space="preserve">
-    <value>Entfernt alle KI-Tags, Beschreibungen und gelesenen Bildtexte, die der Medientagger in Ihre Nextcloud geladen hat.
-Ihre eigenen Tags bleiben – auch KI-Tags, die Sie in Nextcloud selbst vergeben haben, und die in der Prüf-Ansicht ergänzten. Die Analysen bleiben auf diesem PC.</value>
+    <value>Entfernt alle KI-Tags, Beschreibungen und gelesenen Bildtexte, die der Medientagger in Ihre Nextcloud geladen hat. Die Analysen bleiben auf diesem PC.
+Ihre eigenen Tags und Beschreibungen bleiben – auch KI-Tags, die Sie in Nextcloud selbst vergeben haben, und in der Prüf-Ansicht ergänzte Tags.</value>
   </data>
   <data name="Setup_RemoveQuestion" xml:space="preserve">
     <value>Vom Server entfernt werden: {0} auf {1}, die der Medientagger hochgeladen hat.{2}
 
-Bleiben: Ihre eigenen Tags – auch KI-Tags, die Sie in Nextcloud selbst vergeben haben, und die in der Prüf-Ansicht ergänzten. Die Analysen bleiben auf diesem PC.
+Bleiben: Ihre eigenen Tags und Beschreibungen – auch KI-Tags, die Sie in Nextcloud selbst vergeben haben, und in der Prüf-Ansicht ergänzte Tags. Die Analysen bleiben auf diesem PC.
 
 Danach analysiert und lädt der Medientagger nichts mehr im Hintergrund. Starten Sie den vollständigen Lauf später wieder selbst, kommen die Tags zurück (außer denen, die Sie auf dem Server gelöscht haben).
 
@@ -193,10 +193,10 @@ Danach werden dort auch neue Fotos analysiert.</value>
     <value>Ihr Tag in Nextcloud. ✕ entfernt ihn dort.</value>
   </data>
   <data name="Setup_WizardText" xml:space="preserve">
-    <value>Führt Sie Schritt für Schritt durch alles, was der Medientagger braucht: Sprache, Nextcloud-Konto, Token, KI-Modelle, Ordner und Probelauf.</value>
+    <value>Führt Sie Schritt für Schritt durch alles, was der Medientagger braucht: Sprache und Ansicht, Nextcloud-Konto, Token, KI-Modelle, Ordner und Probelauf.</value>
   </data>
   <data name="Wizard_Intro_Language" xml:space="preserve">
-    <value>Wählen Sie die Sprache des Fensters und der Tags. Nach diesen Tags suchen Sie später in Nextcloud.</value>
+    <value>Wählen Sie die Sprache des Fensters und der Tags – nach diesen Tags suchen Sie später in Nextcloud – und wie viel das Fenster zeigt.</value>
   </data>
   <data name="Wizard_AccountMissing" xml:space="preserve">
     <value>✗ Kein Nextcloud-Konto gefunden.
@@ -375,7 +375,7 @@ An: Sie wählen andere lokale Modelle. Hochladen braucht dann eine neue, von Ihn
 Wechseln Sie die Modelle, wird jede Datei neu analysiert, und nichts wird hochgeladen, bis Sie eine neue Stichprobe geprüft haben.</value>
   </data>
   <data name="Setup_ExpertOnSaved" xml:space="preserve">
-    <value>✓ Expertenmodus an. Wählen Sie unten die Modelle – bis Sie sie übernehmen, ändert sich nichts.</value>
+    <value>✓ An. Wählen Sie unten die Modelle – bis Sie sie übernehmen, ändert sich nichts.</value>
   </data>
   <data name="Setup_ExpertModelsQuestion" xml:space="preserve">
     <value>Neue Modelle: {0} schlägt vor, {1} bestätigt.
@@ -437,5 +437,38 @@ Einschalten analysiert {0:N0} Dateien neu{1}; danach analysiert der Probelauf di
   </data>
   <data name="Diagnose_Subtitle" xml:space="preserve">
     <value>Das Protokoll der App und Tests für Verbindung, Tag-Regeln und KI-Modelle. Die Tests laufen nur, wenn Sie sie starten.</value>
+  </data>
+  <data name="View_Text" xml:space="preserve">
+    <value>Wie viel das Fenster zeigt. Ausgeblendete Einstellungen wirken mit ihrem Wert weiter; Sie können jederzeit umschalten.</value>
+  </data>
+  <data name="View_SimpleHint" xml:space="preserve">
+    <value>Die Schritte bis zu getaggten Fotos und alles, worum Sie sich kümmern müssen. Einstellungen für Spezialisten sind ausgeblendet.</value>
+  </data>
+  <data name="Overview_NamesWaiting_One" xml:space="preserve">
+    <value>Ein neuer Name wartet auf Ihre Entscheidung. Getaggt werden nur freigegebene Namen.</value>
+  </data>
+  <data name="Overview_NamesWaiting_Other" xml:space="preserve">
+    <value>{0} neue Namen warten auf Ihre Entscheidung. Getaggt werden nur freigegebene Namen.</value>
+  </data>
+  <data name="Terms_AddText" xml:space="preserve">
+    <value>Ein Begriff in der Einzahl, wie Sie ihn in die Suche tippen würden: Buchstaben, Ziffern, Leerzeichen und Bindestrich, höchstens 64 Zeichen.</value>
+  </data>
+  <data name="Settings_OwnDescriptionsOff" xml:space="preserve">
+    <value>✓ Eigene Beschreibungen aus – das Bearbeiten ist ausgeblendet, Beschreibungen, die Sie geschrieben haben, bleiben.</value>
+  </data>
+  <data name="Sentence_OwnLabel" xml:space="preserve">
+    <value>Ihre Beschreibung</value>
+  </data>
+  <data name="Sentence_EditBoxName" xml:space="preserve">
+    <value>Ihre Beschreibung dieser Datei</value>
+  </data>
+  <data name="Sentence_EditHint" xml:space="preserve">
+    <value>Enter übernimmt, Esc bricht ab. In Nextcloud ersetzt Ihre Beschreibung die der KI, und die KI ändert sie nicht.</value>
+  </data>
+  <data name="Sentence_Saved" xml:space="preserve">
+    <value>Ihre Beschreibung ist gespeichert.</value>
+  </data>
+  <data name="Sentence_UsingModel" xml:space="preserve">
+    <value>Ihre Beschreibung ist entfernt – die Datei bekommt mit dem nächsten Lauf wieder die Beschreibung der KI.</value>
   </data>
 </root>

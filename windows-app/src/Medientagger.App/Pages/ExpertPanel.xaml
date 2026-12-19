@@ -5,7 +5,7 @@
     <!-- The app prescribes the measured models; own
          local models only in the expert mode, saved in config.json. Part of the setup card "Lokale KI (Ollama)". -->
     <StackPanel>
-        <CheckBox x:Name="ExpertToggle" Click="Expert_Click"
+        <CheckBox x:Name="ExpertToggle" Checked="Expert_Changed" Unchecked="Expert_Changed"
                   AutomationProperties.AutomationId="ExpertToggle" AutomationProperties.Name="{x:Static s:Strings.Setup_ExpertMode}">
             <StackPanel>
                 <TextBlock Style="{StaticResource Body}" Text="{x:Static s:Strings.Setup_ExpertMode}" />

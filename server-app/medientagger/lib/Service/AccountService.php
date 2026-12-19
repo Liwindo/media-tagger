@@ -55,7 +55,7 @@ class AccountService {
 			];
 		}
 		$aiTags = $this->tags->countForUser($userId, TagMapper::SOURCE_AI);
-		$descriptions = $this->descriptions->countForUser($userId);
+		$descriptions = $this->descriptions->countAiForUser($userId);
 		$texts = $this->texts->countForUser($userId);
 		return [
 			'hasToken' => $devices !== [],
@@ -98,13 +98,14 @@ class AccountService {
 	}
 
 	/**
-	 * Removes the user's AI tags, descriptions and image texts; manual tags stay (the user's own work).
+	 * Removes the user's AI tags, descriptions and image texts; manual tags and own descriptions stay (the user's own
+	 * work).
 	 *
 	 * @return array{tags: int, descriptions: int, texts: int, message: string}
 	 */
 	public function removeAiData(string $userId): array {
 		$tags = $this->tags->deleteAiForUser($userId);
-		$descriptions = $this->descriptions->deleteAllForUser($userId);
+		$descriptions = $this->descriptions->deleteAiForUser($userId);
 		$texts = $this->texts->deleteAllForUser($userId);
 		return [
 			'tags' => $tags,

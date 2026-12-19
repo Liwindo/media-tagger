@@ -45,6 +45,7 @@
                         <RadioButton x:Name="NavAnalysis" Style="{StaticResource NavItem}" Tag="{StaticResource IconPlay}" Content="{x:Static s:Strings.Main_Nav_Analysis}" Checked="Nav_Checked" />
                         <RadioButton x:Name="NavReview" Style="{StaticResource NavItem}" Tag="{StaticResource IconReview}" Content="{x:Static s:Strings.Main_Nav_Review}" Checked="Nav_Checked" />
                         <RadioButton x:Name="NavApprovals" Style="{StaticResource NavItem}" Tag="{StaticResource IconStar}" Content="{x:Static s:Strings.Main_Nav_Approvals}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavTerms" Style="{StaticResource NavItem}" Tag="{StaticResource IconList}" Content="{x:Static s:Strings.Main_Nav_Terms}" Checked="Nav_Checked" />
                         <RadioButton x:Name="NavFiles" Style="{StaticResource NavItem}" Tag="{StaticResource IconTag}" Content="{x:Static s:Strings.Main_Nav_Files}" Checked="Nav_Checked" />
                         <RadioButton x:Name="NavDiagnose" Style="{StaticResource NavItem}" Tag="{StaticResource IconPulse}" Content="{x:Static s:Strings.Main_Nav_Diagnose}" Checked="Nav_Checked" />
                         <!-- the setup assistant: not in the list, opened at the first start or from the setup page -->

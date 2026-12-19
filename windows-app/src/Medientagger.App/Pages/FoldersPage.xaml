@@ -83,7 +83,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource InsetList}" Text="{x:Static s:Strings.Folders_FormatsNote}" />
+                        <TextBlock x:Name="FormatsNote" Style="{StaticResource Caption}" Margin="{StaticResource InsetList}" AutomationProperties.AutomationId="FormatsNote" />
                         <app:FillDecorator Grid.Row="1" MinHeight="160" Margin="{StaticResource SpaceContent}">
                             <TreeView x:Name="FolderTreeView" BorderThickness="0" Background="Transparent" KeyDown="FolderTreeView_KeyDown">
                                 <TreeView.ItemContainerStyle>

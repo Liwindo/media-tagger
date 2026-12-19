@@ -5,7 +5,8 @@ public sealed record CheckStats(int Checked, int Files, int Wrong, int Added);
 
 /// <summary>
 /// The review view's option "all analysed files" (the sample stays the default): every analysed file
-/// of the folder selection - also those without a tag, to add missing ones - filtered by folder and by term. Going
+/// of the folder selection - also those without a tag, to add missing ones - filtered by folder, by term and by free
+/// words (<see cref="Search"/>). Going
 /// through them is no review of a trial round: "checked" lives in its own table (<see cref="Catalog.MarkChecked"/>) and
 /// the measured error rate never looks at it. Marks and tags entered as missing are the same as in the sample (one set
 /// per file): a wrong tag is wrong wherever the user says so.
@@ -61,6 +62,31 @@ public static class ReviewScope
     public static IReadOnlyList<ReviewItem> Filter(IEnumerable<ReviewItem> items, string? folder, string? term) =>
         [.. items.Where(i => (folder is null || i.File.RemotePath.StartsWith(folder + "/", StringComparison.Ordinal))
                              && (term is null || i.Result.Tags.Contains(term, Tags) || i.Missing.Contains(term, Tags)))];
+
+    /// <summary>The words of a search text, split at white space (none: every file).</summary>
+    public static IReadOnlyList<string> Words(string? text) => text?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];
+
+    /// <summary>
+    /// The items that hold every one of <paramref name="words"/> in their path, a tag (the AI's - also one marked wrong -
+    /// or one added as missing) or their sentence (<paramref name="sentences"/>), letter case ignored; no word: every item.
+    /// The rule of the search on the page "Dateien", plus the sentence.
+    /// </summary>
+    public static IReadOnlyList<ReviewItem> Search(IEnumerable<ReviewItem> items, IReadOnlyDictionary<long, string> sentences, IReadOnlyList<string> words)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(sentences);
+        ArgumentNullException.ThrowIfNull(words);
+        if (words.Count == 0)
+        {
+            return [.. items];
+        }
+        return [.. items.Where(i =>
+        {
+            // one line per part: a word never contains white space, so it cannot match across two parts
+            var key = string.Join('\n', i.Result.Tags.Concat(i.Missing).Prepend(i.File.RemotePath).Append(sentences.GetValueOrDefault(i.File.Id) ?? ""));
+            return words.All(w => key.Contains(w, StringComparison.CurrentCultureIgnoreCase));
+        })];
+    }
 
     /// <summary>The figures over <paramref name="items"/> (their "reviewed" = checked, see <see cref="Items"/>).</summary>
     public static CheckStats Stats(IReadOnlyCollection<ReviewItem> items) => new(

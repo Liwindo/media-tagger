@@ -197,10 +197,153 @@ public static class VocabularyFile
                                    && (!i.Sensitive || i.Kind != "content" || check.SensitiveTerms.Contains(i.Term))));
     }
 
+    /// <summary>
+    /// Where <paramref name="term"/> stands in a list the term list page edits (exact spelling): its kind and, for a
+    /// content term, its group. Null for an image type or a word that is no term.
+    /// </summary>
+    public static TermPlace? PlaceOf(Vocabulary vocab, string term)
+    {
+        ArgumentNullException.ThrowIfNull(vocab);
+        foreach (var (group, words) in vocab.Categories)
+        {
+            if (words.Contains(term, StringComparer.Ordinal))
+            {
+                return new(CandidateKind.Content, group);
+            }
+        }
+        return vocab.MemeTopics.Contains(term, StringComparer.Ordinal) ? new(CandidateKind.Topic)
+            : vocab.Franchises.Contains(term, StringComparer.Ordinal) ? new(CandidateKind.Franchise)
+            : vocab.Celebrities.Contains(term, StringComparer.Ordinal) ? new(CandidateKind.Celebrity)
+            : vocab.MemeTemplates.Contains(term, StringComparer.Ordinal) ? new(CandidateKind.Template)
+            : null;
+    }
+
+    private static bool IsName(CandidateKind kind) => kind is CandidateKind.Franchise or CandidateKind.Celebrity or CandidateKind.Template;
+
+    /// <summary>The term as it will be written, after the same checks as the file and the approval page.</summary>
+    private static string CheckNew(Vocabulary vocab, string term, TermPlace place)
+    {
+        if (place.Kind is not (CandidateKind.Content or CandidateKind.Topic) && !IsName(place.Kind)
+            || place.Kind == CandidateKind.Content && (place.Group is null || !vocab.Categories.ContainsKey(place.Group)))
+        {
+            throw new ArgumentException("no list the term list page edits: " + place, nameof(place));
+        }
+        var name = term.Trim();
+        if (!Vocabulary.IsValidTag(name))
+        {
+            throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_InvalidTag), name, Vocabulary.MaxLength));
+        }
+        if (vocab.Canonical(name) is { } existing)
+        {
+            throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_AlreadyThere), name, existing));
+        }
+        return name;
+    }
+
+    private static List<JsonFileEdit.Edit> AddEdits(string text, Vocabulary vocab, string name, TermPlace place)
+    {
+        var edits = new List<JsonFileEdit.Edit>
+        {
+            place.Kind switch
+            {
+                CandidateKind.Content => JsonFileEdit.AppendToMember(text, "categories", place.Group!, Json(name)),
+                CandidateKind.Topic => JsonFileEdit.Append(text, "memeTopics", Json(name)),
+                CandidateKind.Franchise => JsonFileEdit.Append(text, "franchises", Json(name)),
+                CandidateKind.Celebrity => JsonFileEdit.Append(text, "celebrities", Json(name)),
+                _ => JsonFileEdit.Append(text, "memeTemplates", Json(name)),
+            },
+        };
+        // a declined name may not be a term at the same time: taking it up undoes the decline
+        var declined = vocab.DeclinedNames.Where(d => !string.Equals(d, name, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (declined.Count != vocab.DeclinedNames.Count)
+        {
+            edits.Add(JsonFileEdit.Replace(text, "declinedNames", JsonFileEdit.JsonArray(declined)));
+        }
+        return edits;
+    }
+
+    /// <summary>
+    /// Adds <paramref name="term"/> to the list of <paramref name="place"/> (term list page). Refused with a text for the
+    /// user: not a valid tag, already a term or another word for one. A declined name leaves "declinedNames".
+    /// </summary>
+    public static void Add(string path, string term, TermPlace place)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        var vocab = Vocabulary.LoadFile(path);
+        var name = CheckNew(vocab, term, place);
+        Change(path, vocab, text => AddEdits(text, vocab, name, place),
+            check => PlaceOf(check, name) == place && check.DefinedCount == vocab.DefinedCount + 1);
+    }
+
+    /// <summary>
+    /// The term list in effect as it would be after <see cref="Add"/> (nothing is written; blocked terms left out) - to
+    /// count before asking which files it would analyse again.
+    /// </summary>
+    internal static Vocabulary WithAdded(string path, string term, TermPlace place)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        var vocab = Vocabulary.LoadFile(path);
+        var name = CheckNew(vocab, term, place);
+        var text = JsonFileEdit.Read(path);
+        return Vocabulary.FromText(JsonFileEdit.Render(text, AddEdits(text, vocab, name, place)));
+    }
+
+    /// <summary>
+    /// Removes <paramref name="term"/> from its list (term list page) together with what refers to it: its "sensitive"
+    /// mark, its block and the other words for it. A removed name is declined with its other spellings, so the approval
+    /// page does not offer it again. Image types are never removed. Only this term may be missing afterwards.
+    /// </summary>
+    public static void Remove(string path, string term)
+    {
+        var vocab = Vocabulary.LoadFile(path);
+        if (PlaceOf(vocab, term) is not { } place)
+        {
+            throw new ArgumentException("not a term the term list page edits: " + term, nameof(term));
+        }
+        var aliases = vocab.Aliases.Where(a => a.Value == term).Select(a => a.Key).ToList();
+        Change(path, vocab, text =>
+        {
+            var edits = new List<JsonFileEdit.Edit?>
+            {
+                place.Kind switch
+                {
+                    CandidateKind.Content => JsonFileEdit.RemoveItem(text, "categories", place.Group, term),
+                    CandidateKind.Topic => JsonFileEdit.RemoveItem(text, "memeTopics", null, term),
+                    CandidateKind.Franchise => JsonFileEdit.RemoveItem(text, "franchises", null, term),
+                    CandidateKind.Celebrity => JsonFileEdit.RemoveItem(text, "celebrities", null, term),
+                    _ => JsonFileEdit.RemoveItem(text, "memeTemplates", null, term),
+                },
+            };
+            if (vocab.SensitiveTerms.Contains(term))
+            {
+                edits.Add(JsonFileEdit.RemoveItem(text, "sensitive", null, term));
+            }
+            if (vocab.BlockedTerms.Contains(term, StringComparer.Ordinal))
+            {
+                edits.Add(JsonFileEdit.RemoveItem(text, "blockedTerms", null, term));
+            }
+            edits.AddRange(aliases.Select(a => JsonFileEdit.RemoveMember(text, "aliases", a)));
+            if (IsName(place.Kind))
+            {
+                var decline = aliases.Prepend(term).Where(d => !vocab.DeclinedNames.Contains(d, StringComparer.OrdinalIgnoreCase)).ToList();
+                if (decline.Count > 0)
+                {
+                    edits.Add(JsonFileEdit.Append(text, "declinedNames", string.Join(", ", decline.Select(Json))));
+                }
+            }
+            return edits.Any(e => e is null) ? throw new ConfigException(Strings.Vocab_NotSaved) : [.. edits.Select(e => e!)];
+        }, check => !check.DefinedTerms.Contains(term) && aliases.All(a => !check.Aliases.ContainsKey(a)),
+        removing: term);
+    }
+
     private static string Json(string s) => JsonFileEdit.Json(s);
 
-    /// <summary>One checked change of vocabulary.json; every change raises "version". Nothing defined is ever lost.</summary>
-    private static void Change(string path, Vocabulary before, Func<string, List<JsonFileEdit.Edit>> edits, Func<Vocabulary, bool> applied) =>
+    /// <summary>
+    /// One checked change of vocabulary.json; every change raises "version". Nothing defined is ever lost - except
+    /// <paramref name="removing"/>: then exactly that term is gone and every other one still there.
+    /// </summary>
+    private static void Change(string path, Vocabulary before, Func<string, List<JsonFileEdit.Edit>> edits, Func<Vocabulary, bool> applied,
+        string? removing = null) =>
         JsonFileEdit.Apply(path, text =>
         {
             var list = edits(text);
@@ -209,6 +352,12 @@ public static class VocabularyFile
         }, tmp =>
         {
             var check = Vocabulary.LoadFile(tmp); // throws on anything invalid
-            return check.Version == before.Version + 1 && applied(check) && check.DefinedCount >= before.DefinedCount;
+            var kept = removing is null
+                ? check.DefinedCount >= before.DefinedCount
+                : check.DefinedTerms.SetEquals(before.DefinedTerms.Where(t => t != removing));
+            return check.Version == before.Version + 1 && applied(check) && kept;
         }, Strings.Vocab_NotSaved);
 }
+
+/// <summary>A place in the term list: the kind of term and, for a content term, its group.</summary>
+public sealed record TermPlace(CandidateKind Kind, string? Group = null);

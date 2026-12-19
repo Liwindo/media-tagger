@@ -1,0 +1,120 @@
+<UserControl x:Class="Medientagger.App.Pages.TermListPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
+             xmlns:app="clr-namespace:Medientagger.App">
+    <!-- The term list of the tag language: add a term to a group or list, show one group or list (or what the search
+         finds across all of them) with the number of files per term, remove a term. Only one list is shown at a time, so
+         the page never holds hundreds of rows. Shared text styles and spacing roles of Assets/Styles.xaml. -->
+    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="{StaticResource PageMargin}" Grid.IsSharedSizeScope="True">
+            <TextBlock Text="{x:Static s:Strings.Terms_Title}" Style="{StaticResource PageTitle}" />
+            <TextBlock x:Name="Subtitle" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="TermsSubtitle" />
+
+            <app:CardStack Margin="{StaticResource SpacePage}" Spacing="{StaticResource CardGap}">
+                <!-- no account, list not readable, or terms missing from the file (decided on the overview first) -->
+                <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconError}" Stroke="{DynamicResource SystemFillColorCriticalBrush}"
+                              StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
+                        <TextBlock x:Name="ProblemText" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="TermsProblem" />
+                    </Grid>
+                </Border>
+
+                <!-- the result of the last action -->
+                <Border x:Name="StatusBox" Style="{StaticResource SuccessBox}" Visibility="Collapsed">
+                    <TextBlock x:Name="Status" Style="{StaticResource Body}" AutomationProperties.AutomationId="TermsStatus" />
+                </Border>
+
+                <app:CardStack x:Name="Cards" Spacing="{StaticResource CardGap}">
+                    <!-- add a term -->
+                    <Border Style="{StaticResource Card}" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static s:Strings.Terms_AddTitle}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{x:Static s:Strings.Terms_AddText}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
+                            <Grid Margin="{StaticResource SpaceBlock}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="TermLabel" />
+                                    <ColumnDefinition Width="*" MaxWidth="420" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Static s:Strings.Terms_Input}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                                <TextBox x:Name="NewTerm" Grid.Column="1" MaxLength="64" KeyDown="NewTerm_KeyDown" AutomationProperties.AutomationId="TermInput"
+                                         AutomationProperties.Name="{x:Static s:Strings.Terms_Input}" />
+                            </Grid>
+                            <Grid Margin="{StaticResource SpaceFormRow}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="TermLabel" />
+                                    <ColumnDefinition Width="*" MaxWidth="420" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Static s:Strings.Terms_Place}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="AddPlace" Grid.Column="1" DisplayMemberPath="Label" AutomationProperties.AutomationId="TermPlace"
+                                          AutomationProperties.Name="{x:Static s:Strings.Terms_Place}" />
+                            </Grid>
+                            <WrapPanel Style="{StaticResource ActionRow}">
+                                <Button x:Name="AddButton" Content="{x:Static s:Strings.Terms_Add}" Style="{DynamicResource AccentButtonStyle}" Margin="{StaticResource SpaceButton}"
+                                        Click="Add_Click" AutomationProperties.AutomationId="TermAddButton" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- the terms of one group or list, or what the search finds -->
+                    <Border Style="{StaticResource Card}" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static s:Strings.Terms_ListTitle}" Style="{StaticResource CardTitle}" />
+                            <TextBlock x:Name="ListInfo" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="TermListInfo" />
+                            <WrapPanel Style="{StaticResource ActionRow}">
+                                <Button x:Name="OpenFileButton" Content="{x:Static s:Strings.Terms_OpenFile}" Margin="{StaticResource SpaceButton}" Click="OpenFile_Click"
+                                        AutomationProperties.AutomationId="TermOpenFile" />
+                            </WrapPanel>
+                            <Grid Margin="{StaticResource SpaceBlock}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="TermLabel" />
+                                    <ColumnDefinition Width="*" MaxWidth="420" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Static s:Strings.Terms_Show}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="ShowPlace" Grid.Column="1" DisplayMemberPath="Label" SelectionChanged="ShowPlace_Changed"
+                                          AutomationProperties.AutomationId="TermGroup" AutomationProperties.Name="{x:Static s:Strings.Terms_Show}" />
+                            </Grid>
+                            <Grid Margin="{StaticResource SpaceFormRow}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="TermLabel" />
+                                    <ColumnDefinition Width="*" MaxWidth="420" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Static s:Strings.Terms_Search}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                                <TextBox x:Name="SearchBox" Grid.Column="1" TextChanged="SearchBox_TextChanged" AutomationProperties.AutomationId="TermSearch"
+                                         AutomationProperties.Name="{x:Static s:Strings.Terms_Search}" />
+                            </Grid>
+                            <TextBlock x:Name="ListNote" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed"
+                                       AutomationProperties.AutomationId="TermListNote" />
+                            <ItemsControl x:Name="TermList" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="TermList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="{StaticResource SpaceAfterItem}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Term}" Style="{StaticResource Body}" />
+                                                <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Margin="{StaticResource SpaceAside}" VerticalAlignment="Top" Content="{x:Static s:Strings.Terms_Remove}"
+                                                    Click="Remove_Click" AutomationProperties.Name="{Binding Term, StringFormat={x:Static s:Strings.Terms_RemoveFor}}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- names found by the analysis and blocked terms stay on "Approvals" -->
+                    <TextBlock x:Name="ApprovalsNote" Style="{StaticResource BodySecondary}" AutomationProperties.AutomationId="TermApprovalsNote" />
+                </app:CardStack>
+            </app:CardStack>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

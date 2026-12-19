@@ -33,8 +33,18 @@ public sealed class ReviewRow(CatalogFile file, FileResult result, IEnumerable<s
     /// <summary>The user marked <see cref="Sentence"/> as wrong.</summary>
     public bool SentenceWrong { get; set; }
 
+    /// <summary>The user's own sentence (option "all analysed files"; null: none) - shown instead of <see cref="Sentence"/>.</summary>
+    public string? OwnSentence { get; set; }
+
+    /// <summary><see cref="OwnSentence"/> is not in Nextcloud yet.</summary>
+    public bool OwnWaiting { get; set; }
+
+    /// <summary>A row of the option "all analysed files": "reviewed" means checked, and a sentence is no review of the sample -
+    /// one left as it is keeps no file open.</summary>
+    public bool CheckOnly { get; init; }
+
     /// <summary>Something of the file is still to look at: its tags, or a sentence that came later (after the update that brought it).</summary>
-    public bool Open => !Reviewed || (Sentence is not null && !SentenceJudged);
+    public bool Open => !Reviewed || (!CheckOnly && Sentence is not null && !SentenceJudged);
 
     public string Name => File.RemotePath[(File.RemotePath.LastIndexOf('/') + 1)..];
 
@@ -84,9 +94,10 @@ public sealed record ReviewFilterChoice(string? Value, string Label)
 /// The user looks at each analysed trial file (the frames the models saw, shown only in this window) and clicks the
 /// wrong tags; "Geprüft, weiter" counts the file. Result: the measured error rate that gates the upload. Images are
 /// decoded locally and never leave the PC. As an option (never the default) the page goes through
-/// every analysed file of the folder selection, filtered by folder and term (<see cref="ReviewScope"/>): marks and added
-/// tags as in the sample, "Geprüft, weiter" only checks the file (no review of the sample, no error rate) and the
-/// automatic sync takes tags marked wrong off Nextcloud (<see cref="ManualTagSync"/>).
+/// every analysed file of the folder selection, filtered by folder, term and free words (<see cref="ReviewScope"/>): marks
+/// of tags and sentence and added tags as in the sample, "Geprüft, weiter" only checks the file (no review of the sample,
+/// no error rate, no sentence judged right) and the automatic sync takes tags and sentences marked wrong off Nextcloud
+/// (<see cref="ManualTagSync"/>).
 /// </summary>
 public partial class ReviewPage : UserControl, IPage
 {
@@ -106,6 +117,8 @@ public partial class ReviewPage : UserControl, IPage
     /// </summary>
     private bool _all;
     private List<ReviewRow> _allRows = []; // every analysed file of the selection; _rows holds those the filters let through
+    private Dictionary<long, string> _allSentences = []; // the current sentence of each of them (the search looks into it)
+    private readonly System.Windows.Threading.DispatcherTimer _searchDelay; // the search waits for a pause in typing
     private IReadOnlySet<long> _measured = new HashSet<long>(); // files of the measured sample (option: their marks change the error rate)
     private bool _fillingFilters;
     private bool _assistantWasOpen; // the sample's assistant comes back as it was
@@ -149,11 +162,18 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
-    public ReviewPage(AppSession session)
+    private readonly Action<string>? _navigate;
+
+    /// <param name="navigate">Opens another page (links of the solution assistant); null: the links are left out.</param>
+    public ReviewPage(AppSession session, Action<string>? navigate = null)
     {
         _session = session;
+        _navigate = navigate;
         _previews = new PreviewCache(session, "Review");
         InitializeComponent();
+        SentenceHost.WrongChanged += SentenceWrongAsync;
+        SentenceHost.Saving += SaveOwnSentenceAsync;
+        SentenceHost.UsingModel += UseModelSentenceAsync;
         // texts with the chosen error limit are set in code, not by x:Static
         EmptyText.Text = L10n.Format(Strings.Review_EmptyText, session.ErrorLimit.Text());
         RateTarget.Text = L10n.Format(Strings.Review_RateTarget, session.ErrorLimit.Text());
@@ -165,6 +185,16 @@ public partial class ReviewPage : UserControl, IPage
         // the file view keeps its MinWidth by itself: the splitter stops there, and in a narrower window the grid shrinks
         // the list (ReviewListWidthTests; a clamp of our own is not needed)
         AllNote.Text = Strings.Review_AllNote;
+        TextLink.Show(Step1Undo, Strings.Review_Step1Undo, Strings.Common_ToApprovals, "approvals", _navigate, "Step1UndoLink");
+        _searchDelay = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _searchDelay.Tick += (_, _) =>
+        {
+            _searchDelay.Stop();
+            if (_all && !_loading)
+            {
+                ShowAllRows(Current?.File.Id);
+            }
+        };
         _session.ManualSync.Changed += OnSynced;
         _ready = true;
     }
@@ -198,6 +228,14 @@ public partial class ReviewPage : UserControl, IPage
 
     public async void OnShown()
     {
+        // the view "Simple" shows the sample only: no switch, and an open "all analysed files" goes back to the sample
+        var simple = _session.View == AppView.Simple;
+        ModeSwitch.Visibility = simple ? Visibility.Collapsed : Visibility.Visible;
+        if (simple && ModeAll.IsChecked == true)
+        {
+            ModeSample.IsChecked = true; // Mode_Changed shows the sample
+            return;
+        }
         if (_loading)
         {
             return;
@@ -274,24 +312,46 @@ public partial class ReviewPage : UserControl, IPage
         OnShown();
     }
 
-    /// <summary>Option "all analysed files": every analysed file of the folder selection, in path order.</summary>
+    /// <summary>Option "all analysed files": every analysed file of the folder selection, in path order, with its sentence.</summary>
     private async Task LoadAllAsync()
     {
         try
         {
             var ctx = _session.Context;
             var log = _session.Log;
-            var (items, vocab, measured) = await Task.Run(() =>
+            var version = ctx?.DescriptionVersion;
+            var (items, vocab, measured, sentences, judged, own, waiting) = await Task.Run(() =>
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 var vocab = ApplyVocabulary(c, ctx, log);
                 var files = ctx is null ? c.Files() : RunController.InSelection(c, ctx.Config);
-                return (ReviewScope.Items(c, files), vocab, c.MeasuredTrialIds());
+                var items = ReviewScope.Items(c, files);
+                var ids = items.Select(i => i.File.Id).ToList();
+                var sentences = version is null ? new Dictionary<long, string>() : c.CurrentDescriptions(ids, version);
+                // the user's own sentences stand for their files (no sentence part while the descriptions are off)
+                var own = version is null ? new Dictionary<long, string>() : c.OwnDescriptions(ids);
+                var waiting = version is null ? [] : c.PendingOwnDescriptions().Select(p => p.File).ToHashSet();
+                return (items, vocab, c.MeasuredTrialIds(), sentences, c.DescriptionReviews(ids), own, waiting);
             });
             UseVocabulary(vocab);
             _measured = measured;
             var selected = Current?.File.Id;
-            _allRows = [.. items.Select(i => new ReviewRow(i.File, i.Result, i.Wrong, i.Missing, i.Reviewed))];
+            var models = sentences.Where(s => s.Value.Length > 0).ToDictionary();
+            _allSentences = models.ToDictionary();
+            foreach (var (id, text) in own)
+            {
+                _allSentences[id] = text; // the search finds the sentence shown
+            }
+            _allRows = [.. items.Select(i =>
+            {
+                var sentence = models.GetValueOrDefault(i.File.Id);
+                var judgement = sentence is not null && judged.TryGetValue(i.File.Id, out var seen) && seen.Text == sentence ? seen : ((string, bool)?)null;
+                return new ReviewRow(i.File, i.Result, i.Wrong, i.Missing, i.Reviewed)
+                {
+                    CheckOnly = true, Sentence = sentence, SentenceJudged = judgement is not null, SentenceWrong = judgement?.Item2 == true,
+                    OwnSentence = own.GetValueOrDefault(i.File.Id), OwnWaiting = waiting.Contains(i.File.Id),
+                };
+            })];
             StatsBox.Visibility = EmptyBox.Visibility = AssistantArea.Visibility = Visibility.Collapsed;
             FillFilters();
             ShowAllRows(selected);
@@ -330,6 +390,15 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
+    /// <summary>A search typed and not applied yet (the page bench waits for none instead of a fixed time).</summary>
+    internal bool SearchPending => _searchDelay.IsEnabled;
+
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        _searchDelay.Stop();
+        _searchDelay.Start();
+    }
+
     private void Filter_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!_fillingFilters && _all)
@@ -338,12 +407,14 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
-    /// <summary>The files the filters let through; the file shown before stays if it is among them, else the first unchecked.</summary>
+    /// <summary>The files the filters and the search let through; the file shown before stays if it is among them, else the first unchecked.</summary>
     private void ShowAllRows(long? selected)
     {
+        _searchDelay.Stop(); // applied now
         var folder = (FolderFilter.SelectedItem as ReviewFilterChoice)?.Value;
         var term = (TermFilter.SelectedItem as ReviewFilterChoice)?.Value;
-        var keep = ReviewScope.Filter(_allRows.Select(r => r.ToItem()), folder, term).Select(i => i.File.Id).ToHashSet();
+        var keep = ReviewScope.Search(ReviewScope.Filter(_allRows.Select(r => r.ToItem()), folder, term), _allSentences, ReviewScope.Words(SearchBox.Text))
+            .Select(i => i.File.Id).ToHashSet();
         _rows = [.. _allRows.Where(r => keep.Contains(r.File.Id))];
         FileList.SelectedItem = null; // a new list - select afresh instead of letting WPF carry the selection over
         FileList.ItemsSource = _rows;
@@ -573,7 +644,7 @@ public partial class ReviewPage : UserControl, IPage
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 using var client = new ServerClient(ctx.Account.Url, token);
-                return await new TagUploader(c, client, limit, ctx.DescriptionVersion).PlanAsync();
+                return await ctx.CreateUploader(c, client, limit).PlanAsync();
             });
             if (plan.NothingToDo)
             {
@@ -610,7 +681,7 @@ public partial class ReviewPage : UserControl, IPage
                 using var gate = await TagServerLock.EnterAsync(); // no change on the files page in between
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 using var client = new ServerClient(ctx.Account.Url, token);
-                return await new TagUploader(c, client, limit, ctx.DescriptionVersion).ExecuteAsync(plan, DateTimeOffset.UtcNow);
+                return await ctx.CreateUploader(c, client, limit).ExecuteAsync(plan, DateTimeOffset.UtcNow);
             });
             var summary = L10n.Format(Strings.Review_UploadSummary, L10n.Plural(s.AddedAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
                 L10n.Plural(s.AddedManual, Strings.Common_ManualTags_One, Strings.Common_ManualTags_Other), s.Removed, L10n.Plural(s.Files, Strings.Common_Files_One, Strings.Common_Files_Other)) +
@@ -693,7 +764,7 @@ public partial class ReviewPage : UserControl, IPage
         {
             return; // the user moved on meanwhile
         }
-        FrameView.ItemsSource = frames;
+        FrameView.ItemsSource = PreviewFrame.Of(frames);
         FrameInfo.Text = error is null ? "" : L10n.Format(Strings.Review_NoPreview, error);
         if (index + 1 < _rows.Count)
         {
@@ -731,31 +802,60 @@ public partial class ReviewPage : UserControl, IPage
         BuildSentence(row);
     }
 
-    /// <summary>The file's sentence under its tags: click (or 0) marks it wrong, like a tag; it has its own error rate.</summary>
-    private void BuildSentence(ReviewRow row)
+    /// <summary>
+    /// The file's sentence under its tags: click (or 0) marks it wrong, like a tag; it has its own error rate (from the
+    /// sample only - in the option "all analysed files" a mark there counts only for a file of the sample). In that option
+    /// (view "Alle Funktionen", switch "Eigene Beschreibungen" on) also "Bearbeiten", and the user's own sentence instead of the
+    /// models'; the sample shows the models' sentence only - it measures them.
+    /// </summary>
+    private void BuildSentence(ReviewRow row, string? info = null)
     {
-        SentenceHost.Content = null;
-        SentenceHost.Visibility = row.Sentence is null || _all ? Visibility.Collapsed : Visibility.Visible;
-        if (row.Sentence is not { } text || _all)
+        _sentenceRow = row;
+        var ctx = _session.Context;
+        var editable = row.CheckOnly && _session.View == AppView.All && ctx is { DescriptionVersion: not null } && ctx.Config.Analysis.OwnDescriptions;
+        SentenceHost.Show(row.CheckOnly && row.OwnSentence is { } own
+                ? new SentenceView(own, Own: true, Markable: false, Wrong: false, editable, row.OwnWaiting, _session.ManualSync.OwnDescriptionsNeedServerApp)
+            : row.Sentence is { } text ? new SentenceView(text, Own: false, Markable: true, row.SentenceWrong, editable)
+            : null, info);
+    }
+
+    /// <summary>The row whose sentence the panel shows (its events save for this file).</summary>
+    private ReviewRow? _sentenceRow;
+
+    private Task SentenceWrongAsync(bool wrong) => _sentenceRow is { } row ? SetSentenceWrongAsync(row, wrong) : Task.CompletedTask;
+
+    /// <summary>"Übernehmen": the user's own sentence for the file, sent to Nextcloud at once (or later automatically).</summary>
+    private Task SaveOwnSentenceAsync(string text) => _sentenceRow is { } row ? InOrder(() => ChangeOwnSentenceAsync(row, text)) : Task.CompletedTask;
+
+    /// <summary>"Beschreibung der KI verwenden": the own sentence goes, here and in Nextcloud; the models' follows with the next run.</summary>
+    private Task UseModelSentenceAsync() => _sentenceRow is { } row ? InOrder(() => ChangeOwnSentenceAsync(row, null)) : Task.CompletedTask;
+
+    private async Task ChangeOwnSentenceAsync(ReviewRow row, string? text)
+    {
+        try
         {
-            return;
+            await OwnSentences.SaveAsync(_session, row.File.Id, text, "Review");
+            row.OwnSentence = text;
+            row.OwnWaiting = text is not null;
+            _allSentences.Remove(row.File.Id);
+            if ((text ?? row.Sentence) is { } shown)
+            {
+                _allSentences[row.File.Id] = shown;
+            }
+            var info = "✓ " + (text is null ? Strings.Sentence_UsingModel : Strings.Sentence_Saved);
+            BuildSentence(row, info);
+            await _session.ManualSync.RunAsync(); // to Nextcloud now (or later automatically)
+            if (row == _sentenceRow && text is not null)
+            {
+                row.OwnWaiting = await OwnSentences.WaitingAsync(row.File.Id);
+                BuildSentence(row, info);
+            }
         }
-        var chip = new ToggleButton
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException)
         {
-            Content = text,
-            Tag = "0",
-            IsChecked = row.SentenceWrong,
-            Style = (Style)FindResource("SentenceChip"),
-            ToolTip = Strings.Review_SentenceTip,
-        };
-        System.Windows.Automation.AutomationProperties.SetHelpText(chip, Strings.Review_SentenceTip);
-        // a button with text content drops "_" from its automation name as an access key marker, also from a name set
-        // here; doubled, the screen reader gets the model's text as it is (tags cannot contain "_")
-        System.Windows.Automation.AutomationProperties.SetName(chip, text.Replace("_", "__", StringComparison.Ordinal));
-        System.Windows.Automation.AutomationProperties.SetAutomationId(chip, "SentenceChip");
-        chip.Checked += async (_, _) => await SetSentenceWrongAsync(row, true);
-        chip.Unchecked += async (_, _) => await SetSentenceWrongAsync(row, false);
-        SentenceHost.Content = chip;
+            _session.Log.Error("Review", "Own sentence not saved", e);
+            BuildSentence(row, "✗ " + Strings.Common_NotSaved); // the stored state again
+        }
     }
 
     private Task SetSentenceWrongAsync(ReviewRow row, bool wrong) => InOrder(() => SaveSentenceAsync(row, wrong));
@@ -922,13 +1022,7 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
-    private void ToggleSentence()
-    {
-        if (SentenceHost.Content is ToggleButton chip)
-        {
-            chip.IsChecked = chip.IsChecked != true; // saved by the Checked/Unchecked handler
-        }
-    }
+    private void ToggleSentence() => SentenceHost.ToggleWrong(); // saved by the panel's Checked/Unchecked handler
 
     private async void Next_Click(object sender, RoutedEventArgs e) => await ReviewedAndNextAsync();
 
@@ -1017,6 +1111,14 @@ public partial class ReviewPage : UserControl, IPage
         if (_rows.Count == 0 || AssistantArea.Visibility == Visibility.Visible)
         {
             return; // keys mark tags only while the file view is shown
+        }
+        if (SearchBox.IsKeyboardFocusWithin || (e.OriginalSource is DependencyObject source && (source == SearchBox || SearchBox.IsAncestorOf(source))))
+        {
+            return; // typing a search: digits, Enter and arrows belong to the text box
+        }
+        if (SentenceHost.IsEditing)
+        {
+            return; // writing an own sentence: digits and arrows belong to the text box; Enter and Esc are the panel's
         }
         if (MissingInput.IsKeyboardFocusWithin)
         {

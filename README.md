@@ -4,8 +4,8 @@
 
 # Media Tagger
 
-**Local AI tagging of photos, videos and memes for Nextcloud.**<br>
-Private tags, searchable in Nextcloud – your images stay on your PC.
+**Find photos, videos and memes in Nextcloud by what they show.**<br>
+Local AI on your own PC tags them – the images never leave it, the tags are visible only to you.
 
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-6E7781)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Liwindo/media-tagger?label=release&color=2DA44E)](https://github.com/Liwindo/media-tagger/releases/latest)
@@ -26,16 +26,26 @@ Private tags, searchable in Nextcloud – your images stay on your PC.
 
 ## What it does
 
-A Windows app analyses the photos, videos and memes in your Nextcloud sync folders on your own PC with local vision
-models ([Ollama](https://ollama.com)) and stores the tags **privately** in Nextcloud: visible only to you and
-searchable in the Nextcloud web interface and the Android app.
+Search Nextcloud for *dog beach* and get the photos of a dog on a beach, even when they are called `IMG_2041.jpg`.
+Search for a word from a meme or a screenshot, and that file appears too – in the Nextcloud web interface and in the
+Android app.
 
-- 🔒 **Private** – image data goes only to the local Ollama; Nextcloud receives the tags, a one-sentence description
-  of each file and the texts read from the images. No telemetry.
+For this, a Windows app analyses the photos, videos and memes in your Nextcloud sync folders on your own PC with local
+AI models ([Ollama](https://ollama.com)). For each file, it stores three kinds of text in Nextcloud, visible only to
+you:
+
+| What is stored | Example | Found by a search for |
+|---|---|---|
+| **Tags** – terms from a fixed list, in English or German | Dog · Beach · Sea | *dog beach* |
+| **Description** – one sentence about what the file shows | “A dog runs across a sandy beach towards the sea, past an ice cream kiosk.” | *ice cream kiosk* |
+| **Image text** – text that can be read in the picture | GELATO (on the kiosk's sign) | *gelato* |
+
+- 🔒 **Private** – the images go only to Ollama on your PC; Nextcloud receives only the text above, and other users
+  of the server cannot see it. No cloud AI service, no telemetry.
 - 🎯 **Precise** – one model suggests tags, a second one has to confirm each of them, and no AI tags are uploaded
   until you have reviewed a random sample.
-- 🔎 **Searchable** – the normal Nextcloud search finds your private tags, the descriptions and the words read from
-  your images.
+- 🖥️ **The work happens on your PC** – the AI uses your PC's graphics card. The Nextcloud server only stores and
+  searches the text; it needs no graphics card.
 - 🔁 **Hands-off** – after the first run, new files are tagged by themselves, for example while the PC is idle.
 - 🌍 **English and German** – for the tags and the user interface (German name: *Medientagger*).
 
@@ -52,6 +62,9 @@ The project has two parts:
 |---|---|
 | **Windows app** | Picks the folders, analyses the files in two stages, lets you review a random sample before any AI tags are uploaded, and keeps tagging new files in the background. |
 | **Nextcloud server app** (`medientagger`) | Stores the private tags, descriptions and image texts per user and adds them to the Nextcloud search (Nextcloud 33 to 35). |
+
+Both parts are required: the server app does not analyse any files itself and receives its data only from the
+Windows app.
 
 ## Privacy
 
@@ -92,7 +105,7 @@ Wrong tags are worse than missing ones, so the app is built to avoid them.
 | Component | Requirement |
 |---|---|
 | **System** | Windows 10 (version 2004 or later) or Windows 11, 64-bit |
-| **Graphics card** | **At least 16 GB of video memory**; 20 GB or more recommended, NVIDIA recommended. With 16–20 GB the analysis is slower, below that very slow (the app warns but does not stop you). |
+| **Graphics card** | **At least 16 GB of video memory, 24 GB recommended**; NVIDIA recommended. With 24 GB both AI models work together. With 16 to 24 GB they mostly take turns, and each file takes about four times as long. Below 16 GB the app still offers the analysis, but it is not tested on such cards: it asks once before the first run. |
 | **Memory and disk** | At least 16 GB RAM and about 20 GB of free disk space for Ollama and the AI models |
 | **Nextcloud client** | The Nextcloud desktop client with your account set up (the app reads server, user and sync folders from it) |
 | **Nextcloud server** | Version 33 to 35, where the Media Tagger server app can be installed |
@@ -159,7 +172,9 @@ at a fixed time or only by hand – your choice under *Setup → New photos*).
 “Media Tagger”. Several words narrow the search; words from the descriptions and from the text in an image are found
 too.
 
-You can also add your own tags to any file on the *Files* page of the app or in the Nextcloud file sidebar.
+You can also add your own tags to any file on the *Files* page of the app or in the Nextcloud file sidebar. In the
+review view under *All analysed files*, *Edit* below a description replaces the AI's sentence with your own (server
+app 1.0.0 or later); the AI does not change it, and *Remove all AI data* leaves it.
 
 The *Help* page of the app has these steps, a link to this guide, the report for a problem (see
 [Reporting a problem](#reporting-a-problem)) and the privacy notice.

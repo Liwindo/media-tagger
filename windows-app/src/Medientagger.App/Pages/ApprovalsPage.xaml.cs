@@ -25,6 +25,18 @@ public sealed class NameRow
 }
 
 /// <summary>
+/// A blocked term in its list. A class with reference equality, not the term itself: UI Automation keeps the peers of
+/// list items by equality, so the equal rows of a list shown again would keep the peers of the old rows, without the
+/// rows' buttons.
+/// </summary>
+public sealed class BlockedRow(string term)
+{
+    public string Term { get; } = term;
+
+    public override string ToString() => Term; // UI Automation name
+}
+
+/// <summary>
 /// Approval page: unknown names the models proposed and the imgflip template list. Approving
 /// writes vocabulary.json (<see cref="VocabularyFile"/>) and queues the files where a model named it
 /// (<see cref="VocabularyChanges"/>); they are analysed again by the next run.
@@ -34,11 +46,15 @@ public partial class ApprovalsPage : UserControl, IPage
     private readonly AppSession _session;
     private IReadOnlyList<string>? _imgflip; // fetched in this session (only on request)
     private bool _busy;
+    private readonly Action<string>? _navigate;
 
-    public ApprovalsPage(AppSession session)
+    /// <param name="navigate">Opens another page (links to the setup); null: the links are left out.</param>
+    public ApprovalsPage(AppSession session, Action<string>? navigate = null)
     {
         _session = session;
+        _navigate = navigate;
         InitializeComponent();
+        TextLink.Show(TermsNote, Strings.Approvals_TermsNote, Strings.Approvals_ToTerms, "terms", _navigate, "ApprovalsTermsLink");
     }
 
     public async void OnShown() => await LoadAsync();
@@ -74,11 +90,12 @@ public partial class ApprovalsPage : UserControl, IPage
             }).ToList();
             PendingList.Visibility = pending.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             var off = new[] { AnalysisArea.Franchises, AnalysisArea.Celebrities, AnalysisArea.Templates }.Where(a => !vocab.IsAreaEnabled(a)).ToList();
-            PendingInfo.Text = Paragraphs(
+            TextLink.Show(PendingInfo, Paragraphs(
                 pending.Count == 0 ? Strings.Approvals_NoPending : L10n.Format(Strings.Approvals_Pending, pending.Count),
                 pending.Count == 0 ? "" : Strings.Approvals_NamesHow,
-                off.Count > 0 ? L10n.Format(Strings.Approvals_SwitchedOff, string.Join(", ", off.Select(AnalysisLabels.Brief))) : "");
-            BlockedList.ItemsSource = vocab.BlockedTerms.Order(StringComparer.CurrentCulture).ToList();
+                off.Count > 0 ? L10n.Format(Strings.Approvals_SwitchedOff, string.Join(", ", off.Select(AnalysisLabels.Brief))) : ""),
+                off.Count > 0 ? Strings.Common_ToSetting : null, "setup#analysis", _navigate, "SwitchedOffLink");
+            BlockedList.ItemsSource = vocab.BlockedTerms.Order(StringComparer.CurrentCulture).Select(t => new BlockedRow(t)).ToList();
             BlockedList.Visibility = vocab.BlockedTerms.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             BlockedInfo.Text = vocab.BlockedTerms.Count == 0
                 ? Strings.Approvals_NoBlocked
@@ -105,7 +122,8 @@ public partial class ApprovalsPage : UserControl, IPage
     {
         if (_imgflip is null || !vocab.IsAreaEnabled(AnalysisArea.Templates))
         {
-            ImgflipInfo.Text = _imgflip is null ? Strings.Approvals_NotFetched : Strings.Approvals_TemplatesOff;
+            TextLink.Show(ImgflipInfo, _imgflip is null ? Strings.Approvals_NotFetched : Strings.Approvals_TemplatesOff,
+                _imgflip is null ? null : Strings.Common_ToSetting, "setup#analysis", _navigate, "TemplatesOffLink");
             ImgflipList.ItemsSource = null;
             ImgflipList.Visibility = Visibility.Collapsed;
             ImgflipApproveAllButton.Visibility = Visibility.Collapsed;
@@ -201,7 +219,7 @@ public partial class ApprovalsPage : UserControl, IPage
     /// <summary>Allows a blocked term again (solution assistant step 1 undone): it counts as a new term for the targeted re-analysis.</summary>
     private async void Unblock_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy || VocabularyPath is not { } path || (sender as FrameworkElement)?.DataContext is not string term)
+        if (_busy || VocabularyPath is not { } path || (sender as FrameworkElement)?.DataContext is not BlockedRow { Term: var term })
         {
             return;
         }

@@ -19,6 +19,17 @@ public enum AnalysisArea
     ImageTypeTags,
 }
 
+/// <summary>
+/// What goes to Nextcloud besides the tags: on (default), off (what is on the server stays) or remove (off, and the
+/// sentences or texts this app put on the server are taken off at the next synchronisation).
+/// </summary>
+public enum ContentSwitch
+{
+    On,
+    Off,
+    Remove,
+}
+
 /// <summary>How certain both models must be (solution assistant step 2). Stricter = a subset of the tags.</summary>
 public enum Strictness
 {
@@ -74,6 +85,21 @@ public sealed record AnalysisSettings(Strictness Strictness, IReadOnlySet<Analys
     /// </summary>
     public bool NamesOnAllTypes { get; init; }
 
+    /// <summary>
+    /// The one-sentence description: <see cref="ContentSwitch.On"/> describes each file and uploads the released
+    /// sentences; otherwise no sentence is written or uploaded (saves the time of the step). Missing = on.
+    /// </summary>
+    public ContentSwitch Descriptions { get; init; }
+
+    /// <summary>The text read in the image goes to Nextcloud (on) or not; it is read either way (tags need it). Missing = on.</summary>
+    public ContentSwitch ImageTexts { get; init; }
+
+    /// <summary>
+    /// The user may write an own sentence instead of the models' ("on", missing = on); "off" only hides the editing -
+    /// own sentences written before stay, also in Nextcloud.
+    /// </summary>
+    public bool OwnDescriptions { get; init; } = true;
+
     /// <summary>Strictness and areas as shipped (the tag language and the error limit do not count: they restrict no tags).</summary>
     public bool IsDefault => Strictness == Strictness.Normal && DisabledAreas.Count == 0;
 
@@ -93,6 +119,24 @@ public sealed record AnalysisSettings(Strictness Strictness, IReadOnlySet<Analys
         Strictness.VeryStrict => "very-strict",
         _ => "normal",
     };
+
+    public static string Key(ContentSwitch s) => s switch
+    {
+        ContentSwitch.Off => "off",
+        ContentSwitch.Remove => "remove",
+        _ => "on",
+    };
+
+    private static ContentSwitch ParseSwitch(JsonElement e, string name)
+    {
+        if (!e.TryGetProperty(name, out var v))
+        {
+            return ContentSwitch.On;
+        }
+        var key = v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+        var value = Enum.GetValues<ContentSwitch>().FirstOrDefault(x => Key(x) == key, (ContentSwitch)(-1));
+        return (int)value >= 0 ? value : throw new ConfigException($"analysis.{name} must be \"on\", \"off\" or \"remove\"");
+    }
 
     public static string Key(AnalysisArea a) => a switch
     {
@@ -160,21 +204,42 @@ public sealed record AnalysisSettings(Strictness Strictness, IReadOnlySet<Analys
                 _ => throw new ConfigException("analysis.namesOnAllTypes must be true or false"),
             };
         }
-        return new AnalysisSettings(strictness, areas) { TagLanguage = language, ErrorLimit = limit, NamesOnAllTypes = namesOnAllTypes };
+        return new AnalysisSettings(strictness, areas)
+        {
+            TagLanguage = language,
+            ErrorLimit = limit,
+            NamesOnAllTypes = namesOnAllTypes,
+            Descriptions = ParseSwitch(e, "descriptions"),
+            ImageTexts = ParseSwitch(e, "imageTexts"),
+            OwnDescriptions = ParseOnOff(e, "ownDescriptions"),
+        };
     }
+
+    private static bool ParseOnOff(JsonElement e, string name) =>
+        !e.TryGetProperty(name, out var v) || (v.ValueKind == JsonValueKind.String ? v.GetString() : null) switch
+        {
+            "on" => true,
+            "off" => false,
+            _ => throw new ConfigException($"analysis.{name} must be \"on\" or \"off\""),
+        };
 
     /// <summary>The value of "analysis" in config.json (areas in a fixed order).</summary>
     public string ToJson() =>
         $"{{ \"strictness\": {JsonFileEdit.Json(Key(Strictness))}, \"disabledAreas\": " +
         JsonFileEdit.JsonArray(Enum.GetValues<AnalysisArea>().Where(DisabledAreas.Contains).Select(Key)) +
         $", \"tagLanguage\": {JsonFileEdit.Json(TagLanguage)}, \"maxErrorPercent\": {ErrorLimit.Json()}" +
-        $", \"namesOnAllTypes\": {(NamesOnAllTypes ? "true" : "false")} }}";
+        $", \"namesOnAllTypes\": {(NamesOnAllTypes ? "true" : "false")}" +
+        (Descriptions == ContentSwitch.On ? "" : $", \"descriptions\": {JsonFileEdit.Json(Key(Descriptions))}") +
+        (ImageTexts == ContentSwitch.On ? "" : $", \"imageTexts\": {JsonFileEdit.Json(Key(ImageTexts))}") +
+        (OwnDescriptions ? "" : ", \"ownDescriptions\": \"off\"") + " }";
 
     public bool Equals(AnalysisSettings? other) =>
         other is not null && Strictness == other.Strictness && DisabledAreas.SetEquals(other.DisabledAreas) && TagLanguage == other.TagLanguage
-        && ErrorLimit == other.ErrorLimit && NamesOnAllTypes == other.NamesOnAllTypes;
+        && ErrorLimit == other.ErrorLimit && NamesOnAllTypes == other.NamesOnAllTypes && Descriptions == other.Descriptions
+        && ImageTexts == other.ImageTexts && OwnDescriptions == other.OwnDescriptions;
 
-    public override int GetHashCode() => HashCode.Combine(Strictness, DisabledAreas.Count, TagLanguage, ErrorLimit, NamesOnAllTypes);
+    public override int GetHashCode() =>
+        HashCode.Combine(Strictness, DisabledAreas.Count, TagLanguage, ErrorLimit, NamesOnAllTypes, Descriptions, ImageTexts, OwnDescriptions);
 
     /// <summary>
     /// Writes the settings into config.json without touching anything else (comments, layout); the result is checked

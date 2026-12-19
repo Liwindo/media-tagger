@@ -33,6 +33,21 @@ public sealed class FileRow : INotifyPropertyChanged
 
     public List<string> Manual { get; }
 
+    /// <summary>The current sentence of the models (null: none, or the descriptions are off).</summary>
+    public string? ModelSentence { get; init; }
+
+    /// <summary>The user marked <see cref="ModelSentence"/> wrong.</summary>
+    public bool SentenceWrong { get; set; }
+
+    /// <summary>The user's own sentence (null: none).</summary>
+    public string? OwnSentence { get; set; }
+
+    /// <summary>The own sentence is not in Nextcloud yet.</summary>
+    public bool OwnWaiting { get; set; }
+
+    /// <summary>The sentence the page shows and searches: the user's own, else the models'.</summary>
+    public string? Sentence => OwnSentence ?? ModelSentence;
+
     public string Name => File.RemotePath[(File.RemotePath.LastIndexOf('/') + 1)..];
 
     public string Path => File.RemotePath;
@@ -45,14 +60,14 @@ public sealed class FileRow : INotifyPropertyChanged
 
     private string Describe() => Manual.Count == 0 ? "" : L10n.Plural(Manual.Count, Strings.Files_RowManual_One, Strings.Files_RowManual_Other);
 
-    /// <summary>Every word must be in the path or one of the tags (letter case ignored).</summary>
+    /// <summary>Every word must be in the path, one of the tags or the sentence (letter case ignored).</summary>
     public bool Matches(IReadOnlyList<string> words, bool onlyMine)
     {
         if (onlyMine && Manual.Count == 0)
         {
             return false;
         }
-        _key ??= string.Join('\n', Ai.Concat(Manual).Prepend(Path));
+        _key ??= string.Join('\n', Ai.Concat(Manual).Prepend(Path).Append(Sentence ?? ""));
         return words.All(w => _key.Contains(w, StringComparison.CurrentCultureIgnoreCase));
     }
 
@@ -69,11 +84,13 @@ public sealed class FileRow : INotifyPropertyChanged
 }
 
 /// <summary>
-/// "Dateien": every photo and video of the folder selection, searchable by name, folder and
-/// tag; the chosen file shows its preview (decoded locally, never leaves the PC) and its tags - from the analysis, the
-/// user's own ones and those set in Nextcloud. Own tags are added here (free words, vocabulary suggestions) and go to the
-/// server at once as manual tags (or later automatically, <see cref="ManualTagSync"/>). Only tags this program set can be
-/// removed here (<see cref="ManualTags"/>).
+/// "Dateien": every photo and video of the folder selection, searchable by name, folder, tag and
+/// sentence; the chosen file shows its preview (decoded locally, never leaves the PC), its tags - from the analysis, the
+/// user's own ones and those set in Nextcloud - and its sentence (<see cref="SentencePanel"/>). Own tags are added here
+/// (free words, vocabulary suggestions) and go to the server at once as manual tags (or later automatically,
+/// <see cref="ManualTagSync"/>). Only tags this program set can be removed here (<see cref="ManualTags"/>). In the view
+/// "Alle Funktionen" the models' sentence can be marked wrong (it comes off Nextcloud at once) and, with the switch
+/// "Eigene Beschreibungen", replaced by the user's own; in "Einfach" it is only shown.
 /// </summary>
 public partial class FilesPage : UserControl, IPage
 {
@@ -104,6 +121,9 @@ public partial class FilesPage : UserControl, IPage
             ApplyFilter();
         };
         _session.ManualSync.Changed += OnSynced;
+        SentenceHost.WrongChanged += MarkSentenceAsync;
+        SentenceHost.Saving += text => ChangeOwnSentenceAsync(text);
+        SentenceHost.UsingModel += () => ChangeOwnSentenceAsync(null);
         // the file list as wide as the user left it (like the review page); the file view keeps its MinWidth by itself
         if (session.Settings.FilesListWidth is { } width && width >= ListColumn.MinWidth)
         {
@@ -180,11 +200,24 @@ public partial class FilesPage : UserControl, IPage
                 var results = c.Results(ids);
                 var wrong = c.WrongTags(ids);
                 var manual = c.MissingTags(ids);
+                // the sentences only while the descriptions are on (like the review view)
+                var version = ctx.DescriptionVersion;
+                IReadOnlyDictionary<long, string> sentences = version is null ? new Dictionary<long, string>() : c.CurrentDescriptions(ids, version);
+                IReadOnlyDictionary<long, string> own = version is null ? new Dictionary<long, string>() : c.OwnDescriptions(ids);
+                IReadOnlyDictionary<long, (string Text, bool Wrong)> judged = version is null ? new Dictionary<long, (string, bool)>() : c.DescriptionReviews(ids);
+                var waiting = version is null ? [] : c.PendingOwnDescriptions().Select(p => p.File).ToHashSet();
                 List<FileRow> list = [.. files.Select(f =>
                 {
                     var r = results.GetValueOrDefault(f.Id);
                     var w = wrong.GetValueOrDefault(f.Id);
-                    return new FileRow(f, r, r?.Tags.Where(t => w?.Contains(t) != true) ?? [], manual.GetValueOrDefault(f.Id) ?? new HashSet<string>());
+                    var model = sentences.TryGetValue(f.Id, out var s) && s.Length > 0 ? s : null;
+                    return new FileRow(f, r, r?.Tags.Where(t => w?.Contains(t) != true) ?? [], manual.GetValueOrDefault(f.Id) ?? new HashSet<string>())
+                    {
+                        ModelSentence = model,
+                        SentenceWrong = model is not null && judged.TryGetValue(f.Id, out var j) && j.Text == model && j.Wrong,
+                        OwnSentence = own.GetValueOrDefault(f.Id),
+                        OwnWaiting = waiting.Contains(f.Id),
+                    };
                 })];
                 Vocabulary? v = null;
                 try
@@ -209,6 +242,10 @@ public partial class FilesPage : UserControl, IPage
             ProblemBox.Visibility = EmptyBox.Visibility = Visibility.Collapsed;
             MainArea.Visibility = Visibility.Visible;
             ApplyFilter();
+            if (_chosen is { } chosen)
+            {
+                BuildSentence(chosen); // the row of the chosen file is a new one now (the view or the switch may have changed)
+            }
             await ShowPendingAsync();
         }
         catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException)
@@ -306,6 +343,7 @@ public partial class FilesPage : UserControl, IPage
         FilePath.ToolTip = row.Path;
         TagInput.Text = "";
         ShowResult("");
+        BuildSentence(row);
 
         FrameView.ItemsSource = null;
         FrameInfo.Text = Strings.Review_LoadingPreview;
@@ -316,7 +354,7 @@ public partial class FilesPage : UserControl, IPage
         {
             return; // the user moved on meanwhile
         }
-        FrameView.ItemsSource = frames;
+        FrameView.ItemsSource = PreviewFrame.Of(frames);
         FrameInfo.Text = error is null ? "" : L10n.Format(Strings.Review_NoPreview, error);
     }
 
@@ -596,9 +634,130 @@ public partial class FilesPage : UserControl, IPage
         await ShowPendingAsync();
     }
 
+    /// <summary>
+    /// The file's sentence under its tags: the user's own one, else the models'. View "Einfach": only to read (a sentence
+    /// marked wrong not at all - it is not in Nextcloud); "Alle Funktionen": the models' sentence to mark wrong, with the
+    /// switch "Eigene Beschreibungen" also "Bearbeiten".
+    /// </summary>
+    private void BuildSentence(FileRow row, string? info = null)
+    {
+        var ctx = _session.Context;
+        var all = _session.View == AppView.All;
+        var editable = all && ctx is { DescriptionVersion: not null } && ctx.Config.Analysis.OwnDescriptions;
+        SentenceHost.Show(row.OwnSentence is { } own
+                ? new SentenceView(own, Own: true, Markable: false, Wrong: false, editable, row.OwnWaiting, _session.ManualSync.OwnDescriptionsNeedServerApp)
+            : row.ModelSentence is { } text && (all || !row.SentenceWrong) ? new SentenceView(text, Own: false, Markable: all, row.SentenceWrong, editable)
+            : null, info);
+    }
+
+    /// <summary>
+    /// The models' sentence marked wrong: it comes off Nextcloud at once (<see cref="ManualTags.MarkDescriptionWrongAsync"/>,
+    /// nothing changes without the server's answer); marked right again: only the mark goes.
+    /// </summary>
+    private async Task MarkSentenceAsync(bool wrong)
+    {
+        var ctx = _session.Context;
+        if (Current is not { ModelSentence: { } text } row || ctx is null || _busy)
+        {
+            if (Current is { } shown)
+            {
+                BuildSentence(shown); // the stored state again
+            }
+            return;
+        }
+        var token = wrong ? Token(ctx) : null;
+        string info;
+        SetBusy(true);
+        try
+        {
+            if (wrong)
+            {
+                var (outcome, error) = await Task.Run(async () =>
+                {
+                    using var c = Catalog.Open(MedientaggerPaths.Database);
+                    using var client = token is null ? null : new ServerClient(ctx.Account.Url, token);
+                    return await new ManualTags(c, client).MarkDescriptionWrongAsync(row.File, text, DateTimeOffset.UtcNow);
+                });
+                row.SentenceWrong = outcome != RemoveOutcome.Failed;
+                info = outcome switch
+                {
+                    RemoveOutcome.Removed => Strings.Files_SentenceRemoved,
+                    RemoveOutcome.NotUploaded => Strings.Files_SentenceMarked,
+                    _ => token is null ? Strings.Files_SentenceNoToken : Strings.Files_SentenceFailed,
+                };
+                _session.Log.Info("Files", $"Sentence of {row.Path} marked wrong: {outcome}" + (error is null ? "" : $" ({error})"));
+            }
+            else
+            {
+                await Task.Run(() =>
+                {
+                    using var c = Catalog.Open(MedientaggerPaths.Database);
+                    c.SetDescriptionReview(row.File.Id, text, false, DateTimeOffset.UtcNow);
+                });
+                row.SentenceWrong = false;
+                info = Strings.Files_SentenceUnmarked;
+                _session.Log.Info("Files", $"Sentence of {row.Path} no longer marked wrong");
+            }
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException)
+        {
+            _session.Log.Error("Files", "Mark of the description not saved", e);
+            info = "✗ " + Strings.Common_NotSaved; // the details are in the log
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+        if (Current == row)
+        {
+            BuildSentence(row, info);
+        }
+    }
+
+    /// <summary>"Übernehmen" (<paramref name="text"/>) or "Beschreibung der KI verwenden" (null): the user's own sentence of
+    /// the chosen file, sent to Nextcloud at once (or later automatically).</summary>
+    private async Task ChangeOwnSentenceAsync(string? text)
+    {
+        if (Current is not { } row || _busy)
+        {
+            return;
+        }
+        var info = "✓ " + (text is null ? Strings.Sentence_UsingModel : Strings.Sentence_Saved);
+        var saved = false;
+        SetBusy(true);
+        try
+        {
+            await OwnSentences.SaveAsync(_session, row.File.Id, text, "Files");
+            row.OwnSentence = text;
+            row.OwnWaiting = text is not null;
+            row.Changed(); // the search looks at the sentence shown
+            saved = true;
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException)
+        {
+            _session.Log.Error("Files", "Own sentence not saved", e);
+            info = "✗ " + Strings.Common_NotSaved;
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+        BuildSentence(row, info);
+        if (saved)
+        {
+            await _session.ManualSync.RunAsync(); // to Nextcloud now (or later automatically)
+            if (Current == row && text is not null)
+            {
+                row.OwnWaiting = await OwnSentences.WaitingAsync(row.File.Id);
+                BuildSentence(row, info);
+            }
+        }
+    }
+
     private void SetBusy(bool busy)
     {
         _busy = busy;
+        SentenceHost.IsEnabled = !busy;
         AddButton.IsEnabled = !busy;
         foreach (var b in _removeButtons)
         {
@@ -648,8 +807,9 @@ public partial class FilesPage : UserControl, IPage
 
     private async void Page_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        // Esc clears the choice - unless it closes the open suggestions of the tag input first
-        if (e.Key == Key.Escape && _chosen is not null && !TagInput.IsDropDownOpen)
+        // Esc clears the choice - unless it closes the open suggestions of the tag input first or cancels the editing of
+        // the sentence (the text box takes it)
+        if (e.Key == Key.Escape && _chosen is not null && !TagInput.IsDropDownOpen && !SentenceHost.IsEditing)
         {
             e.Handled = true;
             ClearChoice();

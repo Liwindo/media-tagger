@@ -28,6 +28,9 @@ public sealed record UploadItem(
 
     /// <summary>The description to send, "" = remove ours from the server, null = leave the server's alone.</summary>
     public string? Description { get; init; }
+
+    /// <summary><see cref="Description"/> is the user's own sentence (or the removal of it): sent with source "manual".</summary>
+    public bool DescriptionOwn { get; init; }
 }
 
 /// <summary>What an upload would do. Computed from the local review and the current server state.</summary>
@@ -98,7 +101,8 @@ public sealed class UploadLockedException(LocalText text) : InvalidOperationExce
 /// </summary>
 /// <param name="limit">The acceptable error rate (config.json → analysis.maxErrorPercent) that releases the uploads.</param>
 /// <param name="descriptionVersion">The current version of the description step; null = no descriptions are uploaded.</param>
-public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit limit, string? descriptionVersion = null)
+/// <param name="imageTexts">The texts read in the images go to Nextcloud (false: none are sent or removed).</param>
+public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit limit, string? descriptionVersion = null, bool imageTexts = true)
 {
     private static readonly StringComparer Tags = StringComparer.OrdinalIgnoreCase; // the server compares lower-cased tags
 
@@ -231,13 +235,17 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
         }
         var serverTags = onServer.Count == 0 ? new Dictionary<long, IReadOnlyList<TagEntry>>()
             : await server.QueryAsync(onServer.Select(x => x.FileId).Distinct(), ct).ConfigureAwait(false);
-        var sentTexts = server.TextsSupported ? catalog.TextUploads(onServer.Select(x => x.Item.File.Id)) : null;
+        var sentTexts = server.TextsSupported && imageTexts ? catalog.TextUploads(onServer.Select(x => x.Item.File.Id)) : null;
         var describing = descriptionVersion is not null && server.DescriptionsSupported;
         var describeReleased = describing && DescriptionReviewStats.Of(catalog, limit, descriptionVersion!).Passed;
         var localIds = onServer.Select(x => x.Item.File.Id).ToList();
         var sentences = describing ? catalog.CurrentDescriptions(localIds, descriptionVersion!) : null;
         var sentDescriptions = describing ? catalog.DescriptionUploads(localIds) : null;
         var judgedSentences = describing ? catalog.DescriptionReviews(localIds) : null;
+        // the user's own sentences, and those of them on the server; they need a server app that knows whose a sentence is
+        var ownSentences = describing ? catalog.OwnDescriptions(localIds) : new Dictionary<long, string>();
+        var ownSent = describing ? catalog.OwnDescriptionUploads(localIds) : new HashSet<long>();
+        var ownAllowed = (ownSentences.Count > 0 || ownSent.Count > 0) && await server.DescriptionSourcesSupportedAsync(ct).ConfigureAwait(false);
 
         var planned = new List<UploadItem>();
         foreach (var (item, fileId) in onServer)
@@ -272,14 +280,38 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
             var again = addAi.Concat(adopt).Concat(addManual).ToHashSet(Tags);
             var dropped = stale.Where(u => !again.Contains(u.Tag)).Select(u => u.Tag).ToList();
             var text = sentTexts is not null && AiAllowed(item) ? TextChangeOf(item, fileId, sentTexts) : null;
-            var description = sentences is not null ? DescriptionChangeOf(item, fileId, sentences, sentDescriptions!, judgedSentences!) : null;
+            var (description, own) = sentences is not null ? OwnChangeOf(item, fileId, sentDescriptions!) ?? (DescriptionChangeOf(item, fileId, sentences, sentDescriptions!, judgedSentences!), false)
+                : ((string?)null, false);
             if (addAi.Count > 0 || removeAi.Count > 0 || addManual.Count > 0 || gone.Count > 0 || adopt.Count > 0 || dropped.Count > 0
                 || text is not null || description is not null)
             {
-                planned.Add(new UploadItem(item.File, fileId, addAi, removeAi, addManual, gone, adopt, dropped, text) { Description = description });
+                planned.Add(new UploadItem(item.File, fileId, addAi, removeAi, addManual, gone, adopt, dropped, text) { Description = description, DescriptionOwn = own });
             }
         }
         return new UploadPlan(planned, notOnServer, items.Count);
+
+        // The user's own sentence comes first: sent as the user's own (no release, also RAW), unless the server holds it
+        // so already. Taken back ("use the sentence of the models"): ours comes off - the server lets no sentence of the
+        // models replace it, that one follows with the next comparison. Null: no own sentence involved (the rule of the
+        // models' sentences applies); (null, true): the own sentence waits for a server app that knows whose a sentence is.
+        (string? Text, bool Own)? OwnChangeOf(ReviewItem item, long fileId, IReadOnlyDictionary<long, (long FileId, string Hash)> sent)
+        {
+            var mine = ownSentences.TryGetValue(item.File.Id, out var t) ? t : null;
+            var onServer = ownSent.Contains(item.File.Id);
+            if (mine is null && !onServer)
+            {
+                return null;
+            }
+            if (!ownAllowed)
+            {
+                return (null, true);
+            }
+            if (mine is null)
+            {
+                return ("", true);
+            }
+            return onServer && sent.TryGetValue(item.File.Id, out var h) && h.FileId == fileId && h.Hash == ImageText.Hash(mine) ? (null, true) : (mine, true);
+        }
 
         // The sentence to send, "" to remove ours, null to leave the server alone (no current sentence, not released, not
         // judged in the review view, RAW without its release, or already there). A sentence the user marked wrong - the
@@ -419,7 +451,8 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
     private async Task<(int Changed, bool Unsupported)> ApplyDescriptionsAsync(UploadPlan plan, Dictionary<long, UploadItem> byId, HashSet<long> errors,
         DateTimeOffset now, CancellationToken ct)
     {
-        var changes = plan.Items.Where(i => i.Description is not null).Select(i => new TextChange(i.FileId, i.Description!)).ToList();
+        var changes = plan.Items.Where(i => i.Description is not null)
+            .Select(i => new TextChange(i.FileId, i.Description!, i.DescriptionOwn ? TextChange.Manual : null)).ToList();
         if (changes.Count == 0)
         {
             return (0, false);
@@ -433,7 +466,8 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
         {
             return (0, true);
         }
-        if (changes.Any(c => c.Text.Length > 0)) // a sentence went up: only a passed review plans one (removals need none)
+        // a sentence of the models went up: only a passed review plans one (removals and the user's own need none)
+        if (changes.Any(c => c.Text.Length > 0 && c.Source is null))
         {
             catalog.RecordDescriptionRelease(catalog.MainTrialRound(), descriptionVersion!, now);
         }
@@ -448,7 +482,7 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
             switch (result)
             {
                 case "stored" or "unchanged" when item.Description.Length > 0:
-                    catalog.RecordDescriptionUpload(item.File.Id, item.FileId, ImageText.Hash(item.Description), now);
+                    catalog.RecordDescriptionUpload(item.File.Id, item.FileId, ImageText.Hash(item.Description), now, item.DescriptionOwn);
                     changed += result == "stored" ? 1 : 0;
                     break;
                 case "removed" or "unchanged" when item.Description.Length == 0:

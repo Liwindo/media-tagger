@@ -42,52 +42,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- The file's sentence: marked wrong like a tag chip (checked = wrong), but a card of its own over the width of
-             the file view - its key and name on top, the sentence, and below it what a click does (also without a mouse
-             over it: the tool tip alone is not seen). -->
-        <Style x:Key="SentenceChip" TargetType="ToggleButton">
-            <Setter Property="Margin" Value="{StaticResource SpaceAfterItem}" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Bd" CornerRadius="8" Padding="12,8" BorderThickness="1"
-                                Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock x:Name="Num" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}"
-                                               Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="Label" Text="{x:Static s:Strings.Review_SentenceLabel}" Style="{StaticResource BodyStrong}"
-                                               VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="{StaticResource SpaceUnder}"
-                                           app:LayoutMarks.Data="True" />
-                                <TextBlock x:Name="Hint" Text="{x:Static s:Strings.Review_SentenceHint}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
-                            </StackPanel>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SystemFillColorCriticalBackgroundBrush}" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-                                <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-                                <Setter TargetName="Txt" Property="TextDecorations" Value="Strikethrough" />
-                                <Setter TargetName="Hint" Property="Text" Value="{x:Static s:Strings.Review_SentenceHintWrong}" />
-                                <Setter TargetName="Hint" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
         <!-- A tag the user added as missing: click removes it. -->
         <Style x:Key="MissingChip" TargetType="Button">
             <Setter Property="Margin" Value="{StaticResource SpaceChip}" />
@@ -133,7 +87,7 @@
             <TextBlock Text="{x:Static s:Strings.Review_Keys}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="ReviewKeys" />
             <!-- the sample (default) or every analysed file (an option, not the default); the same
                  switch as trial run / full run on the analysis page -->
-            <Border HorizontalAlignment="Left" Margin="{StaticResource SpaceBlock}" Padding="4" CornerRadius="8"
+            <Border x:Name="ModeSwitch" HorizontalAlignment="Left" Margin="{StaticResource SpaceBlock}" Padding="4" CornerRadius="8"
                     Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                 <WrapPanel>
                     <RadioButton x:Name="ModeSample" Content="{x:Static s:Strings.Review_ModeSample}" GroupName="reviewmode" IsChecked="True" Margin="{StaticResource SpaceSegment}"
@@ -246,6 +200,23 @@
                                   SelectionChanged="Filter_Changed" AutomationProperties.AutomationId="TermFilter"
                                   AutomationProperties.Name="{x:Static s:Strings.Review_FilterTerm}" />
                     </Grid>
+                    <!-- free words: what the field searches is visible under it, not only in a tool tip -->
+                    <Grid Margin="{StaticResource SpaceFormRow}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="FilterLabel" />
+                            <ColumnDefinition Width="*" MaxWidth="520" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{x:Static s:Strings.Review_FilterSearch}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                        <TextBox x:Name="SearchBox" Grid.Column="1" TextChanged="SearchBox_TextChanged" AutomationProperties.AutomationId="ReviewSearch"
+                                 AutomationProperties.Name="{x:Static s:Strings.Review_SearchName}"
+                                 AutomationProperties.HelpText="{x:Static s:Strings.Review_SearchHint}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Static s:Strings.Review_SearchHint}" Style="{StaticResource Caption}"
+                                   Margin="{StaticResource SpaceUnder}" TextWrapping="Wrap" AutomationProperties.AutomationId="ReviewSearchHint" />
+                    </Grid>
                 </StackPanel>
                 <TextBlock x:Name="AllNote" Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" AutomationProperties.AutomationId="AllNote" />
                 <TextBlock x:Name="AllPending" Style="{StaticResource Body}" Margin="{StaticResource SpaceUnder}" Visibility="Collapsed" AutomationProperties.AutomationId="AllPending" />
@@ -278,7 +249,7 @@
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Review_Step1}" Style="{StaticResource CardTitle}" />
                         <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Review_Step1Text}" />
-                        <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Review_Step1Undo}" />
+                        <TextBlock x:Name="Step1Undo" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="Step1Undo" />
                         <!-- the terms to block, or the line saying there is none -->
                         <StackPanel Margin="{StaticResource SpaceBlock}">
                             <WrapPanel x:Name="BlockPanel" AutomationProperties.AutomationId="BlockPanel" />
@@ -379,8 +350,9 @@
                         <!-- the tags of the AI (click = wrong), then the tags entered as missing (click removes) - one row of chips -->
                         <WrapPanel x:Name="TagPanel" AutomationProperties.AutomationId="TagPanel" />
                         <TextBlock x:Name="NoTags" Text="{x:Static s:Strings.Review_NoTags}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceAfterItem}" Visibility="Collapsed" />
-                        <!-- the sentence of the file (built with the chips; click or 0 = wrong) -->
-                        <ContentControl x:Name="SentenceHost" Focusable="False" Visibility="Collapsed" HorizontalContentAlignment="Stretch" />
+                        <!-- the sentence of the file (built with the chips; click or 0 = wrong; in the option "all analysed files" also
+                             the user's own sentence) -->
+                        <local:SentencePanel x:Name="SentenceHost" Visibility="Collapsed" />
                         <!-- question, input (shrinks with the window, never the button) and button; the hint below on its own line:
                              in one horizontal row the button was cut off in a small window (layout test) -->
                         <Grid Margin="{StaticResource SpaceAfterItem}">
@@ -417,7 +389,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Image Source="{Binding}" Stretch="Uniform" Margin="{StaticResource SpaceFrame}" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <Image Source="{Binding Image}" Stretch="Uniform" Margin="{StaticResource SpaceFrame}" RenderOptions.BitmapScalingMode="HighQuality" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

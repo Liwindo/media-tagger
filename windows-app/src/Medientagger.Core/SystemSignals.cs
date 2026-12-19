@@ -14,6 +14,12 @@ public interface ISystemSignals
     /// <see cref="WindowsSignals.LoadSample"/> for it.
     /// </summary>
     SystemSnapshot Read(IReadOnlyList<string> otherModels);
+
+    /// <summary>
+    /// Available working memory now, without the rest of a reading (read around a model load); null: unknown - also for
+    /// readers that cannot read it on its own.
+    /// </summary>
+    long? RamAvailable() => null;
 }
 
 /// <summary>
@@ -35,6 +41,8 @@ public sealed class WindowsSignals : ISystemSignals, IDisposable
     private Pdh.Query? _query;
     private bool _primed;
 
+    public long? RamAvailable() => MemoryStatus.Available();
+
     public SystemSnapshot Read(IReadOnlyList<string> otherModels)
     {
         lock (_lock)
@@ -54,8 +62,8 @@ public sealed class WindowsSignals : ISystemSignals, IDisposable
     private SystemSnapshot ReadLocked(IReadOnlyList<string> otherModels)
     {
         var cards = Dxgi.Adapters();
-        var ram = Memory.Available();
-        var ramPrograms = ram is { } a && a < Situation.MinRamAvailable ? RamPrograms() : [];
+        var ram = MemoryStatus.Available();
+        var ramPrograms = ram is { } a && a < Situation.NamedRamBelow ? RamPrograms() : [];
         if (_query is null)
         {
             _query = Pdh.Query.Open([@"\GPU Adapter Memory(*)\Dedicated Usage", @"\GPU Process Memory(*)\Dedicated Usage",
@@ -207,34 +215,6 @@ public sealed class WindowsSignals : ISystemSignals, IDisposable
         {
             _query?.Dispose();
             _query = null;
-        }
-    }
-
-    private static class Memory
-    {
-        [StructLayout(LayoutKind.Sequential)]
-        private struct Status
-        {
-            public uint Length;
-            public uint Load;
-            public ulong TotalPhys;
-            public ulong AvailPhys;
-            public ulong TotalPageFile;
-            public ulong AvailPageFile;
-            public ulong TotalVirtual;
-            public ulong AvailVirtual;
-            public ulong AvailExtendedVirtual;
-        }
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool GlobalMemoryStatusEx(ref Status buffer);
-
-        public static long? Available()
-        {
-            var s = new Status { Length = (uint)Marshal.SizeOf<Status>() };
-            return GlobalMemoryStatusEx(ref s) ? (long)s.AvailPhys : null;
         }
     }
 

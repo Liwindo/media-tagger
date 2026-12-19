@@ -81,6 +81,7 @@ public partial class WizardPage : UserControl, IPage, IInstallView
         StepTitle.Text = StepName(step);
         StepIntro.Text = Intro(step);
         LanguagePanel.Visibility = Vis(step == SetupStep.Language);
+        ViewStep.Visibility = Vis(step == SetupStep.Language);
         AccountStep.Visibility = Vis(step == SetupStep.Account);
         TokenStep.Visibility = Vis(step == SetupStep.Token);
         AiStep.Visibility = Vis(step == SetupStep.Ai);
@@ -92,6 +93,7 @@ public partial class WizardPage : UserControl, IPage, IInstallView
         // what is known at once
         var ctx = _session.Context;
         LanguagePanel.Show(_session);
+        ViewPanel.Show(_session);
         TokenPanel.Show(_session);
         SampleLimit.Show(_session);
         _done[SetupStep.Language] = true;
@@ -169,7 +171,8 @@ public partial class WizardPage : UserControl, IPage, IInstallView
         }
         List<string> missing = installed is null ? [] : [.. models.Where(m => !installed.Contains(m))];
         var dir = _session.Locations.EffectiveModelsDir;
-        var hw = await Task.Run(() => HardwareCheck.Check(dir, missing));
+        var need = Situation.NeedOf(ctx.Config.Ollama.ProposeModel, ctx.Config.Ollama.VerifyModel);
+        var hw = await Task.Run(() => CheckHardware(dir, missing, need));
         if (gen != _shown)
         {
             return;
@@ -200,19 +203,42 @@ public partial class WizardPage : UserControl, IPage, IInstallView
         }
         DownloadButton.Visibility = Vis(installed is not null && missing.Count > 0 && _cancelDownload is null);
         InstallOllamaButton.Visibility = Vis(installed is null && _session.OllamaState == OllamaStart.NotInstalled && !_installing);
-        GpuLine.Text = hw.Gpu is not { } gpu ? Strings.Wizard_NoGpu
-            : L10n.Format(hw.Rating switch
-            {
-                HardwareRating.Suitable => Strings.Wizard_GpuSuitable,
-                HardwareRating.Slower => Strings.Wizard_GpuSlower,
-                _ => Strings.Wizard_GpuVerySlow,
-            }, gpu.Name, Gb(gpu.DedicatedBytes));
-        RamLine.Text = L10n.Format(Strings.Wizard_Ram, Gb(hw.RamBytes));
-        SpaceLine.Text = hw.FreeBytes is not { } free ? L10n.Format(Strings.Wizard_SpaceUnknown, dir)
-            : hw.EnoughSpace ? L10n.Format(Strings.Wizard_Space, Gb(free), dir)
-            : L10n.Format(Strings.Wizard_SpaceLow, Gb(free), Gb(hw.NeededBytes), dir);
+        var lines = HardwareLines(hw, dir);
+        GpuLine.Text = lines.Gpu;
+        RamLine.Text = lines.Ram;
+        RamLine.SetResourceReference(StyleProperty, hw.LowRam ? "Body" : "BodySecondary");
+        CommitLine.Text = lines.Commit ?? "";
+        CommitLine.Visibility = Vis(lines.Commit is not null);
+        SpaceLine.Text = lines.Space;
+        PlaceLine.Text = lines.Place ?? "";
+        PlaceLine.Visibility = Vis(lines.Place is not null);
         _done[SetupStep.Ai] = installed is not null && missing.Count == 0;
         ShowBar(Current);
+    }
+
+    /// <summary>The hardware check (tests put in their own report).</summary>
+    internal Func<string, IReadOnlyList<string>, ModelNeed?, HardwareReport> CheckHardware { get; set; } = HardwareCheck.Check;
+
+    /// <summary>
+    /// The lines of the hardware check: graphics card, working memory, commit limit and place of the models (null: nothing
+    /// to say), free space.
+    /// </summary>
+    internal static (string Gpu, string Ram, string? Commit, string Space, string? Place) HardwareLines(HardwareReport hw, string dir)
+    {
+        var gpu = HardwareTexts.Card(hw);
+        var ram = L10n.Format(hw.LowRam ? Strings.Wizard_RamLow : Strings.Wizard_Ram, Gb(hw.RamBytes));
+        var commit = hw.CommitShort ? L10n.Format(Strings.Wizard_CommitShort, Gb(hw.CommitAvailable ?? 0), Gb(hw.CommitNeeded ?? 0)) : null;
+        var space = hw.FreeBytes is not { } free ? L10n.Format(Strings.Wizard_SpaceUnknown, dir)
+            : hw.EnoughSpace ? L10n.Format(Strings.Wizard_Space, Gb(free), dir)
+            : L10n.Format(Strings.Wizard_SpaceLow, Gb(free), Gb(hw.NeededBytes), dir);
+        var place = hw.Place switch
+        {
+            ModelsPlace.Network => Strings.Wizard_PlaceNetwork,
+            ModelsPlace.Removable => Strings.Wizard_PlaceRemovable,
+            ModelsPlace.Cloud => Strings.Wizard_PlaceCloud,
+            _ => null,
+        };
+        return (gpu, ram, commit, space, place);
     }
 
     /// <summary>The steps with their state: ✓ done, ○ open; the current one in bold.</summary>

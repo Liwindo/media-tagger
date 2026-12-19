@@ -19,6 +19,11 @@
 
                     <!-- 1 language -->
                     <local:LanguagePanel x:Name="LanguagePanel" Margin="{StaticResource SpaceUnder}" />
+                    <!-- 1 with the language: how much the window shows (a new installation starts with "Simple") -->
+                    <StackPanel x:Name="ViewStep">
+                        <TextBlock Text="{x:Static s:Strings.View_Title}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceSection}" />
+                        <local:ViewPanel x:Name="ViewPanel" />
+                    </StackPanel>
 
                     <!-- 2 Nextcloud account -->
                     <StackPanel x:Name="AccountStep" Margin="{StaticResource SpaceBlock}">
@@ -59,7 +64,9 @@
                         </Border>
                         <TextBlock x:Name="GpuLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="GpuLine" />
                         <TextBlock x:Name="RamLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceRow}" AutomationProperties.AutomationId="RamLine" />
+                        <TextBlock x:Name="CommitLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" Visibility="Collapsed" AutomationProperties.AutomationId="CommitLine" />
                         <TextBlock x:Name="SpaceLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" AutomationProperties.AutomationId="SpaceLine" />
+                        <TextBlock x:Name="PlaceLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" Visibility="Collapsed" AutomationProperties.AutomationId="PlaceLine" />
                         <TextBlock Text="{x:Static s:Strings.Wizard_TimeHint}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" />
                         <WrapPanel Style="{StaticResource ActionRow}">
                             <Button Content="{x:Static s:Strings.Wizard_Recheck}" Margin="{StaticResource SpaceButton}" Click="Recheck_Click" AutomationProperties.AutomationId="AiRecheck" />

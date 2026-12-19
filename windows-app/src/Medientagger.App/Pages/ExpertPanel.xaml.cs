@@ -57,10 +57,12 @@ public partial class ExpertPanel : UserControl
         ExpertSaveButton.IsEnabled = true;
     }
 
-    private async void Expert_Click(object sender, RoutedEventArgs e) => await SetExpertModeAsync(ExpertToggle.IsChecked == true);
+    // Checked/Unchecked rather than Click: a screen reader switches through UI Automation, which raises no Click. The
+    // box set from the code (the page shown, a change taken back) matches the saved mode and asks nothing.
+    private async void Expert_Changed(object sender, RoutedEventArgs e) => await SetExpertModeAsync(ExpertToggle.IsChecked == true);
 
     /// <summary>On: after a question, the mode only (the models stay the prescribed ones until chosen). Off: the prescribed models.</summary>
-    internal async Task SetExpertModeAsync(bool on)
+    private async Task SetExpertModeAsync(bool on)
     {
         if (_session?.Context is not { } ctx)
         {

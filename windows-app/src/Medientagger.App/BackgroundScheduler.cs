@@ -79,6 +79,15 @@ public sealed class BackgroundScheduler : IDisposable
 
     public void Start() => _check.Start();
 
+    /// <summary>The next background run compares the analysed files with the server (e.g. after a switch made them owe an upload).</summary>
+    public void CompareSoon() => _lastCatchUp = null;
+
+    /// <summary>Whether the next background run compares the analysed files with the server.</summary>
+    internal bool ComparesNext => _lastCatchUp is not { } last || DateTime.Now - last > CatchUpEvery;
+
+    /// <summary>A run compared the analysed files with the server and left nothing over: the next comparison waits a day.</summary>
+    internal void MarkCompared() => _lastCatchUp = DateTime.Now;
+
     /// <summary>Checks now instead of waiting for the next minute (after a setting changed).</summary>
     public Task CheckNowAsync() => CheckAsync();
 
@@ -206,7 +215,7 @@ public sealed class BackgroundScheduler : IDisposable
                 _session.Log.Warn("Background", "Day of the last run not saved: " + ex.Message);
             }
         }
-        _catchUpRequested = _lastCatchUp is not { } last || DateTime.Now - last > CatchUpEvery;
+        _catchUpRequested = ComparesNext;
         LastReason = Wrap(nameof(Strings.Bg_RunningBecause), d.Reason);
         LastCheck = DateTime.Now;
         Checked?.Invoke();
@@ -237,7 +246,7 @@ public sealed class BackgroundScheduler : IDisposable
         var compared = outcome.Kind is RunKind.Full or RunKind.Descriptions || _catchUpRequested;
         if (compared && outcome.Summary is not null && outcome.UploadPending == 0)
         {
-            _lastCatchUp = DateTime.Now;
+            MarkCompared();
         }
         else if (outcome.UploadPending > 0)
         {

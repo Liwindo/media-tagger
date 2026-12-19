@@ -180,9 +180,13 @@ public sealed record DescriptionReviewStats(int ToReview, int Reviewed, int Wron
 
     public bool Passed => Complete && ErrorRate is { } rate && Limit.Passes(rate);
 
-    public static DescriptionReviewStats Of(Catalog catalog, ErrorLimit limit, string version)
+    public static DescriptionReviewStats Of(Catalog catalog, ErrorLimit limit, string? version)
     {
         ArgumentNullException.ThrowIfNull(catalog);
+        if (version is null)
+        {
+            return new DescriptionReviewStats(0, 0, 0, limit); // descriptions switched off: no sentence to review
+        }
         var round = catalog.MainTrialRound();
         var files = round > 0 ? catalog.TrialFiles(round).Select(f => f.Id).ToList() : [];
         var sentences = catalog.CurrentDescriptions(files, version).Where(d => d.Value.Length > 0).ToDictionary(d => d.Key, d => d.Value);

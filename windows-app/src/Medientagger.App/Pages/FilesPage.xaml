@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
              xmlns:app="clr-namespace:Medientagger.App"
+             xmlns:local="clr-namespace:Medientagger.App.Pages"
              PreviewKeyDown="Page_PreviewKeyDown">
     <!-- Shared text styles and spacing; messages as boxes; the tags of a file grouped by where they come from
          (one heading per group instead of "AI · not uploaded yet" on every chip); a long tag wraps inside its chip; the
@@ -190,6 +191,9 @@
                                        Visibility="Collapsed" AutomationProperties.AutomationId="NoTags" />
                             <!-- what the shown tags are based on (no token, server not reachable, asking ...) -->
                             <TextBlock x:Name="ServerInfo" Style="{StaticResource CaptionWhenSet}" Margin="{StaticResource SpaceAfterItem}" AutomationProperties.AutomationId="ServerInfo" />
+                            <!-- the file's sentence (the user's own, else the models'): to read in the view "Einfach", to mark wrong and
+                                 to edit in "Alle Funktionen"; no key for it on this page -->
+                            <local:SentencePanel x:Name="SentenceHost" Visibility="Collapsed" ShowsKey="False" ChipTip="{x:Static s:Strings.Files_SentenceTip}" />
                             <!-- label above: beside the input it pushed the input out of the smallest window (layout.ps1) -->
                             <TextBlock Text="{x:Static s:Strings.Files_AddLabel}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceParagraph}" />
                             <Grid Margin="{StaticResource SpaceContent}">
@@ -221,7 +225,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Image Source="{Binding}" Stretch="Uniform" Margin="{StaticResource SpaceFrame}" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        <Image Source="{Binding Image}" Stretch="Uniform" Margin="{StaticResource SpaceFrame}" RenderOptions.BitmapScalingMode="HighQuality" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>

@@ -277,6 +277,12 @@ Details: Diagnostics → Log</value>
   <data name="Check_JudgeYourself" xml:space="preserve">
     <value>Please judge language and quality yourself – this is not an automatic test.</value>
   </data>
+  <data name="Check_OnGraphicsCard" xml:space="preserve">
+    <value>The AI models are in graphics memory</value>
+  </data>
+  <data name="Check_OnProcessor" xml:space="preserve">
+    <value>Ollama computes on the processor instead of the graphics card – update the graphics driver, then restart the PC</value>
+  </data>
   <data name="Check_CouldNotUnload" xml:space="preserve">
     <value>Could not unload {0}</value>
   </data>
@@ -781,6 +787,21 @@ New photos in that folder are then analysed too.</value>
   <data name="Run_AbortLoadTooSlowHelp" xml:space="preserve">
     <value>Close programs that use a lot of memory or graphics memory, then start the run again.</value>
   </data>
+  <data name="Run_AbortUnload" xml:space="preserve">
+    <value>Run stopped. Ollama did not free an AI model within {0} seconds, so the other one could not be loaded.</value>
+  </data>
+  <data name="Run_AbortRestartHelp" xml:space="preserve">
+    <value>Restart the PC, then start the run again. If it happens again: “Report a problem” on the “Help” page.</value>
+  </data>
+  <data name="Run_AbortProcessorHelp" xml:space="preserve">
+    <value>Ollama computes on the processor instead of the graphics card: update the graphics driver, then restart the PC.</value>
+  </data>
+  <data name="Run_AbortBelowMinimumHelp" xml:space="preserve">
+    <value>The graphics card is below the minimum requirement of {0} GB – Media Tagger is not tested with it, and the analysis can stop like this.</value>
+  </data>
+  <data name="Run_OneAtATimeOthers" xml:space="preserve">
+    <value>The AI models work one after the other because other programs use {0:0.0} GB of graphics memory – each file takes longer.</value>
+  </data>
   <data name="Run_AbortOllamaError" xml:space="preserve">
     <value>Run stopped. Ollama answered a request with an error.</value>
   </data>
@@ -1170,6 +1191,62 @@ Next: start the trial run and review the new files on the review page.</value>
   <data name="Settings_NamesOnAllTypesHint" xml:space="preserve">
     <value>Recognise names from your term list (celebrities, series, films, games) on photos too, not only on memes and screenshots.</value>
   </data>
+  <data name="Settings_BesidesTags" xml:space="preserve">
+    <value>Besides the tags</value>
+  </data>
+  <data name="Settings_Descriptions" xml:space="preserve">
+    <value>Descriptions</value>
+  </data>
+  <data name="Settings_DescriptionsHint" xml:space="preserve">
+    <value>One sentence per file about what it shows. Off: no sentence is written or sent, and each file is analysed faster.</value>
+  </data>
+  <data name="Settings_ImageTexts" xml:space="preserve">
+    <value>Image texts</value>
+  </data>
+  <data name="Settings_ImageTextsHint" xml:space="preserve">
+    <value>Text read in the photos. Off: it is still read for the tags but no longer sent to Nextcloud.</value>
+  </data>
+  <data name="Settings_DescriptionsOffTitle" xml:space="preserve">
+    <value>Turn off descriptions?</value>
+  </data>
+  <data name="Settings_ImageTextsOffTitle" xml:space="preserve">
+    <value>Turn off image texts?</value>
+  </data>
+  <data name="Settings_ContentOffQuestion" xml:space="preserve">
+    <value>Media Tagger has already sent {0} to Nextcloud. Remove them from Nextcloud at the next sync, or leave them there?
+
+New ones are not added either way.</value>
+  </data>
+  <data name="Settings_ContentOffRemove" xml:space="preserve">
+    <value>✓ {0} off. Media Tagger removes the existing ones from Nextcloud at the next sync.</value>
+  </data>
+  <data name="Settings_ContentOffKeep" xml:space="preserve">
+    <value>✓ {0} off. The existing ones stay in Nextcloud; no new ones are added.</value>
+  </data>
+  <data name="Settings_ContentOff" xml:space="preserve">
+    <value>✓ {0} off – no new ones are added.</value>
+  </data>
+  <data name="Settings_ContentOn" xml:space="preserve">
+    <value>✓ {0} on. They go to Nextcloud again with the next run.</value>
+  </data>
+  <data name="Settings_OwnDescriptions" xml:space="preserve">
+    <value>Own descriptions</value>
+  </data>
+  <data name="Settings_OwnDescriptionsHint" xml:space="preserve">
+    <value>Replace the AI's description with your own in the review view (“All analysed files”). Off: your existing ones stay, also in Nextcloud.</value>
+  </data>
+  <data name="Settings_OwnDescriptionsOn" xml:space="preserve">
+    <value>✓ Own descriptions on – in “All analysed files” the button “Edit” is shown under the description.</value>
+  </data>
+  <data name="Settings_OwnDescriptionsOff" xml:space="preserve">
+    <value>✓ Own descriptions off – editing is hidden, descriptions you wrote stay.</value>
+  </data>
+  <data name="Dialog_RemoveFromNextcloud" xml:space="preserve">
+    <value>Remove from Nextcloud</value>
+  </data>
+  <data name="Dialog_LeaveInNextcloud" xml:space="preserve">
+    <value>Leave in Nextcloud</value>
+  </data>
   <data name="Settings_NamesChange_One" xml:space="preserve">
     <value>“Names on every image type” {0}: {1:N0} file analysed so far is analysed again at the next start{2}. Your marks stay.</value>
   </data>
@@ -1456,6 +1533,12 @@ Then a new sample is drawn: the error rate is then measured on files that were n
   </data>
   <data name="Review_PreviewUnreadable" xml:space="preserve">
     <value>File not readable (details in the log)</value>
+  </data>
+  <data name="Review_PreviewImage" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Review_PreviewFrame" xml:space="preserve">
+    <value>Preview {0} of {1}</value>
   </data>
   <data name="Review_NoAccount" xml:space="preserve">
     <value>no Nextcloud account</value>
@@ -1866,14 +1949,14 @@ During a run the PC does not go to standby (the screen may turn off).</value>
     <value>Only addresses on this PC are allowed; cloud models are refused.</value>
   </data>
   <data name="Setup_ExpertMode" xml:space="preserve">
-    <value>Expert mode: choose the AI models yourself</value>
+    <value>Choose the AI models yourself</value>
   </data>
   <data name="Setup_ExpertModeText" xml:space="preserve">
     <value>Off: Media Tagger uses its own models, checked for precision.
 On: you choose other local models. Uploading then needs a new sample that you have reviewed.</value>
   </data>
   <data name="Setup_ExpertOnTitle" xml:space="preserve">
-    <value>Turn on expert mode?</value>
+    <value>Choose the AI models yourself?</value>
   </data>
   <data name="Setup_ExpertOnQuestion" xml:space="preserve">
     <value>Other models are not checked for precision.
@@ -1881,10 +1964,10 @@ On: you choose other local models. Uploading then needs a new sample that you ha
 If you change the models, every file is analysed again, and nothing is uploaded until you have reviewed a new sample.</value>
   </data>
   <data name="Setup_ExpertOnSaved" xml:space="preserve">
-    <value>✓ Expert mode on. Choose the models below – nothing changes until you apply them.</value>
+    <value>✓ On. Choose the models below – nothing changes until you apply them.</value>
   </data>
   <data name="Setup_ExpertOffTitle" xml:space="preserve">
-    <value>Turn off expert mode?</value>
+    <value>Back to Media Tagger's own models?</value>
   </data>
   <data name="Setup_ExpertOffQuestion" xml:space="preserve">
     <value>Media Tagger goes back to its own models: {0} and {1}.
@@ -1892,7 +1975,7 @@ If you change the models, every file is analysed again, and nothing is uploaded 
 Files analysed with other models are analysed again. Whether a new sample is needed first is shown on the “Analysis” page.</value>
   </data>
   <data name="Setup_ExpertOffSaved" xml:space="preserve">
-    <value>✓ Expert mode off – Media Tagger uses its own models again.</value>
+    <value>✓ Off – Media Tagger uses its own models again.</value>
   </data>
   <data name="Setup_ExpertSave" xml:space="preserve">
     <value>Apply models</value>
@@ -1915,7 +1998,7 @@ To be analysed again: {2}. Nothing is uploaded until you have drawn a new sample
     <value>Turn on</value>
   </data>
   <data name="Dialog_ExpertOff" xml:space="preserve">
-    <value>Turn off</value>
+    <value>Switch back</value>
   </data>
   <data name="Dialog_ChangeModels" xml:space="preserve">
     <value>Change models</value>
@@ -2047,8 +2130,8 @@ Moving takes a few minutes depending on the drive. Without moving, the models ar
     <value>Remove all AI data …</value>
   </data>
   <data name="Setup_RemoveText" xml:space="preserve">
-    <value>Removes all AI tags, descriptions and read image texts that Media Tagger uploaded to your Nextcloud server.
-Your own tags stay – also AI tags you added yourself in Nextcloud, and the ones you added in the review. The analyses stay on this PC.</value>
+    <value>Removes all AI tags, descriptions and read image texts that Media Tagger uploaded to your Nextcloud server. The analyses stay on this PC.
+Your own tags and descriptions stay – also AI tags you added yourself in Nextcloud, and tags added in the review.</value>
   </data>
   <data name="Setup_RemoveNoToken" xml:space="preserve">
     <value>✗ No token stored – enter it above under “Token”.</value>
@@ -2062,7 +2145,7 @@ Your own tags stay – also AI tags you added yourself in Nextcloud, and the one
   <data name="Setup_RemoveQuestion" xml:space="preserve">
     <value>To be removed from the server: {0} on {1} that Media Tagger uploaded.{2}
 
-They stay: your own tags – also AI tags you added yourself in Nextcloud, and the ones you added in the review. The analyses stay on this PC.
+They stay: your own tags and descriptions – also AI tags you added yourself in Nextcloud, and tags added in the review. The analyses stay on this PC.
 
 Afterwards Media Tagger no longer analyses or uploads in the background. If you start the full run yourself again later, the tags come back (except the ones you deleted on the server).
 
@@ -2215,7 +2298,7 @@ Change the language of the tags?</value>
     <value>Search files</value>
   </data>
   <data name="Files_SearchTip" xml:space="preserve">
-    <value>Name, folder or tag. Several words: all must match.</value>
+    <value>Name, folder, tag or description. Several words: all must match.</value>
   </data>
   <data name="Files_OnlyMine" xml:space="preserve">
     <value>Only files with own tags</value>
@@ -2310,6 +2393,24 @@ Change the language of the tags?</value>
   <data name="Files_RemoveNoToken" xml:space="preserve">
     <value>✗ “{0}” not removed – no token saved. Enter the token under “Setup”.</value>
   </data>
+  <data name="Files_SentenceTip" xml:space="preserve">
+    <value>Click = this description is wrong. It comes off Nextcloud at once.</value>
+  </data>
+  <data name="Files_SentenceRemoved" xml:space="preserve">
+    <value>✓ Description removed – it is never uploaded again for this file.</value>
+  </data>
+  <data name="Files_SentenceMarked" xml:space="preserve">
+    <value>✓ Marked wrong – it is never uploaded for this file.</value>
+  </data>
+  <data name="Files_SentenceUnmarked" xml:space="preserve">
+    <value>✓ No longer marked wrong.</value>
+  </data>
+  <data name="Files_SentenceFailed" xml:space="preserve">
+    <value>✗ Description not removed – the server is not reachable.</value>
+  </data>
+  <data name="Files_SentenceNoToken" xml:space="preserve">
+    <value>✗ Description not removed – no token saved. Enter the token under “Setup”.</value>
+  </data>
   <data name="Files_RemoveName" xml:space="preserve">
     <value>Remove {0}</value>
   </data>
@@ -2356,7 +2457,7 @@ Change the language of the tags?</value>
     <value>Setup assistant</value>
   </data>
   <data name="Setup_WizardText" xml:space="preserve">
-    <value>Guides you step by step through everything Media Tagger needs: language, Nextcloud account, token, AI models, folders and a trial run.</value>
+    <value>Guides you step by step through everything Media Tagger needs: language and view, Nextcloud account, token, AI models, folders and a trial run.</value>
   </data>
   <data name="Setup_WizardButton" xml:space="preserve">
     <value>Start assistant</value>
@@ -2374,7 +2475,7 @@ Change the language of the tags?</value>
     <value>{0} {1}. {2}</value>
   </data>
   <data name="Wizard_Step_Language" xml:space="preserve">
-    <value>Language</value>
+    <value>Language and view</value>
   </data>
   <data name="Wizard_Step_Account" xml:space="preserve">
     <value>Nextcloud account</value>
@@ -2392,7 +2493,7 @@ Change the language of the tags?</value>
     <value>Trial run</value>
   </data>
   <data name="Wizard_Intro_Language" xml:space="preserve">
-    <value>Choose the language of the window and of the tags. You will search for these tags in Nextcloud later.</value>
+    <value>Choose the language of the window and of the tags – you will search for these tags in Nextcloud later – and how much the window shows.</value>
   </data>
   <data name="Wizard_Intro_Account" xml:space="preserve">
     <value>Media Tagger uses the account of the Nextcloud desktop client on this PC. It only reads which folders are synchronised and where.</value>
@@ -2494,20 +2595,64 @@ Download now?</value>
   <data name="Reserve_Download" xml:space="preserve">
     <value>AI models are being downloaded</value>
   </data>
-  <data name="Wizard_GpuSuitable" xml:space="preserve">
-    <value>✓ Graphics card: {0} ({1}) – suitable</value>
+  <data name="Hardware_GpuBoth" xml:space="preserve">
+    <value>✓ Graphics card: {0} ({1}) – suitable: both AI models fit on it at the same time</value>
   </data>
-  <data name="Wizard_GpuSlower" xml:space="preserve">
-    <value>⚠ Graphics card: {0} ({1}) – meets the minimum of 16 GB, but slower than with 20 GB or more</value>
+  <data name="Hardware_GpuOneAtATime" xml:space="preserve">
+    <value>⚠ Graphics card: {0} ({1}) – too small for both AI models at the same time.
+They mostly work one after the other, and each file takes about four times as long.</value>
   </data>
-  <data name="Wizard_GpuVerySlow" xml:space="preserve">
-    <value>⚠ Graphics card: {0} ({1}) – below the minimum requirement of 16 GB: the analysis will be very slow</value>
+  <data name="Hardware_GpuOneAtATimeOther" xml:space="preserve">
+    <value>⚠ Graphics card: {0} ({1}) – too small for both AI models at the same time.
+They mostly work one after the other, and each file takes longer.</value>
   </data>
-  <data name="Wizard_NoGpu" xml:space="preserve">
-    <value>⚠ No graphics card with its own memory found – Media Tagger needs at least 16 GB; the analysis will be very slow</value>
+  <data name="Hardware_GpuBelowMinimum" xml:space="preserve">
+    <value>⚠ Graphics card: {0} ({1}) – below the minimum requirement of {2} GB.
+Media Tagger is not tested with such a card: the analysis can be very slow or stop, and there is no guarantee that it works.</value>
+  </data>
+  <data name="Hardware_NoGpu" xml:space="preserve">
+    <value>⚠ No graphics card with its own memory found – Media Tagger needs one with at least {0} GB.
+It is not tested without one: the analysis can be very slow or stop, and there is no guarantee that it works.</value>
+  </data>
+  <data name="Hardware_OnProcessor" xml:space="preserve">
+    <value>⚠ Ollama computes on the processor instead of the graphics card, so the analysis is very slow.
+Remedy: update the graphics driver, then restart the PC.</value>
+  </data>
+  <data name="Hardware_SlowLoad" xml:space="preserve">
+    <value>⚠ The AI models load slowly: {0:0.0} s per GB in the last run, from an internal SSD about 1 s.
+Each switch between the models takes longer as a result.</value>
+  </data>
+  <data name="Hardware_SlowLoadNetwork" xml:space="preserve">
+    <value>They are kept on a network drive. Remedy: choose a folder on an internal drive under “Storage locations” in Setup.</value>
+  </data>
+  <data name="Hardware_SlowLoadRemovable" xml:space="preserve">
+    <value>They are kept on a removable drive. Remedy: choose a folder on an internal drive under “Storage locations” in Setup.</value>
+  </data>
+  <data name="Hardware_SlowLoadCloud" xml:space="preserve">
+    <value>They are kept in a folder of a cloud service. Remedy: choose a folder on an internal drive under “Storage locations” in Setup.</value>
   </data>
   <data name="Wizard_Ram" xml:space="preserve">
     <value>Memory: {0}</value>
+  </data>
+  <data name="Wizard_RamLow" xml:space="preserve">
+    <value>⚠ Memory: {0} – with less than 16 GB the AI models are loaded from the drive more often, so each switch between them takes longer</value>
+  </data>
+  <data name="Wizard_CommitShort" xml:space="preserve">
+    <value>⚠ Memory and page file leave {0} for the AI models, about {1} are needed.
+Loading them can fail, or other programs run short of memory. Let Windows manage the size of the page file, or make it larger.
+Where: search Windows for “View advanced system settings” → Performance: Settings → Advanced → Virtual memory: Change.</value>
+  </data>
+  <data name="Wizard_PlaceNetwork" xml:space="preserve">
+    <value>⚠ The AI models are kept on a network drive: every load reads them over the network.
+A folder on an internal drive can be chosen with “Change storage locations”.</value>
+  </data>
+  <data name="Wizard_PlaceRemovable" xml:space="preserve">
+    <value>⚠ The AI models are kept on a removable drive: without it, the analysis cannot run.
+A folder on an internal drive can be chosen with “Change storage locations”.</value>
+  </data>
+  <data name="Wizard_PlaceCloud" xml:space="preserve">
+    <value>⚠ The AI models are kept in a folder of a cloud service: it can make them online only, and then they are downloaded before every load.
+A folder on an internal drive can be chosen with “Change storage locations”.</value>
   </data>
   <data name="Wizard_Space" xml:space="preserve">
     <value>✓ Free space for the models: {0} ({1})</value>
@@ -3083,7 +3228,7 @@ Nothing is installed without your confirmation.</value>
     <value>All analysed files</value>
   </data>
   <data name="Review_AllSubtitle" xml:space="preserve">
-    <value>Every analysed file in the selected folders: click the wrong tags, add missing ones, then “Reviewed, next”. The error rate is measured on the sample only.</value>
+    <value>Click wrong tags and a wrong description, add missing tags, then “Reviewed, next”. The error rate is measured on the sample only.</value>
   </data>
   <data name="Review_AllWrongLabel" xml:space="preserve">
     <value>tags marked wrong</value>
@@ -3097,6 +3242,15 @@ Nothing is installed without your confirmation.</value>
   <data name="Review_FilterTerm" xml:space="preserve">
     <value>Term</value>
   </data>
+  <data name="Review_FilterSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Review_SearchName" xml:space="preserve">
+    <value>Search files</value>
+  </data>
+  <data name="Review_SearchHint" xml:space="preserve">
+    <value>Name, folder, tag or description. Several words: all must match.</value>
+  </data>
   <data name="Review_FilterAllFolders" xml:space="preserve">
     <value>All folders</value>
   </data>
@@ -3104,7 +3258,7 @@ Nothing is installed without your confirmation.</value>
     <value>All terms</value>
   </data>
   <data name="Review_AllNote" xml:space="preserve">
-    <value>After “Reviewed, next”, tags marked wrong are removed from Nextcloud and added tags are uploaded as own tags.</value>
+    <value>After “Reviewed, next”, tags and descriptions marked wrong are removed from Nextcloud; added tags are uploaded as own tags.</value>
   </data>
   <data name="Review_AllPending_One" xml:space="preserve">
     <value>{0:N0} change is not in Nextcloud yet – it is made automatically.</value>
@@ -3196,6 +3350,18 @@ Nothing is installed without your confirmation.</value>
   <data name="Run_OtherPcQuestionTitle" xml:space="preserve">
     <value>Analyse on this PC too?</value>
   </data>
+  <data name="Run_UntestedTitle" xml:space="preserve">
+    <value>Analyse anyway?</value>
+  </data>
+  <data name="Run_Untested" xml:space="preserve">
+    <value>The graphics card {0} ({1}) is below the minimum requirement of {2} GB. Media Tagger is not tested with it: the analysis can be very slow or stop, and there is no guarantee that it works. The answer is kept for this graphics card.</value>
+  </data>
+  <data name="Run_UntestedNoCard" xml:space="preserve">
+    <value>No graphics card with its own memory was found; Media Tagger needs one with at least {0} GB. It is not tested without one: the analysis can be very slow or stop, and there is no guarantee that it works.</value>
+  </data>
+  <data name="Run_UntestedAccept" xml:space="preserve">
+    <value>Analyse anyway</value>
+  </data>
   <data name="Run_OtherPcQuestion" xml:space="preserve">
     <value>AI tags for this Nextcloud account also come from: {0}. Two analysing PCs remove each other's AI tags. If the other PC no longer analyses, revoke its token in Nextcloud instead.</value>
   </data>
@@ -3207,6 +3373,39 @@ Nothing is installed without your confirmation.</value>
   </data>
   <data name="Review_SentenceHintWrong" xml:space="preserve">
     <value>Marked as wrong – click again to undo</value>
+  </data>
+  <data name="Sentence_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Sentence_EditName" xml:space="preserve">
+    <value>Edit description</value>
+  </data>
+  <data name="Sentence_UseModel" xml:space="preserve">
+    <value>Use the AI's description</value>
+  </data>
+  <data name="Sentence_OwnLabel" xml:space="preserve">
+    <value>Your description</value>
+  </data>
+  <data name="Sentence_EditBoxName" xml:space="preserve">
+    <value>Your description of this file</value>
+  </data>
+  <data name="Sentence_EditHint" xml:space="preserve">
+    <value>Enter applies, Esc cancels. In Nextcloud your description replaces the AI's, and the AI does not change it.</value>
+  </data>
+  <data name="Sentence_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Sentence_Waiting" xml:space="preserve">
+    <value>Not in Nextcloud yet – it is uploaded automatically.</value>
+  </data>
+  <data name="Sentence_WaitingServerApp" xml:space="preserve">
+    <value>Not in Nextcloud yet: the server app is older than 1.0.0. The description is uploaded once the server app is updated.</value>
+  </data>
+  <data name="Sentence_Saved" xml:space="preserve">
+    <value>Your description is saved.</value>
+  </data>
+  <data name="Sentence_UsingModel" xml:space="preserve">
+    <value>Your description is removed – the file gets the AI's description again with the next run.</value>
   </data>
   <data name="Overview_SentencesOpen_One" xml:space="preserve">
     <value>Descriptions: {0} still to review.</value>
@@ -3312,7 +3511,7 @@ If something does not work, “Report a problem” puts together a report for Gi
     <value>Click the wrong tags, then “Reviewed, next”. Tags you do not click count as correct.</value>
   </data>
   <data name="Files_SearchLabel" xml:space="preserve">
-    <value>Search by name, folder or tag</value>
+    <value>Search by name, folder, tag or description</value>
   </data>
   <data name="Analysis_DescribeTitle" xml:space="preserve">
     <value>Descriptions for analysed files</value>
@@ -3362,6 +3561,12 @@ Switching it on analyses {0:N0} files again{1}; then the trial run analyses the 
   <data name="Situation_Memory" xml:space="preserve">
     <value>the working memory is almost full ({0:0.0} GB free), most of it held by {1}</value>
   </data>
+  <data name="Situation_OneModelCard" xml:space="preserve">
+    <value>the graphics card has room for only one AI model at a time</value>
+  </data>
+  <data name="Situation_MemoryForModels" xml:space="preserve">
+    <value>the working memory has too little room for the AI models ({0:0.0} GB free, {1:0.0} GB needed), most of it held by {2}</value>
+  </data>
   <data name="Situation_Settling" xml:space="preserve">
     <value>the cause no longer applies – one more check in a minute, then the analysis continues</value>
   </data>
@@ -3400,5 +3605,185 @@ Switching it on analyses {0:N0} files again{1}; then the trial run analyses the 
   </data>
   <data name="Analysis_OllamaVariables" xml:space="preserve">
     <value>Ollama was started outside Media Tagger, with Windows variables that change the analysis:</value>
+  </data>
+  <data name="View_Title" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="View_Text" xml:space="preserve">
+    <value>How much the window shows. Hidden settings keep working with their values; you can switch at any time.</value>
+  </data>
+  <data name="View_Simple" xml:space="preserve">
+    <value>Simple</value>
+  </data>
+  <data name="View_SimpleHint" xml:space="preserve">
+    <value>The steps to tagged photos and everything that needs your attention. Settings for specialists are hidden.</value>
+  </data>
+  <data name="View_All" xml:space="preserve">
+    <value>All functions</value>
+  </data>
+  <data name="View_AllHint" xml:space="preserve">
+    <value>Every setting and tool as well: AI models, analysis, file formats, storage locations, approvals and diagnostics.</value>
+  </data>
+  <data name="View_Deviations" xml:space="preserve">
+    <value>Hidden, but in effect and changed from the default: {0}.</value>
+  </data>
+  <data name="View_ShowAll" xml:space="preserve">
+    <value>Show all functions</value>
+  </data>
+  <data name="Hidden_NewPhotosTiming" xml:space="preserve">
+    <value>New photos (time)</value>
+  </data>
+  <data name="Hidden_OllamaHost" xml:space="preserve">
+    <value>Ollama address</value>
+  </data>
+  <data name="Hidden_OwnModels" xml:space="preserve">
+    <value>AI models chosen yourself</value>
+  </data>
+  <data name="Hidden_OllamaBinding" xml:space="preserve">
+    <value>Ollama binding</value>
+  </data>
+  <data name="Hidden_Areas" xml:space="preserve">
+    <value>Switched-off areas</value>
+  </data>
+  <data name="Hidden_ErrorLimit" xml:space="preserve">
+    <value>Acceptable error rate</value>
+  </data>
+  <data name="Setup_ShownByLink" xml:space="preserve">
+    <value>Opened from a link – otherwise hidden in the view “Simple”.</value>
+  </data>
+  <data name="Common_ToSetting" xml:space="preserve">
+    <value>Go to the setting</value>
+  </data>
+  <data name="Common_ToApprovals" xml:space="preserve">
+    <value>Open “Approvals”</value>
+  </data>
+  <data name="Overview_NamesWaiting_One" xml:space="preserve">
+    <value>A new name waits for your decision. Only approved names are tagged.</value>
+  </data>
+  <data name="Overview_NamesWaiting_Other" xml:space="preserve">
+    <value>{0} new names wait for your decision. Only approved names are tagged.</value>
+  </data>
+  <data name="Main_Nav_Terms" xml:space="preserve">
+    <value>Term list</value>
+  </data>
+  <data name="Terms_Title" xml:space="preserve">
+    <value>Term list</value>
+  </data>
+  <data name="Terms_Subtitle" xml:space="preserve">
+    <value>The terms the AI may give as tags, here for tags in {0}. A change applies to every PC that uses this list.</value>
+  </data>
+  <data name="Terms_AddTitle" xml:space="preserve">
+    <value>Add a term</value>
+  </data>
+  <data name="Terms_AddText" xml:space="preserve">
+    <value>One term in the singular, as you would type it into the search: letters, digits, spaces and hyphens, at most 64 characters.</value>
+  </data>
+  <data name="Terms_Input" xml:space="preserve">
+    <value>New term</value>
+  </data>
+  <data name="Terms_Place" xml:space="preserve">
+    <value>Add to</value>
+  </data>
+  <data name="Terms_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Terms_PlaceTopic" xml:space="preserve">
+    <value>Meme topic</value>
+  </data>
+  <data name="Terms_ListTitle" xml:space="preserve">
+    <value>Terms</value>
+  </data>
+  <data name="Terms_ListInfo" xml:space="preserve">
+    <value>Terms in total: {0:N0}. Renaming, moving and other words for a term are done in the file.</value>
+  </data>
+  <data name="Terms_OpenFile" xml:space="preserve">
+    <value>Open file</value>
+  </data>
+  <data name="Terms_OpenFailed" xml:space="preserve">
+    <value>✗ The file did not open – details are in the log (Diagnostics).</value>
+  </data>
+  <data name="Terms_Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Terms_Search" xml:space="preserve">
+    <value>Search all terms</value>
+  </data>
+  <data name="Terms_NoFiles" xml:space="preserve">
+    <value>on no file yet</value>
+  </data>
+  <data name="Terms_OnFiles_One" xml:space="preserve">
+    <value>on {0:N0} file</value>
+  </data>
+  <data name="Terms_OnFiles_Other" xml:space="preserve">
+    <value>on {0:N0} files</value>
+  </data>
+  <data name="Terms_InNextcloud" xml:space="preserve">
+    <value>{0}, {1:N0} of them in Nextcloud</value>
+  </data>
+  <data name="Terms_Blocked" xml:space="preserve">
+    <value>blocked – it can be allowed again under Approvals</value>
+  </data>
+  <data name="Terms_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Terms_RemoveFor" xml:space="preserve">
+    <value>Remove “{0}”</value>
+  </data>
+  <data name="Terms_NoneFound" xml:space="preserve">
+    <value>No term contains “{0}”.</value>
+  </data>
+  <data name="Terms_Empty" xml:space="preserve">
+    <value>No terms in this list yet.</value>
+  </data>
+  <data name="Terms_AreaOff" xml:space="preserve">
+    <value>Switched off in the setup: these terms are only given again once it is switched on.</value>
+  </data>
+  <data name="Terms_ApprovalsNote" xml:space="preserve">
+    <value>New names found by the analysis and blocked terms are on the page “Approvals”.</value>
+  </data>
+  <data name="Terms_ToApprovals" xml:space="preserve">
+    <value>Open Approvals</value>
+  </data>
+  <data name="Terms_AddQuestionTitle" xml:space="preserve">
+    <value>Add “{0}”?</value>
+  </data>
+  <data name="Terms_AddQuestion" xml:space="preserve">
+    <value>The next run analyses {0} again ({1}) – only files where a model already proposed something related. A passed sample stays passed; new tags count once they are reviewed.</value>
+  </data>
+  <data name="Terms_AddQuestionNoTime" xml:space="preserve">
+    <value>The next run analyses {0} again – only files where a model already proposed something related. A passed sample stays passed; new tags count once they are reviewed.</value>
+  </data>
+  <data name="Terms_Added" xml:space="preserve">
+    <value>“{0}” added.</value>
+  </data>
+  <data name="Terms_RemoveTitle" xml:space="preserve">
+    <value>Remove “{0}”?</value>
+  </data>
+  <data name="Terms_RemoveQuestion" xml:space="preserve">
+    <value>It goes from {0} at once. In Nextcloud it is on {1:N0} of them and goes from there with the next upload. Own tags stay.</value>
+  </data>
+  <data name="Terms_RemoveQuestionLocal" xml:space="preserve">
+    <value>It goes from {0} at once. Own tags stay.</value>
+  </data>
+  <data name="Terms_RemoveName" xml:space="preserve">
+    <value>The page “Approvals” does not offer it again.</value>
+  </data>
+  <data name="Terms_Removed" xml:space="preserve">
+    <value>“{0}” removed.</value>
+  </data>
+  <data name="Terms_RemovedServer" xml:space="preserve">
+    <value>It leaves Nextcloud with the next upload.</value>
+  </data>
+  <data name="Terms_Held" xml:space="preserve">
+    <value>Terms that applied last are missing from the file. Choose “Accept” or “Add back” on the overview first, then change the list here.</value>
+  </data>
+  <data name="Terms_ToOverview" xml:space="preserve">
+    <value>Open the overview</value>
+  </data>
+  <data name="Approvals_TermsNote" xml:space="preserve">
+    <value>All terms of the list, to add or remove one: page “Term list”.</value>
+  </data>
+  <data name="Approvals_ToTerms" xml:space="preserve">
+    <value>Open the term list</value>
   </data>
 </root>

@@ -18,7 +18,7 @@ Shipped with Media Tagger (in its program folder)
     License:  MIT - section 1; Microsoft's notices for code of others inside it: dotnet-THIRD-PARTY-NOTICES.txt
 
 Database access - reads and writes the local catalog (which files were analysed, with which tags)
-    Packages: Microsoft.Data.Sqlite 11.0.0, Microsoft.Data.Sqlite.Core 11.0.0
+    Packages: Microsoft.Data.Sqlite 11.0.1, Microsoft.Data.Sqlite.Core 11.0.1
     From:     .NET Foundation and Contributors (Microsoft)
     License:  MIT - section 1
 

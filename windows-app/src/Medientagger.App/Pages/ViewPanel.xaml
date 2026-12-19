@@ -1,0 +1,36 @@
+<UserControl x:Class="Medientagger.App.Pages.ViewPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core">
+    <!-- The view "Simple" / "All functions". Used in the setup (first card) and in step 1 of the setup assistant. Each
+         choice shows its name with what it shows below; hidden settings off their default are named with a way to them. -->
+    <StackPanel>
+        <RadioButton x:Name="SimpleChoice" GroupName="view" Margin="{StaticResource SpaceContent}" Checked="View_Checked"
+                     AutomationProperties.AutomationId="ViewSimple" AutomationProperties.Name="{x:Static s:Strings.View_Simple}">
+            <StackPanel>
+                <TextBlock Text="{x:Static s:Strings.View_Simple}" Style="{StaticResource Body}" />
+                <TextBlock Text="{x:Static s:Strings.View_SimpleHint}" Style="{StaticResource OptionHint}" />
+            </StackPanel>
+        </RadioButton>
+        <RadioButton x:Name="AllChoice" GroupName="view" Margin="{StaticResource SpaceOption}" Checked="View_Checked"
+                     AutomationProperties.AutomationId="ViewAll" AutomationProperties.Name="{x:Static s:Strings.View_All}">
+            <StackPanel>
+                <TextBlock Text="{x:Static s:Strings.View_All}" Style="{StaticResource Body}" />
+                <TextBlock Text="{x:Static s:Strings.View_AllHint}" Style="{StaticResource OptionHint}" />
+            </StackPanel>
+        </RadioButton>
+        <!-- "Simple" only: hidden settings that do not have their default value - in effect, so it says so -->
+        <Border x:Name="DeviationBox" Style="{StaticResource CautionBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed"
+                AutomationProperties.AutomationId="ViewDeviationBox">
+            <StackPanel>
+                <TextBlock x:Name="DeviationText" Style="{StaticResource Body}" AutomationProperties.AutomationId="ViewDeviationText" />
+                <WrapPanel Style="{StaticResource ActionRow}">
+                    <Button Content="{x:Static s:Strings.View_ShowAll}" Margin="{StaticResource SpaceButton}" Click="ShowAll_Click"
+                            AutomationProperties.AutomationId="ViewShowAllButton" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+        <TextBlock x:Name="Status" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Visibility="Collapsed"
+                   AutomationProperties.AutomationId="ViewStatus" />
+    </StackPanel>
+</UserControl>

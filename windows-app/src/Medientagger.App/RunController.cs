@@ -44,6 +44,7 @@ public sealed class RunController(AppSession session)
     private LocalText? _pauseReason;
     private LocalText? _holdReason;
     private LocalText? _holdHelp;
+    private int _backToBoth; // 1: both models fit again, loaded from the next file on (set by the watch, taken by the run)
 
     public bool IsRunning => _cts is not null;
 
@@ -117,6 +118,62 @@ public sealed class RunController(AppSession session)
 
     /// <summary>The status shown while the run waits (<see cref="WaitingText"/>) - for a page opened during the wait.</summary>
     public string? WaitingStatus { get; private set; }
+
+    /// <summary>
+    /// What a run measured about this PC, for the page "Analysis": Ollama holding the models on the processor (kept until a
+    /// load lies in graphics memory again) and slow loading (kept until a run loads fast again).
+    /// </summary>
+    internal static void RememberMeasured(AppSession session, bool? onProcessor, double? secondsPerGb, AppLog log)
+    {
+        if (onProcessor == true)
+        {
+            log.Warn("Analysis", "Ollama holds the models on the processor (no graphics memory after loading)");
+        }
+        if (secondsPerGb is { } s)
+        {
+            log.Info("Analysis", string.Create(CultureInfo.InvariantCulture, $"Model loads: median {s:0.0} s per GB"));
+        }
+        if (!session.Settings.Remember(onProcessor, secondsPerGb))
+        {
+            return;
+        }
+        try
+        {
+            session.SaveSettings();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log.Warn("Analysis", "What the run measured about the PC was not saved: " + e.Message);
+        }
+    }
+
+    /// <summary>
+    /// The help for a stop whose cause can lie in the PC (<see cref="AnalysisRunner.StopReason.WithHelp"/>), from what the
+    /// run knows when it stops: Ollama on the processor - the graphics driver; other programs hold graphics memory (the
+    /// models work one at a time for them) or much working memory - null, the stop's own help names them; a card below the
+    /// minimum requirement - that the analysis is not tested on it; otherwise restart the PC and report it if it comes back.
+    /// </summary>
+    internal static LocalText? StopHelp(Assessment verdict, SystemSnapshot snapshot, bool? onProcessor, HardwareReport? card)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (onProcessor == true)
+        {
+            return LocalText.Of(nameof(Strings.Run_AbortProcessorHelp));
+        }
+        if (Situation.OneAtATime(verdict) is not null || snapshot.RamAvailable < Situation.NamedRamBelow)
+        {
+            return null;
+        }
+        return card is { Rating: HardwareRating.BelowMinimum } hw
+            ? LocalText.Of(nameof(Strings.Run_AbortBelowMinimumHelp), HardwareTexts.MinimumGb(hw))
+            : LocalText.Of(nameof(Strings.Run_AbortRestartHelp));
+    }
+
+    /// <summary>
+    /// While the models of the run work one at a time: that they do and why (<see cref="Situation.OneAtATime"/>), for the
+    /// status line; null while both work, while it waits or when no run goes.
+    /// </summary>
+    public LocalText? OneAtATime { get; private set; }
 
     /// <summary>
     /// The run holds and waits (a run by hand before standby): the request in progress is dropped like at a pause, the
@@ -230,6 +287,7 @@ public sealed class RunController(AppSession session)
         _holdHelp = null;
         Waiting = null;
         WaitingStatus = null;
+        OneAtATime = null;
         Kind = kind;
         session.RunActive = true;
         using var awake = new StayAwake(); // UI thread: created and disposed here
@@ -279,6 +337,7 @@ public sealed class RunController(AppSession session)
             _segment = null;
             Waiting = null;
             WaitingStatus = null;
+            OneAtATime = null;
             Kind = null;
             session.RunActive = false;
         }
@@ -405,7 +464,7 @@ public sealed class RunController(AppSession session)
                     inSelectionCount = inSelection.Count;
                     // catch-up only for current analyses; outdated ones are uploaded after their new analysis in this run
                     var current = catchUp ? RunUploader.CatchUpFiles(c, inSelection, pipeline, DateTimeOffset.UtcNow, log).ToList() : [];
-                    var sentenceOnly = DescriptionOnly(c, inSelection, pipeline.Version, description.Version);
+                    var sentenceOnly = DescriptionOnly(c, inSelection, pipeline.Version, description?.Version);
                     var needing = c.NeedingAnalysis(inSelection, pipeline.Version).Count;
                     // "only the descriptions": the run gets just these files, the open ones wait for the full run
                     return (kind == RunKind.Descriptions ? sentenceOnly : inSelection, current, needing, sentenceOnly.Count);
@@ -414,7 +473,7 @@ public sealed class RunController(AppSession session)
                 {
                     return new RunOutcome(kind, Strings.Run_NothingNew, null, false, null);
                 }
-                uploader = new RunUploader(MedientaggerPaths.Database, server, log, limit, description.Version);
+                uploader = ctx.CreateRunUploader(MedientaggerPaths.Database, server, log, limit, description?.Version);
                 if (doneIds.Count > 0)
                 {
                     Status?.Invoke(Strings.Run_CatchUp);
@@ -449,17 +508,27 @@ public sealed class RunController(AppSession session)
             }
             // Text in the image is read by the local verify model (measured: far better than Windows OCR).
             var up = uploader;
-            var backend = new OllamaVisionBackend(client, o.ProposeModel, o.VerifyModel);
+            using var gate = new ModelGate(client, [o.ProposeModel, o.VerifyModel]) { RamAvailable = () => session.Signals.RamAvailable() };
+            var backend = new OllamaVisionBackend(client, o.ProposeModel, o.VerifyModel, gate);
             var runner = new AnalysisRunner(ctx.Account, pipeline, backend, log, MedientaggerPaths.Database)
             {
-                TextReader = VisionTextReader.For(client, o.VerifyModel, pipeline.Vocabulary.Language),
+                TextReader = backend.TextReader(pipeline.Vocabulary.Language),
                 Description = description,
                 Describer = backend,
                 OnBatch = up is null ? null : batch => up.UploadAsync(batch.Select(f => f.Id)), // full run: upload continuously
                 Files = ctx.Config.Files,
+                BeforeFile = () =>
+                {
+                    if (Interlocked.Exchange(ref _backToBoth, 0) == 1)
+                    {
+                        gate.OneAtATime = false;
+                    }
+                },
             };
             var ct = cts.Token;
             var guard = session.GuardFor(o);
+            guard.Memory = gate.Memory;
+            ModelMode? mode = null; // how the models work in this part
             await session.EndLeftoversAsync();
             SituationReading reading;
             try
@@ -548,6 +617,15 @@ public sealed class RunController(AppSession session)
                         break;
                     }
                 }
+                // the models work as the last check found
+                if (reading.Verdict.Mode != mode)
+                {
+                    log.Info("Analysis", ModeLine(reading.Verdict, ""));
+                }
+                mode = reading.Verdict.Mode;
+                Interlocked.Exchange(ref _backToBoth, 0);
+                gate.OneAtATime = mode == ModelMode.OneAtATime;
+                OneAtATime = Situation.OneAtATime(reading.Verdict);
                 var part = await PartAsync(reading.Snapshot);
                 summary = Merge(summary, part);
                 if (ct.IsCancellationRequested)
@@ -565,7 +643,7 @@ public sealed class RunController(AppSession session)
                     SituationReading after;
                     try
                     {
-                        after = await guard.CheckAsync(reading.Snapshot, ct);
+                        after = await guard.CheckAsync(reading.Snapshot, mode ?? ModelMode.Both, ct);
                     }
                     catch (OperationCanceledException) when (cts.IsCancellationRequested)
                     {
@@ -579,13 +657,22 @@ public sealed class RunController(AppSession session)
                         await UnloadAsync();
                         continue;
                     }
+                    var onProcessor = gate.OnProcessor() ?? (session.Settings.OllamaOnProcessor ? true : null);
+                    if (StopHelp(after.Verdict, after.Snapshot, onProcessor, session.CardReport()) is { } help
+                        && AnalysisRunner.StopReason.WithHelp(part.AbortReason, help) is { } stop)
+                    {
+                        log.Info("Analysis", "Help for the stop: " + help.English);
+                        summary = summary with { AbortReason = stop.Ui };
+                    }
                 }
                 break;
             }
             if (client.Stats.Summary(OllamaClient.ContextTokens) is { } answers)
             {
-                log.Info("Analysis", answers); // load times and answer times for the diagnosis of slow runs
+                // load times and answer times for the diagnosis of slow runs
+                log.Info("Analysis", answers + (gate.SwitchSummary() is { } switches ? "; " + switches : ""));
             }
+            RememberMeasured(session, gate.OnProcessor(), gate.SecondsPerGb(), log);
             var uploaded = up is null ? "" : " " + L10n.Format(Strings.Run_Uploaded, L10n.Plural(up.AddedAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
                     L10n.Plural(up.AddedManual, Strings.Common_ManualTags_One, Strings.Common_ManualTags_Other), up.Removed)
                 + (up.Descriptions > 0 ? L10n.Format(Strings.Run_DescriptionsUploaded, Descriptions(up.Descriptions)) : "")
@@ -608,7 +695,8 @@ public sealed class RunController(AppSession session)
                 HeldBySituation = heldBySituation,
             };
 
-            // One part of the models' work, watched: holds after the situation stayed bad for a few readings
+            // One part of the models' work, watched: holds after the situation stayed bad for a few readings; changes to one
+            // model at a time at once, back to both at the next file
             async Task<RunSummary> PartAsync(SystemSnapshot start)
             {
                 using var segment = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -618,12 +706,36 @@ public sealed class RunController(AppSession session)
                     var before = summary;
                     // created on the UI thread; the counts go on from the parts before
                     var progress = new Progress<AnalysisProgress>(p => Progress?.Invoke(Continued(p, before)));
-                    var watch = guard.WatchAsync(start, segment.Token);
                     var work = Task.Run(() => runner.RunAsync(files, progress, segment.Token));
-                    if (await Task.WhenAny(work, watch) == watch && watch.IsCompletedSuccessfully)
+                    Task<SituationReading> watch;
+                    while (true)
                     {
-                        held = await watch;
-                        await segment.CancelAsync();
+                        watch = guard.WatchAsync(start, mode ?? ModelMode.Both, segment.Token);
+                        if (await Task.WhenAny(work, watch) == work || !watch.IsCompletedSuccessfully)
+                        {
+                            break;
+                        }
+                        var r = await watch;
+                        if (!r.Verdict.Go)
+                        {
+                            held = r;
+                            await segment.CancelAsync();
+                            break;
+                        }
+                        mode = r.Verdict.Mode;
+                        if (mode == ModelMode.OneAtATime)
+                        {
+                            Interlocked.Exchange(ref _backToBoth, 0);
+                            gate.OneAtATime = true; // the next request unloads the other model
+                            OneAtATime = Situation.OneAtATime(r.Verdict);
+                            log.Info("Analysis", ModeLine(r.Verdict, " from now on") + ": " + Situation.Describe(r.Snapshot));
+                        }
+                        else
+                        {
+                            Interlocked.Exchange(ref _backToBoth, 1);
+                            OneAtATime = null;
+                            log.Info("Analysis", "Both models fit again - both loaded from the next file: " + Situation.Describe(r.Snapshot));
+                        }
                     }
                     var result = await work;
                     await segment.CancelAsync();
@@ -647,8 +759,13 @@ public sealed class RunController(AppSession session)
                 }
             }
 
+            static string ModeLine(Assessment a, string when) => a.Mode == ModelMode.OneAtATime
+                ? $"The models work one at a time{when} ({a.Text.English})"
+                : $"The models work both loaded{when}";
+
             void ShowWaiting(LocalText why, LocalText? help)
             {
+                OneAtATime = null;
                 Waiting = why;
                 WaitingStatus = WaitingText(why, help, kind);
                 Status?.Invoke(WaitingStatus);
@@ -720,9 +837,13 @@ public sealed class RunController(AppSession session)
     /// <paramref name="descriptionVersion"/>; a sentence left out after its failed attempts does not count): the work of
     /// <see cref="RunKind.Descriptions"/>, in the order of the selection.
     /// </summary>
-    public static List<CatalogFile> DescriptionOnly(Catalog c, IReadOnlyList<CatalogFile> inSelection, string pipelineVersion, string descriptionVersion)
+    public static List<CatalogFile> DescriptionOnly(Catalog c, IReadOnlyList<CatalogFile> inSelection, string pipelineVersion, string? descriptionVersion)
     {
         ArgumentNullException.ThrowIfNull(c);
+        if (descriptionVersion is null)
+        {
+            return []; // descriptions switched off
+        }
         var needing = c.NeedingAnalysis(inSelection, pipelineVersion).Select(f => f.Id).ToHashSet();
         return [.. c.NeedingDescription(inSelection, descriptionVersion).Where(f => !needing.Contains(f.Id))];
     }

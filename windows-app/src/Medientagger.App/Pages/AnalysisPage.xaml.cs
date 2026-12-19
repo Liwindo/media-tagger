@@ -133,9 +133,29 @@ public partial class AnalysisPage : UserControl, IPage
             OllamaStart.Failed => Strings.Overview_OllamaFailed,
             _ => Strings.Overview_OllamaChecking,
         };
+        var notes = PcNotes();
+        StatusBox.Show(PcNoteBox, PcNote, string.Join("\n", notes));
         var variables = _session.OllamaForeignVariables;
         OllamaVariables.Text = variables.Count == 0 ? "" : Strings.Analysis_OllamaVariables + "\n" + string.Join(", ", variables);
         OllamaVariables.Visibility = variables.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        // the view "Simple" shows Ollama and the models only when Ollama is missing or does not start; the note on
+        // foreign variables above stays in every view
+        InfoCards.Visibility = _session.View == AppView.All || _session.OllamaState is OllamaStart.NotInstalled or OllamaStart.Failed
+            ? Visibility.Visible : Visibility.Collapsed;
+        OllamaArea.Visibility = InfoCards.Visibility == Visibility.Visible || OllamaVariables.Visibility == Visibility.Visible
+                                || PcNoteBox.Visibility == Visibility.Visible
+            ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// What applies to this PC for good (<see cref="HardwareTexts.PcNotes"/>), shown in every view: the cards above are
+    /// hidden in "Simple".
+    /// </summary>
+    internal List<string> PcNotes()
+    {
+        var s = _session.Settings;
+        return HardwareTexts.PcNotes(_session.CardReport(), s.OllamaOnProcessor, s.SlowLoadSecondsPerGb,
+            () => _session.PlaceOf(_session.Locations.EffectiveModelsDir));
     }
 
     private bool Full => ModeFull.IsChecked == true;
@@ -429,7 +449,7 @@ public partial class AnalysisPage : UserControl, IPage
                 return (files.Count, needing, sentenceOnly, ReleaseState.Of(c, limit), TagUploader.RunLock(c, limit, version),
                     TagUploader.NeedsFreshSample(c, version),
                     c.QueuedForReanalysis().Count(files.Select(f => f.Id).ToHashSet().Contains), c.AnalysisTime(), c.DescriptionTime(),
-                    c.GivenUpCount(version), c.DescriptionsGivenUp(sentenceVersion), again);
+                    c.GivenUpCount(version), sentenceVersion is null ? 0 : c.DescriptionsGivenUp(sentenceVersion), again);
             });
             _givenUp = givenUp + sentencesGivenUp;
             _describeOnly = describeOnly;
@@ -446,7 +466,7 @@ public partial class AnalysisPage : UserControl, IPage
             // remaining time from the measured times (the trial sample measures them on this PC): a new file gets its tags
             // and its sentence (counted once a sentence is measured), an analysed one only the sentence; unknown while the
             // tags of open files or the sentences of analysed ones have no measurement
-            var perFile = time.AverageMs is { } tagMs ? tagMs + (sentenceTime.AverageMs ?? 0) : (double?)null;
+            var perFile = time.AverageMs is { } tagMs ? tagMs + (sentenceVersion is null ? 0 : sentenceTime.AverageMs ?? 0) : (double?)null;
             var tagsLeft = RunEstimate.Remaining(open, perFile);
             var sentencesLeft = RunEstimate.Remaining(describeOnly, sentenceTime.AverageMs);
             var remaining = (open == 0 && describeOnly == 0) || (open > 0 && tagsLeft is null) || (describeOnly > 0 && sentencesLeft is null)
@@ -599,6 +619,10 @@ public partial class AnalysisPage : UserControl, IPage
             RunInfo.Text = Runs.Reserved is { } other ? L10n.Format(Strings.Common_PleaseWait, other.Ui) : RunInfo.Text;
             return;
         }
+        if (!ConfirmUntestedCard())
+        {
+            return;
+        }
         if (kind is RunKind.Full or RunKind.Descriptions && !ConfirmOtherPcs())
         {
             return;
@@ -617,6 +641,37 @@ public partial class AnalysisPage : UserControl, IPage
             }
         }
         await Runs.RunAsync(kind, ctx!, vocab!, token);
+    }
+
+    /// <summary>
+    /// A graphics card below the minimum requirement: the first run by hand asks "Analyse anyway?", once per card (the
+    /// answer is kept in the settings with the card's name and size). The background never asks - it starts only after a
+    /// run by hand.
+    /// </summary>
+    internal bool ConfirmUntestedCard()
+    {
+        if (_session.CardReport() is not { } hw || !hw.AsksBeforeRun(_session.Settings.UntestedCardAccepted))
+        {
+            return true;
+        }
+        var card = hw.Gpu is { } g ? FormattableString.Invariant($"{g.Name} {g.DedicatedBytes / (double)HardwareCheck.GiB:0.0} GB") : "none found";
+        if (!AppDialog.Confirm(Window.GetWindow(this), DialogTone.Warning, Strings.Run_UntestedTitle, HardwareTexts.UntestedQuestion(hw),
+                Strings.Run_UntestedAccept))
+        {
+            _session.Log.Info("Analysis", $"Run not started: graphics card below the minimum requirement not confirmed ({card})");
+            return false;
+        }
+        _session.Settings.UntestedCardAccepted = HardwareCheck.CardKey(hw.Gpu);
+        try
+        {
+            _session.SaveSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _session.Log.Warn("Analysis", "Setting \"graphics card below the minimum requirement accepted\" not saved: " + ex.Message);
+        }
+        _session.Log.Info("Analysis", $"Graphics card below the minimum requirement accepted for analysis ({card})");
+        return true;
     }
 
     /// <summary>
@@ -716,7 +771,7 @@ public partial class AnalysisPage : UserControl, IPage
         }
         if (!Runs.IsPausing)
         {
-            RunInfo.Text = p.Current is { } c ? L10n.Format(Strings.Analysis_Analysing, c[(c.LastIndexOf('/') + 1)..]) : Strings.Analysis_Finishing;
+            RunInfo.Text = RunningText(p.Current, Runs.OneAtATime);
         }
         if (p.LastFile is { } last && p.LastTags is { } tags && ResultList.ItemsSource is List<ResultRow> rows)
         {
@@ -739,6 +794,14 @@ public partial class AnalysisPage : UserControl, IPage
             }
         }
     }
+
+    /// <summary>
+    /// The status while the models work: the file at hand (<paramref name="current"/>, its remote path; null at the end)
+    /// and, while they work one at a time, that they do and why.
+    /// </summary>
+    internal static string RunningText(string? current, LocalText? oneAtATime) =>
+        Paragraphs(current is { } c ? L10n.Format(Strings.Analysis_Analysing, c[(c.LastIndexOf('/') + 1)..]) : Strings.Analysis_Finishing,
+            oneAtATime?.Ui ?? "");
 
     private static string Shorten(string s, int max)
     {

@@ -119,6 +119,15 @@ public sealed partial record AppLocations(string AppDir, string ConfigDir, strin
         }
     }
 
+    /// <summary>The pointer file names a storage place of its own (settings, local data or AI models moved by the user).</summary>
+    public static bool NamesPlaces(JsonObject? file) =>
+        file is not null && PlaceKeys.Any(key => file[key] is JsonValue v && v.TryGetValue<string>(out var s) && s.Length > 0);
+
+    private static readonly string[] PlaceKeys = ["configDir", "dataDir", "modelsDir"];
+
+    /// <summary>A storage place of this program was moved (<see cref="NamesPlaces"/>).</summary>
+    public bool PlacesChanged => NamesPlaces(ReadPointer(AppDir));
+
     /// <summary>Sets (or with null removes) keys of the pointer file; other keys are kept. Written atomically.</summary>
     public static void WritePointer(string appDir, IReadOnlyDictionary<string, string?> values)
     {

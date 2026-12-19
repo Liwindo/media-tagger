@@ -20,6 +20,7 @@ public partial class FoldersPage : UserControl, IPage
         _session = session;
         _navigate = navigate;
         InitializeComponent();
+        TextLink.Show(FormatsNote, Strings.Folders_FormatsNote, Strings.Common_ToSetting, "setup#formats", navigate, "FormatsNoteLink");
     }
 
     /// <summary>Sent here by the setup assistant: back to it after saving.</summary>

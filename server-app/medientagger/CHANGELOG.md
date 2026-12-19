@@ -2,6 +2,28 @@
 
 All notable changes of the Media Tagger server app. The headings are the versions in `appinfo/info.xml`.
 
+## 1.0.0
+
+### Added
+
+- Own descriptions: a description has a source, `ai` (written by the models) or `manual` (written by the user in the
+  desktop app). `POST /api/v1/descriptions/apply` takes an optional `source` per item (missing = `ai`, any other value
+  rejects the request); `whoami` lists the feature `descriptionSources`. Existing descriptions are the models'.
+
+### Changed
+
+- Like with the tags, the models never take what is the user's: a description with source `ai` neither replaces nor
+  removes one with source `manual`. A user's own description does not count as an AI upload of the PC.
+- "Remove all AI data" in the personal settings removes only the descriptions of the models, and the settings count
+  only those; the page says that own descriptions stay like own tags.
+- The app store page links to the project page (https://liwindo.github.io/media-tagger/) for the Windows app and as its
+  website, instead of straight to the release.
+- The app store description starts with what the app is good for (a search example) and says in bold that this app
+  does not analyse any files itself; for the Windows app it recommends a graphics card with 24 GB of video memory
+  (at least 16 GB).
+- German: an error on the personal settings page reads "Ein Fehler ist aufgetreten" instead of "Etwas ist
+  schiefgegangen".
+
 ## 0.6.0
 
 ### Added

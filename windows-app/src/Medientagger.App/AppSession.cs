@@ -46,6 +46,38 @@ public sealed class AppSession : IDisposable
     public Uri? SponsorPage { get; internal set; } = Sponsoring.PageUri;
 
 
+    /// <summary>What the window shows (<see cref="AppView"/>): "Simple" hides the parts only a specialist needs.</summary>
+    public AppView View => Settings.ViewMode;
+
+    /// <summary>Raised when <see cref="View"/> was switched: the window shows the navigation and the open page again.</summary>
+    public event Action? ViewChanged;
+
+    /// <summary>
+    /// Switches the view and stores it - the only value this writes; every hidden setting keeps working with its value.
+    /// The window follows in any case; a failure to store it is passed on so that the caller says "not saved".
+    /// </summary>
+    public void SetView(AppView view)
+    {
+        if (Settings.View == LocalSettings.Key(view))
+        {
+            return;
+        }
+        Settings.View = LocalSettings.Key(view);
+        try
+        {
+            SaveSettings();
+            Log.Info("Setup", view == AppView.Simple ? "View: simple" : "View: all functions");
+        }
+        finally
+        {
+            ViewChanged?.Invoke();
+        }
+    }
+
+    /// <summary>The hidden settings in effect that differ from their default (none without settings to read).</summary>
+    public IReadOnlyList<HiddenSetting> HiddenDeviations() =>
+        Context is { } ctx ? HiddenSettings.Deviations(ctx.Config, Settings, Locations.PlacesChanged) : [];
+
     /// <summary>The UI language changed (setting or Nextcloud account): the app rebuilds the window in it.</summary>
     public event Action? LanguageChanged;
 
@@ -101,6 +133,23 @@ public sealed class AppSession : IDisposable
 
     /// <summary>The client a full run talks to the server with (tests: a made-up server).</summary>
     internal Func<Uri, string, ServerClient> NewServerClient { get; set; } = (url, token) => new ServerClient(url, token);
+
+    /// <summary>Where new sessions read the graphics cards (tests: made-up cards, never this PC's).</summary>
+    internal static Func<IReadOnlyList<GpuInfo>> DefaultReadGpus { get; set; } = HardwareCheck.ReadGpus;
+
+    /// <summary>The graphics cards (tests put in their own).</summary>
+    internal Func<IReadOnlyList<GpuInfo>> ReadGpus { get; set; } = DefaultReadGpus;
+
+    /// <summary>The kind of drive a folder lies on (tests put in their own).</summary>
+    internal Func<string, ModelsPlace> PlaceOf { get; set; } = HardwareCheck.PlaceOf;
+
+    /// <summary>
+    /// How the configured models fit this PC's largest graphics card (from the registry, without Ollama); null without
+    /// settings. Free space, commit limit and the place of the models are read by the setup assistant only.
+    /// </summary>
+    internal HardwareReport? CardReport() =>
+        Context?.Config.Ollama is not { } o ? null
+            : HardwareCheck.Evaluate(ReadGpus(), HardwareCheck.TotalRam(), null, [], Situation.NeedOf(o.ProposeModel, o.VerifyModel));
 
     /// <summary>The other PCs of the account changed (asked again, or accepted for this PC).</summary>
     public event Action? OtherPcsChanged;
@@ -267,7 +316,8 @@ public sealed class AppSession : IDisposable
 
     /// <summary>
     /// The guard of a run with the models of <paramref name="o"/>: models Ollama holds besides them count as another
-    /// program's; when Ollama does not answer in time, the check goes on without them.
+    /// program's; when Ollama does not answer in time, the check goes on without them. Their working memory is guessed
+    /// until the run measures it.
     /// </summary>
     internal SituationGuard GuardFor(OllamaSettings o) =>
         new(Signals, Situation.NeedOf(o.ProposeModel, o.VerifyModel), async ct =>
@@ -283,7 +333,10 @@ public sealed class AppSession : IDisposable
                 return [];
             }
         })
-        { Delay = SituationDelay };
+        {
+            Delay = SituationDelay,
+            Memory = () => ModelMemory.Of([o.ProposeModel, o.VerifyModel]),
+        };
 
     /// <summary>
     /// Reads the digests from Ollama, keeps them in settings.json and in
