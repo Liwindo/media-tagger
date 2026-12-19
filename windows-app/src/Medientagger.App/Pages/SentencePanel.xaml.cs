@@ -18,10 +18,10 @@ namespace Medientagger.App.Pages;
 public sealed record SentenceView(string Text, bool Own, bool Markable, bool Wrong, bool Editable, bool Waiting = false, bool NeedsServerApp = false);
 
 /// <summary>
-/// The sentence of a file in the review view and on the page "Dateien": the sentence of the models to mark wrong (click
-/// or the key 0 of the review view), the user's own sentence, editing with Enter (apply) and Esc (cancel). The page does
-/// the saving: <see cref="WrongChanged"/>, <see cref="Saving"/> (the text already cleaned, never empty) and
-/// <see cref="UsingModel"/>; afterwards it shows the stored state with <see cref="Show"/>.
+/// The sentence of a file in the review view and on the page "Dateien": the sentence of the models to mark wrong (a
+/// click), the user's own sentence, editing with Enter (apply) and Esc (cancel). The page does the saving:
+/// <see cref="WrongChanged"/>, <see cref="Saving"/> (the text already cleaned, never empty) and <see cref="UsingModel"/>;
+/// afterwards it shows the stored state with <see cref="Show"/>.
 /// </summary>
 public partial class SentencePanel : UserControl
 {
@@ -37,12 +37,6 @@ public partial class SentencePanel : UserControl
 
     /// <summary>"Beschreibung der KI verwenden": the own sentence goes.</summary>
     public event Func<Task>? UsingModel;
-
-    /// <summary>
-    /// The card of the models' sentence shows the key 0 of the review view (true) or no key, with the tool tip of the page
-    /// (<see cref="ChipTip"/>).
-    /// </summary>
-    public bool ShowsKey { get; set; } = true;
 
     /// <summary>What a click on the card does, as its tool tip and help text.</summary>
     public string ChipTip { get; set; } = Strings.Review_SentenceTip;
@@ -74,7 +68,6 @@ public partial class SentencePanel : UserControl
             var chip = new ToggleButton
             {
                 Content = view.Text,
-                Tag = ShowsKey ? "0" : null,
                 IsChecked = view.Wrong,
                 Style = (Style)FindResource("SentenceChip"),
                 ToolTip = ChipTip,
@@ -100,15 +93,6 @@ public partial class SentencePanel : UserControl
         UseModelButton.Visibility = view.Own ? Visibility.Visible : Visibility.Collapsed;
         Actions.Visibility = view.Editable ? Visibility.Visible : Visibility.Collapsed;
         ChipHost.Visibility = Visibility.Visible;
-    }
-
-    /// <summary>The key 0 of the review view: marks the sentence of the models wrong or right again.</summary>
-    public void ToggleWrong()
-    {
-        if (Chip is { IsEnabled: true } chip && !IsEditing)
-        {
-            chip.IsChecked = chip.IsChecked != true;
-        }
     }
 
     private Task RaiseWrongAsync(bool wrong) => WrongChanged?.Invoke(wrong) ?? Task.CompletedTask;

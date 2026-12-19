@@ -1306,8 +1306,8 @@ Neue kommen in beiden Fällen nicht mehr dazu.</value>
   <data name="Review_Subtitle" xml:space="preserve">
     <value>Falsche Tags und eine falsche Beschreibung anklicken, dann „Geprüft, weiter“. Was du nicht anklickst, gilt als richtig.</value>
   </data>
-  <data name="Review_Keys" xml:space="preserve">
-    <value>Tasten: 1–9 klickt einen Tag an, 0 die Beschreibung, Enter = geprüft, weiter, ← → blättert. Die Vorschau bleibt auf diesem PC.</value>
+  <data name="Review_PreviewsLocal" xml:space="preserve">
+    <value>Die Vorschau bleibt auf diesem PC.</value>
   </data>
   <data name="Review_ListSplitter" xml:space="preserve">
     <value>Ziehen, um die Breite der Dateiliste zu ändern</value>

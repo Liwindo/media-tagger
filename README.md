@@ -161,7 +161,7 @@ The setup assistant opens on the first start and takes you through six steps:
    checks your graphics card
 5. **Folders** – choose which sync folders to tag
 6. **Trial run** – analyses the sample; then check it on the *Review* page: click the wrong tags and a wrong
-   description (keys 1–9 and 0), then *Reviewed, next*
+   description, then *Reviewed, next*
 
 Then start the **full run** on the *Analysis* page. It can be paused at any time and continues where it stopped, even
 after a restart. While other programs need the graphics card or the memory, it waits and continues by itself; the

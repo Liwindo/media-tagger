@@ -3,8 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
              xmlns:local="clr-namespace:Medientagger.App.Pages"
-             xmlns:app="clr-namespace:Medientagger.App"
-             PreviewKeyDown="Page_PreviewKeyDown" Focusable="True" FocusVisualStyle="{x:Null}">
+             xmlns:app="clr-namespace:Medientagger.App">
     <!-- Only the shared text styles (type ramp of Assets/Styles.xaml), spacing on the 4 px grid; the release
          state is a message box of its own row (a fourth column of the figures would squeeze it). -->
     <UserControl.Resources>
@@ -25,6 +24,10 @@
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <!-- only a tag new since the last review carries a label -->
+                            <Trigger Property="Tag" Value="{x:Null}">
+                                <Setter TargetName="Num" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                             </Trigger>
@@ -84,7 +87,7 @@
             <TextBlock Text="{x:Static s:Strings.Review_Title}" Style="{StaticResource PageTitle}" />
             <TextBlock x:Name="Subtitle" Text="{x:Static s:Strings.Review_Subtitle}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}"
                        AutomationProperties.AutomationId="ReviewSubtitle" />
-            <TextBlock Text="{x:Static s:Strings.Review_Keys}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="ReviewKeys" />
+            <TextBlock Text="{x:Static s:Strings.Review_PreviewsLocal}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="PreviewsLocal" />
             <!-- the sample (default) or every analysed file (an option, not the default); the same
                  switch as trial run / full run on the analysis page -->
             <Border x:Name="ModeSwitch" HorizontalAlignment="Left" Margin="{StaticResource SpaceBlock}" Padding="4" CornerRadius="8"
@@ -363,7 +366,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{x:Static s:Strings.Review_MissingQuestion}" Style="{StaticResource Body}" TextWrapping="NoWrap" VerticalAlignment="Center"
                                        Margin="{StaticResource SpaceColumn}" />
-                            <ComboBox x:Name="MissingInput" Grid.Column="1" IsEditable="True" IsTextSearchEnabled="True" StaysOpenOnEdit="True" MinWidth="120"
+                            <ComboBox x:Name="MissingInput" Grid.Column="1" PreviewKeyDown="MissingInput_PreviewKeyDown" IsEditable="True" IsTextSearchEnabled="True" StaysOpenOnEdit="True" MinWidth="120"
                                       ToolTip="{x:Static s:Strings.Review_MissingTip}"
                                       AutomationProperties.AutomationId="MissingInput" AutomationProperties.Name="{x:Static s:Strings.Review_MissingName}" />
                             <Button x:Name="AddMissingButton" Grid.Column="2" Content="{x:Static s:Strings.Review_Add}" Margin="{StaticResource SpaceInline}" Click="AddMissing_Click"

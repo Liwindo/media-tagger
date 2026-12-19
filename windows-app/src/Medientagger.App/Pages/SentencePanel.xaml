@@ -10,7 +10,7 @@
          Shared text styles and spacing roles only. -->
     <UserControl.Resources>
         <!-- The file's sentence: marked wrong like a tag chip (checked = wrong), but a card of its own over the width of
-             the file view - its key and name on top, the sentence, and below it what a click does (also without a mouse
+             the file view - its name on top, the sentence, and below it what a click does (also without a mouse
              over it: the tool tip alone is not seen). -->
         <Style x:Key="SentenceChip" TargetType="ToggleButton">
             <Setter Property="Cursor" Value="Hand" />
@@ -23,22 +23,13 @@
                         <Border x:Name="Bd" CornerRadius="8" Padding="12,8" BorderThickness="1"
                                 Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock x:Name="Num" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource Caption}"
-                                               Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="Label" Text="{x:Static s:Strings.Review_SentenceLabel}" Style="{StaticResource BodyStrong}"
-                                               VerticalAlignment="Center" />
-                                </StackPanel>
+                                <TextBlock x:Name="Label" Text="{x:Static s:Strings.Review_SentenceLabel}" Style="{StaticResource BodyStrong}" />
                                 <TextBlock x:Name="Txt" Text="{TemplateBinding Content}" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="{StaticResource SpaceUnder}"
                                            app:LayoutMarks.Data="True" />
                                 <TextBlock x:Name="Hint" Text="{x:Static s:Strings.Review_SentenceHint}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <!-- no key for it on the page (only the review view has the key 0) -->
-                            <Trigger Property="Tag" Value="{x:Null}">
-                                <Setter TargetName="Num" Property="Visibility" Value="Collapsed" />
-                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                             </Trigger>

@@ -505,7 +505,6 @@ public partial class ReviewPage : UserControl, IPage
             var start = _rows.FindIndex(r => r.File.Id == selected);
             FileList.SelectedIndex = start >= 0 ? start : Math.Max(0, _rows.FindIndex(r => r.Open));
             ShowStats();
-            Focus();
         }
         catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException)
         {
@@ -782,7 +781,7 @@ public partial class ReviewPage : UserControl, IPage
             var chip = new ToggleButton
             {
                 Content = tag,
-                Tag = (n <= 9 ? n.ToString(CultureInfo.CurrentCulture) : "") + (row.Seen.Count > 0 && !row.Seen.Contains(tag) ? " " + Strings.Review_New : ""),
+                Tag = row.Seen.Count > 0 && !row.Seen.Contains(tag) ? Strings.Review_New : null,
                 IsChecked = row.Wrong.Contains(tag),
                 Style = (Style)FindResource("TagChip"),
                 ToolTip = Strings.Review_ChipTip,
@@ -793,7 +792,7 @@ public partial class ReviewPage : UserControl, IPage
             {
                 System.Windows.Automation.AutomationProperties.SetItemStatus(chip, Strings.Review_New); // also for screen readers
             }
-            // Checked/Unchecked (not Click): one path for mouse, Space, digit keys and UI Automation.
+            // Checked/Unchecked (not Click): one path for mouse, Space and UI Automation.
             chip.Checked += async (_, _) => await SetWrongAsync(row, tag, true);
             chip.Unchecked += async (_, _) => await SetWrongAsync(row, tag, false);
             TagPanel.Children.Add(chip);
@@ -803,7 +802,7 @@ public partial class ReviewPage : UserControl, IPage
     }
 
     /// <summary>
-    /// The file's sentence under its tags: click (or 0) marks it wrong, like a tag; it has its own error rate (from the
+    /// The file's sentence under its tags: a click marks it wrong, like a tag; it has its own error rate (from the
     /// sample only - in the option "all analysed files" a mark there counts only for a file of the sample). In that option
     /// (view "Alle Funktionen", switch "Eigene Beschreibungen" on) also "Bearbeiten", and the user's own sentence instead of the
     /// models'; the sample shows the models' sentence only - it measures them.
@@ -889,7 +888,7 @@ public partial class ReviewPage : UserControl, IPage
     }
 
     /// <summary>The tags entered as missing follow the tags of the AI in the same row of chips (one row less,
-    /// more room for the preview); the digit keys still count only the AI's tags, which come first.</summary>
+    /// more room for the preview).</summary>
     private void BuildMissing(ReviewRow row)
     {
         NoTags.Visibility = row.Result.Tags.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -1014,16 +1013,6 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
-    private void ToggleChip(int number)
-    {
-        if (number >= 1 && number <= TagPanel.Children.Count && TagPanel.Children[number - 1] is ToggleButton chip)
-        {
-            chip.IsChecked = chip.IsChecked != true; // saved by the Checked/Unchecked handler
-        }
-    }
-
-    private void ToggleSentence() => SentenceHost.ToggleWrong(); // saved by the panel's Checked/Unchecked handler
-
     private async void Next_Click(object sender, RoutedEventArgs e) => await ReviewedAndNextAsync();
 
     private async Task ReviewedAndNextAsync()
@@ -1095,74 +1084,21 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
-    private void Prev_Click(object sender, RoutedEventArgs e) => Move(-1);
-
-    private void Move(int delta)
+    private void Prev_Click(object sender, RoutedEventArgs e)
     {
-        var i = FileList.SelectedIndex + delta;
-        if (i >= 0 && i < _rows.Count)
+        if (FileList.SelectedIndex > 0)
         {
-            FileList.SelectedIndex = i;
+            FileList.SelectedIndex--;
         }
     }
 
-    private async void Page_PreviewKeyDown(object sender, KeyEventArgs e)
+    /// <summary>Enter in the field of a missing tag adds it, like "Hinzufügen" (the page itself has no keys).</summary>
+    private async void MissingInput_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (_rows.Count == 0 || AssistantArea.Visibility == Visibility.Visible)
-        {
-            return; // keys mark tags only while the file view is shown
-        }
-        if (SearchBox.IsKeyboardFocusWithin || (e.OriginalSource is DependencyObject source && (source == SearchBox || SearchBox.IsAncestorOf(source))))
-        {
-            return; // typing a search: digits, Enter and arrows belong to the text box
-        }
-        if (SentenceHost.IsEditing)
-        {
-            return; // writing an own sentence: digits and arrows belong to the text box; Enter and Esc are the panel's
-        }
-        if (MissingInput.IsKeyboardFocusWithin)
-        {
-            // typing a missing tag: digits and arrows belong to the text box; Enter adds the tag
-            if (e.Key == Key.Enter)
-            {
-                e.Handled = true;
-                await AddMissingAsync();
-            }
-            return;
-        }
-        int? digit = e.Key switch
-        {
-            >= Key.D0 and <= Key.D9 => e.Key - Key.D0,
-            >= Key.NumPad0 and <= Key.NumPad9 => e.Key - Key.NumPad0,
-            _ => null,
-        };
-        if (digit is { } d)
-        {
-            if (!e.IsRepeat) // a digit held a moment too long would switch the mark on, off, on …
-            {
-                if (d == 0)
-                {
-                    ToggleSentence();
-                }
-                else
-                {
-                    ToggleChip(d);
-                }
-            }
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Enter)
+        if (e.Key == Key.Enter)
         {
             e.Handled = true;
-            if (!e.IsRepeat) // a held Enter would count the next files as reviewed without them being looked at
-            {
-                await ReviewedAndNextAsync();
-            }
-        }
-        else if (e.Key is Key.Left or Key.Right)
-        {
-            Move(e.Key == Key.Left ? -1 : 1);
-            e.Handled = true;
+            await AddMissingAsync();
         }
     }
 
