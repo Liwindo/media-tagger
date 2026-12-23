@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Media Tagger – find photos in Nextcloud by what they show, with local AI</title>
-<meta name="description" content="Find photos, videos and memes in Nextcloud by what they show. Media Tagger analyses them with local AI models on your own Windows PC; the Nextcloud search then finds them by tags, a description and the text in the image. The images stay on your PC.">
+<meta name="description" content="Thousands of photos in Nextcloud, and the search only knows their file names. Media Tagger adds tags, a description and the text in the image with AI on your own Windows PC; the Nextcloud search then finds them. The images stay on your PC.">
 <link rel="canonical" href="https://liwindo.github.io/media-tagger/">
 <link rel="alternate" hreflang="en" href="https://liwindo.github.io/media-tagger/">
 <link rel="alternate" hreflang="de" href="https://liwindo.github.io/media-tagger/de/">
@@ -23,9 +23,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Media Tagger","alternateName":"Medientagger",
-"applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11",
+"applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.0.0",
 "description":"Tags photos, videos and memes in Nextcloud with local AI models on your own PC and makes them findable in the Nextcloud search.",
-"url":"https://liwindo.github.io/media-tagger/","downloadUrl":"https://github.com/Liwindo/media-tagger/releases/latest",
+"url":"https://liwindo.github.io/media-tagger/","downloadUrl":"https://github.com/Liwindo/media-tagger/releases/download/v1.0.0/Medientagger-Setup-1.0.0.exe",
+"screenshot":"https://liwindo.github.io/media-tagger/assets/app-review-en.png",
 "license":"https://www.gnu.org/licenses/agpl-3.0.html","isAccessibleForFree":true,
 "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
 "author":{"@type":"Person","name":"Liwindo","url":"https://github.com/Liwindo"}}
@@ -39,8 +40,9 @@
     <div class="topbar">
       <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="36" height="36">Media Tagger</a>
       <nav class="topnav" aria-label="Sections">
+        <a href="#why">Why</a>
         <a href="#search">What it finds</a>
-        <a href="#how">How it works</a>
+        <a href="#app">The app</a>
         <a href="#privacy">Privacy</a>
         <a href="#requirements">Requirements</a>
         <a href="#questions">Questions</a>
@@ -50,70 +52,122 @@
 
     <div class="hero-grid">
       <div>
-        <h1>Media Tagger</h1>
-        <p class="lead">Find photos, videos and memes in Nextcloud by what they show.</p>
-        <p class="sub">A Windows app tags your files with local AI models on your own PC. The Nextcloud search then finds
-          them by their tags, a one-sentence description and the text in the image. The images stay on your PC.</p>
+        <h1>Thousands of photos in Nextcloud – and the search only knows their file names</h1>
+        <p class="lead">Media Tagger describes every photo, video and meme with AI on your own PC. Then a search for
+          “dog beach” finds IMG_2041.jpg – in the browser and in the Nextcloud app for Android.</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/latest">
+          <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/download/v1.0.0/Medientagger-Setup-1.0.0.exe">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
             Download for Windows</a>
-          <a class="button secondary" href="https://apps.nextcloud.com/apps/medientagger">Nextcloud server app</a>
         </div>
+        <p class="meta">Version <span class="version">1.0.0</span> · free and open source · installs for your Windows
+          user without administrator rights</p>
+        <p class="needs">Needs a PC with Windows 10 or 11 and a graphics card with at least 16 GB of video memory, and the
+          <a href="https://apps.nextcloud.com/apps/medientagger">Media Tagger server app</a> on your Nextcloud (version 33
+          to 35).</p>
         <ul class="facts">
-          <li>Free and open source</li>
-          <li>No account, no cloud service</li>
-          <li>English and German</li>
+          <li>The images stay on your PC</li>
+          <li>Original files stay unchanged</li>
+          <li>Only your own Nextcloud, no AI cloud</li>
         </ul>
       </div>
 
-      <div class="mock" role="img" aria-label="Example: the Nextcloud search for “sunny hills” finds a photo of green hills by its tags and its description">
+      <div class="wall" role="img" aria-label="Example: nine drawn photos known to Nextcloud only by their file names; the search for “dog beach” finds the two photos of a dog on a beach by their tags">
         <div class="mock-search">
           <svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-          sunny hills
+          dog beach
         </div>
-        <p class="mock-label">Media Tagger</p>
-        <div class="mock-result">
-          <img src="assets/hills.svg" alt="" width="150" height="103">
-          <div>
-            <p class="mock-file">IMG_2041.jpg</p>
-            <ul class="chips"><li>hill</li><li>meadow</li><li>sun</li><li>sky</li></ul>
-            <p class="mock-desc">Green hills under a blue sky on a sunny day.</p>
-          </div>
-        </div>
+        <ul class="tiles">
+          <li><img src="assets/tiles/cake.svg" alt="" width="320" height="240"><span>IMG_1877.jpg</span></li>
+          <li class="hit"><img src="assets/tiles/dog-beach.svg" alt="" width="320" height="240"><span>IMG_2041.jpg</span><span class="tags"><b>dog</b><b>beach</b></span></li>
+          <li><img src="assets/tiles/snow.svg" alt="" width="320" height="240"><span>IMG_1930.jpg</span></li>
+          <li><img src="assets/tiles/cat.svg" alt="" width="320" height="240"><span>IMG_1988.jpg</span></li>
+          <li><img src="assets/tiles/meme-en.svg" alt="" width="320" height="240"><span>IMG_2003.jpg</span></li>
+          <li class="hit"><img src="assets/tiles/dog-sunset.svg" alt="" width="320" height="240"><span>IMG_1712.jpg</span><span class="tags"><b>dog</b><b>beach</b></span></li>
+          <li><img src="assets/tiles/screenshot.svg" alt="" width="320" height="240"><span>Screenshot_20261104.png</span></li>
+          <li><img src="assets/tiles/city.svg" alt="" width="320" height="240"><span>IMG_2027.jpg</span></li>
+          <li><img src="assets/beach.svg" alt="" width="360" height="240"><span>IMG_2038.jpg</span></li>
+        </ul>
       </div>
     </div>
   </div>
 </header>
 
 <main id="main">
+  <section id="why">
+    <div class="wrap">
+      <h2>Why Media Tagger</h2>
+      <p class="intro">The search in Nextcloud gets words for what your pictures show – without handing them to anyone.</p>
+      <div class="reasons">
+        <div class="card">
+          <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19L20 7l14 12"/><path d="M10 16v17h20V16"/><path d="M17 33v-9h6v9"/></svg>
+          <h3>Your photos stay at home</h3>
+          <p>They are analysed on your own PC. Your Nextcloud server receives only text – no AI cloud, no further
+            account, no telemetry.</p>
+        </div>
+        <div class="card">
+          <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="6" width="26" height="11" rx="3"/><rect x="7" y="23" width="26" height="11" rx="3"/><path d="M12 11.5h2M12 28.5h2"/></svg>
+          <h3>No AI on your server</h3>
+          <p>The server app only stores text and needs no graphics card. The analysis runs on the graphics card of your
+            Windows PC.</p>
+        </div>
+        <div class="card">
+          <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="4" width="18" height="32" rx="3"/><path d="M18 31h4"/><circle cx="19" cy="16" r="4"/><path d="M22 19l3 3"/></svg>
+          <h3>Search in words, also on the phone</h3>
+          <p>Tags, a description and the text in the image – in the Nextcloud web interface and in the Nextcloud app for
+            Android.</p>
+        </div>
+        <div class="card">
+          <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9z"/><path d="M14 19l4 4 8-8"/></svg>
+          <h3>Checked before anything is uploaded</h3>
+          <p>Two AI models check each other, and you review a sample. Only below your error limit does anything reach
+            Nextcloud.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="search">
     <div class="wrap">
-      <h2>What the search finds</h2>
-      <p class="intro">For each file, the Nextcloud server receives up to three kinds of text. The search finds the file
-        by any of them.</p>
-      <div class="finds">
-        <div class="finds-picture">
-          <img src="assets/beach.svg" alt="Drawing of a beach with a striped umbrella, a ball and an ice cream kiosk with the sign “GELATO”" width="360" height="240">
-          <p>A drawn example: this is what Media Tagger could store for such a picture. A search for <em>beach</em>,
-            <em>sunshade</em> or <em>gelato</em> finds it.</p>
-        </div>
-        <div class="finds-list">
-          <div class="card">
+      <h2>What you can search for</h2>
+      <p class="intro">For each file, your Nextcloud server receives tags, a one-sentence description and the text read
+        in the image. The search finds the file by any of them.</p>
+      <div class="uses">
+        <div class="use">
+          <img src="assets/tiles/dog-beach.svg" alt="Drawing of a brown dog running on a beach" width="320" height="240">
+          <div class="use-body">
+            <span class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>dog beach</span>
             <span class="kind">Tags</span>
-            <ul class="chips"><li>beach</li><li>sea</li><li>ice cream</li><li>sign</li></ul>
+            <ul class="chips"><li>dog</li><li>beach</li><li>sea</li></ul>
             <p>Terms from a fixed list, in English or German. Names of celebrities, series or meme templates only after
               you approve them.</p>
           </div>
-          <div class="card">
-            <span class="kind">Description</span>
-            <p class="quote">A sandy beach with a striped sunshade, a ball and an ice cream kiosk by the sea.</p>
-            <p>One sentence per file about what the picture shows. The search finds the words of this sentence.</p>
-          </div>
-          <div class="card">
+        </div>
+        <div class="use">
+          <img src="assets/tiles/screenshot.svg" alt="Drawing of a screenshot with train departures to Hamburg at 08:15, 08:42 and 09:15" width="320" height="240">
+          <div class="use-body">
+            <span class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Hamburg 08:15</span>
             <span class="kind">Text in the image</span>
-            <p class="quote"><span class="read">GELATO</span></p>
-            <p>Text that can be read in a picture, for example on signs, in screenshots or in memes.</p>
+            <p class="quote"><span class="read">RE 5 Hamburg 08:15 …</span></p>
+            <p>Screenshots are found by the words and numbers in them.</p>
+          </div>
+        </div>
+        <div class="use">
+          <img src="assets/tiles/meme-en.svg" alt="Drawing of a meme: a cup of coffee with the caption MONDAY AGAIN?" width="320" height="240">
+          <div class="use-body">
+            <span class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>monday again</span>
+            <span class="kind">Text in the image</span>
+            <p class="quote"><span class="read">MONDAY AGAIN?</span></p>
+            <p>A meme is found by its caption, and by the tag <em>meme</em>.</p>
+          </div>
+        </div>
+        <div class="use">
+          <img src="assets/tiles/cake.svg" alt="Drawing of a birthday cake with five candles on a table" width="320" height="240">
+          <div class="use-body">
+            <span class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>birthday cake</span>
+            <span class="kind">Description</span>
+            <p class="quote">A birthday cake with five candles on a table.</p>
+            <p>One sentence per file about what the picture shows; the search finds its words.</p>
           </div>
         </div>
       </div>
@@ -122,36 +176,28 @@
     </div>
   </section>
 
-  <section id="how">
+  <section id="app">
     <div class="wrap">
-      <h2>How it works</h2>
-      <p class="intro">Media Tagger has two parts: an app for your Nextcloud server, which stores the tags and adds them to
-        the search, and an app for Windows, which analyses the files on your PC. The server app works only together with the Windows app.</p>
-      <div class="cards">
-        <div class="card">
-          <div class="step-head"><span class="step-no">1</span>
-            <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="6" width="26" height="11" rx="3"/><rect x="7" y="23" width="26" height="11" rx="3"/><path d="M12 11.5h2M12 28.5h2"/></svg></div>
-          <h3>Install the server app</h3>
-          <p>An administrator installs Media Tagger from the Nextcloud App Store (Nextcloud 33 to 35). It keeps the tags
-            of each user private.</p>
-        </div>
-        <div class="card">
-          <div class="step-head"><span class="step-no">2</span>
-            <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="30" height="20" rx="3"/><path d="M15 33h10M20 27v6"/></svg></div>
-          <h3>Install the Windows app</h3>
-          <p>On a PC with the Nextcloud desktop client. The setup assistant installs Ollama and the two AI models if they
-            are missing.</p>
-        </div>
-        <div class="card">
-          <div class="step-head"><span class="step-no">3</span>
-            <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="20" r="7"/><path d="M20 20h15M30 20v6M35 20v4"/></svg></div>
-          <h3>Connect with a token</h3>
-          <p>Create a token in the Nextcloud personal settings under <em>Media Tagger</em> and paste it into the app. Then
-            choose the folders and review a sample.</p>
-        </div>
+      <h2>The Windows app</h2>
+      <p class="intro">It guides you through the setup, lets you check a sample and then tags the remaining files by
+        itself. The pictures show the app with made-up files.</p>
+      <div class="shots">
+        <figure>
+          <img src="assets/app-review-en.png" alt="The review page of the app: a drawn beach picture with its tags beach, sea, ice cream, sign and sun, its description and the text read in it, GELATO" width="964" height="980">
+          <figcaption><strong>Your sample</strong>You click the wrong tags of about 50 random files. Only if the share of
+            wrong tags is below your limit does the app upload anything.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/app-setup-en.png" alt="The setup assistant of the app at step 6 of 6, the trial run" width="964" height="490">
+          <figcaption><strong>Setup assistant</strong>Six steps: Language and view, Nextcloud account, Token,
+            AI &amp; hardware, Folders, Trial run. It installs Ollama and the two AI models if they are missing.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/app-overview-en.png" alt="The overview of the app after the sample passed: next step full run, the number of files tagged and findable in Nextcloud" width="964" height="603">
+          <figcaption><strong>Overview</strong>Shows what is tagged and findable in Nextcloud. After the first full run,
+            new files are tagged when the PC is idle, at a set time or when you start it.</figcaption>
+        </figure>
       </div>
-      <p class="after">After the first full run, the app tags new files by itself: when the PC is idle, at a set time or
-        only when you start it.</p>
     </div>
   </section>
 
@@ -196,6 +242,9 @@
           <span>The weekly check for new versions asks GitHub. It can be turned off.</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           <span>Ollama and the AI models are downloaded only when you click the button for it.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <span>The source code and the <a href="https://github.com/Liwindo/media-tagger/blob/main/SECURITY.md">security
+            architecture</a> are public on GitHub.</span></li>
       </ul>
     </div>
   </section>
@@ -212,6 +261,49 @@
         <li><strong>Your corrections</strong>A tag you mark as wrong later is removed from Nextcloud and never set again
           for that file.</li>
       </ol>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How to start</h2>
+      <p class="intro">Media Tagger has two parts: an app for your Nextcloud server, which stores the tags and adds them to
+        the search, and an app for Windows, which analyses the files on your PC. The server app works only together with
+        the Windows app.</p>
+      <div class="cards">
+        <div class="card">
+          <div class="step-head"><span class="step-no">1</span>
+            <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="6" width="26" height="11" rx="3"/><rect x="7" y="23" width="26" height="11" rx="3"/><path d="M12 11.5h2M12 28.5h2"/></svg></div>
+          <h3>Install the server app</h3>
+          <p>An administrator installs Media Tagger from the Nextcloud App Store (Nextcloud 33 to 35). It keeps the tags
+            of each user private.</p>
+        </div>
+        <div class="card">
+          <div class="step-head"><span class="step-no">2</span>
+            <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="30" height="20" rx="3"/><path d="M15 33h10M20 27v6"/></svg></div>
+          <h3>Install the Windows app</h3>
+          <p>On a PC with the Nextcloud desktop client. The setup assistant installs Ollama and the two AI models if they
+            are missing.</p>
+        </div>
+        <div class="card">
+          <div class="step-head"><span class="step-no">3</span>
+            <svg class="step-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="20" r="7"/><path d="M20 20h15M30 20v6M35 20v4"/></svg></div>
+          <h3>Connect with a token</h3>
+          <p>Create a token in the Nextcloud personal settings under <em>Media Tagger</em> and paste it into the app. Then
+            choose the folders and check a sample.</p>
+        </div>
+      </div>
+      <div class="callout" id="windows-app">
+        <div>
+          <h3>Server app already installed?</h3>
+          <p>Then the Windows app is the part that is missing. Install it on the PC whose Nextcloud sync folders hold your
+            photos; the setup assistant asks for the token from the Nextcloud personal settings under
+            <em>Media Tagger</em>.</p>
+        </div>
+        <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/download/v1.0.0/Medientagger-Setup-1.0.0.exe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          Download for Windows</a>
+      </div>
     </div>
   </section>
 
@@ -242,6 +334,26 @@
           <summary>Does Media Tagger change my files?</summary>
           <p>No. The tags, descriptions and image texts are stored separately on your Nextcloud server. The original
             files stay as they are.</p>
+        </details>
+        <details>
+          <summary>Is my Nextcloud server powerful enough?</summary>
+          <p>Yes, if it runs Nextcloud 33 to 35. The server app only stores text and adds it to the search; it runs no AI
+            and needs no graphics card.</p>
+        </details>
+        <details>
+          <summary>How long does the first run take?</summary>
+          <p>That depends on the graphics card and the number of files. The trial run in the setup assistant measures it
+            on your PC before the full run starts.</p>
+        </details>
+        <details>
+          <summary>What if the AI gets a tag wrong?</summary>
+          <p>Mark it as wrong in the app, or remove it in the <em>Media Tagger</em> tab of the Nextcloud file sidebar. It
+            is then removed from Nextcloud and never set again for that file.</p>
+        </details>
+        <details>
+          <summary>Why does it need a graphics card with 16 GB?</summary>
+          <p>The two AI models run on your PC, so the images do not leave it. With 24 GB of video memory both stay
+            loaded; with 16 to 24 GB they take turns, and each file takes about four times as long.</p>
         </details>
         <details>
           <summary>Who can see my tags?</summary>
@@ -282,11 +394,14 @@
     <div class="wrap">
       <div class="band">
         <div>
-          <h2>Download Media Tagger</h2>
-          <p>On the release page, download <em>Medientagger-Setup-…exe</em> under <em>Assets</em>. The setup installs
-            for your Windows user without administrator rights.</p>
+          <h2>Download Media Tagger for Windows</h2>
+          <p>Version <span class="version">1.0.0</span> · free and open source · installs for your Windows user without
+            administrator rights. Release notes and checksums are on the
+            <a href="https://github.com/Liwindo/media-tagger/releases/latest">release page</a>.</p>
+          <p>Needs Windows 10 or 11, a graphics card with at least 16 GB of video memory and the Media Tagger server app
+            on your Nextcloud.</p>
         </div>
-        <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/latest">
+        <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/download/v1.0.0/Medientagger-Setup-1.0.0.exe">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
           Download for Windows</a>
       </div>
