@@ -33,7 +33,11 @@ internal static class JsonFileEdit
         var bom = original.AsSpan().StartsWith(Encoding.UTF8.Preamble);
         var text = Encoding.UTF8.GetString(bom ? original[3..] : original);
         var tmp = path + ".tmp";
-        File.WriteAllBytes(tmp, [.. (bom ? Encoding.UTF8.Preamble.ToArray() : []), .. RenderBytes(text, edits(text))]);
+        using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            fs.Write([.. (bom ? Encoding.UTF8.Preamble.ToArray() : []), .. RenderBytes(text, edits(text))]);
+            fs.Flush(flushToDisk: true); // the new content reaches the disk before the rename replaces the file
+        }
         try
         {
             if (!check(tmp))
@@ -291,13 +295,29 @@ internal static class JsonFileEdit
         {
             return new Edit(containerStart, containerEnd, objectMembers ? "{}" : "[]");
         }
+        static bool Blank(byte b) => b is (byte)' ' or (byte)'\t';
         if (hit == children.Count - 1)
         {
-            return new Edit(children[hit - 1].End, children[hit].End, ""); // ", last"
+            // the last item: the comma after the one before goes with it; a comment between the two stays
+            var before = children[hit - 1].End;
+            var comma = before;
+            while (comma < children[hit].Start && Blank(bytes[comma]))
+            {
+                comma++;
+            }
+            if (bytes[comma] != (byte)',')
+            {
+                return new Edit(before, children[hit].End, ""); // a comment before the comma: up to the item
+            }
+            var keptEnd = children[hit].Start; // without the line break and indent that lead to the item
+            while (keptEnd > comma + 1 && (Blank(bytes[keptEnd - 1]) || bytes[keptEnd - 1] is (byte)'\r' or (byte)'\n'))
+            {
+                keptEnd--;
+            }
+            return new Edit(comma, children[hit].End, Encoding.UTF8.GetString(bytes, comma + 1, keptEnd - comma - 1));
         }
         var s = children[hit].Start;
         var e = children[hit].End;
-        static bool Blank(byte b) => b is (byte)' ' or (byte)'\t';
         while (e < bytes.Length && Blank(bytes[e]))
         {
             e++;

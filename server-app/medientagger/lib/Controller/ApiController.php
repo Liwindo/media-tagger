@@ -62,6 +62,7 @@ final class ApiController extends OCSController {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
+	/** @return DataResponse<Http::STATUS_*, array, array<string, mixed>> */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[BruteForceProtection(action: self::BF_ACTION)]
@@ -94,6 +95,7 @@ final class ApiController extends OCSController {
 	/**
 	 * Names the device of this token while it has no name (the desktop app sends its PC name when the token is saved;
 	 * a name the user gave in the settings stays). Answers the name the device has afterwards.
+	 * @return DataResponse<Http::STATUS_*, array, array<string, mixed>>
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -120,6 +122,7 @@ final class ApiController extends OCSController {
 		return new DataResponse(['name' => $current]);
 	}
 
+	/** @return DataResponse<Http::STATUS_*, array, array<string, mixed>> */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[BruteForceProtection(action: self::BF_ACTION)]
@@ -137,6 +140,7 @@ final class ApiController extends OCSController {
 		}
 	}
 
+	/** @return DataResponse<Http::STATUS_*, array, array<string, mixed>> */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[BruteForceProtection(action: self::BF_ACTION)]
@@ -159,6 +163,7 @@ final class ApiController extends OCSController {
 		}
 	}
 
+	/** @return DataResponse<Http::STATUS_*, array, array<string, mixed>> */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[BruteForceProtection(action: self::BF_ACTION)]
@@ -182,6 +187,7 @@ final class ApiController extends OCSController {
 
 	/**
 	 * Stores or removes (empty text) the text the desktop app read in images: texts = [{fileId, text}, ...].
+	 * @return DataResponse<Http::STATUS_*, array, array<string, mixed>>
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -208,6 +214,7 @@ final class ApiController extends OCSController {
 	 * Stores or removes (empty text) the descriptions the desktop app wrote about images - one sentence per file:
 	 * descriptions = [{fileId, text, source?}, ...]. Same rules as texts/apply; source 'ai' (default) or 'manual' (the
 	 * user's own sentence, never replaced or removed by an 'ai' one - DescriptionService).
+	 * @return DataResponse<Http::STATUS_*, array, array<string, mixed>>
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -289,6 +296,7 @@ final class ApiController extends OCSController {
 	 * protection (delays, then a block), and is logged as a warning like a failed Nextcloud login - "Login failed: ..."
 	 * is what the fail2ban filter of Nextcloud's admin manual looks for, and every log entry carries the client's
 	 * address (remoteAddr). Neither the token nor any part of it is logged.
+	 * @return DataResponse<Http::STATUS_*, array, array<string, mixed>>
 	 */
 	private function unauthorized(): DataResponse {
 		$this->logger->warning('Login failed: Media Tagger token missing, unknown or revoked', ['app' => Application::APP_ID]);

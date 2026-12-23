@@ -49,6 +49,15 @@
     "field": "satz",
     "plain": "Beschreibe in einem kurzen deutschen Satz (höchstens 15 Wörter), was auf diesem Bild passiert: wer oder was ist zu sehen, was tut es und wo. Nur, was eindeutig zu sehen ist; im Zweifel weglassen. Keine Namen von Personen, kein Alter, keine Herkunft, keine Gefühle. Steht Text im Bild, beschreibe, was dargestellt ist, und schreibe den Text nicht ab.",
     "meme": "Beschreibe in einem kurzen deutschen Satz (höchstens 20 Wörter), worum es in diesem Meme geht: wer oder was ist zu sehen – bekannte Personen und Figuren mit Namen, wenn sie eindeutig erkennbar sind – und was ist der Witz oder das Thema. Nur, was eindeutig zu sehen oder zu lesen ist; im Zweifel weglassen. Keine Namen von Privatpersonen. Text im Bild nicht wörtlich abschreiben, sondern sinngemäß zusammenfassen.",
-    "videoIntro": "Die Bilder sind Standbilder aus einem Video. "
+    "videoIntro": "Die Bilder sind Standbilder aus einem Video. ",
+    "limits": {
+      "memeNames": "bekannte Personen und Figuren mit Namen, wenn sie eindeutig erkennbar sind",
+      "memeNamesWithoutPeople": "bekannte Figuren mit Namen, wenn sie eindeutig erkennbar sind, Personen ohne Namen",
+      "memeNamesWithoutCharacters": "bekannte Personen mit Namen, wenn sie eindeutig erkennbar sind, Figuren ohne Namen",
+      "memeNamesNone": "Personen und Figuren ohne Namen",
+      "noFranchises": "Keine Namen von Figuren, Serien, Filmen oder Spielen.",
+      "noTemplates": "Keine Namen von Meme-Vorlagen.",
+      "avoid": "Nenne diese Namen nicht: {names}."
+    }
   }
 }

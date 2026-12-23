@@ -402,34 +402,47 @@ public sealed partial class ServerClient : ITagServer, IDisposable
 
     /// <summary>
     /// texts/apply and descriptions/apply: blocks of <see cref="MaxTexts"/>; a 404 (route unknown = older server app) is
-    /// remembered per server in <paramref name="unsupported"/> and thrown as <paramref name="tooOld"/>.
+    /// remembered per server in <paramref name="unsupported"/> and thrown as <paramref name="tooOld"/>. When a later block
+    /// fails, the answers of the earlier ones come with a <see cref="PartialApplyException"/> (as for tags).
     /// </summary>
     private async Task<IReadOnlyDictionary<long, string>> ApplyTextLikeAsync(string endpoint, IReadOnlyList<TextChange> items,
         Func<TextChange[], object> body, System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> unsupported,
         Func<ServerApiException> tooOld, CancellationToken ct)
     {
         var results = new Dictionary<long, string>();
+        var answers = new List<JsonElement>();
         foreach (var chunk in items.Chunk(MaxTexts))
         {
-            JsonElement d;
+            List<JsonElement> answered;
             try
             {
-                d = await CallAsync(endpoint, body(chunk), ct).ConfigureAwait(false);
+                var d = await CallAsync(endpoint, body(chunk), ct).ConfigureAwait(false);
+                // every answer read here, so that an unreadable one fails this block and not the recording of the earlier ones
+                answered = Read(endpoint, () =>
+                {
+                    var list = d.GetProperty("results").EnumerateArray().ToList();
+                    foreach (var r in list)
+                    {
+                        _ = (r.GetProperty("fileId").GetInt64(), r.GetProperty("result").GetString());
+                    }
+                    return list;
+                });
             }
             catch (ServerApiException e) when (e.Status == HttpStatusCode.NotFound && e is not ServerAuthException)
             {
                 unsupported[_base.ToString()] = _time.GetUtcNow(); // route unknown: the server app is too old
                 throw tooOld();
             }
-            unsupported.TryRemove(_base.ToString(), out _);
-            Read(endpoint, () =>
+            catch (Exception e) when (answers.Count > 0 && e is ServerApiException or HttpRequestException or OperationCanceledException)
             {
-                foreach (var r in d.GetProperty("results").EnumerateArray())
-                {
-                    results[r.GetProperty("fileId").GetInt64()] = r.GetProperty("result").GetString() ?? "";
-                }
-                return true;
-            });
+                throw new PartialApplyException(answers, e);
+            }
+            unsupported.TryRemove(_base.ToString(), out _);
+            foreach (var r in answered)
+            {
+                results[r.GetProperty("fileId").GetInt64()] = r.GetProperty("result").GetString() ?? "";
+                answers.Add(r);
+            }
         }
         return results;
     }
@@ -540,7 +553,8 @@ public sealed partial class ServerClient : ITagServer, IDisposable
         }
         if (resp.StatusCode != HttpStatusCode.OK)
         {
-            var msg = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("message", out var m) ? $" - {m.GetString()}" : "";
+            var msg = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String
+                ? $" - {m.GetString()}" : "";
             throw new ServerApiException($"{endpoint}: HTTP {code}{msg}", resp.StatusCode);
         }
         return data;

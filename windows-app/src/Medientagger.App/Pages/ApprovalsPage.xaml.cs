@@ -152,6 +152,20 @@ public partial class ApprovalsPage : UserControl, IPage
         StatusBox.BringIntoView();
     }
 
+    /// <summary>
+    /// Keeps runs away while the term list changes (a run would go on with the old one); null while one runs or something
+    /// else holds them - the page then says why. Dispose when done.
+    /// </summary>
+    private IDisposable? Reserve()
+    {
+        var reservation = _session.Runs.TryReserve(LocalText.Of(nameof(Strings.Reserve_Vocabulary)));
+        if (reservation is null)
+        {
+            ShowLine(_session.Runs.BusyText);
+        }
+        return reservation;
+    }
+
     /// <summary>Queues the files the change affects (normally done by the next run) to show how many.</summary>
     private async Task<(int Added, int Total)> QueueAsync()
     {
@@ -193,6 +207,11 @@ public partial class ApprovalsPage : UserControl, IPage
         {
             return;
         }
+        using var reservation = Reserve();
+        if (reservation is null)
+        {
+            return;
+        }
         _busy = true;
         try
         {
@@ -223,6 +242,11 @@ public partial class ApprovalsPage : UserControl, IPage
         {
             return;
         }
+        using var reservation = Reserve();
+        if (reservation is null)
+        {
+            return;
+        }
         _busy = true;
         try
         {
@@ -246,6 +270,11 @@ public partial class ApprovalsPage : UserControl, IPage
     private async void Decline_Click(object sender, RoutedEventArgs e)
     {
         if (_busy || VocabularyPath is not { } path || (sender as FrameworkElement)?.DataContext is not NameRow row)
+        {
+            return;
+        }
+        using var reservation = Reserve();
+        if (reservation is null)
         {
             return;
         }
@@ -304,6 +333,11 @@ public partial class ApprovalsPage : UserControl, IPage
         }
         if (!AppDialog.Confirm(Window.GetWindow(this), DialogTone.Question, Strings.Approvals_AllTitle,
                 L10n.Format(Strings.Approvals_AllQuestion, rows.Count), Strings.Dialog_ApproveAll))
+        {
+            return;
+        }
+        using var reservation = Reserve();
+        if (reservation is null)
         {
             return;
         }

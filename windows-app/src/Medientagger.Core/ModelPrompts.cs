@@ -18,6 +18,9 @@ public sealed record ProposalFields(string Type, string Contents, string Franchi
 /// </summary>
 public sealed record DescriptionPrompts(string Field, string Plain, string Meme, string VideoIntro)
 {
+    /// <summary>The parts that leave switched-off areas and names that are not allowed out of the question.</summary>
+    public required DescriptionLimits Limits { get; init; }
+
     /// <summary>The answer schema: one string, at most 200 characters.</summary>
     public JsonObject Schema() => new()
     {
@@ -26,6 +29,15 @@ public sealed record DescriptionPrompts(string Field, string Plain, string Meme,
         ["required"] = new JsonArray(Field),
     };
 }
+
+/// <summary>
+/// The parts of the sentence question for switched-off areas: <see cref="MemeNames"/> is the part of the meme question
+/// that asks for people and characters by name, replaced by one of the three others when celebrities or franchises are
+/// off; <see cref="NoFranchises"/> and <see cref="NoTemplates"/> follow the meme question when their area is off;
+/// <see cref="Avoid"/> ("{names}") follows the question once more when an answer named a name that is not allowed.
+/// </summary>
+public sealed record DescriptionLimits(string MemeNames, string MemeNamesWithoutPeople, string MemeNamesWithoutCharacters, string MemeNamesNone,
+    string NoFranchises, string NoTemplates, string Avoid);
 
 /// <summary>
 /// Everything the models are asked, per tag language. One data file per language,
@@ -216,10 +228,17 @@ public sealed class ModelPrompts
         var allNames = ReplaceLine(ReplaceLine(proposal, $"- {fields.Franchises} / {fields.OtherFranchises}:", Text(names, "franchises")),
             $"- {fields.People} / {fields.OtherPeople}:", Text(names, "people"));
         var d = O(r, "description");
-        var description = new DescriptionPrompts(S(d, "field"), Text(d, "plain"), Text(d, "meme"), Text(d, "videoIntro"));
+        var l = O(d, "limits");
+        var limits = new DescriptionLimits(Text(l, "memeNames"), Text(l, "memeNamesWithoutPeople"), Text(l, "memeNamesWithoutCharacters"),
+            Text(l, "memeNamesNone"), Text(l, "noFranchises"), Text(l, "noTemplates"), Text(l, "avoid", "{names}"));
+        var description = new DescriptionPrompts(S(d, "field"), Text(d, "plain"), Text(d, "meme"), Text(d, "videoIntro")) { Limits = limits };
         if (!System.Text.RegularExpressions.Regex.IsMatch(description.Field, "^[a-z_]+$"))
         {
             throw Bad(fileLanguage, "description.field must consist of a-z and _");
+        }
+        if (description.Meme.Split(limits.MemeNames).Length != 2)
+        {
+            throw Bad(fileLanguage, "description.limits.memeNames must be part of description.meme exactly once");
         }
         string ReplaceLine(string prompt, string prefix, string line)
         {

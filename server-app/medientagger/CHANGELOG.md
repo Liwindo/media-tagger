@@ -2,6 +2,32 @@
 
 All notable changes of the Media Tagger server app. The headings are the versions in `appinfo/info.xml`.
 
+## 1.1.0
+
+### Added
+
+- After the installation every admin gets one Nextcloud notification: this server app does not analyse any files
+  itself, each user needs the Media Tagger app for Windows. It links the project page and the personal settings.
+- The *Media Tagger* tab in the Files sidebar says where tags, descriptions and image texts come from and links the
+  Windows app, as long as the file has no tags and no PC is connected to the account.
+
+### Changed
+
+- The personal settings link the part of the project page for the Windows app, in German for German users; their texts
+  are shorter.
+- App store page: shorter text with the Windows app first, the categories Files, Multimedia and Search, and three
+  pictures of the Windows app.
+
+### Fixed
+
+- A search for a number, such as a year, failed with an error; it now finds the files tagged with it.
+- A session signed in with an app password (a desktop or mobile client) can no longer create, rename or revoke tokens
+  or remove the AI data in the personal settings, as with Nextcloud's own app passwords.
+- A description of the models no longer replaces or removes an own description that another PC stored at the same
+  moment: the check of the source is part of the same database statement.
+- The question before revoking a token and the label of the remove button show names and tags with `$` characters as
+  they are.
+
 ## 1.0.0
 
 ### Added

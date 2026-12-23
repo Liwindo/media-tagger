@@ -197,8 +197,10 @@ public static partial class ProblemReport
     private static string Digest(ProblemFacts facts, string model) =>
         facts.Digests.TryGetValue(model, out var d) && d.Length >= 12 ? d[..12] : "unknown";
 
+    // the message ends at the end of its line or where AnalysisRunner appends the file (" at /…", " at <drive>:\…", " at
+    // \\share…"): names in a path may hold spaces, so nothing after that point is kept
     private static Regex OllamaError(IReadOnlyList<string> models) =>
-        new($@"(?<![\w.:\-])(?<model>{string.Join("|", models.Select(Regex.Escape))}): HTTP (?<status>\d{{3}})(?: – (?<message>[^\r\n]+))?",
+        new($@"(?<![\w.:\-])(?<model>{string.Join("|", models.Select(Regex.Escape))}): HTTP (?<status>\d{{3}})(?: – (?<message>[^\r\n]+?)(?= at (?:/|[A-Za-z]:[\\/]|\\\\)|\r?\n|$))?",
             RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static string Time(LogEntry e) => e.Time.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
@@ -235,7 +237,8 @@ public static partial class ProblemReport
     [GeneratedRegex(@"(?:\b[A-Za-z]:[\\/]|\\\\)[^\r\n:""<>|?*]*")]
     private static partial Regex WindowsPath();
 
-    // /a/b… (two or more parts), not inside a word or number such as 3/4
-    [GeneratedRegex(@"(?<![\w./])/(?:[^\s/""'<>|]+/)+[^\s""'<>|]*")]
+    // /a/b… or //host/a… (two or more parts), not inside a word or number such as 3/4: names may hold spaces, also the
+    // first one, so up to the end of the line, a quote, an angle bracket or a bar
+    [GeneratedRegex(@"(?<![\w./])//?[^\r\n/""'<>|]+/[^\r\n""'<>|]*")]
     private static partial Regex UnixPath();
 }

@@ -187,7 +187,7 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
         // One more failed attempt at a file's sentence (for the log): tried again next run, or left out after
         // Catalog.MaxAttempts until the file changes - a sentence that always fails must not start every background run
         string Retry(CatalogFile file) =>
-            catalog.MarkDescriptionFailed(file.Id, Description!.Version, file.Size, file.MtimeUnixMs) is var n && n >= Catalog.MaxAttempts
+            catalog.MarkDescriptionFailed(file.Id, Description!.Version.Base, file.Size, file.MtimeUnixMs) is var n && n >= Catalog.MaxAttempts
                 ? $"given up after {n} attempts"
                 : "tried again next run";
 
@@ -357,9 +357,16 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
             var video = file.Kind == MediaKind.Video;
             var variant = Description!.VariantFor(imageType, video);
             var sw = Stopwatch.StartNew();
-            var text = await Description.DescribeAsync(frames, variant, video, Describer!, ct).ConfigureAwait(false);
-            catalog.SaveDescription(file.Id, text, variant, imageType, Description.Version, DateTimeOffset.UtcNow, file.Size, file.MtimeUnixMs,
-                variant == DescriptionVariant.None ? null : sw.ElapsedMilliseconds);
+            var answer = await Description.DescribeCheckedAsync(frames, variant, video, Describer!, ct).ConfigureAwait(false);
+            if (answer.Questions > 1)
+            {
+                // never the sentence or the name: the log goes into problem reports
+                log.Info("Analysis", answer.LeftOut
+                    ? $"Description of file {file.Id}: both answers named a name that is not allowed - no description"
+                    : $"Description of file {file.Id}: the first answer named a name that is not allowed - asked again");
+            }
+            catalog.SaveDescription(file.Id, answer.Text, variant, imageType, Description.Version.For(variant), DateTimeOffset.UtcNow, file.Size,
+                file.MtimeUnixMs, variant == DescriptionVariant.None ? null : sw.ElapsedMilliseconds);
             described++;
         }
 

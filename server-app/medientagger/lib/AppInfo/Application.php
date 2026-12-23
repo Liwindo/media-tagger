@@ -6,6 +6,7 @@ namespace OCA\Medientagger\AppInfo;
 
 use OCA\Medientagger\Listener\FilesSidebarListener;
 use OCA\Medientagger\Listener\UserDeletedListener;
+use OCA\Medientagger\Notification\Notifier;
 use OCA\Medientagger\Search\TagSearchProvider;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -17,6 +18,15 @@ use OCP\User\Events\UserDeletedEvent;
 final class Application extends App implements IBootstrap {
 	public const string APP_ID = 'medientagger';
 
+	/**
+	 * The part of the project page for people who have the server app already: what the Windows app needs and its
+	 * download, in German for a German user, otherwise in English.
+	 */
+	public static function windowsAppPage(string $languageCode): string {
+		$language = strtolower(substr($languageCode, 0, 2));
+		return 'https://liwindo.github.io/media-tagger/' . ($language === 'de' ? 'de/' : '') . '#windows-app';
+	}
+
 	public function __construct(array $urlParams = []) {
 		parent::__construct(self::APP_ID, $urlParams);
 	}
@@ -27,6 +37,8 @@ final class Application extends App implements IBootstrap {
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedListener::class);
 		// the "Media Tagger" tab in the Files sidebar: script + texts only on the Files app's page
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, FilesSidebarListener::class);
+		// text of the notice the install step stores for the admins
+		$context->registerNotifierService(Notifier::class);
 	}
 
 	#[\Override]

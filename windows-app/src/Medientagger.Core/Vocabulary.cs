@@ -130,6 +130,9 @@ public sealed partial record Vocabulary(
     /// <summary>Areas switched off in the settings (config.json → analysis.disabledAreas), see <see cref="WithDisabled"/>.</summary>
     public IReadOnlySet<AnalysisArea> DisabledAreas { get; init; } = new HashSet<AnalysisArea>();
 
+    /// <summary>The franchises, celebrities and meme templates of the file whose area is switched off (no longer in their lists).</summary>
+    public IReadOnlyList<string> SwitchedOffNames { get; init; } = [];
+
     /// <summary>Image types that are still recognised (they gate names and topics) but never become a tag.</summary>
     public IReadOnlySet<string> UntaggedTypes { get; init; } = new HashSet<string>(StringComparer.Ordinal);
 
@@ -177,6 +180,9 @@ public sealed partial record Vocabulary(
         return this with
         {
             DisabledAreas = off,
+            SwitchedOffNames = [.. (off.Contains(AnalysisArea.Franchises) ? Franchises : [])
+                .Concat(off.Contains(AnalysisArea.Celebrities) ? Celebrities : [])
+                .Concat(off.Contains(AnalysisArea.Templates) ? MemeTemplates : [])],
             Franchises = off.Contains(AnalysisArea.Franchises) ? [] : Franchises,
             Celebrities = off.Contains(AnalysisArea.Celebrities) ? [] : Celebrities,
             MemeTemplates = off.Contains(AnalysisArea.Templates) ? [] : MemeTemplates,

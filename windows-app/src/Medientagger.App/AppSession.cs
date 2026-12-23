@@ -630,7 +630,7 @@ public sealed class AppSession : IDisposable
             {
                 Log.Info("App", $"Token in the Windows vault for {Context.Account.Url.Host}: {(Vault.Load(Context.Account.Url) is null ? "none" : "present")}");
             }
-            catch (CredentialException e)
+            catch (Exception e) when (e is CredentialException or System.ComponentModel.Win32Exception)
             {
                 Log.Warn("App", "Token in the Windows vault not readable: " + e.Message);
             }

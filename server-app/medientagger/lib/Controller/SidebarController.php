@@ -33,6 +33,7 @@ final class SidebarController extends OCSController {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
+	/** @return DataResponse<Http::STATUS_*, array, array<string, mixed>> */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[ApiRoute(verb: 'GET', url: '/sidebar')]
@@ -45,6 +46,7 @@ final class SidebarController extends OCSController {
 		return self::answer($id === null ? null : $this->sidebar->info($uid, $id));
 	}
 
+	/** @return DataResponse<Http::STATUS_*, array, array<string, mixed>> */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 60)]
 	#[ApiRoute(verb: 'POST', url: '/sidebar/tags/add')]
@@ -52,6 +54,7 @@ final class SidebarController extends OCSController {
 		return $this->change('add', $fileId, $tag);
 	}
 
+	/** @return DataResponse<Http::STATUS_*, array, array<string, mixed>> */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 60)]
 	#[ApiRoute(verb: 'POST', url: '/sidebar/tags/remove')]
@@ -59,6 +62,7 @@ final class SidebarController extends OCSController {
 		return $this->change('remove', $fileId, $tag);
 	}
 
+	/** @return DataResponse<Http::STATUS_*, array, array<string, mixed>> */
 	private function change(string $what, mixed $fileId, mixed $tag): DataResponse {
 		$uid = $this->uid();
 		if ($uid === null) {
@@ -90,7 +94,10 @@ final class SidebarController extends OCSController {
 		return $this->userSession->getUser()?->getUID();
 	}
 
-	/** @param array{tags: list<array{tag: string, source: string}>, description: ?string, text: ?string}|null $info */
+	/**
+	 * @param array{tags: list<array{tag: string, source: string}>, description: ?string, text: ?string}|null $info
+	 * @return DataResponse<Http::STATUS_*, array, array<string, mixed>>
+	 */
 	private static function answer(?array $info): DataResponse {
 		return $info === null ? new DataResponse([], Http::STATUS_NOT_FOUND) : new DataResponse($info);
 	}

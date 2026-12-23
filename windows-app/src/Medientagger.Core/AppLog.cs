@@ -196,7 +196,7 @@ public sealed partial class AppLog
         return removed;
     }
 
-    /// <summary>Removes anything that looks like an API token (current or legacy prefix, also truncated ones).</summary>
+    /// <summary>Removes anything that looks like an API token (its prefix and at least 20 characters, so truncated ones too).</summary>
     public static string Redact(string text) => TokenPattern().Replace(text, Redacted);
 
     public static bool TryParse(string line, out LogEntry entry)

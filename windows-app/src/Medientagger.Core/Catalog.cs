@@ -935,6 +935,38 @@ public sealed partial class Catalog : IDisposable
         return Convert.ToInt32(c.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    /// <summary>The stored sentences that say something and are not marked to be made again: (file, sentence).</summary>
+    public IReadOnlyList<(long File, string Text)> SentencesToCheck()
+    {
+        var result = new List<(long, string)>();
+        using var q = Cmd("SELECT file, text FROM descriptions WHERE text <> '' AND version <> ''", null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            result.Add((r.GetInt64(0), r.GetString(1)));
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Marks the sentences of <paramref name="files"/> to be made again by the next run (no version is current); until
+    /// then nothing replaces the sentence on the server. The user's judgement of such a sentence is dropped: it judged a
+    /// sentence that goes away.
+    /// </summary>
+    public void DescribeAgain(IReadOnlyCollection<long> files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        using var tx = _db.BeginTransaction();
+        using var mark = Cmd("UPDATE descriptions SET version = '' WHERE file = $f", tx, "$f");
+        using var judged = Cmd("DELETE FROM review_descriptions WHERE file = $f", tx, "$f");
+        foreach (var f in files)
+        {
+            Run(mark, f);
+            Run(judged, f);
+        }
+        tx.Commit();
+    }
+
     /// <summary>Measured time per sentence (ms) and how many sentences it is based on - for estimates (null: none measured).</summary>
     public (int Files, double? AverageMs) DescriptionTime()
     {
@@ -966,15 +998,15 @@ public sealed partial class Catalog : IDisposable
     /// the tag analysis found. Order kept; missing files never; a file with the user's own sentence only in a sample
     /// (<see cref="SetOwnDescription"/>).
     /// </summary>
-    public IReadOnlyList<CatalogFile> NeedingDescription(IEnumerable<CatalogFile> files, string version)
+    public IReadOnlyList<CatalogFile> NeedingDescription(IEnumerable<CatalogFile> files, SentenceVersion version)
     {
         var open = new HashSet<long>();
         using (var q = Cmd($"""
             SELECT f.id FROM files f JOIN analyses a ON a.file = f.id LEFT JOIN descriptions d ON d.file = f.id
             WHERE {CurrentAnalysis} AND ({OutdatedDescription}) AND NOT {DescriptionGivenUp} AND NOT {OwnSentence}
-            """, null, "$v"))
+            """, null, "$v", "$vm"))
         {
-            q.Parameters["$v"].Value = version;
+            Bind(q, version);
             using var r = q.ExecuteReader();
             while (r.Read())
             {
@@ -988,14 +1020,14 @@ public sealed partial class Catalog : IDisposable
     /// Whether this file, with its tags analysed as it is now, still needs a sentence of <paramref name="version"/> (see
     /// <see cref="NeedingDescription"/>); false if its tags are not analysed.
     /// </summary>
-    public bool NeedsDescription(long file, string version)
+    public bool NeedsDescription(long file, SentenceVersion version)
     {
         using var q = Cmd($"""
             SELECT COUNT(*) FROM files f JOIN analyses a ON a.file = f.id LEFT JOIN descriptions d ON d.file = f.id
             WHERE f.id = $f AND {CurrentAnalysis} AND ({OutdatedDescription}) AND NOT {DescriptionGivenUp} AND NOT {OwnSentence}
-            """, null, "$f", "$v");
+            """, null, "$f", "$v", "$vm");
         q.Parameters["$f"].Value = file;
-        q.Parameters["$v"].Value = version;
+        Bind(q, version);
         return Convert.ToInt64(q.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) > 0;
     }
 
@@ -1004,16 +1036,17 @@ public sealed partial class Catalog : IDisposable
     /// the image type of its current tag analysis (the opposite of <see cref="NeedingDescription"/>). '' = no sentence
     /// for this file (e.g. an own video). File → sentence.
     /// </summary>
-    public IReadOnlyDictionary<long, string> CurrentDescriptions(IEnumerable<long> files, string version)
+    public IReadOnlyDictionary<long, string> CurrentDescriptions(IEnumerable<long> files, SentenceVersion version)
     {
-        ArgumentException.ThrowIfNullOrEmpty(version);
+        ArgumentNullException.ThrowIfNull(version);
+        ArgumentException.ThrowIfNullOrEmpty(version.Base);
         var wanted = files.ToHashSet();
         var result = new Dictionary<long, string>();
         using var q = Cmd($"""
             SELECT f.id, d.text FROM files f JOIN analyses a ON a.file = f.id JOIN descriptions d ON d.file = f.id
             WHERE {CurrentAnalysis} AND NOT ({OutdatedDescription})
-            """, null, "$v");
-        q.Parameters["$v"].Value = version;
+            """, null, "$v", "$vm");
+        Bind(q, version);
         using var r = q.ExecuteReader();
         while (r.Read())
         {
@@ -1121,8 +1154,17 @@ public sealed partial class Catalog : IDisposable
 
     private const string CurrentAnalysis = "f.status = 'done' AND f.analyzed_size = f.size AND f.analyzed_mtime_ms = f.mtime_ms";
 
+    // the meme sentence carries the switched-off areas its question left out (SentenceVersion.MemeSuffix)
     private const string OutdatedDescription =
-        "d.file IS NULL OR d.version <> $v OR d.size <> f.size OR d.mtime_ms <> f.mtime_ms OR d.image_type IS NOT a.image_type";
+        "d.file IS NULL OR d.version <> (CASE d.variant WHEN 'meme' THEN $vm ELSE $v END) OR d.size <> f.size OR d.mtime_ms <> f.mtime_ms " +
+        "OR d.image_type IS NOT a.image_type";
+
+    // $v: the version of plain sentences and of the failures, $vm: that of meme sentences
+    private static void Bind(SqliteCommand q, SentenceVersion version)
+    {
+        q.Parameters["$v"].Value = version.Base;
+        q.Parameters["$vm"].Value = version.For(DescriptionVariant.Meme);
+    }
 
     // the user's own sentence stands for the file - except in a sample, whose sentences of the models are measured
     private const string OwnSentence =

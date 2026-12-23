@@ -118,7 +118,7 @@ public static class Uninstall
     }
 
     /// <summary>
-    /// Deletes the stored tokens of these servers (the accounts of the Nextcloud client; also under old entry names).
+    /// Deletes the stored tokens of these servers (the accounts of the Nextcloud client).
     /// Without any server - no client configuration, or no account in it - every token this program stored goes,
     /// since none of them can be told apart then. With accounts only theirs: on a developer PC the test
     /// installations share the credential store with the real one, and a sandbox uninstall must not take the real token.

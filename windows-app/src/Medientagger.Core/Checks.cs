@@ -82,8 +82,9 @@ public sealed record AppContextInfo(AppLocations Locations, AppConfig Config, Ne
     /// The version of the description step, without reading the vocabulary (its language is the tag language); null when
     /// the descriptions are switched off - then no page shows, reviews or uploads a sentence.
     /// </summary>
-    public string? DescriptionVersion =>
-        Config.Analysis.Descriptions == ContentSwitch.On ? DescriptionStep.VersionFor(Config.Analysis.TagLanguage, Models) : null;
+    public SentenceVersion? DescriptionVersion =>
+        Config.Analysis.Descriptions == ContentSwitch.On
+            ? DescriptionStep.VersionFor(Config.Analysis.TagLanguage, Models, Config.Analysis.DisabledAreas) : null;
 
     /// <summary>The texts read in the images go to Nextcloud (<see cref="AnalysisSettings.ImageTexts"/> on).</summary>
     public bool SendsImageTexts => Config.Analysis.ImageTexts == ContentSwitch.On;
@@ -99,7 +100,7 @@ public sealed record AppContextInfo(AppLocations Locations, AppConfig Config, Ne
     /// The continuous upload of a run with the switches of this configuration; <paramref name="descriptionVersion"/> is the
     /// version of the run's description step (null: the descriptions are off).
     /// </summary>
-    public RunUploader CreateRunUploader(string databasePath, ITagServer server, AppLog log, ErrorLimit limit, string? descriptionVersion) =>
+    public RunUploader CreateRunUploader(string databasePath, ITagServer server, AppLog log, ErrorLimit limit, SentenceVersion? descriptionVersion) =>
         new(databasePath, server, log, limit, descriptionVersion, SendsImageTexts);
 
     /// <summary>The version <see cref="CreatePipeline()"/> would have, without reading the vocabulary (its language is the tag language).</summary>

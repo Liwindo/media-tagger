@@ -153,7 +153,7 @@
 
 		async function revokeToken(id) {
 			const d = find(id)
-			if (state.busy || d === null || !deps.confirm(view.text('confirmRevoke').replace('{name}', d.name))) {
+			if (state.busy || d === null || !deps.confirm(view.text('confirmRevoke').replace('{name}', () => d.name))) {
 				return
 			}
 			message('')

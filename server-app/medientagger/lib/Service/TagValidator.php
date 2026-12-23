@@ -55,12 +55,16 @@ final class TagValidator {
 			if (preg_match('/^[\p{L}\p{N}\-]+$/u', $part) !== 1) {
 				continue;
 			}
-			$terms[$part] = true;
+			// a list, not array keys: PHP would turn a numeric key such as "2024" into an int
+			if (in_array($part, $terms, true)) {
+				continue;
+			}
+			$terms[] = $part;
 			if (count($terms) >= self::MAX_SEARCH_TERMS) {
 				break;
 			}
 		}
-		return array_keys($terms);
+		return $terms;
 	}
 
 	private static function nfc(string $s): string {

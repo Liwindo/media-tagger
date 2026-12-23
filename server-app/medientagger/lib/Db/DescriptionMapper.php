@@ -50,7 +50,8 @@ class DescriptionMapper extends TextMapper {
 	}
 
 	/**
-	 * Stores the sentence of a file with its source (insert or replace).
+	 * Stores the sentence of a file with its source (insert or replace). A sentence of the models replaces only one of
+	 * the models: the condition is part of the update, so an own sentence another PC wrote after the read stays.
 	 *
 	 * @return bool true if something changed, false if the same sentence with the same source was already stored
 	 */
@@ -68,6 +69,9 @@ class DescriptionMapper extends TextMapper {
 				->set('updated_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_INT))
 				->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
 				->andWhere($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
+			if ($source === self::SOURCE_AI) {
+				$qb->andWhere($qb->expr()->eq('source', $qb->createNamedParameter(self::SOURCE_AI)));
+			}
 			return $qb->executeStatement() > 0;
 		}
 		return $this->connection->insertIgnoreConflict(static::TABLE, [
@@ -78,6 +82,23 @@ class DescriptionMapper extends TextMapper {
 			'source' => $source,
 			'updated_at' => $now,
 		]) === 1;
+	}
+
+	/**
+	 * Removes the sentence of a file; with the source of the models only a sentence of the models (in the same statement,
+	 * so an own sentence another PC wrote meanwhile stays).
+	 *
+	 * @return int number of removed rows
+	 */
+	public function removeWithSource(string $userId, int $fileId, string $source): int {
+		$qb = $this->connection->getQueryBuilder();
+		$qb->delete(static::TABLE)
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
+		if ($source === self::SOURCE_AI) {
+			$qb->andWhere($qb->expr()->eq('source', $qb->createNamedParameter(self::SOURCE_AI)));
+		}
+		return $qb->executeStatement();
 	}
 
 	/** Sentences of this user written by the models (the user's own ones are not AI data). */

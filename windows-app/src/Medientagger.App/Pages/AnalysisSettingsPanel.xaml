@@ -9,6 +9,7 @@
         <StackPanel x:Name="StrictnessPanel" Margin="{StaticResource SpaceUnder}" />
         <TextBlock Text="{x:Static s:Strings.Settings_WhatIsRecognised}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceSection}" />
         <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Settings_AreasHint}" />
+        <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" Text="{x:Static s:Strings.Settings_AreasDescriptionsHint}" />
         <StackPanel x:Name="AreaPanel" Margin="{StaticResource SpaceContent}" />
         <!-- names of the approval list on every image type (part of the analysis version: a change analyses again) -->
         <CheckBox x:Name="NamesBox" Margin="{StaticResource SpaceOption}" AutomationProperties.AutomationId="NamesOnAllTypes"

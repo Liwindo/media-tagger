@@ -8,7 +8,7 @@ namespace Medientagger.Core;
 /// <param name="limit">The acceptable error rate in effect when the run started (it cannot be changed during a run).</param>
 /// <param name="descriptionVersion">The version of the description step in effect; null = no descriptions are uploaded.</param>
 /// <param name="imageTexts">The texts read in the images go to Nextcloud (false: none are sent or removed).</param>
-public sealed class RunUploader(string databasePath, ITagServer server, AppLog log, ErrorLimit limit, string? descriptionVersion = null,
+public sealed class RunUploader(string databasePath, ITagServer server, AppLog log, ErrorLimit limit, SentenceVersion? descriptionVersion = null,
     bool imageTexts = true)
 {
     private readonly HashSet<long> _pending = [];

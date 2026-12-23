@@ -471,4 +471,7 @@ Einschalten analysiert {0:N0} Dateien neu{1}; danach analysiert der Probelauf di
   <data name="Sentence_UsingModel" xml:space="preserve">
     <value>Ihre Beschreibung ist entfernt – die Datei bekommt mit dem nächsten Lauf wieder die Beschreibung der KI.</value>
   </data>
+  <data name="Run_AbortModelsChanged" xml:space="preserve">
+    <value>Lauf angehalten: Die KI-Modelle in Ollama haben sich während der Wartezeit geändert. Ziehen Sie auf der Seite „Analyse“ eine neue Stichprobe und prüfen Sie sie.</value>
+  </data>
 </root>

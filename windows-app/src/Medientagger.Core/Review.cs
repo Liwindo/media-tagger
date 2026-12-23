@@ -180,7 +180,7 @@ public sealed record DescriptionReviewStats(int ToReview, int Reviewed, int Wron
 
     public bool Passed => Complete && ErrorRate is { } rate && Limit.Passes(rate);
 
-    public static DescriptionReviewStats Of(Catalog catalog, ErrorLimit limit, string? version)
+    public static DescriptionReviewStats Of(Catalog catalog, ErrorLimit limit, SentenceVersion? version)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         if (version is null)

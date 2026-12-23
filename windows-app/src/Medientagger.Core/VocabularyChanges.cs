@@ -125,6 +125,8 @@ public static partial class VocabularyChanges
         {
             return new VocabularyChangeSummary([], [], [], catalog.PendingReanalysis()) { Missing = plan.Missing };
         }
+        // sentences that name a name declined or switched off since they were made are made again
+        SentenceNames.Apply(catalog, vocab, log);
         if (plan.Old.Count == 0)
         {
             if (catalog.VocabularySnapshot(plan.Fingerprint) is null || catalog.AppliedVocabulary(vocab.Language) != plan.Fingerprint)

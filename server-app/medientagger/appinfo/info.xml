@@ -3,79 +3,52 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>medientagger</id>
     <name>Media Tagger</name>
-    <summary>Find photos, videos and memes by what they show: private tags, descriptions and image texts from the Media Tagger Windows app</summary>
-    <summary lang="de">Fotos, Videos und Memes danach finden, was sie zeigen: private Tags, Beschreibungen, Bildtexte aus der Windows-App Media Tagger</summary>
-    <description><![CDATA[Find photos, videos and memes in Nextcloud by what they show. A search for *dog beach* finds the photos of a dog
-on a beach, even when they are called `IMG_2041.jpg`. A search for a word from a meme or a screenshot finds that
-file. This works in the Nextcloud web interface and in the Android app.
+    <summary>With the Media Tagger Windows app: find photos, videos and memes by tags, descriptions and image texts from local AI</summary>
+    <summary lang="de">Mit der Windows-App Media Tagger: Fotos, Videos und Memes über Tags, Beschreibungen und Bildtexte aus lokaler KI finden</summary>
+    <description><![CDATA[Find photos, videos and memes in Nextcloud by what they show. A search for *dog beach* finds the photo of a dog on a
+beach, even when it is called `IMG_2041.jpg` – in the web interface and in the Android app.
 
-**This server app does not analyse any files itself: the analysis is done by the Media Tagger app for Windows.** Each user
-installs it on a PC with a suitable graphics card. It analyses the files in the user's sync folders with local AI and
-sends the results to this server app, which stores the tags, descriptions and image texts for each user and adds them
-to the search. Without the Windows app, no files are tagged:
-[get the Windows app](https://liwindo.github.io/media-tagger/).
+**This server app does not analyse any files itself: each user needs the Media Tagger app for Windows.** It analyses the
+files in the user's sync folders with local AI and sends tags, descriptions and image texts to this app, which stores them
+privately for each user. Each PC needs Windows 10 or 11, a graphics card with at least 16 GB of video memory and the
+Nextcloud desktop client. [Get the Windows app](https://liwindo.github.io/media-tagger/).
 
-What the search finds for each file:
+- The images stay on the PC; this server receives only text and runs no AI.
+- Tags come from a fixed list in English or German; a description is one sentence; image texts are read in the picture.
+- Nothing is uploaded until the user has checked a random sample and the share of wrong tags is below the limit.
 
-- **Tags** – terms from a fixed list, in English or German
-- **A description** – one sentence about what the file shows
-- **Image texts** – text read in the picture, for example on signs, in screenshots or in memes
+Setup: an administrator installs this app (Nextcloud 33 to 35). Each user creates a token in the Nextcloud personal
+settings under *Media Tagger* and pastes it into the Windows app.]]></description>
+    <description lang="de"><![CDATA[Fotos, Videos und Memes in Nextcloud danach finden, was sie zeigen. Die Suche nach *Hund Strand* findet das Foto eines
+Hundes am Strand, auch wenn es `IMG_2041.jpg` heißt – im Browser und in der Android-App.
 
-Where the data goes:
+**Diese Server-App analysiert selbst keine Dateien: Jeder Benutzer braucht die App Media Tagger für Windows.** Sie
+analysiert die Dateien in seinen Sync-Ordnern mit lokaler KI und schickt Tags, Beschreibungen und Bildtexte an diese
+App, die sie je Benutzer privat speichert. Jeder PC braucht Windows 10 oder 11, eine Grafikkarte mit mindestens 16 GB
+Grafikspeicher und den Nextcloud-Client. [Windows-App laden](https://liwindo.github.io/media-tagger/de/).
 
-- The images stay on the user's PC; the AI models run there in Ollama. This server receives only text.
-- The server needs no graphics card and runs no AI.
-- Tags, descriptions and image texts are private: only the user who owns them can see them.
+- Die Bilder bleiben auf dem PC; dieser Server erhält nur Text und führt keine KI aus.
+- Tags stammen aus einer festen Liste auf Deutsch oder Englisch; eine Beschreibung ist ein Satz; Bildtexte sind im Bild
+  gelesener Text.
+- Hochgeladen wird erst, wenn der Benutzer eine Zufallsstichprobe geprüft hat und der Anteil falscher Tags unter der
+  Grenze liegt.
 
-Getting started:
-
-1. An administrator installs this app (Nextcloud 33 to 35).
-2. Each user installs the Windows app on a PC with the Nextcloud desktop client and a graphics card with at least
-   16 GB of video memory (24 GB recommended).
-3. In the Nextcloud personal settings under *Media Tagger*, the user creates a token and pastes it into the Windows app.
-4. The Windows app analyses a random sample, and the user marks its wrong tags. Only if the share of wrong tags is
-   below the limit does it upload anything; then it tags the remaining files, and later new ones by itself.]]></description>
-    <description lang="de"><![CDATA[Fotos, Videos und Memes in Nextcloud danach finden, was sie zeigen. Die Suche nach *Hund Strand* findet die
-Fotos eines Hundes am Strand, auch wenn sie `IMG_2041.jpg` heißen. Die Suche nach einem Wort aus einem Meme oder einem
-Screenshot findet diese Datei. Das gilt im Browser und in der Android-App von Nextcloud.
-
-**Diese Server-App analysiert selbst keine Dateien: Die Analyse übernimmt die App Media Tagger für Windows.** Jeder Benutzer
-installiert sie auf einem PC mit passender Grafikkarte. Sie analysiert die Dateien in seinen Sync-Ordnern mit lokaler
-KI und schickt die Ergebnisse an diese Server-App. Diese speichert Tags, Beschreibungen und Bildtexte je Benutzer und
-nimmt sie in die Suche auf. Ohne die Windows-App werden keine Dateien getaggt:
-[Windows-App laden](https://liwindo.github.io/media-tagger/de/).
-
-Was die Suche je Datei findet:
-
-- **Tags** – Begriffe aus einer festen Liste, auf Deutsch oder Englisch
-- **Eine Beschreibung** – ein Satz dazu, was die Datei zeigt
-- **Bildtexte** – im Bild gelesener Text, etwa auf Schildern, in Screenshots oder in Memes
-
-Wohin die Daten gehen:
-
-- Die Bilder bleiben auf dem PC des Benutzers; die KI-Modelle laufen dort in Ollama. Dieser Server erhält nur Text.
-- Der Server braucht keine Grafikkarte und führt keine KI aus.
-- Tags, Beschreibungen und Bildtexte sind privat: Nur der Benutzer, dem sie gehören, sieht sie.
-
-Einrichtung:
-
-1. Die Administration installiert diese App (Nextcloud 33 bis 35).
-2. Jeder Benutzer installiert die Windows-App auf einem PC mit dem Nextcloud-Client und einer Grafikkarte mit
-   mindestens 16 GB Grafikspeicher (empfohlen 24 GB).
-3. In den persönlichen Einstellungen von Nextcloud unter *Medientagger* erstellt er einen Token und fügt ihn in die
-   Windows-App ein.
-4. Die Windows-App analysiert eine Zufallsstichprobe, der Benutzer markiert deren falsche Tags. Erst wenn der Anteil
-   falscher Tags unter der Grenze liegt, lädt sie etwas hoch; dann taggt sie die übrigen Dateien und später neue von
-   selbst.]]></description>
-    <version>1.0.0</version>
+Einrichtung: Die Administration installiert diese App (Nextcloud 33 bis 35). Jeder Benutzer erstellt in den
+persönlichen Einstellungen von Nextcloud unter *Medientagger* einen Token und fügt ihn in die Windows-App ein.]]></description>
+    <version>1.1.0</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Medientagger contributors</author>
     <namespace>Medientagger</namespace>
     <category>files</category>
+    <category>multimedia</category>
+    <category>search</category>
     <website>https://liwindo.github.io/media-tagger/</website>
     <bugs>https://github.com/Liwindo/media-tagger/issues</bugs>
     <repository type="git">https://github.com/Liwindo/media-tagger</repository>
     <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v0.6.0/docs/store-image.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v1.0.1/docs/assets/app-review-en.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v1.0.1/docs/assets/app-setup-en.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v1.0.1/docs/assets/app-overview-en.png</screenshot>
     <donation title="Ko-fi" type="other">https://ko-fi.com/liwindo</donation>
     <donation title="GitHub Sponsors" type="other">https://github.com/sponsors/Liwindo</donation>
     <dependencies>
@@ -85,6 +58,11 @@ Einrichtung:
     <background-jobs>
         <job>OCA\Medientagger\BackgroundJob\CleanupJob</job>
     </background-jobs>
+    <repair-steps>
+        <install>
+            <step>OCA\Medientagger\Migration\InstallNotice</step>
+        </install>
+    </repair-steps>
     <commands>
         <command>OCA\Medientagger\Command\TagCommand</command>
         <command>OCA\Medientagger\Command\TokenCommand</command>

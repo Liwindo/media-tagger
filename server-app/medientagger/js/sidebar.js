@@ -61,12 +61,14 @@
 	/**
 	 * The tab's logic for one element.
 	 * @param {object} view  showTags(list), showDescription(text|null), showText(text|null), message(text), setBusy(bool),
-	 *   clearInput()
+	 *   clearInput(), showAppHint(bool)
 	 *   list entries: {tag, ai, title, removeLabel}
 	 * @param {object} deps  request(method, url, body?) -> Promise<{status, data}>
 	 * @param {object} texts translated texts; urls: {file, add, remove}
+	 * @param {object} options {hasToken}: without a token an empty tab names the Windows app
 	 */
-	function createPanel(view, deps, texts, urls) {
+	function createPanel(view, deps, texts, urls, options) {
+		const noToken = !!options && options.hasToken === false
 		const state = { fileId: null, seq: 0, busy: false }
 
 		function failure(status) {
@@ -88,11 +90,12 @@
 				tag: t.tag,
 				ai: t.source === 'ai',
 				title: t.source === 'ai' ? texts.sourceAi : texts.sourceManual,
-				removeLabel: String(texts.remove).replace('{tag}', t.tag),
+				removeLabel: String(texts.remove).replace('{tag}', () => t.tag),
 			})))
 			view.showDescription(typeof info.description === 'string' && info.description !== '' ? info.description : null)
 			view.showText(typeof info.text === 'string' && info.text !== '' ? info.text : null)
 			view.message(tags.length === 0 ? texts.noTags : '')
+			view.showAppHint(tags.length === 0 && noToken)
 		}
 
 		/** One request for the current file; answers are ignored once another file is shown. */
@@ -132,6 +135,7 @@
 
 		function load(fileId) {
 			state.fileId = fileId
+			view.showAppHint(false)
 			view.showTags([])
 			view.showDescription(null)
 			view.showText(null)
@@ -291,6 +295,13 @@
 			this._message = el('p', 'medientagger-message')
 			this._message.setAttribute('role', 'status')
 			this._message.setAttribute('aria-live', 'polite')
+			this._appHint = el('p', 'medientagger-hint medientagger-app-hint', texts.appHint + ' ')
+			const appLink = el('a', '', texts.appLink)
+			appLink.href = state.urls.windowsApp
+			appLink.target = '_blank'
+			appLink.rel = 'noreferrer noopener'
+			this._appHint.append(appLink)
+			this._appHint.hidden = true
 			this._descriptionBox = el('section', 'medientagger-text medientagger-description')
 			this._descriptionBox.hidden = true
 			this._description = el('p', 'medientagger-text-body')
@@ -299,7 +310,7 @@
 			this._textBox.hidden = true
 			this._text = el('p', 'medientagger-text-body')
 			this._textBox.append(el('h3', '', texts.textTitle), this._text)
-			box.append(this._tags, this._message, form, hint, this._descriptionBox, this._textBox)
+			box.append(this._tags, this._message, this._appHint, form, hint, this._descriptionBox, this._textBox)
 			this.replaceChildren(box)
 
 			const view = {
@@ -324,8 +335,11 @@
 				clearInput: () => {
 					this._input.value = ''
 				},
+				showAppHint: (on) => {
+					this._appHint.hidden = !on
+				},
 			}
-			this._panel = createPanel(view, { request }, texts, state.urls)
+			this._panel = createPanel(view, { request }, texts, state.urls, { hasToken: state.hasToken })
 			form.addEventListener('submit', (e) => {
 				e.preventDefault()
 				this._panel.add(this._input.value)

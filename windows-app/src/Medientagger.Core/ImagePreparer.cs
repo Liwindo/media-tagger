@@ -70,7 +70,8 @@ public static class ImagePreparer
         }
 
         var encoder = new JpegBitmapEncoder { QualityLevel = 90 };
-        encoder.Frames.Add(BitmapFrame.Create(img));
+        // no thumbnail, metadata or colour contexts: Create(img) alone would copy those of a frame that arrives unchanged
+        encoder.Frames.Add(BitmapFrame.Create(img, null, null, null));
         using var ms = new MemoryStream();
         encoder.Save(ms);
         return ms.ToArray();

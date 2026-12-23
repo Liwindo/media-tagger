@@ -95,6 +95,8 @@ public sealed class BackgroundScheduler : IDisposable
     {
         if (_checking)
         {
+            // an earlier check still awaits its background run, which can take hours: own tags do not wait for its end
+            await _session.ManualSync.TickAsync();
             return;
         }
         _checking = true;

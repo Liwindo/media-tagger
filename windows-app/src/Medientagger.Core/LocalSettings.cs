@@ -25,10 +25,17 @@ public sealed class LocalSettings
 
     /// <summary>
     /// Ollama's digest of each installed model, as last read (model → digest). Models belong to this PC, hence here
-    /// and not in config.json. The pages use it; a run reads the digests fresh before it starts.
+    /// and not in config.json. The pages use it; a run reads the digests fresh before it starts. Never null ("null" in
+    /// the file reads as empty).
     /// </summary>
     [JsonPropertyName("modelDigests")]
-    public Dictionary<string, string> ModelDigests { get; set; } = new(StringComparer.Ordinal);
+    public Dictionary<string, string> ModelDigests
+    {
+        get => _modelDigests;
+        set => _modelDigests = value ?? new(StringComparer.Ordinal);
+    }
+
+    private Dictionary<string, string> _modelDigests = new(StringComparer.Ordinal);
 
     /// <summary>New photos (and an unfinished full run) without a click: "idle" (default), "time" or "manual".</summary>
     [JsonPropertyName("newPhotos")]
@@ -104,10 +111,17 @@ public sealed class LocalSettings
 
     /// <summary>
     /// Other PCs of the Nextcloud account that uploaded AI data and that the user accepted for this PC ("analyse on this
-    /// PC anyway"): <see cref="OtherPcs.Key"/> per PC. Per PC on purpose - each PC decides for itself.
+    /// PC anyway"): <see cref="OtherPcs.Key"/> per PC. Per PC on purpose - each PC decides for itself. Never null
+    /// ("null" in the file reads as empty).
     /// </summary>
     [JsonPropertyName("acceptedOtherPcs")]
-    public List<string> AcceptedOtherPcs { get; set; } = [];
+    public List<string> AcceptedOtherPcs
+    {
+        get => _acceptedOtherPcs;
+        set => _acceptedOtherPcs = value ?? [];
+    }
+
+    private List<string> _acceptedOtherPcs = [];
 
     /// <summary>
     /// The graphics card below the minimum requirement for which the user chose "Analyse anyway"

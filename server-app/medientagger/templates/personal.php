@@ -5,7 +5,7 @@
  * The list of PCs comes as JSON in data-devices (names and times only). This page never contains a token or its hash.
  *
  * @var \OCP\IL10N $l
- * @var array{status: ?array{hasToken: bool, tokenStatus: string, devices: list<array{id: int, name: string, named: bool, details: string, ai: string}>, hasAiData: bool, aiDataStatus: string}, urls: array{token: string, aiData: string}} $_
+ * @var array{status: ?array{hasToken: bool, tokenStatus: string, devices: list<array{id: int, name: string, named: bool, details: string, ai: string}>, hasAiData: bool, aiDataStatus: string}, urls: array{token: string, aiData: string, windowsApp: string}} $_
  */
 $status = $_['status'];
 if ($status === null) {
@@ -30,13 +30,13 @@ if ($status === null) {
 	data-msg-copy-failed="<?php p($l->t('The token could not be copied – select it and copy it by hand.')); ?>"
 	data-msg-revoked="<?php p($l->t('The token was revoked.')); ?>">
 	<h2><?php p($l->t('Media Tagger')); ?></h2>
-	<p class="settings-hint"><?php p($l->t('Media Tagger on your PC tags your photos and videos locally and stores the tags, descriptions and image texts here, privately: only you can see them, and the Nextcloud search finds your files by them.')); ?></p>
-	<p class="settings-hint"><?php p($l->t('For this you need the Media Tagger desktop app for Windows on your PC.')); ?>
-		<a href="https://github.com/Liwindo/media-tagger/releases/latest" target="_blank" rel="noreferrer noopener"><?php p($l->t('Download the Windows app')); ?></a></p>
+	<p class="settings-hint"><?php p($l->t('Media Tagger lets the Nextcloud search find your photos, videos and memes by what they show. The Media Tagger app for Windows on your PC stores the tags, descriptions and image texts for this here; only you can see them.')); ?></p>
+	<p class="settings-hint"><?php p($l->t('It needs a PC with a graphics card with at least 16 GB of video memory.')); ?>
+		<a href="<?php p($_['urls']['windowsApp']); ?>" target="_blank" rel="noreferrer noopener"><?php p($l->t('Get the Windows app')); ?></a></p>
 
 	<h3><?php p($l->t('Tokens for the desktop app')); ?></h3>
-	<p><?php p($l->t('The desktop app signs in with a token. It can only look up your files by path and read and change your private tags, descriptions and image texts – it cannot open, change or delete files.')); ?></p>
-	<p><?php p($l->t('Every PC gets a token of its own. The desktop app enters the name of the PC when you save the token there; you can change the name here.')); ?></p>
+	<p><?php p($l->t('The desktop app signs in with a token; every PC gets one of its own. With it, the app can only find your files by path and read and change your private tags, descriptions and image texts – it cannot open, change or delete files.')); ?></p>
+	<p><?php p($l->t('The desktop app sets the name of the PC when you save the token there; you can change it here.')); ?></p>
 	<p id="medientagger-token-status"><?php p($status['tokenStatus']); ?></p>
 	<ul id="medientagger-devices" class="medientagger-devices"></ul>
 	<div id="medientagger-new-token" class="medientagger-new-token" hidden>
@@ -51,7 +51,7 @@ if ($status === null) {
 	</p>
 
 	<h3><?php p($l->t('AI data')); ?></h3>
-	<p><?php p($l->t('Removes all AI tags, descriptions and image texts Media Tagger stored for you. Your own tags and descriptions stay. Media Tagger on your PC treats the removed AI tags as deleted by you and does not upload them again.')); ?></p>
+	<p><?php p($l->t('Removes all AI tags, descriptions and image texts stored for you; your own tags and descriptions stay. The desktop app does not upload the removed AI tags again, but it does upload new or changed descriptions and image texts from later analyses; they can be switched off there under Setup → Analysis.')); ?></p>
 	<p id="medientagger-ai-status"><?php p($status['aiDataStatus']); ?></p>
 	<p class="medientagger-buttons">
 		<button id="medientagger-remove-ai" type="button"<?php if (!$status['hasAiData']): ?> hidden<?php endif; ?>><?php p($l->t('Remove all AI data')); ?></button>

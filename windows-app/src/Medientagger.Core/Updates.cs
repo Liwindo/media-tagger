@@ -30,26 +30,41 @@ public sealed class OllamaInstaller
 
     private readonly HttpClient _http;
     private readonly Func<string, bool> _signedByOllama;
+    private readonly Func<string, Version, bool> _namesVersion;
     private readonly Func<ProcessStartInfo, Process?> _start;
 
-    public OllamaInstaller(HttpClient http, Func<string, bool>? signedByOllama = null, Func<ProcessStartInfo, Process?>? start = null)
+    public OllamaInstaller(HttpClient http, Func<string, bool>? signedByOllama = null, Func<ProcessStartInfo, Process?>? start = null,
+        Func<string, Version, bool>? namesVersion = null)
     {
         _http = http;
         _signedByOllama = signedByOllama ?? (path => Authenticode.IsSignedBy(path, Publisher));
         _start = start ?? Process.Start;
+        _namesVersion = namesVersion ?? NamesVersion;
     }
+
+    /// <summary>
+    /// The version resource of a downloaded installer names Ollama and exactly the version of the release's tag (signed
+    /// with the file): an older, validly signed installer published under a newer tag does not run.
+    /// </summary>
+    public static bool NamesVersion(string path, Version version) => Updates.SetupVersionOk(path, Updates.OllamaProduct, version);
 
     public Task<Release> LatestAsync(CancellationToken ct = default) => Releases.FetchAsync(_http, Feed, n => n == AssetName, ct);
 
     /// <summary>
     /// Downloads, checks and runs the installer of <paramref name="release"/>; the downloaded file is deleted afterwards.
     /// <paramref name="installing"/> is called when the download is checked and the installer starts (it cannot be
-    /// cancelled from then on). Throws <see cref="ReleaseException"/> for anything that was not installed.
+    /// cancelled from then on). A release older than the <paramref name="installed"/> Ollama is not downloaded. Throws
+    /// <see cref="ReleaseException"/> for anything that was not installed.
     /// </summary>
-    public async Task InstallAsync(Release release, IProgress<(long Done, long Total)>? progress = null, Action? installing = null, CancellationToken ct = default)
+    public async Task InstallAsync(Release release, IProgress<(long Done, long Total)>? progress = null, Action? installing = null,
+        Version? installed = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(release);
         var asset = release.Asset ?? throw new ReleaseException($"Ollama {release.Tag}: no installer with a checksum in the release");
+        if (installed is not null && Releases.IsNewer(installed, release.Version))
+        {
+            throw new ReleaseException($"Ollama {release.Version.ToString(3)} is older than the installed {installed.ToString(3)} - not installed");
+        }
         var folder = Updates.NewDownloadFolder();
         try
         {
@@ -59,6 +74,10 @@ public sealed class OllamaInstaller
             if (!_signedByOllama(file))
             {
                 throw new ReleaseException($"{asset.Name} is not validly signed by {Publisher} - not installed");
+            }
+            if (!_namesVersion(file, release.Version))
+            {
+                throw new ReleaseException($"{asset.Name}: its version resource does not name {Updates.OllamaProduct} {release.Version.ToString(3)} - not installed");
             }
             ct.ThrowIfCancellationRequested();
             installing?.Invoke();

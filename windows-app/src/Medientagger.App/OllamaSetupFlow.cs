@@ -82,7 +82,7 @@ public sealed class OllamaSetupFlow(AppSession session)
         {
             await installer.InstallAsync(release, progress, () =>
             {
-                session.Log.Info("Ollama", $"Checksum and signature ({OllamaInstaller.Publisher}) checked - installer runs: {string.Join(' ', OllamaInstaller.SilentArguments)}");
+                session.Log.Info("Ollama", $"Checksum, signature ({OllamaInstaller.Publisher}) and version checked - installer runs: {string.Join(' ', OllamaInstaller.SilentArguments)}");
                 since = DateTime.Now; // what starts from now on in Ollama's folder is the installer's
                 ownServerBefore = session.Ollama?.StopOwnServer() == true; // the installer ends it anyway; ours goes cleanly
                 Application.Current.Dispatcher.Invoke(() =>
@@ -91,7 +91,7 @@ public sealed class OllamaSetupFlow(AppSession session)
                     view.Progress(null);
                     view.Status(L10n.Format(Strings.Ollama_Installing, version));
                 });
-            }, ct);
+            }, installed, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

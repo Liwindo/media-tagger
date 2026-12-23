@@ -49,6 +49,15 @@
     "field": "sentence",
     "plain": "Describe in one short English sentence (at most 15 words) what is happening in this image: who or what can be seen, what it is doing and where. Only what is clearly visible; leave it out if in doubt. No names of people, no age, no origin, no feelings. If there is text in the image, describe what is shown and do not copy the text.",
     "meme": "Describe in one short English sentence (at most 20 words) what this meme is about: who or what can be seen – well-known people and characters by name if they are clearly recognisable – and what the joke or the topic is. Only what is clearly visible or readable; leave it out if in doubt. No names of private persons. Do not copy the text in the image word for word, summarise its meaning.",
-    "videoIntro": "The pictures are still frames from a video. "
+    "videoIntro": "The pictures are still frames from a video. ",
+    "limits": {
+      "memeNames": "well-known people and characters by name if they are clearly recognisable",
+      "memeNamesWithoutPeople": "well-known characters by name if they are clearly recognisable, people without names",
+      "memeNamesWithoutCharacters": "well-known people by name if they are clearly recognisable, characters without names",
+      "memeNamesNone": "people and characters without names",
+      "noFranchises": "No names of characters, series, films or games.",
+      "noTemplates": "No names of meme templates.",
+      "avoid": "Do not name: {names}."
+    }
   }
 }

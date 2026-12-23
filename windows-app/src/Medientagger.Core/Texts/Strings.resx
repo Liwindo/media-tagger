@@ -851,7 +851,10 @@ New photos in that folder are then analysed too.</value>
     <value>Upload locked: the AI models have changed since the review. Draw a new sample on the “Analysis” page and review it.</value>
   </data>
   <data name="Run_ModelsMissing" xml:space="preserve">
-    <value>✗ Ollama does not have this model: {0}. Download it in the setup assistant (step “AI &amp; hardware”).</value>
+    <value>Ollama does not have this model: {0}. Download it in the setup assistant (step “AI &amp; hardware”).</value>
+  </data>
+  <data name="Run_AbortModelsChanged" xml:space="preserve">
+    <value>Run stopped: the AI models in Ollama changed while the run waited. Draw a new sample on the “Analysis” page and review it.</value>
   </data>
   <data name="Image_VideoTooLarge" xml:space="preserve">
     <value>Video larger than {0} MB</value>
@@ -1261,6 +1264,9 @@ New ones are not added either way.</value>
   </data>
   <data name="Settings_AreasHint" xml:space="preserve">
     <value>Areas switched off are no longer recognised; their tags disappear at once, at the next upload also from the server. Your own tags stay.</value>
+  </data>
+  <data name="Settings_AreasDescriptionsHint" xml:space="preserve">
+    <value>Descriptions then name nothing from switched-off areas either; affected descriptions are made again in the next run.</value>
   </data>
   <data name="Settings_Apply" xml:space="preserve">
     <value>Apply</value>

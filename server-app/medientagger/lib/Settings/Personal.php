@@ -7,6 +7,7 @@ namespace OCA\Medientagger\Settings;
 use OCA\Medientagger\AppInfo\Application;
 use OCA\Medientagger\Service\AccountService;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Settings\ISettings;
@@ -23,6 +24,7 @@ class Personal implements ISettings {
 		private AccountService $account,
 		private IUserSession $userSession,
 		private IURLGenerator $urlGenerator,
+		private IL10N $l10n,
 	) {
 	}
 
@@ -36,6 +38,7 @@ class Personal implements ISettings {
 				// OCS routes; "format" ends up in the query: the answers are JSON
 				'token' => $this->urlGenerator->linkToOCSRouteAbsolute(Application::APP_ID . '.settings.createToken', ['format' => 'json']),
 				'aiData' => $this->urlGenerator->linkToOCSRouteAbsolute(Application::APP_ID . '.settings.removeAiData', ['format' => 'json']),
+				'windowsApp' => Application::windowsAppPage($this->l10n->getLanguageCode()),
 			],
 		], TemplateResponse::RENDER_AS_BLANK);
 	}

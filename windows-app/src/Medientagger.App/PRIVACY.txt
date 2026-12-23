@@ -15,9 +15,12 @@ What goes where:
 - Ollama on this PC: the photos and videos to be analysed. Media Tagger talks to Ollama only on this PC (127.0.0.1);
   nothing leaves it.
 
-- GitHub, at most once a week, while the update check is on: one request for the newest versions of Media Tagger and
-  Ollama. GitHub sees your IP address and the program version, nothing else. You can switch this off when installing
-  and at any time under Setup > Updates. GitHub's privacy statement applies.
+- GitHub, while the update check is on: a minute after the program starts, if the last successful check was a week
+  ago or longer, if the last check failed, or if it found a newer version that is not installed yet. Each check sends
+  one request for the newest version of Media Tagger and, while Ollama is running, one for that of Ollama. The button
+  Check now under Setup > Updates sends them at any time, also while the check is off. GitHub sees your IP address
+  and the program version, nothing else. You can switch the check off when installing and at any time under Setup >
+  Updates. GitHub's privacy statement applies.
 
 - Only when you click a button: the list of popular meme templates from imgflip, the Ollama installer from GitHub, the
   AI models from Ollama, pages of the Microsoft Store, the guide and the release notes on GitHub and the donation page
@@ -52,9 +55,13 @@ Was wohin geht:
 - Ollama auf diesem PC: die zu analysierenden Fotos und Videos. Der Medientagger spricht mit Ollama nur auf diesem PC
   (127.0.0.1); nichts verlässt ihn.
 
-- GitHub, höchstens einmal pro Woche, solange die Update-Prüfung an ist: eine Anfrage nach den neuesten Versionen von
-  Medientagger und Ollama. GitHub sieht dabei Ihre IP-Adresse und die Programmversion, sonst nichts. Abschaltbar bei
-  der Installation und jederzeit unter Einrichtung > Updates. Es gilt die Datenschutzerklärung von GitHub.
+- GitHub, solange die Update-Prüfung an ist: eine Minute nach dem Programmstart, wenn die letzte erfolgreiche Prüfung
+  eine Woche oder länger zurückliegt, die letzte Prüfung fehlgeschlagen ist oder eine neuere Version gefunden hat, die
+  noch nicht installiert ist. Jede Prüfung stellt eine Anfrage nach der neuesten Version des Medientaggers und,
+  solange Ollama läuft, eine nach der von Ollama. Der Knopf Jetzt prüfen unter Einrichtung > Updates stellt sie
+  jederzeit, auch bei ausgeschalteter Prüfung. GitHub sieht dabei Ihre IP-Adresse und die Programmversion, sonst
+  nichts. Abschaltbar bei der Installation und jederzeit unter Einrichtung > Updates. Es gilt die
+  Datenschutzerklärung von GitHub.
 
 - Nur wenn Sie einen Knopf drücken: die Liste beliebter Meme-Vorlagen von imgflip, der Ollama-Installer von GitHub,
   die KI-Modelle von Ollama, Seiten des Microsoft Store, die Anleitung und die Versionshinweise auf GitHub und die

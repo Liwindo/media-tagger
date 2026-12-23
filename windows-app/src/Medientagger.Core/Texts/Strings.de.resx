@@ -850,7 +850,10 @@ Danach werden dort auch neue Fotos analysiert.</value>
     <value>Hochladen gesperrt: Die KI-Modelle haben sich seit der Prüfung geändert. Ziehe auf der Seite „Analyse“ eine neue Stichprobe und prüfe sie.</value>
   </data>
   <data name="Run_ModelsMissing" xml:space="preserve">
-    <value>✗ In Ollama fehlt das Modell {0}. Herunterladen im Einrichtungs-Assistenten (Schritt „KI &amp; Hardware“).</value>
+    <value>In Ollama fehlt das Modell {0}. Herunterladen im Einrichtungs-Assistenten (Schritt „KI &amp; Hardware“).</value>
+  </data>
+  <data name="Run_AbortModelsChanged" xml:space="preserve">
+    <value>Lauf angehalten: Die KI-Modelle in Ollama haben sich während der Wartezeit geändert. Ziehe auf der Seite „Analyse“ eine neue Stichprobe und prüfe sie.</value>
   </data>
   <data name="Image_VideoTooLarge" xml:space="preserve">
     <value>Video größer als {0} MB</value>
@@ -1260,6 +1263,9 @@ Neue kommen in beiden Fällen nicht mehr dazu.</value>
   </data>
   <data name="Settings_AreasHint" xml:space="preserve">
     <value>Abgeschaltete Bereiche werden nicht mehr erkannt; ihre Tags verschwinden sofort, beim nächsten Hochladen auch vom Server. Deine eigenen Tags bleiben.</value>
+  </data>
+  <data name="Settings_AreasDescriptionsHint" xml:space="preserve">
+    <value>Auch Beschreibungen nennen dann keine Namen aus abgeschalteten Bereichen; betroffene Beschreibungen entstehen beim nächsten Lauf neu.</value>
   </data>
   <data name="Settings_Apply" xml:space="preserve">
     <value>Übernehmen</value>

@@ -218,6 +218,9 @@ public sealed class RunController(AppSession session)
     internal static string StoppedText(string reason, RunKind kind, string uploaded = "") =>
         "✗ " + BackgroundText(reason, kind) + (uploaded.Trim() is { Length: > 0 } up ? "\n" + up : "");
 
+    /// <summary>What reading the models' digests throws when Ollama does not answer as it should (the run stops as for a gone Ollama).</summary>
+    private static bool DigestsNotRead(Exception ex) => ex is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException;
+
     /// <summary>Checks that need no dialog. Returns why the run cannot start, or null.</summary>
     public string? CannotStart(RunKind kind, out AppContextInfo? ctx, out Vocabulary? vocab, out string? token)
     {
@@ -398,7 +401,7 @@ public sealed class RunController(AppSession session)
                 }
                 return new RunOutcome(kind, PausedText(0), null, true, _pauseReason);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (DigestsNotRead(ex))
             {
                 log.Warn("Analysis", $"Model digests not read - run not started: {ex.Message}");
                 return new RunOutcome(kind, Strings.Run_OllamaDown, null, false, null);
@@ -407,7 +410,7 @@ public sealed class RunController(AppSession session)
             {
                 var missing = string.Join(", ", models?.Unknown ?? [o.ProposeModel, o.VerifyModel]);
                 log.Warn("Analysis", $"Run not started: Ollama does not have {missing}");
-                return new RunOutcome(kind, L10n.Format(Strings.Run_ModelsMissing, missing), null, false, null);
+                return new RunOutcome(kind, StoppedText(L10n.Format(Strings.Run_ModelsMissing, missing), kind), null, false, null);
             }
             ctx = ctx with { ModelDigests = session.Context?.ModelDigests ?? ctx.ModelDigests };
             pipeline = ctx.CreatePipeline(vocab);
@@ -614,6 +617,44 @@ public sealed class RunController(AppSession session)
                             return new RunOutcome(kind, Strings.Run_OllamaDown, null, false, null);
                         }
                         summary = summary with { Cancelled = false, AbortReason = AnalysisRunner.StopReason.OllamaGone().Ui, Systemic = true };
+                        break;
+                    }
+                    // A model replaced under the same name while the run waited (an update, a new download) is another
+                    // model: the files must not go on under the pipeline and release read at the start of the run
+                    ModelIdentity? now;
+                    try
+                    {
+                        now = await session.ReadModelsAsync(ct);
+                    }
+                    catch (OperationCanceledException) when (cts.IsCancellationRequested)
+                    {
+                        if (summary is null)
+                        {
+                            return new RunOutcome(kind, PausedText(0), null, true, _pauseReason);
+                        }
+                        summary = summary with { Cancelled = true, AbortReason = null, Systemic = false };
+                        break;
+                    }
+                    catch (Exception ex) when (DigestsNotRead(ex))
+                    {
+                        log.Warn("Analysis", $"Model digests not read after the wait - run stopped: {ex.Message}");
+                        if (summary is null)
+                        {
+                            return new RunOutcome(kind, Strings.Run_OllamaDown, null, false, null);
+                        }
+                        summary = summary with { Cancelled = false, AbortReason = AnalysisRunner.StopReason.OllamaGone().Ui, Systemic = true };
+                        break;
+                    }
+                    if (now != models)
+                    {
+                        log.Warn("Analysis", $"Run stopped: the models changed while the run waited ({models.Describe()} -> {now?.Describe() ?? "none"}); " +
+                                             $"pipeline {pipeline.Version} is not used further");
+                        var stop = now is { Known: false } ? L10n.Format(Strings.Run_ModelsMissing, string.Join(", ", now.Unknown)) : Strings.Run_AbortModelsChanged;
+                        if (summary is null)
+                        {
+                            return new RunOutcome(kind, StoppedText(stop, kind), null, false, null);
+                        }
+                        summary = summary with { Cancelled = false, AbortReason = stop, Systemic = false };
                         break;
                     }
                 }
@@ -837,7 +878,7 @@ public sealed class RunController(AppSession session)
     /// <paramref name="descriptionVersion"/>; a sentence left out after its failed attempts does not count): the work of
     /// <see cref="RunKind.Descriptions"/>, in the order of the selection.
     /// </summary>
-    public static List<CatalogFile> DescriptionOnly(Catalog c, IReadOnlyList<CatalogFile> inSelection, string pipelineVersion, string? descriptionVersion)
+    public static List<CatalogFile> DescriptionOnly(Catalog c, IReadOnlyList<CatalogFile> inSelection, string pipelineVersion, SentenceVersion? descriptionVersion)
     {
         ArgumentNullException.ThrowIfNull(c);
         if (descriptionVersion is null)

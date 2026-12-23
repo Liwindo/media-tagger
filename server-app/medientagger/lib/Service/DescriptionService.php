@@ -38,7 +38,7 @@ class DescriptionService extends TextService {
 			return 'unchanged'; // the user's own sentence stays
 		}
 		if ($text === '') {
-			return $this->descriptions->remove($userId, $fileId) > 0 ? 'removed' : 'unchanged';
+			return $this->descriptions->removeWithSource($userId, $fileId, $source) > 0 ? 'removed' : 'unchanged';
 		}
 		return $this->descriptions->setWithSource($userId, $fileId, $text, $textLc, $source, $now) ? 'stored' : 'unchanged';
 	}

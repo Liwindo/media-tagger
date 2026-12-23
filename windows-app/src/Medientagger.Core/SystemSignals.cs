@@ -5,6 +5,35 @@ using System.Runtime.InteropServices;
 
 namespace Medientagger.Core;
 
+/// <summary>
+/// The names of processes by id, each read once per process: Windows gives the id of an ended process to a new one,
+/// so an id with another start time is read again. A process whose start time cannot be read is read every time.
+/// </summary>
+internal sealed class ProcessNames(Func<int, DateTime?> startOf, Func<int, (string Process, string Name)?> read)
+{
+    private readonly Dictionary<int, (DateTime Start, string Process, string Name)> _known = [];
+
+    /// <summary>The process name and the name to show; ("", "?") for a process that ended.</summary>
+    public (string Process, string Name) Of(int pid)
+    {
+        var start = startOf(pid);
+        if (start is { } s && _known.TryGetValue(pid, out var known) && known.Start == s)
+        {
+            return (known.Process, known.Name);
+        }
+        if (read(pid) is not { } found)
+        {
+            _known.Remove(pid);
+            return ("", "?");
+        }
+        if (start is { } started)
+        {
+            _known[pid] = (started, found.Process, found.Name);
+        }
+        return found;
+    }
+}
+
 /// <summary>Reads what else runs on the PC (<see cref="SystemSnapshot"/>); made up in tests.</summary>
 public interface ISystemSignals
 {
@@ -37,7 +66,7 @@ public sealed class WindowsSignals : ISystemSignals, IDisposable
 
     private static readonly string[] OllamaNames = ["ollama", "llama-server", "ollama app"];
     private readonly Lock _lock = new();
-    private readonly Dictionary<int, (string Process, string Name)> _names = [];
+    private readonly ProcessNames _names = new(StartOf, ReadName);
     private Pdh.Query? _query;
     private bool _primed;
 
@@ -153,12 +182,17 @@ public sealed class WindowsSignals : ISystemSignals, IDisposable
             .DefaultIfEmpty(0).Max() / 100.0;
     }
 
-    private (string Process, string Name) NameOf(int pid)
+    private (string Process, string Name) NameOf(int pid) => _names.Of(pid);
+
+    // when the process with this id started (null: ended, or not readable)
+    private static DateTime? StartOf(int pid)
     {
-        if (_names.TryGetValue(pid, out var known))
-        {
-            return known;
-        }
+        using var handle = Native.OpenProcess(Native.QueryLimitedInformation, false, pid);
+        return !handle.IsInvalid && Native.GetProcessTimes(handle, out var created, out _, out _, out _) ? DateTime.FromFileTimeUtc(created) : null;
+    }
+
+    private static (string Process, string Name)? ReadName(int pid)
+    {
         string process, name;
         try
         {
@@ -180,9 +214,24 @@ public sealed class WindowsSignals : ISystemSignals, IDisposable
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException)
         {
-            return ("", "?"); // ended meanwhile
+            return null; // ended meanwhile
         }
-        return _names[pid] = (process, name);
+        return (process, name);
+    }
+
+    private static class Native
+    {
+        public const uint QueryLimitedInformation = 0x1000;
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        public static extern Microsoft.Win32.SafeHandles.SafeProcessHandle OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, int pid);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool GetProcessTimes(Microsoft.Win32.SafeHandles.SafeProcessHandle process, out long creation, out long exit, out long kernel,
+            out long user);
     }
 
     private static List<MemoryProgram> RamPrograms()

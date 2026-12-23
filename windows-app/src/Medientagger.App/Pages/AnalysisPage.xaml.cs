@@ -449,7 +449,7 @@ public partial class AnalysisPage : UserControl, IPage
                 return (files.Count, needing, sentenceOnly, ReleaseState.Of(c, limit), TagUploader.RunLock(c, limit, version),
                     TagUploader.NeedsFreshSample(c, version),
                     c.QueuedForReanalysis().Count(files.Select(f => f.Id).ToHashSet().Contains), c.AnalysisTime(), c.DescriptionTime(),
-                    c.GivenUpCount(version), sentenceVersion is null ? 0 : c.DescriptionsGivenUp(sentenceVersion), again);
+                    c.GivenUpCount(version), sentenceVersion is null ? 0 : c.DescriptionsGivenUp(sentenceVersion.Base), again);
             });
             _givenUp = givenUp + sentencesGivenUp;
             _describeOnly = describeOnly;
@@ -613,18 +613,18 @@ public partial class AnalysisPage : UserControl, IPage
             RunInfo.Text = why;
             return;
         }
-        if (Runs.IsBusy)
-        {
-            // the background started meanwhile (the security dialog waits for the user), or tags are being changed
-            RunInfo.Text = Runs.Reserved is { } other ? L10n.Format(Strings.Common_PleaseWait, other.Ui) : RunInfo.Text;
-            return;
-        }
         if (!ConfirmUntestedCard())
         {
             return;
         }
         if (kind is RunKind.Full or RunKind.Descriptions && !ConfirmOtherPcs())
         {
+            return;
+        }
+        if (Runs.IsBusy)
+        {
+            // the background started meanwhile (a question waited for the user), or tags are being changed
+            RunInfo.Text = Runs.Reserved is { } other ? L10n.Format(Strings.Common_PleaseWait, other.Ui) : RunInfo.Text;
             return;
         }
         if (kind == RunKind.Full && !_session.Settings.FullRunStarted)

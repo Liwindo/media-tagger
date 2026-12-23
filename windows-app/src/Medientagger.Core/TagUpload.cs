@@ -102,7 +102,7 @@ public sealed class UploadLockedException(LocalText text) : InvalidOperationExce
 /// <param name="limit">The acceptable error rate (config.json → analysis.maxErrorPercent) that releases the uploads.</param>
 /// <param name="descriptionVersion">The current version of the description step; null = no descriptions are uploaded.</param>
 /// <param name="imageTexts">The texts read in the images go to Nextcloud (false: none are sent or removed).</param>
-public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit limit, string? descriptionVersion = null, bool imageTexts = true)
+public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit limit, SentenceVersion? descriptionVersion = null, bool imageTexts = true)
 {
     private static readonly StringComparer Tags = StringComparer.OrdinalIgnoreCase; // the server compares lower-cased tags
 
@@ -458,6 +458,7 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
             return (0, false);
         }
         IReadOnlyDictionary<long, string> results;
+        Exception? failed = null;
         try
         {
             results = await server.ApplyDescriptionsAsync(changes, ct).ConfigureAwait(false);
@@ -466,10 +467,15 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
         {
             return (0, true);
         }
-        // a sentence of the models went up: only a passed review plans one (removals and the user's own need none)
-        if (changes.Any(c => c.Text.Length > 0 && c.Source is null))
+        catch (PartialApplyException e)
         {
-            catalog.RecordDescriptionRelease(catalog.MainTrialRound(), descriptionVersion!, now);
+            // a later block failed: the answers of the blocks the server did are recorded, then the error goes on
+            (results, failed) = (Answers(e.Results), e.InnerException ?? e);
+        }
+        // a sentence of the models went up: only a passed review plans one (removals and the user's own need none)
+        if (changes.Any(c => c.Text.Length > 0 && c.Source is null && results.ContainsKey(c.FileId)))
+        {
+            catalog.RecordDescriptionRelease(catalog.MainTrialRound(), descriptionVersion!.Base, now);
         }
         var changed = 0;
         foreach (var (fileId, result) in results)
@@ -494,8 +500,16 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
                     break;
             }
         }
+        if (failed is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failed).Throw();
+        }
         return (changed, false);
     }
+
+    // the answers of texts/apply and descriptions/apply: file id → result
+    private static Dictionary<long, string> Answers(IEnumerable<System.Text.Json.JsonElement> answers) =>
+        answers.ToDictionary(a => a.GetProperty("fileId").GetInt64(), a => a.GetProperty("result").GetString() ?? "");
 
     private async Task<(int Changed, bool Unsupported)> ApplyTextsAsync(UploadPlan plan, Dictionary<long, UploadItem> byId, HashSet<long> errors,
         DateTimeOffset now, CancellationToken ct)
@@ -506,6 +520,7 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
             return (0, false);
         }
         IReadOnlyDictionary<long, string> results;
+        Exception? failed = null;
         try
         {
             results = await server.ApplyTextsAsync(changes, ct).ConfigureAwait(false);
@@ -513,6 +528,11 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
         catch (TextsNotSupportedException)
         {
             return (0, true);
+        }
+        catch (PartialApplyException e)
+        {
+            // a later block failed: the answers of the blocks the server did are recorded, then the error goes on
+            (results, failed) = (Answers(e.Results), e.InnerException ?? e);
         }
         var changed = 0;
         foreach (var (fileId, result) in results)
@@ -536,6 +556,10 @@ public sealed class TagUploader(Catalog catalog, ITagServer server, ErrorLimit l
                     errors.Add(fileId); // not_accessible (deleted, unshared) or unknown: tried again next time
                     break;
             }
+        }
+        if (failed is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failed).Throw();
         }
         return (changed, false);
     }
