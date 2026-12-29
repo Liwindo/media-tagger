@@ -147,6 +147,28 @@ public static class VocabularyFile
             check => check.BlockedTerms.SequenceEqual(keep));
     }
 
+    /// <summary>
+    /// Leaves a word out of the missing terms of the term list page, or suggests it again ("notSuggested"); every PC with
+    /// this file follows. Changes no analysis.
+    /// </summary>
+    public static void SetNotSuggested(string path, string word, bool notSuggested)
+    {
+        word = word.Trim();
+        var vocab = Vocabulary.LoadFile(path);
+        var listed = vocab.NotSuggested.Contains(word, StringComparer.OrdinalIgnoreCase);
+        if (notSuggested && !listed && Vocabulary.IsValidTag(word))
+        {
+            Change(path, vocab, text => [JsonFileEdit.Append(text, "notSuggested", Json(word))],
+                check => check.NotSuggested.Contains(word, StringComparer.Ordinal));
+        }
+        else if (!notSuggested && listed)
+        {
+            var keep = vocab.NotSuggested.Where(w => !string.Equals(w, word, StringComparison.OrdinalIgnoreCase)).ToList();
+            Change(path, vocab, text => [JsonFileEdit.Replace(text, "notSuggested", JsonFileEdit.JsonArray(keep))],
+                check => check.NotSuggested.SequenceEqual(keep));
+        }
+    }
+
     /// <summary>A term to write back: kind and group as in <see cref="VocabularyChanges.Snapshot"/>.</summary>
     internal sealed record Restored(string Term, string Kind, string Group, bool Sensitive);
 

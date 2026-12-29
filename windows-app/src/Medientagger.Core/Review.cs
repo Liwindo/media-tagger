@@ -8,6 +8,12 @@ public sealed record ReviewItem(CatalogFile File, FileResult Result, IReadOnlySe
     /// <summary>Tags the user says are missing (not part of the error rate; used for tuning).</summary>
     public IReadOnlySet<string> Missing { get; init; } = new HashSet<string>();
 
+    /// <summary>
+    /// Tags of the AI the user deleted in Nextcloud (never uploaded again for this file). Filled only for the option
+    /// "all analysed files" (<see cref="ReviewScope.Items"/>).
+    /// </summary>
+    public IReadOnlySet<string> Gone { get; init; } = new HashSet<string>();
+
     /// <summary>Accepted tags the user saw at the last review (empty if never reviewed).</summary>
     public IReadOnlySet<string> Seen { get; init; } = new HashSet<string>();
 

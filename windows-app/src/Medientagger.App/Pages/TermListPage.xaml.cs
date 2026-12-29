@@ -30,6 +30,23 @@ public sealed class TermListRow(string term, string note)
 }
 
 /// <summary>
+/// A word of the descriptions that is no term (<see cref="TermGaps"/>), with its line and the names of its two buttons for
+/// screen readers (built with the list). A class with reference equality, like <see cref="TermListRow"/>.
+/// </summary>
+public sealed class TermGapRow(string word, string note)
+{
+    public string Word { get; } = word;
+
+    public string Note { get; } = note;
+
+    public string FillName { get; } = L10n.Format(Strings.Terms_GapFillName, word);
+
+    public string HideName { get; } = L10n.Format(Strings.Terms_GapHideName, word);
+
+    public override string ToString() => Word + ", " + Note;
+}
+
+/// <summary>
 /// The term list of the tag language in the app ("All functions"): add a term to a group or list and remove one. Before
 /// adding, the page counts the files the change would analyse again and asks if there are any; before removing a term
 /// that is an AI tag somewhere, it asks with the number of files and of those in Nextcloud. Removing here is the
@@ -100,12 +117,16 @@ public partial class TermListPage : UserControl, IPage
         try
         {
             var log = _session.Log;
-            var (file, use, held) = await Task.Run(() =>
+            var (file, use, held, gaps) = await Task.Run(() =>
             {
                 var pipe = ctx.CreatePipeline();
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 var s = VocabularyChanges.Apply(c, pipe.Vocabulary, pipe.Version, DateTimeOffset.UtcNow, log); // the file as it is now counts
-                return (ctx.LoadVocabularyFile(), c.TermUse(), s.Held);
+                // the words of the descriptions that are no term - only while descriptions are made
+                var gaps = ctx.DescriptionVersion is { } version
+                    ? TermGaps.Find(TermGaps.Sentences(c, RunController.InSelection(c, ctx.Config), version, pipe.Vocabulary), pipe.Vocabulary)
+                    : null;
+                return (ctx.LoadVocabularyFile(), c.TermUse(), s.Held, gaps);
             });
             _file = file;
             _use = use;
@@ -128,6 +149,7 @@ public partial class TermListPage : UserControl, IPage
             ListInfo.Text = L10n.Format(Strings.Terms_ListInfo, choices.Sum(c => TermsOf(file, c.Place).Count));
             TextLink.Show(ApprovalsNote, Strings.Terms_ApprovalsNote, Strings.Terms_ToApprovals, "approvals", _navigate, "TermApprovalsLink");
             ShowRows();
+            ShowGaps(gaps, file.NotSuggested);
             if (held)
             {
                 ShowProblem(Strings.Terms_Held, Strings.Terms_ToOverview, "overview");
@@ -138,6 +160,11 @@ public partial class TermListPage : UserControl, IPage
             }
             Cards.IsEnabled = !held;
             Cards.Visibility = Visibility.Visible;
+            if (_showGaps && GapsCard.Visibility == Visibility.Visible)
+            {
+                GapsCard.BringIntoView();
+            }
+            _showGaps = false;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException or ConfigException
                                        or System.Text.Json.JsonException)
@@ -146,6 +173,98 @@ public partial class TermListPage : UserControl, IPage
             Cards.Visibility = Visibility.Collapsed;
             _session.Log.Error("Terms", "Term list not readable", e);
         }
+    }
+
+    /// <summary>"gaps": the overview's link to the missing terms (shown once the page has loaded).</summary>
+    public void ShowSection(string section)
+    {
+        if (section == "gaps")
+        {
+            _showGaps = true;
+            if (!_busy && GapsCard.Visibility == Visibility.Visible)
+            {
+                GapsCard.BringIntoView();
+            }
+        }
+    }
+
+    private bool _showGaps;
+
+    /// <summary>
+    /// The card of the missing terms: shown while descriptions are made and there is a word to suggest or a word left out;
+    /// without a word a line says so.
+    /// </summary>
+    private void ShowGaps(IReadOnlyList<TermGap>? gaps, IReadOnlyList<string> hidden)
+    {
+        GapsCard.Visibility = gaps is not null && (gaps.Count > 0 || hidden.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
+        GapList.ItemsSource = gaps?.Select(g => new TermGapRow(g.Word, g.WithoutTags == 0
+            ? L10n.Plural(g.Files, Strings.Common_Files_One, Strings.Common_Files_Other)
+            : L10n.Format(g.Files == 1 ? Strings.Terms_GapFiles_One : Strings.Terms_GapFiles_Other, g.Files, g.WithoutTags))).ToList();
+        GapsNone.Visibility = gaps is { Count: 0 } ? Visibility.Visible : Visibility.Collapsed;
+        GapsHidden.Text = hidden.Count > 0 ? L10n.Format(Strings.Terms_GapsHidden, string.Join(", ", hidden)) : "";
+        GapsHidden.Visibility = GapsHiddenRow.Visibility = hidden.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>"Eintragen": the word goes into the card "Begriff aufnehmen"; the user picks the group and adds it there.</summary>
+    private void GapFill_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TermGapRow row)
+        {
+            NewTerm.Text = row.Word;
+            NewTerm.BringIntoView();
+            NewTerm.Focus();
+            NewTerm.SelectAll();
+        }
+    }
+
+    /// <summary>"Nicht vorschlagen": the word is kept in the term list ("notSuggested") and left out on every PC.</summary>
+    private async void GapHide_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is TermGapRow row && _session.Context is { } ctx)
+        {
+            await ChangeNotSuggestedAsync(() => Medientagger.Core.VocabularyFile.SetNotSuggested(ctx.VocabularyFile, row.Word, true));
+        }
+    }
+
+    /// <summary>"Alle wieder vorschlagen": the words left out come back.</summary>
+    private async void GapsShowAgain_Click(object sender, RoutedEventArgs e)
+    {
+        if (_file is { } file && _session.Context is { } ctx)
+        {
+            var words = file.NotSuggested.ToList();
+            await ChangeNotSuggestedAsync(() =>
+            {
+                foreach (var w in words)
+                {
+                    Medientagger.Core.VocabularyFile.SetNotSuggested(ctx.VocabularyFile, w, false);
+                }
+            });
+        }
+    }
+
+    private async Task ChangeNotSuggestedAsync(Action change)
+    {
+        if (_busy)
+        {
+            return;
+        }
+        _busy = true;
+        try
+        {
+            await Task.Run(change);
+            _session.Log.Info("Terms", "Words left out of the missing terms changed");
+        }
+        catch (Exception ex) when (ex is ConfigException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            ShowLine(ErrorText.Line(ex, Strings.Common_NotSaved));
+            _session.Log.Warn("Terms", "Words left out of the missing terms not saved: " + ex.Message);
+            return;
+        }
+        finally
+        {
+            _busy = false;
+        }
+        await LoadAsync();
     }
 
     private void ShowProblem(string text, string? link, string? target)

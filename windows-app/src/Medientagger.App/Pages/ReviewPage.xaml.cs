@@ -68,7 +68,16 @@ public sealed class ReviewRow(CatalogFile file, FileResult result, IEnumerable<s
     /// <summary>Kept by the recorded release although new tags came since the user's look (<see cref="ReviewItem.Held"/>); ends with a look.</summary>
     public bool Held { get; init; }
 
-    public ReviewItem ToItem() => new(File, Result, Wrong, Reviewed) { Missing = Missing.ToHashSet(StringComparer.Ordinal), Seen = Seen, Held = Held && !Reviewed };
+    /// <summary>Tags of the AI the user deleted in Nextcloud (option "all analysed files").</summary>
+    public IReadOnlySet<string> Gone { get; init; } = new HashSet<string>();
+
+    /// <summary>Proposals the checks rejected (option "all analysed files"; the source of the suggestions).</summary>
+    public IReadOnlyList<Candidate> Rejected { get; init; } = [];
+
+    public ReviewItem ToItem() => new(File, Result, Wrong, Reviewed)
+    {
+        Missing = Missing.ToHashSet(StringComparer.Ordinal), Seen = Seen, Held = Held && !Reviewed, Gone = Gone,
+    };
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -83,9 +92,10 @@ public sealed class ReviewRow(CatalogFile file, FileResult result, IEnumerable<s
     public override string ToString() => $"{Mark} {Name} {WrongText}".TrimEnd(); // UI Automation name
 }
 
-/// <summary>A choice of a filter of the option "all analysed files": null value = everything. The label is built with the
-/// list (texts of bindings are never translated in a getter).</summary>
-public sealed record ReviewFilterChoice(string? Value, string Label)
+/// <summary>A choice of a filter of the option "all analysed files": null value = everything; <paramref name="WithoutTags"/>:
+/// the files without a tag (<see cref="ReviewScope.WithoutTags"/>). The label is built with the list (texts of bindings
+/// are never translated in a getter).</summary>
+public sealed record ReviewFilterChoice(string? Value, string Label, bool WithoutTags = false)
 {
     public override string ToString() => Label; // UI Automation name (screen readers, tests\ui\review_view.ps1)
 }
@@ -320,7 +330,7 @@ public partial class ReviewPage : UserControl, IPage
             var ctx = _session.Context;
             var log = _session.Log;
             var version = ctx?.DescriptionVersion;
-            var (items, vocab, measured, sentences, judged, own, waiting) = await Task.Run(() =>
+            var (items, vocab, measured, sentences, judged, own, waiting, rejected) = await Task.Run(() =>
             {
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 var vocab = ApplyVocabulary(c, ctx, log);
@@ -331,7 +341,7 @@ public partial class ReviewPage : UserControl, IPage
                 // the user's own sentences stand for their files (no sentence part while the descriptions are off)
                 var own = version is null ? new Dictionary<long, string>() : c.OwnDescriptions(ids);
                 var waiting = version is null ? [] : c.PendingOwnDescriptions().Select(p => p.File).ToHashSet();
-                return (items, vocab, c.MeasuredTrialIds(), sentences, c.DescriptionReviews(ids), own, waiting);
+                return (items, vocab, c.MeasuredTrialIds(), sentences, c.DescriptionReviews(ids), own, waiting, c.RejectedCandidates(ids));
             });
             UseVocabulary(vocab);
             _measured = measured;
@@ -350,6 +360,7 @@ public partial class ReviewPage : UserControl, IPage
                 {
                     CheckOnly = true, Sentence = sentence, SentenceJudged = judgement is not null, SentenceWrong = judgement?.Item2 == true,
                     OwnSentence = own.GetValueOrDefault(i.File.Id), OwnWaiting = waiting.Contains(i.File.Id),
+                    Gone = i.Gone, Rejected = rejected.GetValueOrDefault(i.File.Id) ?? [],
                 };
             })];
             StatsBox.Visibility = EmptyBox.Visibility = AssistantArea.Visibility = Visibility.Collapsed;
@@ -365,16 +376,22 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
-    /// <summary>The folders and terms of all analysed files; a filter chosen before stays if it is still there.</summary>
+    /// <summary>
+    /// The folders and terms of all analysed files, after "all terms" the files without a tag; a filter chosen before
+    /// stays if it is still there (the overview's link asks for the files without a tag, <see cref="ShowSection"/>).
+    /// </summary>
     private void FillFilters()
     {
         var folder = (FolderFilter.SelectedItem as ReviewFilterChoice)?.Value;
-        var term = (TermFilter.SelectedItem as ReviewFilterChoice)?.Value;
+        var chosen = TermFilter.SelectedItem as ReviewFilterChoice;
+        var withoutTags = _wantWithoutTags || chosen?.WithoutTags == true;
+        _wantWithoutTags = false;
         var items = _allRows.Select(r => r.ToItem()).ToList();
         static string Counted(string name, int files) => string.Format(CultureInfo.CurrentCulture, "{0} ({1:N0})", name, files);
         List<ReviewFilterChoice> folders = [new(null, Strings.Review_FilterAllFolders),
             .. ReviewScope.Folders(items).Select(f => new ReviewFilterChoice(f.Folder, Counted(f.Folder, f.Files)))];
-        List<ReviewFilterChoice> terms = [new(null, Strings.Review_FilterAllTerms),
+        var untagged = new ReviewFilterChoice(null, Counted(Strings.Review_FilterNoTags, ReviewScope.WithoutTags(items).Count), WithoutTags: true);
+        List<ReviewFilterChoice> terms = [new(null, Strings.Review_FilterAllTerms), untagged,
             .. ReviewScope.Terms(items).Select(t => new ReviewFilterChoice(t.Term, Counted(t.Term, t.Files)))];
         _fillingFilters = true;
         try
@@ -382,13 +399,17 @@ public partial class ReviewPage : UserControl, IPage
             FolderFilter.ItemsSource = folders;
             FolderFilter.SelectedItem = folders.Find(f => f.Value == folder) ?? folders[0];
             TermFilter.ItemsSource = terms;
-            TermFilter.SelectedItem = terms.Find(t => string.Equals(t.Value, term, StringComparison.OrdinalIgnoreCase)) ?? terms[0];
+            TermFilter.SelectedItem = withoutTags ? untagged
+                : terms.Find(t => !t.WithoutTags && t.Value is not null && string.Equals(t.Value, chosen?.Value, StringComparison.OrdinalIgnoreCase)) ?? terms[0];
         }
         finally
         {
             _fillingFilters = false;
         }
     }
+
+    /// <summary>The next filling of the filters chooses "without tags" (set by <see cref="ShowSection"/> before the rows are there).</summary>
+    private bool _wantWithoutTags;
 
     /// <summary>A search typed and not applied yet (the page bench waits for none instead of a fixed time).</summary>
     internal bool SearchPending => _searchDelay.IsEnabled;
@@ -412,9 +433,11 @@ public partial class ReviewPage : UserControl, IPage
     {
         _searchDelay.Stop(); // applied now
         var folder = (FolderFilter.SelectedItem as ReviewFilterChoice)?.Value;
-        var term = (TermFilter.SelectedItem as ReviewFilterChoice)?.Value;
-        var keep = ReviewScope.Search(ReviewScope.Filter(_allRows.Select(r => r.ToItem()), folder, term), _allSentences, ReviewScope.Words(SearchBox.Text))
-            .Select(i => i.File.Id).ToHashSet();
+        var choice = TermFilter.SelectedItem as ReviewFilterChoice;
+        var filtered = choice?.WithoutTags == true
+            ? ReviewScope.WithoutTags(ReviewScope.Filter(_allRows.Select(r => r.ToItem()), folder, null))
+            : ReviewScope.Filter(_allRows.Select(r => r.ToItem()), folder, choice?.Value);
+        var keep = ReviewScope.Search(filtered, _allSentences, ReviewScope.Words(SearchBox.Text)).Select(i => i.File.Id).ToHashSet();
         _rows = [.. _allRows.Where(r => keep.Contains(r.File.Id))];
         FileList.SelectedItem = null; // a new list - select afresh instead of letting WPF carry the selection over
         FileList.ItemsSource = _rows;
@@ -905,6 +928,28 @@ public partial class ReviewPage : UserControl, IPage
             System.Windows.Automation.AutomationProperties.SetAutomationId(chip, "Missing" + n.ToString(CultureInfo.InvariantCulture));
             chip.Click += async (_, _) => await SetMissingAsync(row, tag, false);
             TagPanel.Children.Add(chip);
+        }
+        BuildSuggestions(row);
+    }
+
+    /// <summary>
+    /// Option "all analysed files" only (the sample is measured as the models tagged it): proposals the AI rejected
+    /// (<see cref="TagSuggestions"/>); a click adds one as a tag entered as missing, like "Fehlt ein Tag?".
+    /// </summary>
+    private void BuildSuggestions(ReviewRow row)
+    {
+        SuggestionPanel.Children.Clear();
+        var tags = _all && row.CheckOnly && _vocab is { } vocab ? TagSuggestions.For(row.Rejected, vocab, row.Wrong, row.Result.Tags.Concat(row.Missing)) : [];
+        SuggestionBox.Visibility = tags.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var n = 0;
+        foreach (var tag in tags)
+        {
+            n++;
+            var chip = new Button { Content = tag, Style = (Style)FindResource("SuggestionChip"), ToolTip = L10n.Format(Strings.Review_SuggestionTip, tag) };
+            System.Windows.Automation.AutomationProperties.SetName(chip, tag);
+            System.Windows.Automation.AutomationProperties.SetAutomationId(chip, "Suggestion" + n.ToString(CultureInfo.InvariantCulture));
+            chip.Click += async (_, _) => await SetMissingAsync(row, tag, true);
+            SuggestionPanel.Children.Add(chip);
         }
     }
 

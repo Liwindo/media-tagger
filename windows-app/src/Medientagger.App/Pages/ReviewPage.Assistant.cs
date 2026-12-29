@@ -111,12 +111,30 @@ public partial class ReviewPage
     /// itself only once per round, so without this they would show the file view after it was closed once.
     /// If the round needs no assistant, loading the page closes it again (<see cref="ShowAssistant"/>).
     /// </summary>
+    /// "untagged": the overview's link to the files without a tag - the option "all analysed files" with that filter
+    /// (only in the view "Alle Funktionen", which has the option).
     public void ShowSection(string section)
     {
         if (section == "assistant")
         {
             ModeSample.IsChecked = true; // the assistant belongs to the sample (option "all analysed files")
             SetAssistantOpen(true);
+        }
+        else if (section == "untagged" && _session.View != AppView.Simple)
+        {
+            _wantWithoutTags = true; // taken by the next filling of the filters
+            if (ModeAll.IsChecked == true)
+            {
+                if (!_loading && _allRows.Count > 0)
+                {
+                    FillFilters();
+                    ShowAllRows(Current?.File.Id);
+                }
+            }
+            else
+            {
+                ModeAll.IsChecked = true; // Mode_Changed loads the option, its filling of the filters takes the wish
+            }
         }
     }
 

@@ -301,9 +301,6 @@ Details: Diagnostics → Log</value>
   <data name="Overview_InCatalog" xml:space="preserve">
     <value>In your selection</value>
   </data>
-  <data name="Overview_Tagged" xml:space="preserve">
-    <value>Tagged</value>
-  </data>
   <data name="Overview_Pending" xml:space="preserve">
     <value>Waiting for analysis</value>
   </data>
@@ -387,7 +384,7 @@ The solution assistant on the review page shows four ways: block terms, tag more
     <value>You can follow and pause it on the “Analysis” page.</value>
   </data>
   <data name="Overview_NextDoneTitle" xml:space="preserve">
-    <value>All files are tagged</value>
+    <value>All files are analysed</value>
   </data>
   <data name="Overview_NextDoneText" xml:space="preserve">
     <value>New files in your selection are added at the next run. When it runs is set under Setup → New photos.</value>
@@ -3791,5 +3788,62 @@ Switching it on analyses {0:N0} files again{1}; then the trial run analyses the 
   </data>
   <data name="Approvals_ToTerms" xml:space="preserve">
     <value>Open the term list</value>
+  </data>
+  <data name="Overview_Analysed" xml:space="preserve">
+    <value>Analysed</value>
+  </data>
+  <data name="Overview_WithoutTags_One" xml:space="preserve">
+    <value>{0:N0} of them without tags</value>
+  </data>
+  <data name="Overview_WithoutTags_Other" xml:space="preserve">
+    <value>{0:N0} of them without tags</value>
+  </data>
+  <data name="Overview_ShowWithoutTags" xml:space="preserve">
+    <value>Show in the review view</value>
+  </data>
+  <data name="Overview_ShowTermGaps" xml:space="preserve">
+    <value>Show missing terms</value>
+  </data>
+  <data name="Review_FilterNoTags" xml:space="preserve">
+    <value>Without tags</value>
+  </data>
+  <data name="Review_SuggestionsLabel" xml:space="preserve">
+    <value>Not recognised with certainty:</value>
+  </data>
+  <data name="Review_SuggestionTip" xml:space="preserve">
+    <value>Enters “{0}” as a missing tag; after “Reviewed, next” it goes to Nextcloud as an own tag. The AI considered it, but not with enough certainty.</value>
+  </data>
+  <data name="Terms_GapsTitle" xml:space="preserve">
+    <value>Often in descriptions, not in the term list</value>
+  </data>
+  <data name="Terms_GapsText" xml:space="preserve">
+    <value>Words from the descriptions of your photos and videos that are no term. “Fill in” puts one into “Add a term”; choose the group there.</value>
+  </data>
+  <data name="Terms_GapFiles_One" xml:space="preserve">
+    <value>{0:N0} file, {1:N0} of them without tags</value>
+  </data>
+  <data name="Terms_GapFiles_Other" xml:space="preserve">
+    <value>{0:N0} files, {1:N0} of them without tags</value>
+  </data>
+  <data name="Terms_GapFill" xml:space="preserve">
+    <value>Fill in</value>
+  </data>
+  <data name="Terms_GapFillName" xml:space="preserve">
+    <value>Fill in {0}</value>
+  </data>
+  <data name="Terms_GapHide" xml:space="preserve">
+    <value>Don't suggest</value>
+  </data>
+  <data name="Terms_GapHideName" xml:space="preserve">
+    <value>Don't suggest {0}</value>
+  </data>
+  <data name="Terms_GapsHidden" xml:space="preserve">
+    <value>Not suggested: {0}</value>
+  </data>
+  <data name="Terms_GapsShowAgain" xml:space="preserve">
+    <value>Suggest all again</value>
+  </data>
+  <data name="Terms_GapsNone" xml:space="preserve">
+    <value>No frequent word is missing from the term list at the moment.</value>
   </data>
 </root>

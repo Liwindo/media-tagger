@@ -231,8 +231,10 @@
                     </StackPanel>
                     <StackPanel Style="{StaticResource Figure}">
                         <TextBlock x:Name="StatDone" Text="–" Style="{StaticResource ValueCompact}" AutomationProperties.AutomationId="StatDone" />
-                        <TextBlock Text="{x:Static s:Strings.Overview_Tagged}" Style="{StaticResource Body}" Margin="{StaticResource SpaceUnder}" />
-                        <TextBlock x:Name="StatDoneSub" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
+                        <TextBlock Text="{x:Static s:Strings.Overview_Analysed}" Style="{StaticResource Body}" Margin="{StaticResource SpaceUnder}" />
+                        <!-- "no run yet", or how many of them have no tag with links to work on them -->
+                        <TextBlock x:Name="StatDoneSub" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="StatDoneSub" />
                     </StackPanel>
                     <!-- files with something of this PC in Nextcloud (tags, description or image text): what the search can find
                          already - "in Nextcloud" alone would be every synced file -->

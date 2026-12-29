@@ -349,7 +349,7 @@ public partial class OverviewPage : UserControl, IPage
             var limit = _session.ErrorLimit;
             var ctx = _session.Context;
             var now = DateTimeOffset.Now;
-            var (counts, onServer, review, fresh, trialAgain, top, givenUp, missing, pastYear, sentences, judged) = await Task.Run(() =>
+            var (counts, onServer, review, fresh, trialAgain, top, givenUp, missing, pastYear, sentences, judged, (withoutTags, termGaps)) = await Task.Run(() =>
             {
                 using var catalog = Catalog.Open(MedientaggerPaths.Database);
                 // Only what the full run takes (now or after the RAW review round) - not a format switched off,
@@ -363,7 +363,7 @@ public partial class OverviewPage : UserControl, IPage
                     pipeline is not null && TagUploader.NeedsTrialRun(catalog, pipeline),
                     catalog.TopUploadedTags(SearchExampleCount), GivenUp(catalog, ctx), MissingTerms(catalog, ctx),
                     catalog.AnalysedSince(DonationAsk.YearBefore(now)), ctx is null ? null : SentenceWork.Of(catalog, ctx, limit),
-                    ctx is null ? null : DescriptionReviewStats.Of(catalog, limit, ctx.DescriptionVersion));
+                    ctx is null ? null : DescriptionReviewStats.Of(catalog, limit, ctx.DescriptionVersion), Untagged(catalog, ctx, planned));
             });
             ShowMissingTerms(missing);
             ShowAccuracy(review);
@@ -379,7 +379,7 @@ public partial class OverviewPage : UserControl, IPage
                 + " · " + L10n.Plural(Sum((s, k) => s != FileStatus.Missing && k == MediaKind.Video), Strings.Overview_Videos_One, Strings.Overview_Videos_Other);
             var done = Sum((s, _) => s == FileStatus.Done);
             StatDone.Text = N0(done);
-            ShowCaption(StatDoneSub, done == 0 ? Strings.Overview_NoRunYet : null);
+            ShowDoneCaption(done, withoutTags, termGaps);
             var pending = Sum((s, _) => s == FileStatus.Pending);
             StatPending.Text = N0(pending);
             var describeOnly = sentences?.DescribeOnly ?? 0;
@@ -405,6 +405,53 @@ public partial class OverviewPage : UserControl, IPage
             StatTotal.Text = "–";
             ShowProblem(Strings.Overview_DbUnreadable);
         }
+    }
+
+    /// <summary>
+    /// The analysed files without a tag (<see cref="ReviewScope.WithoutTags"/>, of what the full run takes) and whether the
+    /// term list page has missing terms to show (<see cref="TermGaps"/>). Off the UI thread.
+    /// </summary>
+    private static (int WithoutTags, bool TermGaps) Untagged(Catalog catalog, AppContextInfo? ctx, Func<CatalogFile, bool> planned)
+    {
+        var files = catalog.Files().Where(f => f.Status != FileStatus.Missing && planned(f)).ToList();
+        var count = ReviewScope.WithoutTags(ReviewScope.Items(catalog, files)).Count;
+        if (count == 0 || ctx is not { DescriptionVersion: { } version })
+        {
+            return (count, false);
+        }
+        try
+        {
+            var vocab = ctx.LoadVocabulary();
+            return (count, TermGaps.Find(TermGaps.Sentences(catalog, files, version, vocab), vocab).Count > 0);
+        }
+        catch (Exception e) when (e is ConfigException or IOException or System.Text.Json.JsonException)
+        {
+            return (count, false); // the term list page says what is wrong with the file
+        }
+    }
+
+    /// <summary>
+    /// Under "Analysed": "no run yet", or how many of them have no tag, with links to go through them (the review view's
+    /// option "all analysed files" exists only in the view "Alle Funktionen") and to the missing terms.
+    /// </summary>
+    private void ShowDoneCaption(int done, int withoutTags, bool termGaps)
+    {
+        if (done == 0 || withoutTags == 0)
+        {
+            ShowCaption(StatDoneSub, done == 0 ? Strings.Overview_NoRunYet : null);
+            return;
+        }
+        var links = new List<(string, string, string)>();
+        if (_session.View != AppView.Simple)
+        {
+            links.Add((Strings.Overview_ShowWithoutTags, "review#untagged", "ShowWithoutTags"));
+        }
+        if (termGaps)
+        {
+            links.Add((Strings.Overview_ShowTermGaps, "terms#gaps", "ShowTermGaps"));
+        }
+        TextLink.Show(StatDoneSub, L10n.Plural(withoutTags, Strings.Overview_WithoutTags_One, Strings.Overview_WithoutTags_Other), links, _navigate);
+        StatDoneSub.Visibility = Visibility.Visible;
     }
 
     private static void ShowCaption(TextBlock caption, string? text)

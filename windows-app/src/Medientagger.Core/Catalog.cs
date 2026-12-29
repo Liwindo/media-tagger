@@ -1301,6 +1301,32 @@ public sealed partial class Catalog : IDisposable
         return list;
     }
 
+    /// <summary>
+    /// The rejected content terms and meme topics of these files' current analyses, in proposal order (the source of
+    /// <see cref="TagSuggestions"/>); one query for every file.
+    /// </summary>
+    public IReadOnlyDictionary<long, IReadOnlyList<Candidate>> RejectedCandidates(IEnumerable<long> files)
+    {
+        var wanted = files.ToHashSet();
+        var result = new Dictionary<long, List<Candidate>>();
+        using var q = Cmd("SELECT file, tag, kind, p_verify, p_cross, reason FROM candidates WHERE accepted = 0 AND kind IN ('content','topic') ORDER BY file, ord", null);
+        using var r = q.ExecuteReader();
+        while (r.Read())
+        {
+            var f = r.GetInt64(0);
+            if (wanted.Contains(f))
+            {
+                if (!result.TryGetValue(f, out var list))
+                {
+                    result[f] = list = [];
+                }
+                list.Add(new Candidate(r.GetString(1), Enum.Parse<CandidateKind>(r.GetString(2), true), r.IsDBNull(3) ? null : r.GetDouble(3),
+                    r.IsDBNull(4) ? null : r.GetDouble(4), false, r.IsDBNull(5) ? null : r.GetString(5)));
+            }
+        }
+        return result.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<Candidate>)kv.Value);
+    }
+
     /// <summary>Latest result per file: image type, accepted tags (in proposal order), text read from the images.</summary>
     public IReadOnlyDictionary<long, FileResult> Results(IEnumerable<long> files)
     {

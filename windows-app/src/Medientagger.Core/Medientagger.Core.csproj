@@ -25,5 +25,7 @@
     <!-- Model prompts, one file per tag language (ModelPrompts): built into this DLL, never editable by users. A new
          tag language is a new file here. WithCulture=false: ".de" is a language of the TAGS, not a UI satellite. -->
     <EmbeddedResource Include="Prompts\prompts.*.json" WithCulture="false" LogicalName="Medientagger.Prompts.%(Filename)%(Extension)" />
+    <!-- General words of descriptions per tag language (TermGaps), like the prompts. -->
+    <EmbeddedResource Include="Words\general.*.txt" WithCulture="false" LogicalName="Medientagger.Words.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -124,6 +124,12 @@ public sealed partial record Vocabulary(
     /// <summary>Names the user declined on the approval page: never shown there again (never a tag either).</summary>
     public IReadOnlyList<string> DeclinedNames { get; init; } = [];
 
+    /// <summary>
+    /// Words the user does not want among the missing terms of the term list page ("notSuggested", <see cref="TermGaps"/>):
+    /// kept in the file so every PC with it leaves them out. Changes no analysis (not part of the fingerprint).
+    /// </summary>
+    public IReadOnlyList<string> NotSuggested { get; init; } = [];
+
     /// <summary>Terms the user blocked in the solution assistant ("blockedTerms"): defined, but never tagged.</summary>
     public IReadOnlyList<string> BlockedTerms { get; init; } = [];
 
@@ -267,6 +273,7 @@ public sealed partial record Vocabulary(
             Aliases = root.TryGetProperty("aliases", out var al) ? AliasMap(al) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
             DeclinedNames = root.TryGetProperty("declinedNames", out var dn) ? Words(dn, "declinedNames") : [],
             BlockedTerms = root.TryGetProperty("blockedTerms", out var bt) ? Words(bt, "blockedTerms") : [],
+            NotSuggested = root.TryGetProperty("notSuggested", out var ns) ? Words(ns, "notSuggested") : [],
         };
         vocab.Validate();
         return vocab with { DefinedTerms = vocab.AllTerms.Append(vocab.PhotoType).ToHashSet(StringComparer.Ordinal) };

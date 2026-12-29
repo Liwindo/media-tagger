@@ -70,6 +70,33 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- A proposal the AI rejected (option "all analysed files"): click adds it as a tag entered as missing. -->
+        <Style x:Key="SuggestionChip" TargetType="Button">
+            <Setter Property="Margin" Value="{StaticResource SpaceChip}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="16" Padding="12,4" BorderThickness="1" Background="Transparent"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="+" Style="{StaticResource BodyStrong}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,4,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="{TemplateBinding Content}" Style="{StaticResource Body}" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <!-- the page fills the window; only when the window is too low for the preview's minimum height (FrameArea) does it
@@ -356,6 +383,11 @@
                         <!-- the sentence of the file (built with the chips; click or 0 = wrong; in the option "all analysed files" also
                              the user's own sentence) -->
                         <local:SentencePanel x:Name="SentenceHost" Visibility="Collapsed" />
+                        <!-- option "all analysed files": proposals the AI rejected; a click adds one like "Fehlt ein Tag?" -->
+                        <StackPanel x:Name="SuggestionBox" Margin="{StaticResource SpaceAfterItem}" Visibility="Collapsed" AutomationProperties.AutomationId="SuggestionBox">
+                            <TextBlock Text="{x:Static s:Strings.Review_SuggestionsLabel}" Style="{StaticResource Caption}" />
+                            <WrapPanel x:Name="SuggestionPanel" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="SuggestionPanel" />
+                        </StackPanel>
                         <!-- question, input (shrinks with the window, never the button) and button; the hint below on its own line:
                              in one horizontal row the button was cut off in a small window (layout test) -->
                         <Grid Margin="{StaticResource SpaceAfterItem}">

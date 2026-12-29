@@ -23,7 +23,14 @@ public static class ReviewScope
     {
         ArgumentNullException.ThrowIfNull(catalog);
         var done = catalog.CheckedFiles();
-        return [.. catalog.ReviewItems(files).Select(i => i with { Reviewed = done.Contains(i.File.Id), Seen = new HashSet<string>(), Held = false })];
+        var items = catalog.ReviewItems(files);
+        var gone = catalog.Uploads(items.Select(i => i.File.Id)).Where(u => u.Gone && u.Source == TagSource.Ai)
+            .GroupBy(u => u.File).ToDictionary(g => g.Key, g => (IReadOnlySet<string>)g.Select(u => u.Tag).ToHashSet(Tags));
+        return [.. items.Select(i => i with
+        {
+            Reviewed = done.Contains(i.File.Id), Seen = new HashSet<string>(), Held = false,
+            Gone = gone.GetValueOrDefault(i.File.Id) ?? new HashSet<string>(),
+        })];
     }
 
     /// <summary>Every folder that holds an item, with its parent folders, and how many items lie in it or below; in path order.</summary>
@@ -62,6 +69,14 @@ public static class ReviewScope
     public static IReadOnlyList<ReviewItem> Filter(IEnumerable<ReviewItem> items, string? folder, string? term) =>
         [.. items.Where(i => (folder is null || i.File.RemotePath.StartsWith(folder + "/", StringComparison.Ordinal))
                              && (term is null || i.Result.Tags.Contains(term, Tags) || i.Missing.Contains(term, Tags)))];
+
+    /// <summary>
+    /// The items without a tag: no tag of the AI that is still live - not marked wrong, not deleted by the user in
+    /// Nextcloud (<see cref="ReviewItem.Gone"/>) - and no tag added as missing. Tags set in Nextcloud or on another PC
+    /// are not known here.
+    /// </summary>
+    public static IReadOnlyList<ReviewItem> WithoutTags(IEnumerable<ReviewItem> items) =>
+        [.. items.Where(i => i.Missing.Count == 0 && !i.Result.Tags.Any(t => !i.Wrong.Contains(t, Tags) && !i.Gone.Contains(t, Tags)))];
 
     /// <summary>The words of a search text, split at white space (none: every file).</summary>
     public static IReadOnlyList<string> Words(string? text) => text?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];

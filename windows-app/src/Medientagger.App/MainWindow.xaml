@@ -6,6 +6,10 @@
         Width="1240" Height="820" MinWidth="980" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource ApplicationBackgroundBrush}">
+    <!-- the borders of normal buttons follow light and dark only from the window's resources -->
+    <Window.Resources>
+        <ResourceDictionary Source="Assets/ButtonBorders.xaml" />
+    </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="260" />

@@ -61,6 +61,45 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- words of the descriptions that are no term (TermGaps): "Eintragen" fills the card above, the user picks
+                         the group there; only with descriptions -->
+                    <Border x:Name="GapsCard" Style="{StaticResource Card}" Padding="16" Visibility="Collapsed" AutomationProperties.AutomationId="GapsCard">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static s:Strings.Terms_GapsTitle}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{x:Static s:Strings.Terms_GapsText}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
+                            <TextBlock x:Name="GapsNone" Text="{x:Static s:Strings.Terms_GapsNone}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceBlock}"
+                                       Visibility="Collapsed" AutomationProperties.AutomationId="GapsNone" />
+                            <ItemsControl x:Name="GapList" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="GapList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="{StaticResource SpaceAfterItem}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Word}" Style="{StaticResource Body}" />
+                                                <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Margin="{StaticResource SpaceAside}" VerticalAlignment="Top" Content="{x:Static s:Strings.Terms_GapFill}"
+                                                    Click="GapFill_Click" AutomationProperties.Name="{Binding FillName}" />
+                                            <Button Grid.Column="2" Margin="{StaticResource SpaceAside}" VerticalAlignment="Top" Content="{x:Static s:Strings.Terms_GapHide}"
+                                                    Click="GapHide_Click" AutomationProperties.Name="{Binding HideName}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!-- the words left out, and the way back -->
+                            <TextBlock x:Name="GapsHidden" Style="{StaticResource Caption}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed"
+                                       AutomationProperties.AutomationId="GapsHidden" />
+                            <WrapPanel x:Name="GapsHiddenRow" Style="{StaticResource ActionRow}" Visibility="Collapsed">
+                                <Button x:Name="GapsShowAgainButton" Content="{x:Static s:Strings.Terms_GapsShowAgain}" Margin="{StaticResource SpaceButton}"
+                                        Click="GapsShowAgain_Click" AutomationProperties.AutomationId="GapsShowAgain" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
                     <!-- the terms of one group or list, or what the search finds -->
                     <Border Style="{StaticResource Card}" Padding="16">
                         <StackPanel>

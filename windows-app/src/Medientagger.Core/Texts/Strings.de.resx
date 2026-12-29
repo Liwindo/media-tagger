@@ -300,9 +300,6 @@ Details: Diagnose → Protokoll</value>
   <data name="Overview_InCatalog" xml:space="preserve">
     <value>In deiner Auswahl</value>
   </data>
-  <data name="Overview_Tagged" xml:space="preserve">
-    <value>Getaggt</value>
-  </data>
   <data name="Overview_Pending" xml:space="preserve">
     <value>Warten auf Analyse</value>
   </data>
@@ -386,7 +383,7 @@ Der Lösungs-Assistent in der Prüf-Ansicht zeigt vier Wege: Begriffe sperren, s
     <value>Auf der Seite „Analyse“ kannst du sie verfolgen und pausieren.</value>
   </data>
   <data name="Overview_NextDoneTitle" xml:space="preserve">
-    <value>Alle Dateien sind getaggt</value>
+    <value>Alle Dateien sind analysiert</value>
   </data>
   <data name="Overview_NextDoneText" xml:space="preserve">
     <value>Neue Dateien aus deiner Auswahl kommen beim nächsten Lauf dazu. Wann er läuft, stellst du unter Einrichtung → Neue Fotos ein.</value>
@@ -3790,5 +3787,62 @@ Einschalten analysiert {0:N0} Dateien neu{1}; danach analysiert der Probelauf di
   </data>
   <data name="Approvals_ToTerms" xml:space="preserve">
     <value>Zur Begriffsliste</value>
+  </data>
+  <data name="Overview_Analysed" xml:space="preserve">
+    <value>Analysiert</value>
+  </data>
+  <data name="Overview_WithoutTags_One" xml:space="preserve">
+    <value>davon {0:N0} ohne Tags</value>
+  </data>
+  <data name="Overview_WithoutTags_Other" xml:space="preserve">
+    <value>davon {0:N0} ohne Tags</value>
+  </data>
+  <data name="Overview_ShowWithoutTags" xml:space="preserve">
+    <value>In der Prüf-Ansicht zeigen</value>
+  </data>
+  <data name="Overview_ShowTermGaps" xml:space="preserve">
+    <value>Fehlende Begriffe zeigen</value>
+  </data>
+  <data name="Review_FilterNoTags" xml:space="preserve">
+    <value>Ohne Tags</value>
+  </data>
+  <data name="Review_SuggestionsLabel" xml:space="preserve">
+    <value>Nicht sicher erkannt:</value>
+  </data>
+  <data name="Review_SuggestionTip" xml:space="preserve">
+    <value>Trägt „{0}“ als fehlenden Tag ein; nach „Geprüft, weiter“ geht er als eigener Tag zu Nextcloud. Die KI hat ihn erwogen, aber nicht sicher genug erkannt.</value>
+  </data>
+  <data name="Terms_GapsTitle" xml:space="preserve">
+    <value>Oft in Beschreibungen, nicht in der Begriffsliste</value>
+  </data>
+  <data name="Terms_GapsText" xml:space="preserve">
+    <value>Wörter aus den Beschreibungen deiner Fotos und Videos, die kein Begriff sind. „Eintragen“ setzt es in „Begriff aufnehmen“ ein, dort die Gruppe wählen.</value>
+  </data>
+  <data name="Terms_GapFiles_One" xml:space="preserve">
+    <value>{0:N0} Datei, davon {1:N0} ohne Tags</value>
+  </data>
+  <data name="Terms_GapFiles_Other" xml:space="preserve">
+    <value>{0:N0} Dateien, davon {1:N0} ohne Tags</value>
+  </data>
+  <data name="Terms_GapFill" xml:space="preserve">
+    <value>Eintragen</value>
+  </data>
+  <data name="Terms_GapFillName" xml:space="preserve">
+    <value>{0} eintragen</value>
+  </data>
+  <data name="Terms_GapHide" xml:space="preserve">
+    <value>Nicht vorschlagen</value>
+  </data>
+  <data name="Terms_GapHideName" xml:space="preserve">
+    <value>{0} nicht vorschlagen</value>
+  </data>
+  <data name="Terms_GapsHidden" xml:space="preserve">
+    <value>Nicht vorgeschlagen: {0}</value>
+  </data>
+  <data name="Terms_GapsShowAgain" xml:space="preserve">
+    <value>Alle wieder vorschlagen</value>
+  </data>
+  <data name="Terms_GapsNone" xml:space="preserve">
+    <value>Zurzeit fehlt kein häufiges Wort in der Begriffsliste.</value>
   </data>
 </root>
