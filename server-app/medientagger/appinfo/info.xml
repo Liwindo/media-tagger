@@ -3,18 +3,19 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>medientagger</id>
     <name>Media Tagger</name>
-    <summary>With the Media Tagger Windows app: find photos, videos and memes by tags, descriptions and image texts from local AI</summary>
-    <summary lang="de">Mit der Windows-App Media Tagger: Fotos, Videos und Memes über Tags, Beschreibungen und Bildtexte aus lokaler KI finden</summary>
+    <summary>With the Media Tagger Windows app: find photos, videos and memes by tags, descriptions and texts from images (local AI)</summary>
+    <summary lang="de">Mit der Windows-App Media Tagger: Fotos, Videos und Memes über Tags, Beschreibungen und Texte aus Bildern finden (lokale KI)</summary>
     <description><![CDATA[Find photos, videos and memes in Nextcloud by what they show. A search for *dog beach* finds the photo of a dog on a
 beach, even when it is called `IMG_2041.jpg` – in the web interface and in the Android app.
 
-**This server app does not analyse any files itself: each user needs the Media Tagger app for Windows.** It analyses the
-files in the user's sync folders with local AI and sends tags, descriptions and image texts to this app, which stores them
-privately for each user. Each PC needs Windows 10 or 11, a graphics card with at least 16 GB of video memory and the
-Nextcloud desktop client. [Get the Windows app](https://liwindo.github.io/media-tagger/).
+**This server app does not analyse any files itself: each user needs the Media Tagger Windows app.** It analyses the
+files in the user's sync folders with local AI and sends tags, descriptions and texts from images to this app, which
+stores them privately for each user. Each PC needs Windows 10 or 11, a graphics card with at least 16 GB of video memory
+and the Nextcloud desktop client. [Download the Windows app](https://liwindo.github.io/media-tagger/).
 
 - The images stay on the PC; this server receives only text and runs no AI.
-- Tags come from a fixed list in English or German; a description is one sentence; image texts are read in the picture.
+- Tags come from a fixed list in English or German; a description is one sentence; a text from an image is the writing
+  the AI reads in it.
 - Nothing is uploaded until the user has checked a random sample and the share of wrong tags is below the limit.
 
 Setup: an administrator installs this app (Nextcloud 33 to 35). Each user creates a token in the Nextcloud personal
@@ -22,23 +23,26 @@ settings under *Media Tagger* and pastes it into the Windows app.]]></descriptio
     <description lang="de"><![CDATA[Fotos, Videos und Memes in Nextcloud danach finden, was sie zeigen. Die Suche nach *Hund Strand* findet das Foto eines
 Hundes am Strand, auch wenn es `IMG_2041.jpg` heißt – im Browser und in der Android-App.
 
-**Diese Server-App analysiert selbst keine Dateien: Jeder Benutzer braucht die App Media Tagger für Windows.** Sie
-analysiert die Dateien in seinen Sync-Ordnern mit lokaler KI und schickt Tags, Beschreibungen und Bildtexte an diese
-App, die sie je Benutzer privat speichert. Jeder PC braucht Windows 10 oder 11, eine Grafikkarte mit mindestens 16 GB
-Grafikspeicher und den Nextcloud-Client. [Windows-App laden](https://liwindo.github.io/media-tagger/de/).
+**Diese Server-App analysiert selbst keine Dateien: Jeder Benutzer braucht die Windows-App Media Tagger.** Sie
+analysiert die Dateien in seinen Sync-Ordnern mit lokaler KI und schickt Tags, Beschreibungen und Texte aus Bildern an
+diese App, die sie je Benutzer privat speichert. Jeder PC braucht Windows 10 oder 11, eine Grafikkarte mit mindestens
+16 GB Grafikspeicher und den Nextcloud-Client. [Windows-App herunterladen](https://liwindo.github.io/media-tagger/de/).
 
 - Die Bilder bleiben auf dem PC; dieser Server erhält nur Text und führt keine KI aus.
-- Tags stammen aus einer festen Liste auf Deutsch oder Englisch; eine Beschreibung ist ein Satz; Bildtexte sind im Bild
-  gelesener Text.
+- Tags stammen aus einer festen Liste auf Deutsch oder Englisch; eine Beschreibung ist ein Satz; ein Text aus einem Bild
+  ist die Schrift, die die KI darin liest.
 - Hochgeladen wird erst, wenn der Benutzer eine Zufallsstichprobe geprüft hat und der Anteil falscher Tags unter der
   Grenze liegt.
 
 Einrichtung: Die Administration installiert diese App (Nextcloud 33 bis 35). Jeder Benutzer erstellt in den
 persönlichen Einstellungen von Nextcloud unter *Medientagger* einen Token und fügt ihn in die Windows-App ein.]]></description>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Medientagger contributors</author>
     <namespace>Medientagger</namespace>
+    <documentation>
+        <admin>https://github.com/Liwindo/media-tagger#server-app-administration</admin>
+    </documentation>
     <category>files</category>
     <category>multimedia</category>
     <category>search</category>
@@ -46,9 +50,9 @@ persönlichen Einstellungen von Nextcloud unter *Medientagger* einen Token und f
     <bugs>https://github.com/Liwindo/media-tagger/issues</bugs>
     <repository type="git">https://github.com/Liwindo/media-tagger</repository>
     <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v0.6.0/docs/store-image.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v1.0.1/docs/assets/app-review-en.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v1.0.1/docs/assets/app-setup-en.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v1.0.1/docs/assets/app-overview-en.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v1.2.0/docs/assets/app-review-en.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v1.2.0/docs/assets/app-setup-en.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/Liwindo/media-tagger/v1.2.0/docs/assets/app-overview-en.png</screenshot>
     <donation title="Ko-fi" type="other">https://ko-fi.com/liwindo</donation>
     <donation title="GitHub Sponsors" type="other">https://github.com/sponsors/Liwindo</donation>
     <dependencies>
@@ -69,6 +73,8 @@ persönlichen Einstellungen von Nextcloud unter *Medientagger* einen Token und f
         <command>OCA\Medientagger\Command\PurgeCommand</command>
     </commands>
     <settings>
+        <admin>OCA\Medientagger\Settings\Admin</admin>
+        <admin-section>OCA\Medientagger\Settings\AdminSection</admin-section>
         <personal>OCA\Medientagger\Settings\Personal</personal>
         <personal-section>OCA\Medientagger\Settings\PersonalSection</personal-section>
     </settings>

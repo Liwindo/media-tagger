@@ -32,6 +32,7 @@ public partial class AboutCard : UserControl
         _session = session;
         _sponsor = sponsor is { Scheme: "https" } ? sponsor : null;
         SupportPanel.Visibility = _sponsor is null ? Visibility.Collapsed : Visibility.Visible;
+        Spacing.Apply(LicenseText, _sponsor is null ? "SpaceContent" : "SpaceBlock"); // under the title, or under the donation part
         StatusBox.Show(AboutBox, AboutStatus, "");
     }
 

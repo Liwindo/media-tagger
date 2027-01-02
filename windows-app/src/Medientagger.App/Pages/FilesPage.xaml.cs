@@ -104,14 +104,20 @@ public partial class FilesPage : UserControl, IPage
     private int _shown; // counts the files shown: an answer for an earlier one is dropped
     private bool _loading;
 
+    /// <summary>The list is being loaded (the page bench waits for it).</summary>
+    internal bool IsLoading => _loading;
+
     /// <summary>A typed search not applied yet (the short pause runs; the page bench waits for it).</summary>
     internal bool SearchPending => _searchDelay.IsEnabled;
 
     private bool _busy;
 
-    public FilesPage(AppSession session)
+    private readonly Action<string> _navigate;
+
+    public FilesPage(AppSession session, Action<string> navigate)
     {
         _session = session;
+        _navigate = navigate;
         _previews = new PreviewCache(session, "Files");
         InitializeComponent();
         _searchDelay = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -147,6 +153,26 @@ public partial class FilesPage : UserControl, IPage
         {
             _session.Log.Warn("Files", "Width of the file list not saved: " + ex.Message);
         }
+    }
+
+    /// <summary>The navigation target that opens this page searching for <paramref name="words"/> ("files#search:beach").</summary>
+    public static string SearchTarget(string words) => "files#" + SearchSection + words;
+
+    private const string SearchSection = "search:";
+
+    /// <summary>
+    /// "search:…" (Enter in the search of the page "Start"): the list filtered by these words over all files, the filter
+    /// "only own tags" off. The search box filters as when typed (also once the files have loaded).
+    /// </summary>
+    public void ShowSection(string section)
+    {
+        if (!section.StartsWith(SearchSection, StringComparison.Ordinal))
+        {
+            return;
+        }
+        OnlyMine.IsChecked = false;
+        SearchBox.Text = section[SearchSection.Length..];
+        SearchBox.CaretIndex = SearchBox.Text.Length;
     }
 
     public async void OnShown()
@@ -232,7 +258,7 @@ public partial class FilesPage : UserControl, IPage
             });
             _vocab = vocab;
             _terms = vocab is null ? [] : ReviewInput.Terms(vocab);
-            TagInput.ItemsSource = _terms;
+            ComboEntries.Set(TagInput, _terms); // unchanged: a tag being typed keeps its open suggestions
             _rows = rows;
             if (_rows.Count == 0)
             {
@@ -244,7 +270,9 @@ public partial class FilesPage : UserControl, IPage
             ApplyFilter();
             if (_chosen is { } chosen)
             {
-                BuildSentence(chosen); // the row of the chosen file is a new one now (the view or the switch may have changed)
+                // the row of the chosen file is a new one now (the view or the switch may have changed); a text box open
+                // for its own sentence stays with what is typed
+                BuildSentence(chosen, sameFile: true);
             }
             await ShowPendingAsync();
         }
@@ -337,8 +365,11 @@ public partial class FilesPage : UserControl, IPage
         ChooseInfo.Visibility = Visibility.Collapsed;
         FileName.Text = row.Name;
         var kind = row.File.Kind == MediaKind.Video ? L10n.Format(Strings.Review_TypeVideo, AnalysisRunner.VideoFrameCount) : Strings.Review_TypeImage;
+        // a video says so (and how many frames the AI saw); for a picture the recognised type says enough ("Foto · … Foto")
+        var recognised = row.Result?.ImageType ?? Strings.Review_TypeUnclear;
         FileMeta.Text = row.Result is null ? L10n.Format(Strings.Files_KindNew, kind)
-            : L10n.Format(Strings.Files_Kind, kind, row.Result.ImageType ?? Strings.Review_TypeUnclear);
+            : row.File.Kind == MediaKind.Video ? L10n.Format(Strings.Files_Kind, kind, recognised)
+            : L10n.Format(Strings.Files_KindImage, recognised);
         FilePath.Text = row.Path;
         FilePath.ToolTip = row.Path;
         TagInput.Text = "";
@@ -546,7 +577,7 @@ public partial class FilesPage : UserControl, IPage
             ShowResult(L10n.Format(outcome switch
             {
                 AddOutcome.Uploaded => Strings.Files_Uploaded,
-                AddOutcome.Pending => Strings.Files_Pending,
+                AddOutcome.Pending => token is null ? Strings.Files_PendingNoToken : Strings.Files_Pending, // without a token it never goes up
                 _ => Strings.Files_AlreadyThere,
             }, tag), outcome == AddOutcome.AlreadyThere ? "InfoBox" : "SuccessBox");
             if (outcome != AddOutcome.AlreadyThere)
@@ -639,7 +670,7 @@ public partial class FilesPage : UserControl, IPage
     /// marked wrong not at all - it is not in Nextcloud); "Alle Funktionen": the models' sentence to mark wrong, with the
     /// switch "Eigene Beschreibungen" also "Bearbeiten".
     /// </summary>
-    private void BuildSentence(FileRow row, string? info = null)
+    private void BuildSentence(FileRow row, string? info = null, bool sameFile = false)
     {
         var ctx = _session.Context;
         var all = _session.View == AppView.All;
@@ -647,7 +678,7 @@ public partial class FilesPage : UserControl, IPage
         SentenceHost.Show(row.OwnSentence is { } own
                 ? new SentenceView(own, Own: true, Markable: false, Wrong: false, editable, row.OwnWaiting, _session.ManualSync.OwnDescriptionsNeedServerApp)
             : row.ModelSentence is { } text && (all || !row.SentenceWrong) ? new SentenceView(text, Own: false, Markable: all, row.SentenceWrong, editable)
-            : null, info);
+            : null, info, sameFile);
     }
 
     /// <summary>
@@ -784,7 +815,11 @@ public partial class FilesPage : UserControl, IPage
                 using var c = Catalog.Open(MedientaggerPaths.Database);
                 return c.PendingManualCount();
             });
-            PendingInfo.Text = n == 0 ? "" : L10n.Plural(n, Strings.Files_Pending_One, Strings.Files_Pending_Other);
+            // without a token nothing goes up by itself: the line says what is missing
+            var noToken = _session.Context is not { } ctx || Token(ctx) is null;
+            PendingInfo.Text = n == 0 ? ""
+                : noToken ? L10n.Plural(n, Strings.Files_PendingNoToken_One, Strings.Files_PendingNoToken_Other)
+                : L10n.Plural(n, Strings.Files_Pending_One, Strings.Files_Pending_Other);
             PendingBox.Visibility = n == 0 || MainArea.Visibility != Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         }
         catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException)
@@ -792,6 +827,9 @@ public partial class FilesPage : UserControl, IPage
             _session.Log.Warn("Files", "Waiting own tags not countable: " + e.Message);
         }
     }
+
+    /// <summary>"Choose folders" on the empty page: the folder selection, where its files come from.</summary>
+    private void EmptyToFolders_Click(object sender, RoutedEventArgs e) => _navigate("folders");
 
     private string? Token(AppContextInfo ctx)
     {

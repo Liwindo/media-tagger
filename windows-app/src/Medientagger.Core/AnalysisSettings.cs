@@ -252,6 +252,6 @@ public sealed record AnalysisSettings(Strictness Strictness, IReadOnlySet<Analys
             File.WriteAllText(configPath, "{\n}\n");
         }
         JsonFileEdit.Apply(configPath, text => [JsonFileEdit.Replace(text, "analysis", settings.ToJson())],
-            tmp => AppConfig.Load(tmp).Analysis.Equals(settings), Strings.Config_NotSaved);
+            tmp => AppConfig.Load(tmp).Analysis.Equals(settings), AppConfig.NotSaved);
     }
 }

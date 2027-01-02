@@ -9,9 +9,13 @@ namespace Medientagger.Core;
 /// A file that cannot be analysed. The message is English (stored as the skip reason and logged, like the log);
 /// <see cref="Text"/> also has it in the UI language for the window.
 /// </summary>
-public sealed class ImageException(LocalText text) : Exception(text.English)
+/// <param name="detail">Technical detail (an error code, the type of an exception) for the log and the catalog only - the
+/// window shows <see cref="Text"/>.</param>
+public sealed class ImageException(LocalText text, string? detail = null) : Exception(detail is null ? text.English : $"{text.English} ({detail})")
 {
     public static ImageException Of(string key, params object?[] args) => new(LocalText.Of(key, args));
+
+    public static ImageException WithDetail(string key, string detail, params object?[] args) => new(LocalText.Of(key, args), detail);
 
     public LocalText Text => text;
 }
@@ -40,7 +44,7 @@ public static class ImagePreparer
         }
         catch (Exception e) when (e is NotSupportedException or FileFormatException or ArgumentException)
         {
-            throw ImageException.Of(nameof(Strings.Image_Unsupported), e.GetType().Name);
+            throw ImageException.WithDetail(nameof(Strings.Image_Unsupported), e.GetType().Name);
         }
         var frame = decoder.Frames[0];
         width = frame.PixelWidth;

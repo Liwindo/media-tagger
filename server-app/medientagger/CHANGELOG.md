@@ -2,6 +2,37 @@
 
 All notable changes of the Media Tagger server app. The headings are the versions in `appinfo/info.xml`.
 
+## 1.2.0
+
+### Added
+
+- *Admin documentation* in the app management and the app store leads to the `occ` commands of this app.
+- The administration settings have a section *Media Tagger*: what users need, the `occ` commands, and that disabling
+  or removing the app deletes no data.
+- After removing a tag in the *Media Tagger* tab of the Files sidebar, a button adds it back as an own tag.
+- The tab says that only the user can see its content; without a token it also links the personal settings, where the
+  token is created.
+
+### Changed
+
+- Personal settings: when Nextcloud asks for the password before a change, the page asks next to the button (instead
+  of Nextcloud's deprecated dialog); messages appear under the buttons of their section, errors and successes in
+  Nextcloud's colours; the steps download, create a token, paste it; a new PC is marked *New*; large numbers with
+  digit grouping; without AI data a single line.
+- A session signed in with an app password gets the reason instead of a password prompt.
+- One name for the Windows app, “text in the image” and “texts from images” instead of “image text”, and the paths in
+  the Windows app as it names them (*Settings → Nextcloud → Token*), also in the help of `occ`.
+- Sidebar tab: a rejected tag is explained under the field with the character that is not allowed; the hint about
+  removed AI tags shows only with AI tags; smaller headings, a larger remove button; a file that is gone says why and
+  offers no field.
+- The notification for the admins after the installation is shorter.
+- The app store shows pictures of the current Windows app.
+
+### Fixed
+
+- Empty sections *Description* and *Text read in the image* appeared in the sidebar tab.
+- The text of the yellow box with a new token was grey.
+
 ## 1.1.0
 
 ### Added

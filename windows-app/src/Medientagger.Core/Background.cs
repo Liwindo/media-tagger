@@ -72,7 +72,7 @@ public static class BackgroundPolicy
         static BackgroundDecision No(string key) => new(false, LocalText.Of(key));
         if (mode == NewPhotosMode.Manual)
         {
-            return No(nameof(Strings.Bg_ManualOnly));
+            return No(nameof(Strings.Bg_SettingManual));
         }
         if (!s.FullRunStarted)
         {
@@ -138,8 +138,8 @@ public static class RunEstimate
 
 
     public static string Text(TimeSpan t) => t.TotalMinutes < 1 ? Strings.Estimate_UnderMinute
-        : t.TotalHours < 1 ? L10n.Format(Strings.Estimate_Minutes, Math.Ceiling(t.TotalMinutes))
-        : t.TotalHours < 48 ? L10n.Format(Strings.Estimate_Hours, Math.Round(t.TotalHours))
+        : t.TotalHours < 1 ? L10n.Plural((long)Math.Ceiling(t.TotalMinutes), Strings.Estimate_Minutes_One, Strings.Estimate_Minutes_Other)
+        : t.TotalHours < 48 ? L10n.Plural((long)Math.Round(t.TotalHours), Strings.Estimate_Hours_One, Strings.Estimate_Hours_Other)
         : L10n.Format(Strings.Estimate_Days, Math.Round(t.TotalDays, 1), Math.Round(t.TotalHours));
 
     /// <summary>For the small number tile: "40 s", "12 min", "37 h", "2.5 days".</summary>

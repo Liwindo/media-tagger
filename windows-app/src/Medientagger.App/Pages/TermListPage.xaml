@@ -3,13 +3,36 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
              xmlns:app="clr-namespace:Medientagger.App">
-    <!-- The term list of the tag language: add a term to a group or list, show one group or list (or what the search
-         finds across all of them) with the number of files per term, remove a term. Only one list is shown at a time, so
-         the page never holds hundreds of rows. Shared text styles and spacing roles of Assets/Styles.xaml. -->
-    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <StackPanel Margin="{StaticResource PageMargin}" Grid.IsSharedSizeScope="True">
+    <!-- The term list of the tag language: at the left the groups of content terms (folders of the list, with "New
+         group") and the other kinds (greetings in the image, meme topics, names, templates, image types), each with its
+         number of terms; at the right the search, the chosen group or kind with "Rename" and "Delete" for a group, a line
+         what its kind means, a field that adds to it and its terms (or what the search finds across all of them) with the
+         number of files per term; each row has "Move …" and "Remove", a blocked term "Allow again". The image types are
+         listed but not edited. Only one group is shown at a time, so the page never holds hundreds of rows. Shared text
+         styles and spacing roles of Assets/Styles.xaml. -->
+    <UserControl.Resources>
+        <!-- a group of the left column: its name, a mark for a group of the user's own and, right, its number of terms -->
+        <DataTemplate x:Key="GroupChoice">
+            <RadioButton Style="{StaticResource ChoiceItem}" GroupName="{Binding Group}" IsChecked="{Binding Selected, Mode=OneWay}"
+                         Checked="Group_Checked" Click="Group_Click" AutomationProperties.Name="{Binding Name}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding OwnMark}" Style="{StaticResource CaptionWhenSet}" Margin="{StaticResource SpaceAside}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Count}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceAside}" VerticalAlignment="Center" />
+                </Grid>
+            </RadioButton>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="PageScroll" Style="{StaticResource PageScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <app:PageColumnPanel Style="{StaticResource PageColumn}" Margin="{StaticResource PageMargin}">
             <TextBlock Text="{x:Static s:Strings.Terms_Title}" Style="{StaticResource PageTitle}" />
-            <TextBlock x:Name="Subtitle" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="TermsSubtitle" />
+            <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}" AutomationProperties.AutomationId="TermsSubtitle" />
 
             <app:CardStack Margin="{StaticResource SpacePage}" Spacing="{StaticResource CardGap}">
                 <!-- no account, list not readable, or terms missing from the file (decided on the overview first) -->
@@ -31,129 +54,142 @@
                 </Border>
 
                 <app:CardStack x:Name="Cards" Spacing="{StaticResource CardGap}">
-                    <!-- add a term -->
-                    <Border Style="{StaticResource Card}" Padding="16">
-                        <StackPanel>
-                            <TextBlock Text="{x:Static s:Strings.Terms_AddTitle}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{x:Static s:Strings.Terms_AddText}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
-                            <Grid Margin="{StaticResource SpaceBlock}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" SharedSizeGroup="TermLabel" />
-                                    <ColumnDefinition Width="*" MaxWidth="420" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static s:Strings.Terms_Input}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
-                                <TextBox x:Name="NewTerm" Grid.Column="1" MaxLength="64" KeyDown="NewTerm_KeyDown" AutomationProperties.AutomationId="TermInput"
-                                         AutomationProperties.Name="{x:Static s:Strings.Terms_Input}" />
-                            </Grid>
-                            <Grid Margin="{StaticResource SpaceFormRow}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" SharedSizeGroup="TermLabel" />
-                                    <ColumnDefinition Width="*" MaxWidth="420" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static s:Strings.Terms_Place}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
-                                <ComboBox x:Name="AddPlace" Grid.Column="1" DisplayMemberPath="Label" AutomationProperties.AutomationId="TermPlace"
-                                          AutomationProperties.Name="{x:Static s:Strings.Terms_Place}" />
-                            </Grid>
-                            <WrapPanel Style="{StaticResource ActionRow}">
-                                <Button x:Name="AddButton" Content="{x:Static s:Strings.Terms_Add}" Style="{DynamicResource AccentButtonStyle}" Margin="{StaticResource SpaceButton}"
-                                        Click="Add_Click" AutomationProperties.AutomationId="TermAddButton" />
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- words of the descriptions that are no term (TermGaps): "Eintragen" fills the card above, the user picks
-                         the group there; only with descriptions -->
-                    <Border x:Name="GapsCard" Style="{StaticResource Card}" Padding="16" Visibility="Collapsed" AutomationProperties.AutomationId="GapsCard">
-                        <StackPanel>
-                            <TextBlock Text="{x:Static s:Strings.Terms_GapsTitle}" Style="{StaticResource CardTitle}" />
-                            <TextBlock Text="{x:Static s:Strings.Terms_GapsText}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
-                            <TextBlock x:Name="GapsNone" Text="{x:Static s:Strings.Terms_GapsNone}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceBlock}"
-                                       Visibility="Collapsed" AutomationProperties.AutomationId="GapsNone" />
-                            <ItemsControl x:Name="GapList" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="GapList">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="{StaticResource SpaceAfterItem}">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding Word}" Style="{StaticResource Body}" />
-                                                <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
-                                            </StackPanel>
-                                            <Button Grid.Column="1" Margin="{StaticResource SpaceAside}" VerticalAlignment="Top" Content="{x:Static s:Strings.Terms_GapFill}"
-                                                    Click="GapFill_Click" AutomationProperties.Name="{Binding FillName}" />
-                                            <Button Grid.Column="2" Margin="{StaticResource SpaceAside}" VerticalAlignment="Top" Content="{x:Static s:Strings.Terms_GapHide}"
-                                                    Click="GapHide_Click" AutomationProperties.Name="{Binding HideName}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <!-- the words left out, and the way back -->
-                            <TextBlock x:Name="GapsHidden" Style="{StaticResource Caption}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed"
-                                       AutomationProperties.AutomationId="GapsHidden" />
-                            <WrapPanel x:Name="GapsHiddenRow" Style="{StaticResource ActionRow}" Visibility="Collapsed">
-                                <Button x:Name="GapsShowAgainButton" Content="{x:Static s:Strings.Terms_GapsShowAgain}" Margin="{StaticResource SpaceButton}"
-                                        Click="GapsShowAgain_Click" AutomationProperties.AutomationId="GapsShowAgain" />
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- the terms of one group or list, or what the search finds -->
-                    <Border Style="{StaticResource Card}" Padding="16">
+                    <!-- the terms: the groups at the left, the chosen group (or what the search finds) at the right -->
+                    <Border x:Name="TermsCard" Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="{x:Static s:Strings.Terms_ListTitle}" Style="{StaticResource CardTitle}" />
                             <TextBlock x:Name="ListInfo" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="TermListInfo" />
+                            <!-- what the groups are (and are not) -->
+                            <Border x:Name="GroupsHintBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                          StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
+                                    <TextBlock x:Name="GroupsHint" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="TermGroupsHint" />
+                                </Grid>
+                            </Border>
+                            <Grid Margin="{StaticResource SpaceBlock}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource ChoiceColumn}">
+                                    <StackPanel>
+                                        <TextBlock x:Name="GroupsHeading" Style="{StaticResource Overline}" />
+                                        <ItemsControl x:Name="GroupList" ItemTemplate="{StaticResource GroupChoice}" Margin="{StaticResource SpaceUnder}"
+                                                      AutomationProperties.AutomationId="TermGroups" />
+                                        <Button x:Name="NewGroupButton" Style="{StaticResource QuietButton}" Tag="{StaticResource IconFolder}" Content="{x:Static s:Strings.Terms_NewGroup}"
+                                                HorizontalAlignment="Left" Margin="{StaticResource SpaceUnder}" Click="NewGroup_Click" AutomationProperties.AutomationId="TermNewGroup" />
+                                        <!-- the kinds the AI treats in their own way; the image types are set by the app -->
+                                        <TextBlock x:Name="KindsHeading" Style="{StaticResource Overline}" Margin="{StaticResource SpaceSection}" />
+                                        <ItemsControl x:Name="KindList" ItemTemplate="{StaticResource GroupChoice}" Margin="{StaticResource SpaceUnder}"
+                                                      AutomationProperties.AutomationId="TermKinds" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="{StaticResource SpaceAside}">
+                                    <TextBox x:Name="SearchBox" Style="{StaticResource SearchField}" Tag="{x:Static s:Strings.Terms_Search}" TextChanged="SearchBox_TextChanged"
+                                             AutomationProperties.AutomationId="TermSearch" AutomationProperties.Name="{x:Static s:Strings.Terms_Search}" />
+                                    <!-- the chosen group with its number of terms and, for a group of content terms, "Rename" and "Delete";
+                                         or the search in all groups -->
+                                    <Grid Margin="{StaticResource SpaceSection}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="GroupTitle" Style="{StaticResource BodyStrong}" VerticalAlignment="Center" AutomationProperties.AutomationId="TermGroupTitle" />
+                                        <TextBlock x:Name="GroupCount" Grid.Column="1" Style="{StaticResource Caption}" Margin="{StaticResource SpaceAsideCaption}" VerticalAlignment="Center"
+                                                   AutomationProperties.AutomationId="TermGroupCount" />
+                                        <Button x:Name="RenameGroupButton" Grid.Column="2" Style="{StaticResource QuietButton}" Content="{x:Static s:Strings.Terms_RenameGroup}"
+                                                VerticalAlignment="Center" Click="RenameGroup_Click" AutomationProperties.AutomationId="TermRenameGroup" />
+                                        <Button x:Name="RemoveGroupButton" Grid.Column="3" Style="{StaticResource QuietButton}" Tag="{StaticResource IconDelete}"
+                                                Content="{x:Static s:Strings.Terms_RemoveGroup}" Margin="{StaticResource SpaceInline}" VerticalAlignment="Center"
+                                                Click="RemoveGroup_Click" AutomationProperties.AutomationId="TermRemoveGroup" />
+                                    </Grid>
+                                    <!-- what the kind of the shown terms means -->
+                                    <TextBlock x:Name="KindLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="TermKindLine" />
+
+                                    <!-- a new term goes to the chosen group (not offered for the image types) -->
+                                    <StackPanel x:Name="AddPanel">
+                                        <TextBlock x:Name="AddLabel" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="TermAddLabel" />
+                                        <Grid Margin="{StaticResource SpaceUnder}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="NewTerm" MaxLength="64" VerticalAlignment="Center" KeyDown="NewTerm_KeyDown" AutomationProperties.AutomationId="TermInput" />
+                                            <Button x:Name="AddButton" Grid.Column="1" Content="{x:Static s:Strings.Terms_Add}" Margin="{StaticResource SpaceInline}" VerticalAlignment="Center"
+                                                    Click="Add_Click" AutomationProperties.AutomationId="TermAddButton" />
+                                        </Grid>
+                                        <TextBlock Text="{x:Static s:Strings.Terms_AddText}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
+                                    </StackPanel>
+
+                                    <TextBlock x:Name="ListNote" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceContent}" Visibility="Collapsed"
+                                               AutomationProperties.AutomationId="TermListNote" />
+                                    <ItemsControl x:Name="TermList" Margin="{StaticResource SpaceContent}" AutomationProperties.AutomationId="TermList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="{StaticResource SpaceAfterItem}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Term}" Style="{StaticResource Body}" />
+                                                        <TextBlock x:Name="NoteText" Text="{Binding Note}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
+                                                        <!-- only in the row of a blocked term: below it, so the row keeps room for the term in a small window -->
+                                                        <Button x:Name="UnblockButton" Margin="{StaticResource SpaceBlock}" HorizontalAlignment="Left" Visibility="Collapsed"
+                                                                Content="{x:Static s:Strings.Terms_Unblock}" Click="Unblock_Click"
+                                                                AutomationProperties.Name="{Binding Term, StringFormat={x:Static s:Strings.Terms_UnblockFor}}" />
+                                                    </StackPanel>
+                                                    <!-- another group (changes no tag) or another kind (asks first) -->
+                                                    <Button x:Name="MoveButton" Grid.Column="2" Margin="{StaticResource SpaceAside}" VerticalAlignment="Center" Style="{StaticResource QuietButton}"
+                                                            Content="{x:Static s:Strings.Terms_Move}" Click="Move_Click"
+                                                            AutomationProperties.Name="{Binding Term, StringFormat={x:Static s:Strings.Terms_MoveFor}}" />
+                                                    <Button x:Name="RemoveButton" Grid.Column="3" Margin="{StaticResource SpaceInline}" VerticalAlignment="Center" Style="{StaticResource QuietButton}"
+                                                            Tag="{StaticResource IconDelete}" Content="{x:Static s:Strings.Terms_Remove}" Click="Remove_Click"
+                                                            AutomationProperties.Name="{Binding Term, StringFormat={x:Static s:Strings.Terms_RemoveFor}}" />
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Blocked}" Value="True">
+                                                        <Setter TargetName="UnblockButton" Property="Visibility" Value="Visible" />
+                                                        <Setter TargetName="NoteText" Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                                    </DataTrigger>
+                                                    <!-- the image types are set by the app -->
+                                                    <DataTrigger Binding="{Binding Removable}" Value="False">
+                                                        <Setter TargetName="RemoveButton" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="MoveButton" Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- what the page does not change: in the file, for those who edit it by hand -->
+                    <Expander x:Name="AdvancedBox" Header="{x:Static s:Strings.Terms_Advanced}" AutomationProperties.AutomationId="TermsAdvanced">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static s:Strings.Terms_AdvancedText}" Style="{StaticResource BodySecondary}" />
                             <WrapPanel Style="{StaticResource ActionRow}">
                                 <Button x:Name="OpenFileButton" Content="{x:Static s:Strings.Terms_OpenFile}" Margin="{StaticResource SpaceButton}" Click="OpenFile_Click"
                                         AutomationProperties.AutomationId="TermOpenFile" />
                             </WrapPanel>
-                            <Grid Margin="{StaticResource SpaceBlock}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" SharedSizeGroup="TermLabel" />
-                                    <ColumnDefinition Width="*" MaxWidth="420" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static s:Strings.Terms_Show}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
-                                <ComboBox x:Name="ShowPlace" Grid.Column="1" DisplayMemberPath="Label" SelectionChanged="ShowPlace_Changed"
-                                          AutomationProperties.AutomationId="TermGroup" AutomationProperties.Name="{x:Static s:Strings.Terms_Show}" />
-                            </Grid>
-                            <Grid Margin="{StaticResource SpaceFormRow}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" SharedSizeGroup="TermLabel" />
-                                    <ColumnDefinition Width="*" MaxWidth="420" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Static s:Strings.Terms_Search}" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
-                                <TextBox x:Name="SearchBox" Grid.Column="1" TextChanged="SearchBox_TextChanged" AutomationProperties.AutomationId="TermSearch"
-                                         AutomationProperties.Name="{x:Static s:Strings.Terms_Search}" />
-                            </Grid>
-                            <TextBlock x:Name="ListNote" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed"
-                                       AutomationProperties.AutomationId="TermListNote" />
-                            <ItemsControl x:Name="TermList" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="TermList">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="{StaticResource SpaceAfterItem}">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding Term}" Style="{StaticResource Body}" />
-                                                <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
-                                            </StackPanel>
-                                            <Button Grid.Column="1" Margin="{StaticResource SpaceAside}" VerticalAlignment="Top" Content="{x:Static s:Strings.Terms_Remove}"
-                                                    Click="Remove_Click" AutomationProperties.Name="{Binding Term, StringFormat={x:Static s:Strings.Terms_RemoveFor}}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
                         </StackPanel>
-                    </Border>
+                    </Expander>
 
-                    <!-- names found by the analysis and blocked terms stay on "Approvals" -->
+                    <!-- what could come into the list (words, names, templates) is on the page of suggestions -->
                     <TextBlock x:Name="ApprovalsNote" Style="{StaticResource BodySecondary}" AutomationProperties.AutomationId="TermApprovalsNote" />
                 </app:CardStack>
             </app:CardStack>
-        </StackPanel>
+        </app:PageColumnPanel>
     </ScrollViewer>
 </UserControl>

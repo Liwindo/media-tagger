@@ -32,6 +32,16 @@ public sealed record RunOutcome(RunKind Kind, string Text, RunSummary? Summary, 
     public bool HeldBySituation { get; init; }
 }
 
+/// <summary>A file a run finished: its tags, or why it was skipped or failed (<paramref name="Detail"/>); <paramref name="Trial"/>:
+/// by a trial run.</summary>
+public sealed record RecentFile(string Path, FileStatus Status, IReadOnlyList<string> Tags, string? Detail, bool Trial)
+{
+    public string Name => Path[(Path.LastIndexOf('/') + 1)..];
+}
+
+/// <summary>The full run as the catalog has it: files of the selection, how many wait for it, whether it may start.</summary>
+public sealed record FullRunState(int Total, int Open, bool Possible);
+
 /// <summary>
 /// The one analysis run at a time - started from the analysis page or by the background scheduler. Keeps Windows from
 /// going to standby while it runs, uploads during full runs, frees the GPU afterwards. Must be used
@@ -97,6 +107,101 @@ public sealed class RunController(AppSession session)
     public bool IsPausing => _cts?.IsCancellationRequested == true;
 
     public RunKind? Kind { get; private set; }
+
+    /// <summary>The latest progress of the run going (null without a run): for a page or the side bar built meanwhile.</summary>
+    public AnalysisProgress? Last { get; private set; }
+
+    private readonly List<RecentFile> _recent = [];
+
+    /// <summary>The files the runs of this session finished last, newest first (at most <see cref="RecentCount"/>).</summary>
+    public IReadOnlyList<RecentFile> Recent => _recent;
+
+    public const int RecentCount = 4;
+
+    /// <summary>The full run as last read (null: not read yet); <see cref="OpenAtStart"/> is its open files when a run began.</summary>
+    public FullRunState? Full { get; private set; }
+
+    /// <summary>Open files of the full run when the run going began (null: unknown).</summary>
+    public int? OpenAtStart { get; private set; }
+
+    /// <summary><see cref="Full"/> changed.</summary>
+    public event Action? FullChanged;
+
+    /// <summary>A page that read the full run hands its state over (the side bar shows it).</summary>
+    public void NoteFull(FullRunState state)
+    {
+        if (Full == state)
+        {
+            return;
+        }
+        Full = state;
+        FullChanged?.Invoke();
+    }
+
+    private int _fullReads;
+
+    /// <summary>
+    /// Reads the full run from the catalog (files, open, may it start) without changing anything; nothing while a run
+    /// goes (its progress tells more). UI thread.
+    /// </summary>
+    public async Task RefreshFullAsync()
+    {
+        if (IsRunning || session.Context is not { } ctx)
+        {
+            return;
+        }
+        var read = ++_fullReads;
+        try
+        {
+            var pipe = ctx.CreatePipeline();
+            var limit = session.ErrorLimit;
+            var state = await Task.Run(() =>
+            {
+                using var c = Catalog.Open(MedientaggerPaths.Database);
+                var files = InSelection(c, ctx.Config);
+                return new FullRunState(files.Count, c.NeedingAnalysis(files, pipe.Version).Count, TagUploader.RunLock(c, limit, pipe.Version) is null);
+            });
+            if (read == _fullReads && !IsRunning)
+            {
+                NoteFull(state);
+            }
+        }
+        catch (Exception e) when (e is IOException or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException or ConfigException
+                                      or System.Text.Json.JsonException)
+        {
+            session.Log.Warn("Analysis", "State of the full run not readable: " + e.Message);
+        }
+    }
+
+    /// <summary>
+    /// How far the run going is (<paramref name="kind"/>, its latest progress <paramref name="last"/>): a run of the full
+    /// kind counts the analysed files of the selection - those analysed before it began plus those it tagged (a sentence
+    /// alone opens or closes no file); other runs count their own steps.
+    /// </summary>
+    public static (int Done, int Total) ShareOf(RunKind kind, AnalysisProgress? last, FullRunState? full, int? openAtStart) =>
+        kind is RunKind.Full or RunKind.Background && full is { Total: > 0 } f && openAtStart is { } open
+            ? (Math.Clamp(f.Total - open + (last?.Tagged ?? 0), 0, f.Total), f.Total)
+            : (last?.Done ?? 0, last?.Total ?? 0);
+
+    /// <summary>Keeps the progress and the file it finished (if any) for later readers.</summary>
+    private void Note(AnalysisProgress p)
+    {
+        Last = p;
+        if (p is { LastFile: { } path, LastStatus: { } status } && (_recent.Count == 0 || _recent[0].Path != path))
+        {
+            Remember(new RecentFile(path, status, p.LastTags ?? [], p.LastDetail, Kind == RunKind.Trial));
+        }
+    }
+
+    /// <summary>A file a run finished leads the session's recent files.</summary>
+    internal void Remember(RecentFile file)
+    {
+        _recent.Insert(0, file);
+        if (_recent.Count > RecentCount)
+        {
+            _recent.RemoveAt(_recent.Count - 1);
+        }
+    }
 
     public event Action<RunKind>? Started;
 
@@ -292,6 +397,8 @@ public sealed class RunController(AppSession session)
         WaitingStatus = null;
         OneAtATime = null;
         Kind = kind;
+        Last = null;
+        OpenAtStart = kind == RunKind.Trial ? null : Full?.Open;
         session.RunActive = true;
         using var awake = new StayAwake(); // UI thread: created and disposed here
         Started?.Invoke(kind);
@@ -342,9 +449,12 @@ public sealed class RunController(AppSession session)
             WaitingStatus = null;
             OneAtATime = null;
             Kind = null;
+            Last = null;
+            OpenAtStart = null;
             session.RunActive = false;
         }
         Finished?.Invoke(outcome);
+        _ = RefreshFullAsync(); // what the run left open
         return outcome;
 
         async Task UnloadAsync()
@@ -714,18 +824,14 @@ public sealed class RunController(AppSession session)
                 log.Info("Analysis", answers + (gate.SwitchSummary() is { } switches ? "; " + switches : ""));
             }
             RememberMeasured(session, gate.OnProcessor(), gate.SecondsPerGb(), log);
-            var uploaded = up is null ? "" : " " + L10n.Format(Strings.Run_Uploaded, L10n.Plural(up.AddedAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
-                    L10n.Plural(up.AddedManual, Strings.Common_ManualTags_One, Strings.Common_ManualTags_Other), up.Removed)
-                + (up.Descriptions > 0 ? L10n.Format(Strings.Run_DescriptionsUploaded, Descriptions(up.Descriptions)) : "")
-                + (up.Pending > 0 ? " " + L10n.Plural(up.Pending, Strings.Run_UploadPending_One, Strings.Run_UploadPending_Other) : "")
-                + (up.NotOnServer > 0 ? " " + L10n.Plural(up.NotOnServer, Strings.Run_NotSyncedYet_One, Strings.Run_NotSyncedYet_Other) : "");
+            var uploaded = up is null ? "" : UploadedText(up.AddedAi, up.AddedManual, up.Removed, up.Descriptions, up.Pending, up.NotOnServer);
             var described = summary.Described > 0 ? L10n.Format(Strings.Run_Described, Descriptions(summary.Described)) : "";
+            var took = Duration(summary.Elapsed);
             var text = summary.AbortReason is { } abort ? StoppedText(abort, kind, uploaded)
                 : summary.Cancelled ? PausedText(kind == RunKind.Descriptions ? summary.Described : summary.Analyzed)
-                : kind == RunKind.Descriptions ? L10n.Format(Strings.Run_DoneDescriptions, Descriptions(summary.Described), summary.Errors,
-                    summary.Elapsed.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture))
-                : full ? Bg(L10n.Format(Strings.Run_DoneFull, summary.Analyzed, summary.Skipped, summary.Errors, summary.Elapsed.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture)) + described)
-                : L10n.Format(Strings.Run_DoneTrial, summary.Analyzed, summary.Skipped, summary.Errors, summary.Elapsed.ToString(@"mm\:ss", CultureInfo.InvariantCulture), described);
+                : kind == RunKind.Descriptions ? L10n.Format(Strings.Run_DoneDescriptions, Descriptions(summary.Described), summary.Errors, took)
+                : full ? Bg(L10n.Format(Strings.Run_DoneFull, summary.Analyzed, summary.Skipped, summary.Errors, took) + described)
+                : L10n.Format(Strings.Run_DoneTrial, summary.Analyzed, summary.Skipped, summary.Errors, took, described);
             if (summary.Cancelled && _pauseReason is not null)
             {
                 log.Info("Analysis", $"{(kind == RunKind.Background ? "Background run" : "Run")} paused ({_pauseReason.English}) after " +
@@ -746,7 +852,12 @@ public sealed class RunController(AppSession session)
                 {
                     var before = summary;
                     // created on the UI thread; the counts go on from the parts before
-                    var progress = new Progress<AnalysisProgress>(p => Progress?.Invoke(Continued(p, before)));
+                    var progress = new Progress<AnalysisProgress>(p =>
+                    {
+                        var all = Continued(p, before);
+                        Note(all);
+                        Progress?.Invoke(all);
+                    });
                     var work = Task.Run(() => runner.RunAsync(files, progress, segment.Token));
                     Task<SituationReading> watch;
                     while (true)
@@ -815,19 +926,44 @@ public sealed class RunController(AppSession session)
 
         string Bg(string s) => BackgroundText(s, kind);
 
-        static string Descriptions(int n) => L10n.Plural(n, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other);
+        string PausedText(int analyzed) => Paused(kind, analyzed, _pauseReason, session.Settings.Mode != NewPhotosMode.Manual);
+    }
 
-        // a paused full run / a cancelled trial run after <analyzed> files; "only the descriptions" after <analyzed> sentences
-        string PausedText(int analyzed)
+    private static string Descriptions(int n) => L10n.Plural(n, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other);
+
+    /// <summary>How long a run took, for its end text: all hours (a full run can take days), then minutes and seconds.</summary>
+    internal static string Duration(TimeSpan took) =>
+        ((int)took.TotalHours).ToString(CultureInfo.InvariantCulture) + took.ToString(@"\:mm\:ss", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// What a run uploaded, for its end text below the run's own line: the counts, then files whose upload waits, then files
+    /// the Nextcloud client has not uploaded yet - one paragraph each, so that none grows past the length of one.
+    /// </summary>
+    internal static string UploadedText(int addedAi, int addedManual, int removed, int descriptions, int pending, int notOnServer) =>
+        "\n" + L10n.Format(Strings.Run_Uploaded, L10n.Plural(addedAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
+            L10n.Plural(addedManual, Strings.Common_ManualTags_One, Strings.Common_ManualTags_Other), removed)
+        + (descriptions > 0 ? L10n.Format(Strings.Run_DescriptionsUploaded, Descriptions(descriptions)) : "")
+        + (pending > 0 ? "\n" + L10n.Plural(pending, Strings.Run_UploadPending_One, Strings.Run_UploadPending_Other) : "")
+        + (notOnServer > 0 ? "\n" + L10n.Plural(notOnServer, Strings.Run_NotSyncedYet_One, Strings.Run_NotSyncedYet_Other) : "");
+
+    /// <summary>
+    /// The status of a paused full run or a cancelled trial run after <paramref name="analyzed"/> files, of "only the
+    /// descriptions" after <paramref name="analyzed"/> sentences. A paused background run goes on by itself at its next
+    /// start (<paramref name="backgroundGoesOn"/>: new photos are not analysed only by hand); every other one by hand.
+    /// </summary>
+    internal static string Paused(RunKind kind, int analyzed, LocalText? reason, bool backgroundGoesOn)
+    {
+        if (kind == RunKind.Descriptions)
         {
-            if (kind == RunKind.Descriptions)
-            {
-                return L10n.Format(Strings.Run_PausedDescriptions, Descriptions(analyzed));
-            }
-            var fileCount = L10n.Plural(analyzed, Strings.Common_Files_One, Strings.Common_Files_Other);
-            return full ? Bg(L10n.Format(Strings.Run_PausedFull, fileCount, _pauseReason is null ? "" : $" ({_pauseReason.Ui})"))
-                : L10n.Format(Strings.Run_CancelledTrial, fileCount);
+            return L10n.Format(Strings.Run_PausedDescriptions, Descriptions(analyzed));
         }
+        var fileCount = L10n.Plural(analyzed, Strings.Common_Files_One, Strings.Common_Files_Other);
+        if (kind == RunKind.Trial)
+        {
+            return L10n.Format(Strings.Run_CancelledTrial, fileCount);
+        }
+        var text = kind == RunKind.Background && backgroundGoesOn ? Strings.Run_PausedBackground : Strings.Run_PausedFull;
+        return BackgroundText(L10n.Format(text, fileCount, reason is null ? "" : $" ({reason.Ui})"), kind);
     }
 
     /// <summary>The counts of a run in parts: the files of the parts before plus this one's.</summary>

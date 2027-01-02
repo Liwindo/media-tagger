@@ -7,7 +7,8 @@
          The hint in short parts (where to create it; the command for administrators in the code font;
          what happens on saving) instead of one block of 262 characters; the state and every outcome as a box. -->
     <StackPanel>
-        <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_TokenWhere}" />
+        <!-- what the token is for and where it comes from (WithPurpose) -->
+        <TextBlock x:Name="WhereText" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="TokenWhere" />
         <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}">
             <Run Text="{x:Static s:Strings.Setup_TokenAdmin}" /><Run FontFamily="Cascadia Mono, Consolas" Text="{x:Static s:Strings.Setup_TokenCommand}" />
         </TextBlock>

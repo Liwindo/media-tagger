@@ -14,6 +14,7 @@ public sealed class AppSession : IDisposable
         StartedAutomatically = startedAutomatically;
         Log = log;
         Runs = new RunController(this);
+        Connections = new ConnectionState(this);
         ManualSync = new ManualTagSync(this);
         Background = new BackgroundScheduler(this);
         ReadOllamaVersion = () => new OllamaSetupFlow(this).InstalledVersionAsync();
@@ -22,6 +23,9 @@ public sealed class AppSession : IDisposable
 
     /// <summary>Manual tags that are not on the server yet go up automatically ("Dateien" page and background check).</summary>
     public ManualTagSync ManualSync { get; }
+
+    /// <summary>The Nextcloud server and the local Ollama as last checked (side bar of every window).</summary>
+    public ConnectionState Connections { get; }
 
     /// <summary>The one analysis run at a time (analysis page and background scheduler).</summary>
     public RunController Runs { get; }
@@ -130,6 +134,10 @@ public sealed class AppSession : IDisposable
 
     /// <summary>What the server app last said about the account's PCs (whoami); null = not asked yet in this session.</summary>
     public ServerIdentity? Identity { get; internal set; }
+
+    /// <summary>The order of the review page's option "all analysed files" (<see cref="ReviewScope.Shuffled"/>): new with
+    /// every program start, the same while it runs (tests: a fixed one).</summary>
+    internal ulong ReviewSeed { get; set; } = (ulong)Random.Shared.NextInt64();
 
     /// <summary>The client a full run talks to the server with (tests: a made-up server).</summary>
     internal Func<Uri, string, ServerClient> NewServerClient { get; set; } = (url, token) => new ServerClient(url, token);
@@ -273,6 +281,16 @@ public sealed class AppSession : IDisposable
         using var client = new OllamaClient(host);
         return await client.LoadedModelsAsync(ct).ConfigureAwait(false);
     };
+
+    /// <summary>How each new session reads the models installed in Ollama; the test projects put in one that asks no Ollama.</summary>
+    internal static Func<string, CancellationToken, Task<IReadOnlyList<string>>> DefaultInstalledModels { get; set; } = async (host, ct) =>
+    {
+        using var client = new OllamaClient(host);
+        return await client.ListModelsAsync(ct).ConfigureAwait(false);
+    };
+
+    /// <summary>The models installed in Ollama at a host (tests put in their own).</summary>
+    internal Func<string, CancellationToken, Task<IReadOnlyList<string>>> ReadInstalledModels { get; set; } = DefaultInstalledModels;
 
     /// <summary>The models Ollama holds in memory at a host (tests put in their own).</summary>
     internal Func<string, CancellationToken, Task<IReadOnlyList<string>>> ReadLoadedModels { get; set; } = DefaultLoadedModels;
@@ -599,6 +617,9 @@ public sealed class AppSession : IDisposable
     /// locations, step "AI &amp; hardware"): only that page offers the way back; null = none.</summary>
     public string? WizardReturn { get; set; }
 
+    /// <summary>The tab the settings page shows (SetupPage.TabGeneral …); kept until the program ends.</summary>
+    public string SetupTab { get; set; } = "general";
+
     public void Reload()
     {
         Locations = AppLocations.Resolve(AppContext.BaseDirectory);
@@ -644,6 +665,7 @@ public sealed class AppSession : IDisposable
 
     public void Dispose()
     {
+        Connections.End(); // a check still waiting would log "does not answer" once its Ollama is stopped below
         Background.Dispose();
         // a run first: stopping the Ollama it talks to would otherwise end it as "Ollama does not answer" (an ERROR in
         // the log at every quit during a run)

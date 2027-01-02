@@ -35,6 +35,9 @@ public partial class ExpertPanel : UserControl
         }
     }
 
+    /// <summary>The saved models the lists were set to last.</summary>
+    private (string Propose, string Verify)? _shownModels;
+
     /// <summary>Fills both lists: the installed models that understand images, and always the two in effect.</summary>
     internal async Task LoadModelsAsync(OllamaSettings o)
     {
@@ -50,10 +53,17 @@ public partial class ExpertPanel : UserControl
             _session!.Log.Warn("Settings", $"Expert mode: local models not read ({ex.Message})");
         }
         var models = local.Union([o.ProposeModel, o.VerifyModel], StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-        ProposeBox.ItemsSource = models;
-        VerifyBox.ItemsSource = models;
-        ProposeBox.SelectedItem = o.ProposeModel;
-        VerifyBox.SelectedItem = o.VerifyModel;
+        // the same models installed and saved as shown last (the page shown again, Ollama started): a choice not saved yet stays
+        var same = ProposeBox.ItemsSource is IEnumerable<string> old && old.SequenceEqual(models, StringComparer.Ordinal)
+            && _shownModels == (o.ProposeModel, o.VerifyModel);
+        if (!same)
+        {
+            ProposeBox.ItemsSource = models;
+            VerifyBox.ItemsSource = models;
+            ProposeBox.SelectedItem = o.ProposeModel;
+            VerifyBox.SelectedItem = o.VerifyModel;
+            _shownModels = (o.ProposeModel, o.VerifyModel);
+        }
         ExpertSaveButton.IsEnabled = true;
     }
 

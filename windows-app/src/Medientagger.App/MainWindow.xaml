@@ -2,64 +2,89 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
+        xmlns:app="clr-namespace:Medientagger.App"
         Title="{x:Static s:Strings.App_Name}" Icon="Assets/medientagger.ico"
         Width="1240" Height="820" MinWidth="980" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource ApplicationBackgroundBrush}">
-    <!-- the borders of normal buttons follow light and dark only from the window's resources -->
+    <!-- the borders of normal buttons follow the contrast mode only from the window's resources -->
     <Window.Resources>
         <ResourceDictionary Source="Assets/ButtonBorders.xaml" />
     </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="{StaticResource SidebarWidth}" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- Sidebar -->
-        <Border x:Name="Sidebar" Grid.Column="0" Background="{DynamicResource LayerFillColorDefaultBrush}"
-                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,1,0">
+        <!-- Page area: the content background has a soft glow of the accent at the top (none in high contrast) -->
+        <Border x:Name="PageArea" Grid.Column="1" Background="{DynamicResource ContentBackgroundBrush}">
+            <ContentControl x:Name="PageHost" Focusable="False" />
+        </Border>
+
+        <!-- The side bar sets itself apart from the content by a lighter surface and a shadow on the content. The shadow
+             is an element of its own: an effect on the side bar itself would draw its texts without ClearType. -->
+        <Border x:Name="SidebarShadow" Grid.Column="0" Background="{DynamicResource LayerFillColorDefaultBrush}"
+                Effect="{DynamicResource ShadowSidebar}" IsHitTestVisible="False" />
+        <Border x:Name="Sidebar" Grid.Column="0" Background="{DynamicResource LayerFillColorDefaultBrush}">
             <DockPanel Margin="{StaticResource SidebarMargin}">
                 <!-- logo and name on the line of the entries' icons (24 px from the edge); the name wraps if a language needs it -->
                 <DockPanel DockPanel.Dock="Top" Margin="{StaticResource SidebarHeader}">
                     <Image Source="{StaticResource LogoImage}" Width="32" Height="32" VerticalAlignment="Center" />
                     <StackPanel x:Name="SidebarTitle" VerticalAlignment="Center">
                         <TextBlock Text="{x:Static s:Strings.App_Name}" Style="{StaticResource CardTitle}" Margin="{StaticResource SpaceAside}" VerticalAlignment="Center" />
+                        <!-- on every page in view, only once there is a donation page: opens it in the browser with one click -->
+                        <Button x:Name="SupportLink" Style="{StaticResource SupportPill}" Tag="{StaticResource IconHeart}" Content="{x:Static s:Strings.Main_Support}"
+                                Visibility="Collapsed" Click="Support_Click" AutomationProperties.AutomationId="SupportLink" />
                     </StackPanel>
                 </DockPanel>
 
+                <!-- the progress of the analysis, on every page once the full run may start -->
+                <app:SidebarProgress x:Name="RunProgressBox" DockPanel.Dock="Top" Margin="{StaticResource SpaceSidebarProgress}" />
+
                 <StackPanel x:Name="SidebarBottom" DockPanel.Dock="Bottom">
+                    <RadioButton x:Name="NavDiagnose" Style="{StaticResource NavItem}" Tag="{StaticResource IconPulse}" Content="{x:Static s:Strings.Main_Nav_Diagnose}" Checked="Nav_Checked" />
                     <RadioButton x:Name="NavSetup" Style="{StaticResource NavItem}" Tag="{StaticResource IconSettings}" Content="{x:Static s:Strings.Main_Nav_Setup}" Checked="Nav_Checked" />
                     <!-- guide, problem reports, privacy notice: where to find what -->
                     <RadioButton x:Name="NavHelp" Style="{StaticResource NavItem}" Tag="{StaticResource IconQuestion}" Content="{x:Static s:Strings.Main_Nav_Help}" Checked="Nav_Checked"
                                  AutomationProperties.AutomationId="NavHelp" />
-                    <!-- inviting, never in the way: only once there is a donation page; leads to the donation part of the
-                         card "About" -->
-                    <Button x:Name="SupportLink" Style="{StaticResource NavLink}" Tag="{StaticResource IconHeart}" Content="{x:Static s:Strings.Main_Support}"
-                            Visibility="Collapsed" Click="Support_Click" AutomationProperties.AutomationId="SupportLink" />
+                    <!-- the Nextcloud server and Ollama as last checked, on every page -->
+                    <app:SidebarStatus x:Name="ConnectionsBox" />
                 </StackPanel>
 
                 <!-- the entries scroll when the window is too small for all of them (smallest window, developer field, long
-                     texts); the margin keeps them apart from the entries at the bottom -->
+                     texts); the margin keeps them apart from the entries at the bottom. Two groups in a frame each, under
+                     their heading: what concerns the photos, what concerns the AI; a group hides with its last visible
+                     entry. -->
                 <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                               Focusable="False" Margin="{StaticResource SpaceAfterItem}">
                     <StackPanel>
                         <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" Tag="{StaticResource IconHome}" Content="{x:Static s:Strings.Main_Nav_Overview}" Checked="Nav_Checked" />
-                        <RadioButton x:Name="NavFolders" Style="{StaticResource NavItem}" Tag="{StaticResource IconFolder}" Content="{x:Static s:Strings.Main_Nav_Folders}" Checked="Nav_Checked" />
-                        <RadioButton x:Name="NavAnalysis" Style="{StaticResource NavItem}" Tag="{StaticResource IconPlay}" Content="{x:Static s:Strings.Main_Nav_Analysis}" Checked="Nav_Checked" />
-                        <RadioButton x:Name="NavReview" Style="{StaticResource NavItem}" Tag="{StaticResource IconReview}" Content="{x:Static s:Strings.Main_Nav_Review}" Checked="Nav_Checked" />
-                        <RadioButton x:Name="NavApprovals" Style="{StaticResource NavItem}" Tag="{StaticResource IconStar}" Content="{x:Static s:Strings.Main_Nav_Approvals}" Checked="Nav_Checked" />
-                        <RadioButton x:Name="NavTerms" Style="{StaticResource NavItem}" Tag="{StaticResource IconList}" Content="{x:Static s:Strings.Main_Nav_Terms}" Checked="Nav_Checked" />
-                        <RadioButton x:Name="NavFiles" Style="{StaticResource NavItem}" Tag="{StaticResource IconTag}" Content="{x:Static s:Strings.Main_Nav_Files}" Checked="Nav_Checked" />
-                        <RadioButton x:Name="NavDiagnose" Style="{StaticResource NavItem}" Tag="{StaticResource IconPulse}" Content="{x:Static s:Strings.Main_Nav_Diagnose}" Checked="Nav_Checked" />
+                        <GroupBox x:Name="PhotosGroup" Style="{StaticResource NavGroup}">
+                            <GroupBox.Header>
+                                <TextBlock x:Name="GroupPhotos" Style="{StaticResource NavGroupHeading}" />
+                            </GroupBox.Header>
+                            <StackPanel>
+                                <RadioButton x:Name="NavFolders" Style="{StaticResource NavItemInGroup}" Tag="{StaticResource IconFolder}" Content="{x:Static s:Strings.Main_Nav_Folders}" Checked="Nav_Checked" />
+                                <RadioButton x:Name="NavFiles" Style="{StaticResource NavItemInGroup}" Tag="{StaticResource IconTag}" Content="{x:Static s:Strings.Main_Nav_Files}" Checked="Nav_Checked" />
+                                <RadioButton x:Name="NavTerms" Style="{StaticResource NavItemInGroup}" Tag="{StaticResource IconList}" Content="{x:Static s:Strings.Main_Nav_Terms}" Checked="Nav_Checked" />
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox x:Name="AiGroup" Style="{StaticResource NavGroup}">
+                            <GroupBox.Header>
+                                <TextBlock x:Name="GroupAi" Style="{StaticResource NavGroupHeading}" />
+                            </GroupBox.Header>
+                            <StackPanel>
+                                <RadioButton x:Name="NavAnalysis" Style="{StaticResource NavItemInGroup}" Tag="{StaticResource IconPlay}" Content="{x:Static s:Strings.Main_Nav_Analysis}" Checked="Nav_Checked" />
+                                <RadioButton x:Name="NavReview" Style="{StaticResource NavItemInGroup}" Tag="{StaticResource IconReview}" Content="{x:Static s:Strings.Main_Nav_Review}" Checked="Nav_Checked" />
+                                <RadioButton x:Name="NavApprovals" Style="{StaticResource NavItemInGroup}" Tag="{StaticResource IconStar}" Content="{x:Static s:Strings.Main_Nav_Approvals}" Checked="Nav_Checked" />
+                            </StackPanel>
+                        </GroupBox>
                         <!-- the setup assistant: not in the list, opened at the first start or from the setup page -->
                         <RadioButton x:Name="NavWizard" Style="{StaticResource NavItem}" Visibility="Collapsed" Checked="Nav_Checked" />
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>
         </Border>
-
-        <!-- Page area -->
-        <ContentControl x:Name="PageHost" Grid.Column="1" Focusable="False" />
     </Grid>
 </Window>

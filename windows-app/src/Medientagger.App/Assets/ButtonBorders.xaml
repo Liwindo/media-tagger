@@ -1,7 +1,7 @@
 <!-- Normal buttons get a clearly visible border in the theme's strong stroke colour: in dark their fill hardly differs
      from a disabled button or the card behind it. Disabled and accent buttons keep the theme's look. Merged into the
      resources of each window (and of the page bench), not of the application: only there does the colour follow a
-     change between light and dark while the program runs. -->
+     switch of the contrast mode of Windows while the program runs (ButtonLookTests). -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <SolidColorBrush x:Key="ButtonBorderBrush" Color="{DynamicResource ControlStrongStrokeColorDefault}" />

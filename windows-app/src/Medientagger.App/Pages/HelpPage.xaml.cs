@@ -73,18 +73,21 @@ public partial class HelpPage : UserControl, IPage
     /// </summary>
     private void ReportCopy_Click(object sender, RoutedEventArgs e)
     {
-        string copied;
+        bool copied;
         try
         {
             DiagnosePage.SetClipboard(_report);
-            copied = Strings.Help_ReportCopied;
+            copied = true;
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {
-            copied = Strings.Help_ReportCopyFailed; // the report can still be selected in its box
+            copied = false; // the report can still be selected in its box
         }
-        var failed = Open(ProblemForm + "?" + _formQuery, "Form for problem reports");
-        StatusBox.Show(ReportBox, ReportStatus, failed is null ? copied : failed + "\n" + copied);
+        // without a browser: the form's short address, to type by hand - copying the long one would replace the report
+        // on the clipboard - and what to do there instead of "copied, paste it into the form"
+        var failed = Open(ProblemForm + "?" + _formQuery, "Form for problem reports", ProblemForm);
+        var outcome = !copied ? Strings.Help_ReportCopyFailed : failed is null ? Strings.Help_ReportCopied : Strings.Help_ReportCopiedOpenYourself;
+        StatusBox.Show(ReportBox, ReportStatus, failed is null ? outcome : failed + "\n" + outcome);
     }
 
     private void ReportClose_Click(object sender, RoutedEventArgs e) => ReportPanel.Visibility = Visibility.Collapsed;
@@ -179,8 +182,8 @@ public partial class HelpPage : UserControl, IPage
     }
 
     /// <summary>Opens a fixed page in the browser; null, or - when Windows cannot start it - the text with the address to
-    /// open by hand.</summary>
-    private string? Open(string page, string what)
+    /// open by hand (<paramref name="shown"/>, else the page's own).</summary>
+    private string? Open(string page, string what, string? shown = null)
     {
         try
         {
@@ -191,7 +194,7 @@ public partial class HelpPage : UserControl, IPage
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             _session.Log.Warn("Help", what + " not opened: " + ex.Message);
-            return L10n.Format(Strings.Help_OpenFailed, page);
+            return L10n.Format(Strings.Help_OpenFailed, shown ?? page);
         }
     }
 

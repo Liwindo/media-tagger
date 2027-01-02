@@ -38,6 +38,8 @@ class Personal implements ISettings {
 				// OCS routes; "format" ends up in the query: the answers are JSON
 				'token' => $this->urlGenerator->linkToOCSRouteAbsolute(Application::APP_ID . '.settings.createToken', ['format' => 'json']),
 				'aiData' => $this->urlGenerator->linkToOCSRouteAbsolute(Application::APP_ID . '.settings.removeAiData', ['format' => 'json']),
+				// Nextcloud's own password confirmation: the page asks for the password when a route above needs it
+				'confirm' => $this->urlGenerator->linkToRoute('core.login.confirmPassword'),
 				'windowsApp' => Application::windowsAppPage($this->l10n->getLanguageCode()),
 			],
 		], TemplateResponse::RENDER_AS_BLANK);

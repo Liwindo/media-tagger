@@ -70,6 +70,25 @@ public sealed class SingleInstance : IDisposable
         return processes.All(p => p.WaitForExit(Math.Max(0, (int)(deadline - DateTime.UtcNow).TotalMilliseconds)));
     }
 
+    /// <summary>
+    /// Waits until no instance holds this name any more - an instance frees it when it is disposed, at the end of its
+    /// exit. False if the name is still held after <paramref name="timeout"/>.
+    /// </summary>
+    public static bool WaitForRelease(string name, TimeSpan timeout)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (EventWaitHandle.TryOpenExisting(EventName(name, InstanceCommand.Show), out var held))
+        {
+            held.Dispose(); // holding it would keep the name alive
+            if (clock.Elapsed >= timeout)
+            {
+                return false;
+            }
+            Thread.Sleep(50);
+        }
+        return true;
+    }
+
     /// <summary>Callbacks run on a thread-pool thread (marshal to the UI thread yourself).</summary>
     public void Listen(Action onShow, Action onQuit)
     {

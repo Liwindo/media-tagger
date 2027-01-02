@@ -45,9 +45,9 @@ public partial class LanguagePanel : UserControl
     private void ShowLanguage()
     {
         var account = L10n.FromNextcloud(_session!.Settings.AccountLanguage);
-        LanguageBox.ItemsSource = LanguageChoices.Select(c => c == L10n.Auto
+        ComboEntries.Set(LanguageBox, [.. LanguageChoices.Select(c => c == L10n.Auto
             ? L10n.Format(Strings.Setup_LanguageAuto, account is null ? Strings.Setup_LanguageAutoUnknown : LanguageName(account))
-            : LanguageName(c)).ToList();
+            : LanguageName(c))]);
         var index = Array.IndexOf(LanguageChoices, _session.Settings.Language);
         LanguageBox.SelectedIndex = index < 0 ? 0 : index;
         LanguageStatus.Text = Strings.Setup_LanguageHint;
@@ -89,11 +89,12 @@ public partial class LanguagePanel : UserControl
         var ctx = _session!.Context;
         _tagLanguages = ctx is null ? []
             : [.. Vocabulary.Languages.Where(l => l == ctx.Config.Analysis.TagLanguage || File.Exists(ctx.Locations.VocabularyFileFor(l)))];
-        TagLanguageBox.ItemsSource = _tagLanguages.Select(l => ModelPrompts.For(l).Name).ToList();
+        ComboEntries.Set(TagLanguageBox, [.. _tagLanguages.Select(l => ModelPrompts.For(l).Name)]);
         TagLanguageBox.SelectedIndex = ctx is null ? -1 : _tagLanguages.IndexOf(ctx.Config.Analysis.TagLanguage);
         TagLanguageBox.IsEnabled = ctx is not null;
         // the line under the box keeps the result of the last change (the hint stands there from the XAML until then):
-        // pages show the panel again when Ollama has started, the setup assistant after every saved tag language
+        // pages show the panel again (a link to the open page, another view), the setup assistant also after every saved
+        // tag language and once Ollama has started
     }
 
     private async void TagLanguage_Changed(object sender, SelectionChangedEventArgs e)

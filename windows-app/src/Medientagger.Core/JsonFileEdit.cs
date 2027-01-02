@@ -220,6 +220,35 @@ internal static class JsonFileEdit
     public static Edit? RemoveMember(string text, string property, string name) =>
         RemoveChild(text, property, null, (ref Utf8JsonReader r) => r.TokenType == JsonTokenType.PropertyName && r.GetString() == name, objectMembers: true);
 
+    /// <summary>
+    /// Renames the member <paramref name="name"/> of the top-level object <paramref name="property"/> in place: its value,
+    /// its position and everything around it stay. Null if it is not there.
+    /// </summary>
+    public static Edit? RenameMember(string text, string property, string name, string newName)
+    {
+        var bytes = Encoding.UTF8.GetBytes(text);
+        var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        var inProperty = false;
+        while (reader.Read())
+        {
+            if (reader.TokenType != JsonTokenType.PropertyName)
+            {
+                continue;
+            }
+            if (reader.CurrentDepth == 1)
+            {
+                inProperty = reader.GetString() == property;
+            }
+            else if (inProperty && reader.CurrentDepth == 2 && reader.GetString() == name)
+            {
+                // the token starts at its opening quote; the value span is the raw text between the quotes
+                var start = (int)reader.TokenStartIndex;
+                return new Edit(start, start + reader.ValueSpan.Length + 2, Json(newName));
+            }
+        }
+        return null;
+    }
+
     private delegate bool ChildMatch(ref Utf8JsonReader reader);
 
     /// <summary>

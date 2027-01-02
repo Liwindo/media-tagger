@@ -113,7 +113,7 @@ public sealed class UpdateChecker(AppSession session)
         var version = update.Latest.Version.ToString(3);
         var size = L10n.Format(Strings.Common_Mb, asset.Size / (1024.0 * 1024.0));
         if (!AppDialog.Confirm(owner, DialogTone.Question, Strings.Update_Title, L10n.Format(Strings.Update_Question, version, size, AppVersion.Text),
-                Strings.Dialog_Install, new DialogLink(Strings.Setup_WhatsNew, Updates.ReleasePage(Updates.MedientaggerProduct, update.Latest.Version))))
+                Strings.Dialog_Update, new DialogLink(Strings.Setup_WhatsNew, Updates.ReleasePage(Updates.MedientaggerProduct, update.Latest.Version))))
         {
             view.Status(Strings.Ollama_Nothing);
             session.Log.Info("Updates", $"Update to Media Tagger {version}: not confirmed (user)");

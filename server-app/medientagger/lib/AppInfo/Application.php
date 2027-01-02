@@ -18,6 +18,9 @@ use OCP\User\Events\UserDeletedEvent;
 final class Application extends App implements IBootstrap {
 	public const string APP_ID = 'medientagger';
 
+	/** The occ commands of this app in the public README, also named in appinfo/info.xml (documentation/admin). */
+	public const string ADMIN_DOCUMENTATION = 'https://github.com/Liwindo/media-tagger#server-app-administration';
+
 	/**
 	 * The part of the project page for people who have the server app already: what the Windows app needs and its
 	 * download, in German for a German user, otherwise in English.

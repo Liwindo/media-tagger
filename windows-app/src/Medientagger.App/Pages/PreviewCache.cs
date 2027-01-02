@@ -17,9 +17,11 @@ internal sealed record PreviewFrame(BitmapSource Image, string Name)
 
 /// <summary>
 /// The frames the models see (an image, or the stills of a video), decoded off the UI thread and kept only in memory -
-/// they never leave the PC. A few recent files stay cached (also while still loading). Review view and "Dateien" page.
+/// they never leave the PC. A few recent files stay cached (also while still loading). Review view and "Dateien" page
+/// at the size the models get; the picture cards of the page "Start" smaller and <paramref name="quiet"/>: a file
+/// without a preview there is no news worth a warning on every visit (the card shows no picture).
 /// </summary>
-internal sealed class PreviewCache(AppSession session, string logArea, int capacity = 8)
+internal sealed class PreviewCache(AppSession session, string logArea, int capacity = 8, int edge = PreviewCache.Edge, bool quiet = false)
 {
     /// <summary>Same size the models get.</summary>
     public const int Edge = 1024;
@@ -42,12 +44,15 @@ internal sealed class PreviewCache(AppSession session, string logArea, int capac
             {
                 try
                 {
-                    var jpegs = AnalysisRunner.PreviewFrames(account, file, Edge, files);
+                    var jpegs = AnalysisRunner.PreviewFrames(account, file, edge, files);
                     return ((IReadOnlyList<BitmapSource>?)[.. jpegs.Select(ToBitmap)], (string?)null);
                 }
                 catch (Exception e) when (e is ImageException or IOException or UnauthorizedAccessException)
                 {
-                    log.Warn(logArea, $"No preview for {file.RemotePath}: {e.Message}");
+                    if (!quiet)
+                    {
+                        log.Warn(logArea, $"No preview for {file.RemotePath}: {e.Message}");
+                    }
                     // the window speaks the UI language: the message of ImageException is English (skip reason, log), and
                     // the texts of IO errors come from .NET (no exception texts in the window)
                     return (null, e is ImageException image ? image.Text.Ui : Strings.Review_PreviewUnreadable);

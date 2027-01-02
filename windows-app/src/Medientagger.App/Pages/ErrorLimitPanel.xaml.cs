@@ -22,12 +22,31 @@ public partial class ErrorLimitPanel : UserControl
     /// <summary>Saved: the session was reloaded; the text says what the new limit means for the sample.</summary>
     public event Action<string>? Saved;
 
-    /// <summary>Shows the limit in effect, or <paramref name="suggestion"/> (the solution assistant's "raise to").</summary>
+    /// <summary>The value this panel put into the field last (null: none yet, or a reset asked for).</summary>
+    private string? _shown;
+
+    /// <summary>
+    /// Shows the limit in effect, or <paramref name="suggestion"/> (the solution assistant's "raise to"). Shown again while
+    /// the limit in effect is still the one shown, a value the user typed and did not save stays (the page reloads also
+    /// without the user's doing).
+    /// </summary>
     public void Show(AppSession session, ErrorLimit? suggestion = null)
     {
         _session = session;
-        Value.Text = (suggestion ?? session.ErrorLimit).Number();
+        var text = (suggestion ?? session.ErrorLimit).Number();
+        if (suggestion is not null || _shown != text || Value.Text == _shown)
+        {
+            Value.Text = text;
+            _shown = text;
+        }
         IsEnabled = session.Context is not null;
+    }
+
+    /// <summary>The limit in effect, also over a typed value (after "No", a refusal or a save).</summary>
+    private void ShowSaved()
+    {
+        _shown = null;
+        Show(_session!);
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e)
@@ -73,7 +92,7 @@ public partial class ErrorLimitPanel : UserControl
                         change.Releases ? Strings.ErrorLimit_RaiseTitle : Strings.ErrorLimit_LowerTitle, question,
                         change.Releases ? Strings.Dialog_RaiseLimit : Strings.Dialog_LowerLimit))
                 {
-                    Show(_session);
+                    ShowSaved();
                     Info.Text = Strings.Settings_NothingChanged;
                     return;
                 }
@@ -82,13 +101,13 @@ public partial class ErrorLimitPanel : UserControl
             using var reservation = _session.Runs.TryReserve(LocalText.Of(nameof(Strings.Reserve_Settings)));
             if (reservation is null)
             {
-                Show(_session);
+                ShowSaved();
                 Info.Text = _session.Runs.BusyText;
                 return;
             }
             change.Save(ctx.Locations.ConfigFile, current, _session.Log);
             _session.Reload();
-            Show(_session);
+            ShowSaved();
             var next = change.Releases ? L10n.Format(Strings.ErrorLimit_SavedReleased, to.Text())
                 : change.Locks ? L10n.Format(Strings.ErrorLimit_SavedLocked, to.Text())
                 : L10n.Format(Strings.ErrorLimit_Saved, to.Text());

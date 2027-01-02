@@ -7,11 +7,10 @@
          boxes (no account: a critical box instead of a clipped line in the footer); a folder shows its name and its counts
          as two texts instead of a label padded with spaces; Space ticks the selected folder. The tree keeps at least 160 px;
          a lower window lets the page scroll (PageScroll), as on the review and analysis pages. -->
-    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <ScrollViewer x:Name="PageScroll" Style="{StaticResource PageScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <Border Padding="{StaticResource PageMargin}" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
@@ -19,12 +18,13 @@
 
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Folders_Title}" Style="{StaticResource PageTitle}" />
-                    <TextBlock Text="{x:Static s:Strings.Folders_Subtitle}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
+                    <TextBlock Text="{x:Static s:Strings.Folders_Subtitle}" Style="{StaticResource PageSubtitle}" />
                 </StackPanel>
 
-                <StackPanel Grid.Row="1">
+                <!-- boxes and the tree: CardStack puts CardGap between the shown ones; the tree takes the rest of the height -->
+                <app:CardStack Grid.Row="1" Margin="{StaticResource SpacePage}" Spacing="{StaticResource CardGap}" FillLast="True">
                     <!-- no account, invalid settings, folders not readable -->
-                    <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
+                    <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -36,7 +36,7 @@
                         </Grid>
                     </Border>
                     <!-- Opened from the setup assistant - the way back -->
-                    <Border x:Name="WizardBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
+                    <Border x:Name="WizardBox" Style="{StaticResource InfoBox}" Visibility="Collapsed">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -51,7 +51,7 @@
                         </Grid>
                     </Border>
                     <!-- first start: the suggested selection is not saved yet -->
-                    <Border x:Name="FolderHintBox" Style="{StaticResource InfoBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
+                    <Border x:Name="FolderHintBox" Style="{StaticResource InfoBox}" Visibility="Collapsed">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -63,7 +63,7 @@
                         </Grid>
                     </Border>
                     <!-- Media of the selection that are only online (Nextcloud virtual files) are not analysed -->
-                    <Border x:Name="OnlineHintBox" Style="{StaticResource CautionBox}" Visibility="Collapsed" Margin="{StaticResource SpacePage}">
+                    <Border x:Name="OnlineHintBox" Style="{StaticResource CautionBox}" Visibility="Collapsed">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -74,41 +74,41 @@
                             <TextBlock x:Name="OnlineHint" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="OnlineHint" />
                         </Grid>
                     </Border>
-                </StackPanel>
 
-                <!-- the folders of all sync folders -->
-                <Border x:Name="TreeCard" Grid.Row="2" Style="{StaticResource Card}" Padding="4,12,4,4" Margin="{StaticResource SpacePage}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <TextBlock x:Name="FormatsNote" Style="{StaticResource Caption}" Margin="{StaticResource InsetList}" AutomationProperties.AutomationId="FormatsNote" />
-                        <app:FillDecorator Grid.Row="1" MinHeight="160" Margin="{StaticResource SpaceContent}">
-                            <TreeView x:Name="FolderTreeView" BorderThickness="0" Background="Transparent" KeyDown="FolderTreeView_KeyDown">
-                                <TreeView.ItemContainerStyle>
-                                    <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
-                                        <Setter Property="IsExpanded" Value="{Binding IsRootExpanded, Mode=OneTime}" />
-                                        <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
-                                    </Style>
-                                </TreeView.ItemContainerStyle>
-                                <TreeView.ItemTemplate>
-                                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
-                                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Focusable="False" AutomationProperties.Name="{Binding Label}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" TextWrapping="NoWrap" />
-                                                <TextBlock Text="{Binding Details}" Style="{StaticResource BodySecondary}" TextWrapping="NoWrap" Margin="{StaticResource SpaceInline}" />
-                                            </StackPanel>
-                                        </CheckBox>
-                                    </HierarchicalDataTemplate>
-                                </TreeView.ItemTemplate>
-                            </TreeView>
-                        </app:FillDecorator>
-                    </Grid>
-                </Border>
+                    <!-- the folders of all sync folders -->
+                    <Border x:Name="TreeCard" Style="{StaticResource ListCard}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="FormatsNote" Style="{StaticResource Caption}" Margin="{StaticResource InsetListHeader}" AutomationProperties.AutomationId="FormatsNote" />
+                            <app:FillDecorator Grid.Row="1" MinHeight="160">
+                                <TreeView x:Name="FolderTreeView" BorderThickness="0" Background="Transparent" KeyDown="FolderTreeView_KeyDown">
+                                    <TreeView.ItemContainerStyle>
+                                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                                            <Setter Property="IsExpanded" Value="{Binding IsRootExpanded, Mode=OneTime}" />
+                                            <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                                        </Style>
+                                    </TreeView.ItemContainerStyle>
+                                    <TreeView.ItemTemplate>
+                                        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Focusable="False" AutomationProperties.Name="{Binding Label}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" TextWrapping="NoWrap" />
+                                                    <TextBlock Text="{Binding Details}" Style="{StaticResource BodySecondary}" TextWrapping="NoWrap" Margin="{StaticResource SpaceInline}" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </HierarchicalDataTemplate>
+                                    </TreeView.ItemTemplate>
+                                </TreeView>
+                            </app:FillDecorator>
+                        </Grid>
+                    </Border>
+                </app:CardStack>
 
                 <!-- what is selected, saved or not, and the two buttons -->
-                <Border x:Name="Footer" Grid.Row="3" Style="{StaticResource Card}" Padding="16,12" Margin="{StaticResource SpaceCard}">
+                <Border x:Name="Footer" Grid.Row="2" Style="{StaticResource FooterCard}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

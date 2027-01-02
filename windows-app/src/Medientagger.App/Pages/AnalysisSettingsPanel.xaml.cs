@@ -168,6 +168,10 @@ public partial class AnalysisSettingsPanel : UserControl
                     VocabularyChanges.Apply(c, pipe.Vocabulary, pipe.Version, DateTimeOffset.UtcNow, log);
                 });
             }
+            if (off.Count > 0)
+            {
+                _session.Background.CompareSoon(); // the areas' tags come off the server with the next run, also in the background
+            }
             var next = ((strictness || names) && (again > 0 || analysed == 0)) || on.Count > 0 ? Strings.Settings_SavedReanalyse
                 : off.Count > 0 ? Strings.Settings_SavedRemoved
                 : Strings.Settings_SavedAnalysed;

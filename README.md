@@ -15,6 +15,7 @@ Local AI on your own PC tags them – the images never leave it, the tags are vi
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/Liwindo/media-tagger/github-code-scanning%2Fcodeql?label=CodeQL)](https://github.com/Liwindo/media-tagger/security/code-scanning)
 
 [**Download**](https://github.com/Liwindo/media-tagger/releases/latest) ·
+[Website](https://liwindo.github.io/media-tagger/) ·
 [Installation](#installation) ·
 [First steps](#first-steps) ·
 [Privacy](#privacy)
@@ -38,7 +39,7 @@ you:
 |---|---|---|
 | **Tags** – terms from a fixed list, in English or German | Dog · Beach · Sea | *dog beach* |
 | **Description** – one sentence about what the file shows | “A dog runs across a sandy beach towards the sea, past an ice cream kiosk.” | *ice cream kiosk* |
-| **Image text** – text that can be read in the picture | GELATO (on the kiosk's sign) | *gelato* |
+| **Text in the image** – writing the AI reads in the picture | GELATO (on the kiosk's sign) | *gelato* |
 
 - 🔒 **Private** – the images go only to Ollama on your PC; Nextcloud receives only the text above, and other users
   of the server cannot see it. No cloud AI service, no telemetry.
@@ -49,10 +50,15 @@ you:
 - 🔁 **Hands-off** – after the first run, new files are tagged by themselves, for example while the PC is idle.
 - 🌍 **English and German** – for the tags and the user interface (German name: *Medientagger*).
 
+<p align="center">
+  <img src="docs/assets/app-review-en.png" width="720" alt="The review page of the Windows app: a drawn beach picture with its tags beach, sea, ice cream, sign and sun, its description and the text read in it, GELATO"><br>
+  <sub>The review page of the Windows app, shown with made-up files: before any AI tags are uploaded, you click what is wrong in a random sample.</sub>
+</p>
+
 ```mermaid
 flowchart LR
     A["📁 Nextcloud sync folders<br>on your PC"] --> B["🖥️ Media Tagger for Windows<br>two local AI models (Ollama)"]
-    B -- "tags, descriptions and image texts" --> C["☁️ Your Nextcloud server<br>Media Tagger server app"]
+    B -- "tags, descriptions and texts from images" --> C["☁️ Your Nextcloud server<br>Media Tagger server app"]
     C --> D["🔎 Nextcloud search<br>web and Android app"]
 ```
 
@@ -61,7 +67,7 @@ The project has two parts:
 | Part | What it does |
 |---|---|
 | **Windows app** | Picks the folders, analyses the files in two stages, lets you review a random sample before any AI tags are uploaded, and keeps tagging new files in the background. |
-| **Nextcloud server app** (`medientagger`) | Stores the private tags, descriptions and image texts per user and adds them to the Nextcloud search (Nextcloud 33 to 35). |
+| **Nextcloud server app** (`medientagger`) | Stores the private tags, descriptions and texts from images per user and adds them to the Nextcloud search (Nextcloud 33 to 35). |
 
 Both parts are required: the server app does not analyse any files itself and receives its data only from the
 Windows app.
@@ -84,7 +90,7 @@ Windows app.
   - *Report a problem* opens the issue form on GitHub with the program, Windows, graphics card and Ollama versions in
     its address; the report the app shows reaches GitHub only if you paste it into the form and send it.
 
-The full privacy notice is shown during setup and can be opened in the app (*Setup → Updates*).
+The full privacy notice is shown during setup and can be opened in the app (*Settings → General → Updates*).
 
 ## Accuracy
 
@@ -96,8 +102,9 @@ Wrong tags are worse than missing ones, so the app is built to avoid them.
 > upload tags. If it is not, a solution assistant helps (stricter settings, blocking terms, switching off areas).
 
 - One model suggests tags, a second one has to confirm each tag with high certainty.
-- Tags come from a fixed term list. Names (celebrities, series, games, meme templates) are not tagged until you
-  approve them on the *Approvals* page. The supplied term list contains no names.
+- Tags come from a fixed term list (page *Term list*). Names (celebrities, series, games, meme templates) are not
+  tagged until you add them on the *Suggestions* page. The supplied term list contains no names. Both pages are shown
+  in the view *All functions*.
 - If you mark an uploaded tag as wrong later, it is removed from Nextcloud and never set again for that file.
 
 ## Requirements
@@ -154,7 +161,10 @@ where you can rename it or revoke its token.
 
 The setup assistant opens on the first start and takes you through six steps:
 
-1. **Language** of the app and of the tags
+1. **Language and view** – the language of the app and of the tags, and the view: *Simple* shows the steps to tagged
+   photos and hides the settings for specialists; *All functions* also shows every setting and the pages *Term list*,
+   *Suggestions* and *Diagnostics*. New installations start with *Simple*; you can switch at any time under
+   *Settings → General → View*.
 2. **Nextcloud account** – read from the Nextcloud desktop client
 3. **Token** – see above
 4. **AI & hardware** – installs Ollama and downloads the two AI models if they are missing (after asking you), and
@@ -163,17 +173,18 @@ The setup assistant opens on the first start and takes you through six steps:
 6. **Trial run** – analyses the sample; then check it on the *Review* page: click the wrong tags and a wrong
    description, then *Reviewed, next*
 
-Then start the **full run** on the *Analysis* page. It can be paused at any time and continues where it stopped, even
+Then start the **full run** on the *Analysis* page (tab *Full run*). It can be paused at any time and continues where it stopped, even
 after a restart. While other programs need the graphics card or the memory, it waits and continues by itself; the
 *Analysis* page names those programs. Tags and descriptions are uploaded while it runs. After that, the app tags new photos by itself (when the PC is idle,
-at a fixed time or only by hand – your choice under *Setup → New photos*).
+at a fixed time or only by hand – your choice under *Settings → Analysis → New photos*).
 
 **Searching:** in the Nextcloud web interface or the Android app, use the normal search. Matches appear in the section
 “Media Tagger”. Several words narrow the search; words from the descriptions and from the text in an image are found
-too.
+too. In the app, the search field on *Home* finds files by tag, description, file or folder name; *Search* or *Enter*
+shows them on the *Files* page.
 
-You can also add your own tags to any file on the *Files* page of the app or in the Nextcloud file sidebar. In the
-review view under *All analysed files*, *Edit* below a description replaces the AI's sentence with your own (server
+You can also add your own tags to any file on the *Files* page of the app or in the Nextcloud file sidebar. On the
+*Review* page under *All analysed files* (view *All functions*), *Edit* below a description replaces the AI's sentence with your own (server
 app 1.0.0 or later); the AI does not change it, and *Remove all AI data* leaves it.
 
 The *Help* page of the app has these steps, a link to this guide, the report for a problem (see
@@ -185,12 +196,13 @@ The *Help* page of the app has these steps, a link to this guide, the report for
   you switch it on – RAW. HEIC, WebP and RAW need the matching Windows extensions from the Microsoft Store (*HEIF
   Image Extensions* plus *HEVC Video Extensions*, which cost a small amount; *WebP Image Extensions*; *Raw Image
   Extension*). The app tells you which one is missing.
-- **Size limits:** videos over 100 MB are skipped by default; the limits can be changed under *Setup → File formats*.
+- **Size limits:** videos over 100 MB are skipped by default. Formats and limits are under
+  *Settings → Analysis → File formats* (view *All functions*).
 - **Files that are only online** (virtual files of the Nextcloud client) are never downloaded by the app. Choose
   *Always keep on this device* for the folder if you want them tagged.
 - **Updating from 0.5.x:** files analysed before keep their tags and get only the new description. The full run
   does them after all open files; *Analysis → Add only the descriptions* does just them (about a second per file).
-  With *Names on every image type* (*Setup → Analysis*), names from your term list are also recognised on photos;
+  With *Names on every image type* (*Settings → Analysis → Recognition*, view *All functions*), names from your term list are also recognised on photos;
   switching it on analyses the files again, and the trial run analyses the sample again for your review.
 - **One analysing PC per Nextcloud account.** Each PC keeps its own database; two PCs would remove each other's tags.
   If another PC of your account has uploaded AI tags, the app names it and starts no full run and no background run
@@ -198,8 +210,27 @@ The *Help* page of the app has these steps, a link to this guide, the report for
 - **The “Tags” field in the Nextcloud file sidebar** shows Nextcloud's own system tags, which are visible to everyone
   on the server. Media Tagger keeps its private tags separately and shows them in its own sidebar tab.
 - **Uninstalling:** *Windows Settings → Apps*. You are asked whether to delete the local data as well. Tags in Nextcloud
-  stay; remove them first with *Setup → Remove all AI data* in the app or *Remove all AI data* in the Nextcloud
+  stay; remove them first with *Settings → Nextcloud → Remove all AI data* in the app or *Remove all AI data* in the Nextcloud
   personal settings.
+
+## Server app administration
+
+Commands for Nextcloud's `occ`, run as the web server user (`sudo -u <webuser> php <nextcloud>/occ …`);
+`occ list medientagger` lists them too, and so does *Administration settings → Media Tagger*.
+
+| Command | What it does |
+|---|---|
+| `medientagger:token <user> --list` | Lists the tokens of a user: id, name of the PC, created, last used, last AI upload – never a token itself. |
+| `medientagger:token <user> --create` | Creates another token for the user and shows it once; the other tokens stay valid. Users create their own under *Personal settings → Media Tagger*. |
+| `medientagger:token <user> --revoke=<id>` | Revokes one token (id from `--list`); `--revoke-all` revokes all tokens of the user. |
+| `medientagger:purge --orphans` | Deletes the tags, descriptions and texts from images of deleted files; also runs every day by itself. |
+| `medientagger:purge --user=<user> --force` | Deletes all tags, descriptions, texts from images and tokens of one user. Deleting a Nextcloud user does the same. |
+| `medientagger:purge --all --force` | Deletes these data of all users, for example before uninstalling the app. |
+| `medientagger:tag <user> <path> <tag> …` | For tests: adds own tags to a file; `--remove` removes them, `--list` lists the tags of the file. |
+
+Rejected tokens count as failed logins in Nextcloud's brute-force protection and appear in `nextcloud.log` as
+`Login failed: Media Tagger token missing, unknown or revoked`; the fail2ban filter from Nextcloud's admin manual
+recognises them. `occ security:bruteforce:reset <ip>` lifts a throttle at once.
 
 ## Building from source
 

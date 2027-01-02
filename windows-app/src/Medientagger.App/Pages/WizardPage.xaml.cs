@@ -29,6 +29,7 @@ public partial class WizardPage : UserControl, IPage, IInstallView
         _session = session;
         _navigate = navigate;
         InitializeComponent();
+        TokenPanel.WithPurpose = false; // the introduction of the step says what the token is for
         LanguagePanel.TagLanguageSaved += () => _ = RefreshAsync();
         TokenPanel.TokenChanged += () => _ = RefreshAsync();
     }
@@ -40,6 +41,10 @@ public partial class WizardPage : UserControl, IPage, IInstallView
         _session.WizardReturn = null;
         _ = RefreshAsync();
     }
+
+    /// <summary>The step "AI" shows whether Ollama runs and has the models; the fields of the other steps keep what is
+    /// typed (their panels leave a changed value alone).</summary>
+    public void OnOllamaReady() => _ = RefreshAsync();
 
     /// <summary>The window is rebuilt: a download of this page stops (a new start of the download continues it).</summary>
     public void Detach() => _cancelDownload?.Invoke();
@@ -206,7 +211,6 @@ public partial class WizardPage : UserControl, IPage, IInstallView
         var lines = HardwareLines(hw, dir);
         GpuLine.Text = lines.Gpu;
         RamLine.Text = lines.Ram;
-        RamLine.SetResourceReference(StyleProperty, hw.LowRam ? "Body" : "BodySecondary");
         CommitLine.Text = lines.Commit ?? "";
         CommitLine.Visibility = Vis(lines.Commit is not null);
         SpaceLine.Text = lines.Space;

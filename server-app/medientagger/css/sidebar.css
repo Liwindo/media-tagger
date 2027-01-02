@@ -40,13 +40,28 @@ medientagger-files-sidebar-tab {
 }
 
 .medientagger-tab .medientagger-chip-remove {
-	min-height: 0;
-	min-width: 0;
+	min-width: var(--clickable-area-small);
+	min-height: var(--clickable-area-small);
 	margin: 0;
-	padding: 2px 6px;
+	padding: 0;
 	border: none;
+	border-radius: var(--border-radius-pill);
 	background: transparent;
 	cursor: pointer;
+}
+
+.medientagger-tab .medientagger-chip-remove:hover,
+.medientagger-tab .medientagger-chip-remove:focus-visible {
+	background: var(--color-background-dark);
+}
+
+/* after removing a tag: what happened and the button to add it back */
+.medientagger-tab .medientagger-removed {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	margin: 0 0 8px;
 }
 
 .medientagger-tab .medientagger-add {
@@ -61,6 +76,7 @@ medientagger-files-sidebar-tab {
 }
 
 .medientagger-tab .medientagger-hint {
+	margin: 0 0 8px;
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
 }
@@ -69,12 +85,32 @@ medientagger-files-sidebar-tab {
 	display: none;
 }
 
+/* Nextcloud's error colour; the reason and the rule on lines of their own */
+.medientagger-tab .medientagger-error {
+	margin: 0 0 8px;
+	color: var(--color-text-error);
+	white-space: pre-line;
+}
+
+/* Nextcloud draws links like plain text */
+.medientagger-tab .medientagger-links a {
+	text-decoration: underline;
+}
+
+/* headings of the sidebar: body size, bold (Nextcloud's h3 is meant for pages) */
 .medientagger-tab .medientagger-text h3 {
 	margin: 12px 0 4px;
+	font-size: var(--default-font-size);
 	font-weight: bold;
 }
 
 .medientagger-tab .medientagger-text-body {
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
+}
+
+/* last, so it also beats the display of the rules above; Nextcloud's server.css sets section{display:block}, which
+   would show the empty sections */
+.medientagger-tab [hidden] {
+	display: none;
 }

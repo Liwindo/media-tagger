@@ -6,8 +6,11 @@ namespace Medientagger.Core;
 /// <summary>A description and whether its file has no tag (<see cref="ReviewScope.WithoutTags"/>).</summary>
 public sealed record GapSentence(string Text, bool WithoutTags);
 
-/// <summary>A word that is no term, in how many files' descriptions it stands and how many of them have no tag.</summary>
-public sealed record TermGap(string Word, int Files, int WithoutTags);
+/// <summary>
+/// A word that is no term, in how many files' descriptions it stands and how many of them have no tag; with
+/// <paramref name="Own"/> an own tag of the user on <paramref name="Files"/> files instead.
+/// </summary>
+public sealed record TermGap(string Word, int Files, int WithoutTags, bool Own = false);
 
 /// <summary>
 /// Missing terms for the term list page: words that often stand in the descriptions of photos and videos but are no
@@ -16,7 +19,8 @@ public sealed record TermGap(string Word, int Files, int WithoutTags);
 /// Left out: terms (<see cref="Vocabulary.DefinedTerms"/>, which keeps blocked terms and the names of switched-off areas)
 /// and other words for them, compounds that end in a term ("Holztisch"), declined names, words the user does not want
 /// suggested (<see cref="Vocabulary.NotSuggested"/>) and general words.
-/// The sentences of memes are never used: they may name people (<see cref="Sentences"/>).
+/// The sentences of memes are never used: they may name people (<see cref="Sentences"/>). <see cref="For"/> puts the
+/// user's own tags that are no term before them (<see cref="Own"/>).
 /// </summary>
 public static partial class TermGaps
 {
@@ -36,6 +40,72 @@ public static partial class TermGaps
 
     [GeneratedRegex(@"\p{L}[\p{L}\p{N}-]*")]
     private static partial Regex WordPattern();
+
+    /// <summary>
+    /// Every suggestion for the term list from <paramref name="files"/>: first the user's own tags that are no term
+    /// (<see cref="Own"/>), then the words of the descriptions (<see cref="Find"/>, only with a description version);
+    /// each word once, at most <see cref="Max"/>.
+    /// </summary>
+    public static IReadOnlyList<TermGap> For(Catalog catalog, IReadOnlyList<CatalogFile> files, SentenceVersion? version, Vocabulary vocab)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(vocab);
+        var german = vocab.Language == Vocabulary.German;
+        var own = Own(catalog.MissingTags(files.Select(f => f.Id)), vocab);
+        var described = version is { } v ? Find(Sentences(catalog, files, v, vocab), vocab) : [];
+        var ownStems = own.Select(g => Stem(g.Word, german)).ToHashSet(StringComparer.Ordinal);
+        return [.. own.Concat(described.Where(g => !ownStems.Contains(Stem(g.Word, german)))).Take(Max)];
+    }
+
+    /// <summary>
+    /// The user's own tags (entered at "Missing a tag?" or on the files page, <paramref name="tags"/> per file) that are no
+    /// term - from one file on, since the user wrote them; left out like <see cref="Find"/> leaves words out, except that a
+    /// compound ending in a term stays (the user chose it). Singular and plural count as one; most files first.
+    /// </summary>
+    public static IReadOnlyList<TermGap> Own(IReadOnlyDictionary<long, IReadOnlySet<string>> tags, Vocabulary vocab)
+    {
+        ArgumentNullException.ThrowIfNull(tags);
+        ArgumentNullException.ThrowIfNull(vocab);
+        var german = vocab.Language == Vocabulary.German;
+        var known = KnownStems(vocab, german);
+        var groups = new Dictionary<string, (Dictionary<string, int> Forms, HashSet<long> Files)>(StringComparer.Ordinal);
+        // the same test as Suggested, with the known words read once
+        foreach (var (file, own) in tags)
+        {
+            foreach (var tag in own)
+            {
+                var stem = Stem(tag, german);
+                if (known.Contains(stem))
+                {
+                    continue;
+                }
+                if (!groups.TryGetValue(stem, out var g))
+                {
+                    groups[stem] = g = (new Dictionary<string, int>(StringComparer.Ordinal), []);
+                }
+                g.Forms[tag] = g.Forms.GetValueOrDefault(tag) + 1;
+                g.Files.Add(file);
+            }
+        }
+        return [.. groups.Values
+            .Select(g => new TermGap(
+                g.Forms.OrderBy(f => f.Key.Length).ThenByDescending(f => f.Value).ThenBy(f => f.Key, StringComparer.Ordinal).First().Key,
+                g.Files.Count, 0, Own: true))
+            .OrderByDescending(g => g.Files).ThenBy(g => g.Word, StringComparer.Ordinal)];
+    }
+
+    /// <summary>
+    /// Whether <paramref name="tag"/>, entered as an own tag, is among the suggestions of <see cref="Own"/>: not a term or
+    /// another word for one, not a declined name, a word not wanted or a general word.
+    /// </summary>
+    public static bool Suggested(string tag, Vocabulary vocab)
+    {
+        ArgumentNullException.ThrowIfNull(tag);
+        ArgumentNullException.ThrowIfNull(vocab);
+        var german = vocab.Language == Vocabulary.German;
+        return !KnownStems(vocab, german).Contains(Stem(tag, german));
+    }
 
     /// <summary>The missing terms in <paramref name="sentences"/> under <paramref name="vocab"/> (see the class).</summary>
     public static IReadOnlyList<TermGap> Find(IEnumerable<GapSentence> sentences, Vocabulary vocab)
@@ -91,6 +161,29 @@ public static partial class TermGaps
         var sentences = catalog.CurrentDescriptions(items.Select(i => i.File.Id), version);
         return [.. items.Where(i => sentences.TryGetValue(i.File.Id, out var t) && t.Length > 0)
             .Select(i => new GapSentence(sentences[i.File.Id], without.Contains(i.File.Id)))];
+    }
+
+    /// <summary>
+    /// Whether <paramref name="text"/> (a description or an own tag) names <paramref name="term"/>: as whole words, or -
+    /// a term of one word - as a word of the text in its singular or plural, in German also at the end of a compound
+    /// ("Holztisch" names "Tisch"; only terms of at least <see cref="MinCompoundEnd"/> letters). A new term analyses the
+    /// files again whose description names it.
+    /// </summary>
+    internal static bool Mentions(string text, string term, bool german)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(term);
+        if (TagPipeline.HasWords(text, term))
+        {
+            return true;
+        }
+        if (term.Contains(' ', StringComparison.Ordinal))
+        {
+            return false;
+        }
+        var stem = Stem(term, german);
+        return Words(text, german).Select(w => Stem(w, german))
+            .Any(s => s == stem || german && stem.Length >= MinCompoundEnd && s.EndsWith(stem, StringComparison.Ordinal));
     }
 
     /// <summary>German: the words with a capital letter (nouns); English: every word in lower case. Each word once.</summary>

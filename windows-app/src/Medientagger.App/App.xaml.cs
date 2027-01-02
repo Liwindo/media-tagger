@@ -12,7 +12,11 @@ namespace Medientagger.App;
 public partial class App : Application
 {
     /// <summary>Name of the per-session instance lock/signals.</summary>
-    public const string InstanceName = "Medientagger";
+    public const string InstanceBaseName = "Medientagger";
+
+    /// <summary>The name this process uses for the instance lock - <see cref="InstanceBaseName"/> in the public edition.</summary>
+    public static string InstanceName { get; } =
+        InstanceBaseName;
 
     /// <summary>Command-line switch: ask a running instance to quit (used by tests and the publish script).</summary>
     public const string QuitArgument = "--quit";
@@ -30,6 +34,7 @@ public partial class App : Application
     {
         DispatcherUnhandledException += OnUnhandled;
         CheckBoxGlyph.AlignToFirstLine();
+        ThemePalette.Apply(this); // before the first window: the dark palette over the Fluent theme
         AppDomain.CurrentDomain.UnhandledException += (_, a) =>
             Log.Error("App", "Unexpected error - the program ends", a.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, a) =>
@@ -143,7 +148,7 @@ public partial class App : Application
             _window.Show();
         }
         _ = StartOllamaThenCheckUpdatesAsync(_window); // also when the window stays hidden
-        _ = RefreshAccountLanguageAsync();
+        _ = _session.Connections.RefreshAsync(); // names this PC on the server, takes the account's language and PCs
         _session.Background.Start(); // new photos / continuing the full run without a click (setup → "Neue Fotos")
     }
 
@@ -292,36 +297,6 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// The UI follows the Nextcloud account's language: asked once at start (the overview and the token check
-    /// ask again). Silent when there is no token or the server cannot be reached - the last known language stays.
-    /// </summary>
-    private async Task RefreshAccountLanguageAsync()
-    {
-        if (_session?.Context is not { } ctx)
-        {
-            return;
-        }
-        try
-        {
-            if (_session.Vault.Load(ctx.Account.Url) is not { } token)
-            {
-                return;
-            }
-            using var client = new ServerClient(ctx.Account.Url, token, retries: 0);
-            var me = await client.WhoAmIAsync(); // continues on the UI thread
-            if (me.ReportsLanguage)
-            {
-                _session.NoteAccountLanguage(me.Language);
-            }
-            await _session.NoteDevicesAsync(client, me); // names this PC on the server, notes the account's other PCs
-        }
-        catch (Exception e) when (e is ServerApiException or HttpRequestException or TaskCanceledException or CredentialException)
-        {
-            Log.Info("App", "Account language not checked: " + e.Message);
-        }
-    }
-
-    /// <summary>
     /// A language change applies at once: the window is built again in the new language at the same
     /// place, showing the same page; the process, a running analysis and the notification-area icon stay.
     /// </summary>
@@ -385,6 +360,10 @@ public partial class App : Application
     /// </summary>
     private static bool QuitRunningInstance()
     {
+        if (InstanceName != InstanceBaseName)
+        {
+            return !SingleInstance.Signal(InstanceName, InstanceCommand.Quit) || SingleInstance.WaitForRelease(InstanceName, QuitTimeout);
+        }
         using var self = System.Diagnostics.Process.GetCurrentProcess();
         var others = System.Diagnostics.Process.GetProcessesByName(self.ProcessName)
             .Where(p => p.Id != self.Id && p.SessionId == self.SessionId).ToList();

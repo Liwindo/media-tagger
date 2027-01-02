@@ -1,0 +1,25 @@
+<UserControl x:Class="Medientagger.App.SidebarStatus"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core">
+    <!-- The two connections the app needs, under the entries at the bottom of the side bar: a dot (green: works, yellow:
+         not known yet, red: needs the user) and a short text. A click opens the settings at the card that helps. -->
+    <Border Style="{StaticResource SidebarStatusPanel}">
+        <StackPanel x:Name="Lines" AutomationProperties.Name="{x:Static s:Strings.Side_Connections}">
+            <Button x:Name="NextcloudLine" Style="{StaticResource SidebarStatusLine}" Click="Nextcloud_Click"
+                    AutomationProperties.AutomationId="NextcloudStatus">
+                <DockPanel>
+                    <Ellipse x:Name="NextcloudDot" Style="{StaticResource StatusDot}" />
+                    <TextBlock x:Name="NextcloudText" Style="{StaticResource Caption}" Margin="{StaticResource SpaceInline}" />
+                </DockPanel>
+            </Button>
+            <Button x:Name="OllamaLine" Style="{StaticResource SidebarStatusLine}" Click="Ollama_Click"
+                    AutomationProperties.AutomationId="OllamaStatus">
+                <DockPanel>
+                    <Ellipse x:Name="OllamaDot" Style="{StaticResource StatusDot}" />
+                    <TextBlock x:Name="OllamaText" Style="{StaticResource Caption}" Margin="{StaticResource SpaceInline}" />
+                </DockPanel>
+            </Button>
+        </StackPanel>
+    </Border>
+</UserControl>

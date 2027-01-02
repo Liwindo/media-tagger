@@ -42,7 +42,8 @@ public partial class FoldersPage : UserControl, IPage
         ProblemBox.Visibility = problem is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private async Task LoadFoldersAsync()
+    /// <summary>Reads the folders; <paramref name="keep"/>: ticks not saved yet that stay (reading again).</summary>
+    private async Task LoadFoldersAsync(FolderSelectionResult? keep = null)
     {
         var ctx = _session.Context;
         if (ctx is null)
@@ -65,7 +66,11 @@ public partial class FoldersPage : UserControl, IPage
                 return FolderTree.Build(ctx.Account, all, online);
             });
             var firstRun = ctx.Config.SelectedFolders.Count == 0 && ctx.Config.ExcludedFolders.Count == 0;
-            if (firstRun)
+            if (keep is not null)
+            {
+                FolderTree.Apply(roots, keep.Selected, keep.Excluded);
+            }
+            else if (firstRun)
             {
                 FolderTree.ApplyDefault(roots);
             }
@@ -84,7 +89,7 @@ public partial class FoldersPage : UserControl, IPage
                 };
             }
             _tree = roots;
-            _dirty = firstRun;
+            _dirty = firstRun || keep is not null;
             FolderTreeView.ItemsSource = roots;
             UpdateSummary();
             SaveFoldersButton.IsEnabled = true;
@@ -123,13 +128,23 @@ public partial class FoldersPage : UserControl, IPage
             return;
         }
         var s = FolderTree.ToSelection(_tree);
-        FolderSummary.Text = L10n.Format(Strings.Folders_Selected, L10n.Plural(s.Images, Strings.Common_Images_One, Strings.Common_Images_Other),
-            L10n.Plural(s.Videos, Strings.Common_Videos_One, Strings.Common_Videos_Other));
+        // a kind with none is left out ("41 photos", not "41 photos, 0 videos"); nothing at all says "0 photos"
+        var kinds = new List<string>();
+        if (s.Images > 0 || s.Videos == 0)
+        {
+            kinds.Add(L10n.Plural(s.Images, Strings.Common_Images_One, Strings.Common_Images_Other));
+        }
+        if (s.Videos > 0)
+        {
+            kinds.Add(L10n.Plural(s.Videos, Strings.Common_Videos_One, Strings.Common_Videos_Other));
+        }
+        FolderSummary.Text = L10n.Format(Strings.Folders_Selected, string.Join(", ", kinds));
         OnlineHint.Text = s.Online > 0 ? L10n.Plural(s.Online, Strings.Folders_OnlineHint_One, Strings.Folders_OnlineHint_Other) : "";
         OnlineHintBox.Visibility = s.Online > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowSaveButton();
         if (_dirty)
         {
-            FolderStatus.Text = Strings.Folders_Unsaved;
+            FolderStatus.Text = Strings.Folders_Unsaved; // the user's ticks or the suggestion of the first start
         }
         else if (string.IsNullOrEmpty(FolderStatus.Text))
         {
@@ -141,9 +156,24 @@ public partial class FoldersPage : UserControl, IPage
 
     private async void ReloadFolders_Click(object sender, RoutedEventArgs e)
     {
+        // the online hint sends the user here after fetching files to the PC: ticks not saved yet are kept
+        var keep = _dirty && _tree is not null ? FolderTree.ToSelection(_tree) : null;
         _tree = null;
         FolderStatus.Text = "";
-        await LoadFoldersAsync();
+        await LoadFoldersAsync(keep);
+    }
+
+    /// <summary>"Save selection" leads while there is something to save; otherwise it only reads the files in again.</summary>
+    private void ShowSaveButton()
+    {
+        if (_dirty)
+        {
+            SaveFoldersButton.SetResourceReference(StyleProperty, "AccentButtonStyle");
+        }
+        else
+        {
+            SaveFoldersButton.ClearValue(StyleProperty);
+        }
     }
 
     /// <summary>
@@ -193,9 +223,10 @@ public partial class FoldersPage : UserControl, IPage
                 return catalog.ApplyScan(files, fresh.Config.SelectedFolders, DateTimeOffset.UtcNow, fresh.Config.ExcludedFolders, fresh.Config.Files);
             });
             _dirty = false;
+            ShowSaveButton();
             FolderHintBox.Visibility = Visibility.Collapsed;
-            FolderStatus.Text = L10n.Format(Strings.Folders_SavedResult, L10n.Plural(sel.Selected.Count, Strings.Folders_Count_One, Strings.Folders_Count_Other),
-                L10n.Plural(sel.Excluded.Count, Strings.Overview_Exclusions_One, Strings.Overview_Exclusions_Other), summary.Seen, summary.New, summary.Changed, summary.Missing);
+            FolderStatus.Text = L10n.Format(Strings.Folders_SavedResult, L10n.Plural(summary.Seen, Strings.Common_Files_One, Strings.Common_Files_Other),
+                summary.New, summary.Changed, summary.Missing);
             _session.Log.Info("Folders", $"Selection saved: {string.Join(", ", sel.Selected)} ({sel.Excluded.Count} exclusions); " +
                 $"catalog {summary.Seen} files, {summary.New} new, {summary.Changed} changed, {summary.Missing} no longer present");
         }

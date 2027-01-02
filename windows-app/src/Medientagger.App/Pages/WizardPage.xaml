@@ -2,12 +2,13 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
-             xmlns:local="clr-namespace:Medientagger.App.Pages">
+             xmlns:local="clr-namespace:Medientagger.App.Pages"
+             xmlns:app="clr-namespace:Medientagger.App">
     <!-- Setup assistant: one step at a time, each step checks itself.
          Text styles of Assets/Styles.xaml only; the outcome of a step (account, folders, trial run, download)
          as a box by its sign (StatusBox); the checks of the AI step stay a list of lines, each with its sign. -->
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="{StaticResource PageMargin}" MaxWidth="980" HorizontalAlignment="Left">
+    <ScrollViewer Style="{StaticResource PageScroll}" VerticalScrollBarVisibility="Auto">
+        <app:PageColumnPanel Style="{StaticResource PageColumn}" Margin="{StaticResource PageMargin}">
             <TextBlock Text="{x:Static s:Strings.Setup_WizardTitle}" Style="{StaticResource PageTitle}" />
             <TextBlock x:Name="StepCounter" Style="{StaticResource PageSubtitle}" AutomationProperties.AutomationId="StepCounter" />
             <WrapPanel x:Name="StepBar" Margin="{StaticResource SpaceBlock}" />
@@ -63,7 +64,7 @@
                             <TextBlock x:Name="DownloadStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="DownloadStatus" />
                         </Border>
                         <TextBlock x:Name="GpuLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="GpuLine" />
-                        <TextBlock x:Name="RamLine" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceRow}" AutomationProperties.AutomationId="RamLine" />
+                        <TextBlock x:Name="RamLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" AutomationProperties.AutomationId="RamLine" />
                         <TextBlock x:Name="CommitLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" Visibility="Collapsed" AutomationProperties.AutomationId="CommitLine" />
                         <TextBlock x:Name="SpaceLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" AutomationProperties.AutomationId="SpaceLine" />
                         <TextBlock x:Name="PlaceLine" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" Visibility="Collapsed" AutomationProperties.AutomationId="PlaceLine" />
@@ -104,6 +105,6 @@
                 <Button DockPanel.Dock="Right" Content="{x:Static s:Strings.Wizard_Skip}" ToolTip="{x:Static s:Strings.Wizard_SkipTip}" Click="Skip_Click"
                         AutomationProperties.AutomationId="SkipButton" />
             </DockPanel>
-        </StackPanel>
+        </app:PageColumnPanel>
     </ScrollViewer>
 </UserControl>

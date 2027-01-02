@@ -52,8 +52,6 @@ public sealed class ReviewRow(CatalogFile file, FileResult result, IEnumerable<s
 
     public string Mark => Open ? "•" : "✓";
 
-    public Brush MarkBrush => (Brush)Application.Current.FindResource(Open ? "TextFillColorSecondaryBrush" : "SystemFillColorSuccessBrush");
-
     public string WrongText => string.Join(" · ", new[]
     {
         Result.Tags.Count == 0 ? Strings.Review_RowNoTags : null,
@@ -74,6 +72,43 @@ public sealed class ReviewRow(CatalogFile file, FileResult result, IEnumerable<s
     /// <summary>Proposals the checks rejected (option "all analysed files"; the source of the suggestions).</summary>
     public IReadOnlyList<Candidate> Rejected { get; init; } = [];
 
+    /// <summary>How many of the AI's tags the user marked wrong (the number on the film strip).</summary>
+    public int WrongCount => Result.Tags.Count(Wrong.Contains);
+
+    /// <summary>Loads the small picture of the film strip (set by the page).</summary>
+    internal Func<CatalogFile, Task<(IReadOnlyList<BitmapSource>? Frames, string? Error)>>? LoadThumb { get; set; }
+
+    /// <summary>The strip built this row's frame and asked for its picture (it builds only the frames in view).</summary>
+    internal bool ThumbAsked { get; private set; }
+
+    private Brush? _thumb;
+
+    /// <summary>The first picture of the file for the film strip, loaded the first time the strip shows the row.</summary>
+    public Brush? Thumb
+    {
+        get
+        {
+            if (!ThumbAsked && LoadThumb is { } load)
+            {
+                ThumbAsked = true;
+                _ = FetchThumbAsync(load);
+            }
+            return _thumb;
+        }
+    }
+
+    private async Task FetchThumbAsync(Func<CatalogFile, Task<(IReadOnlyList<BitmapSource>? Frames, string? Error)>> load)
+    {
+        var (frames, _) = await load(File);
+        if (frames is [var first, ..])
+        {
+            var brush = new ImageBrush(first) { Stretch = Stretch.UniformToFill };
+            brush.Freeze();
+            _thumb = brush;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Thumb)));
+        }
+    }
+
     public ReviewItem ToItem() => new(File, Result, Wrong, Reviewed)
     {
         Missing = Missing.ToHashSet(StringComparer.Ordinal), Seen = Seen, Held = Held && !Reviewed, Gone = Gone,
@@ -83,7 +118,7 @@ public sealed class ReviewRow(CatalogFile file, FileResult result, IEnumerable<s
 
     public void Changed()
     {
-        foreach (var p in new[] { nameof(Mark), nameof(MarkBrush), nameof(WrongText) })
+        foreach (var p in new[] { nameof(Mark), nameof(Open), nameof(WrongText), nameof(WrongCount) })
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(p));
         }
@@ -113,8 +148,18 @@ public partial class ReviewPage : UserControl, IPage
 {
     private readonly AppSession _session;
     private readonly PreviewCache _previews;
+    private readonly PreviewCache _thumbs; // the small pictures of the film strip
+
+    /// <summary>Size of the film strip's pictures (84 x 56 at up to twice the pixels).</summary>
+    internal const int ThumbEdge = 168;
+
+    /// <summary>Size of the picture behind the glow of the stage (<see cref="GlowOf"/>).</summary>
+    internal const int GlowEdge = 16;
     private List<ReviewRow> _rows = [];
     private IReadOnlyList<string> _terms = [];
+
+    /// <summary>The file whose tags the page shows (null: none yet).</summary>
+    private long? _shownFile;
     private Vocabulary? _vocab;
     private GateOverride? _override; // "Trotzdem starten" of the current round
     private bool _rawRound; // the shown round is a RAW review round
@@ -172,14 +217,15 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
-    private readonly Action<string>? _navigate;
+    private readonly Action<string> _navigate;
 
-    /// <param name="navigate">Opens another page (links of the solution assistant); null: the links are left out.</param>
-    public ReviewPage(AppSession session, Action<string>? navigate = null)
+    /// <param name="navigate">Opens another page (links of the solution assistant, the way to the analysis).</param>
+    public ReviewPage(AppSession session, Action<string> navigate)
     {
         _session = session;
         _navigate = navigate;
         _previews = new PreviewCache(session, "Review");
+        _thumbs = new PreviewCache(session, "Review", capacity: 200, edge: ThumbEdge, quiet: true);
         InitializeComponent();
         SentenceHost.WrongChanged += SentenceWrongAsync;
         SentenceHost.Saving += SaveOwnSentenceAsync;
@@ -187,15 +233,10 @@ public partial class ReviewPage : UserControl, IPage
         // texts with the chosen error limit are set in code, not by x:Static
         EmptyText.Text = L10n.Format(Strings.Review_EmptyText, session.ErrorLimit.Text());
         RateTarget.Text = L10n.Format(Strings.Review_RateTarget, session.ErrorLimit.Text());
-        // the file list as wide as the user left it
-        if (session.Settings.ReviewListWidth is { } width && width >= ListColumn.MinWidth)
-        {
-            ListColumn.Width = new GridLength(width);
-        }
-        // the file view keeps its MinWidth by itself: the splitter stops there, and in a narrower window the grid shrinks
-        // the list (ReviewListWidthTests; a clamp of our own is not needed)
+        TagsHeading.Text = Strings.Review_TagsHeading.ToUpper(CultureInfo.CurrentCulture);
+        MissingHeading.Text = Strings.Review_MissingQuestion.ToUpper(CultureInfo.CurrentCulture);
         AllNote.Text = Strings.Review_AllNote;
-        TextLink.Show(Step1Undo, Strings.Review_Step1Undo, Strings.Common_ToApprovals, "approvals", _navigate, "Step1UndoLink");
+        TextLink.Show(Step1Undo, Strings.Review_Step1Undo, Strings.Common_ToTerms, "terms", _navigate, "Step1UndoLink");
         _searchDelay = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _searchDelay.Tick += (_, _) =>
         {
@@ -217,22 +258,6 @@ public partial class ReviewPage : UserControl, IPage
         if (_all)
         {
             ShowAllPending();
-        }
-    }
-
-    private void ListSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e) => KeepListWidth();
-
-    /// <summary>Remembers the width of the file list for this PC (settings.json).</summary>
-    internal void KeepListWidth()
-    {
-        _session.Settings.ReviewListWidth = Math.Round(ListColumn.ActualWidth);
-        try
-        {
-            _session.SaveSettings();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _session.Log.Warn("Review", "Width of the file list not saved: " + ex.Message);
         }
     }
 
@@ -291,7 +316,7 @@ public partial class ReviewPage : UserControl, IPage
     {
         _vocab = vocab;
         _terms = vocab is null ? [] : ReviewInput.Terms(vocab);
-        MissingInput.ItemsSource = _terms;
+        ComboEntries.Set(MissingInput, _terms); // unchanged: a missing tag being typed keeps its open suggestions
     }
 
     /// <summary>Sample or every analysed file (the switch under the title); the sample's assistant stays as it was.</summary>
@@ -322,7 +347,8 @@ public partial class ReviewPage : UserControl, IPage
         OnShown();
     }
 
-    /// <summary>Option "all analysed files": every analysed file of the folder selection, in path order, with its sentence.</summary>
+    /// <summary>Option "all analysed files": every analysed file of the folder selection with its sentence; not checked
+    /// ones first, otherwise in the random order of this program start (<see cref="ReviewScope.Shuffled"/>).</summary>
     private async Task LoadAllAsync()
     {
         try
@@ -360,9 +386,10 @@ public partial class ReviewPage : UserControl, IPage
                 {
                     CheckOnly = true, Sentence = sentence, SentenceJudged = judgement is not null, SentenceWrong = judgement?.Item2 == true,
                     OwnSentence = own.GetValueOrDefault(i.File.Id), OwnWaiting = waiting.Contains(i.File.Id),
-                    Gone = i.Gone, Rejected = rejected.GetValueOrDefault(i.File.Id) ?? [],
+                    Gone = i.Gone, Rejected = rejected.GetValueOrDefault(i.File.Id) ?? [], LoadThumb = _thumbs.Get,
                 };
             })];
+            _allRows = [.. ReviewScope.Shuffled(_allRows, r => r.File.Id, r => r.Reviewed, _session.ReviewSeed)];
             StatsBox.Visibility = EmptyBox.Visibility = AssistantArea.Visibility = Visibility.Collapsed;
             FillFilters();
             ShowAllRows(selected);
@@ -455,13 +482,12 @@ public partial class ReviewPage : UserControl, IPage
         ShowAllStats();
     }
 
-    /// <summary>Figures of the shown files (checked, marked wrong, added) - no error rate, that is the sample's.</summary>
+    /// <summary>How many of the shown files are checked - no total (the option has no end) and no error rate (that is
+    /// the sample's).</summary>
     private void ShowAllStats()
     {
         var s = ReviewScope.Stats([.. _rows.Select(r => r.ToItem())]);
-        AllChecked.Text = string.Format(CultureInfo.CurrentCulture, "{0:N0} / {1:N0}", s.Checked, s.Files);
-        AllWrong.Text = s.Wrong.ToString("N0", CultureInfo.CurrentCulture);
-        AllAdded.Text = s.Added.ToString("N0", CultureInfo.CurrentCulture);
+        AllChecked.Text = L10n.Format(Strings.Review_AllCheckedCount, s.Checked);
         ShowAllPending();
     }
 
@@ -508,6 +534,7 @@ public partial class ReviewPage : UserControl, IPage
                 return new ReviewRow(i.File, i.Result, i.Wrong, i.Missing, i.Reviewed)
                 {
                     Seen = i.Seen, Held = i.Held, Sentence = sentence, SentenceJudged = judgement is not null, SentenceWrong = judgement?.Item2 == true,
+                    LoadThumb = _thumbs.Get,
                 };
             })];
             var empty = _rows.Count == 0;
@@ -550,6 +577,8 @@ public partial class ReviewPage : UserControl, IPage
         var s = ReviewStats.From([.. _rows.Select(r => r.ToItem())], _session.ErrorLimit);
         RateTarget.Text = L10n.Format(_rawRound ? Strings.Review_RawRateTarget : Strings.Review_RateTarget, s.Limit.Text());
         StatReviewed.Text = $"{s.Reviewed} / {s.ToReview}";
+        ReviewProgress.Maximum = Math.Max(1, s.ToReview);
+        ReviewProgress.Value = s.Reviewed;
         StatReviewedLabel.Text = s.WithoutTags > 0 ? L10n.Format(Strings.Review_FilesReviewedOptional, s.WithoutTags) : Strings.Review_FilesReviewed;
         StatWrong.Text = $"{s.Wrong} / {s.Tags}";
         StatRate.Text = s.ErrorRate is { } rate ? _session.Rate(rate) : "–"; // never rounded across the chosen limit
@@ -560,7 +589,7 @@ public partial class ReviewPage : UserControl, IPage
         // the message box of the release: green when the sample passed (or was started anyway), yellow when it is fully
         // reviewed and failed, neutral while files are still to review
         GateBox.Style = (Style)FindResource(passed || (_rawRound && s.Passed) ? "SuccessBox" : s.Complete ? "CautionBox" : "InfoBox");
-        UploadButton.Visibility = passed ? Visibility.Visible : Visibility.Collapsed;
+        ToAnalysisButton.Visibility = passed ? Visibility.Visible : Visibility.Collapsed;
         var remaining = L10n.Plural(s.ToReview - s.Reviewed, Strings.Review_GateRemaining_One, Strings.Review_GateRemaining_Other);
         if (_rawRound)
         {
@@ -621,140 +650,16 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
-    /// <summary>
-    /// Puts the reviewed tags on the server. The plan is shown first (counts only) and needs a "Ja". The rules live in
-    /// <see cref="TagUploader"/> (gate, rejected tags never, missing tags as manual, only own AI tags are removed).
-    /// </summary>
-    private async void Upload_Click(object sender, RoutedEventArgs e)
-    {
-        var ctx = _session.Context;
-        if (ctx is null)
-        {
-            return;
-        }
-        string? token;
-        try
-        {
-            token = _session.Vault.Load(ctx.Account.Url);
-        }
-        catch (CredentialException ex) // Windows credential store not readable - a message, no crash
-        {
-            ShowUploadInfo(Strings.Review_TokenUnreadable);
-            _session.Log.Warn("Upload", "Token not readable: " + ex.Message);
-            return;
-        }
-        if (token is null)
-        {
-            ShowUploadInfo(Strings.Review_NoToken);
-            return;
-        }
-        // no analysis run (it uploads too) and no removal at the same time
-        using var reservation = _session.Runs.TryReserve(LocalText.Of(nameof(Strings.Reserve_Upload)));
-        if (reservation is null)
-        {
-            ShowUploadInfo(_session.Runs.Reserved is { } other ? "✗ " + L10n.Format(Strings.Common_PleaseWait, other.Ui)
-                : Strings.Review_RunGoing);
-            return;
-        }
-        var limit = _session.ErrorLimit;
-        UploadButton.IsEnabled = false;
-        ShowUploadInfo(Strings.Review_Comparing);
-        await Task.WhenAny(_writes); // a mark set a moment ago is in the catalog before the plan reads it
-        try
-        {
-            var plan = await Task.Run(async () =>
-            {
-                using var c = Catalog.Open(MedientaggerPaths.Database);
-                using var client = new ServerClient(ctx.Account.Url, token);
-                return await ctx.CreateUploader(c, client, limit).PlanAsync();
-            });
-            if (plan.NothingToDo)
-            {
-                ShowUploadInfo(Strings.Review_NothingToUpload + NotOnServerNote(plan.NotOnServer.Count));
-                return;
-            }
-            // the question is about tags; texts and descriptions alone go up without one (released already, shown in the result)
-            if (plan.Files > 0)
-            {
-                var text = L10n.Format(Strings.Review_UploadQuestion, L10n.Plural(plan.AddAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
-                    L10n.Plural(plan.AddManual, Strings.Common_ManualTags_One, Strings.Common_ManualTags_Other), L10n.Plural(plan.Files, Strings.Common_Files_One, Strings.Common_Files_Other));
-                if (plan.RemoveAi > 0)
-                {
-                    text += "\n\n" + L10n.Format(Strings.Review_UploadRemove, plan.RemoveAi);
-                }
-                if (plan.Texts > 0)
-                {
-                    text += "\n\n" + L10n.Format(Strings.Review_UploadTexts, L10n.Plural(plan.Texts, Strings.Common_ImageTexts_One, Strings.Common_ImageTexts_Other));
-                }
-                if (plan.Descriptions > 0)
-                {
-                    text += "\n\n" + L10n.Format(Strings.Review_UploadDescriptions, L10n.Plural(plan.Descriptions, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other));
-                }
-                text += "\n\n" + Strings.Review_UploadRules + NotOnServerNote(plan.NotOnServer.Count);
-                if (!AppDialog.Confirm(Window.GetWindow(this), DialogTone.Question, Strings.Review_UploadTitle, text, Strings.Dialog_Upload))
-                {
-                    ShowUploadInfo(Strings.Review_NothingUploaded);
-                    return;
-                }
-            }
-            ShowUploadInfo(Strings.Review_Uploading);
-            var s = await Task.Run(async () =>
-            {
-                using var gate = await TagServerLock.EnterAsync(); // no change on the files page in between
-                using var c = Catalog.Open(MedientaggerPaths.Database);
-                using var client = new ServerClient(ctx.Account.Url, token);
-                return await ctx.CreateUploader(c, client, limit).ExecuteAsync(plan, DateTimeOffset.UtcNow);
-            });
-            var summary = L10n.Format(Strings.Review_UploadSummary, L10n.Plural(s.AddedAi, Strings.Common_AiTags_One, Strings.Common_AiTags_Other),
-                L10n.Plural(s.AddedManual, Strings.Common_ManualTags_One, Strings.Common_ManualTags_Other), s.Removed, L10n.Plural(s.Files, Strings.Common_Files_One, Strings.Common_Files_Other)) +
-                          (s.Texts > 0 ? L10n.Format(Strings.Review_UploadTextsDone, L10n.Plural(s.Texts, Strings.Common_ImageTexts_One, Strings.Common_ImageTexts_Other)) : "") +
-                          (s.Descriptions > 0 ? L10n.Format(Strings.Review_UploadTextsDone, L10n.Plural(s.Descriptions, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other)) : "") +
-                          (s.GoneByUser > 0 ? L10n.Format(Strings.Review_UploadGone, s.GoneByUser) : "") +
-                          (s.Errors > 0 ? L10n.Format(Strings.Review_UploadRejected, s.Errors) : "");
-            _session.Log.Info("Upload", $"{s.AddedAi} AI tags and {s.AddedManual} manual tags uploaded, {s.Removed} removed ({s.Files} files), {s.Texts} image texts and {s.Descriptions} descriptions updated, " +
-                $"{s.GoneByUser} deleted by the user, {s.Errors} rejected; {s.NotOnServer} files not on the server" +
-                (s.TextsUnsupported ? "; image texts not uploaded (server app older than 0.4.0)" : "") +
-                (s.DescriptionsUnsupported ? "; descriptions not uploaded (server app older than 0.6.0)" : ""));
-            ShowUploadInfo((s.Errors > 0 ? "⚠ " : "✓ ") + summary + "." + NotOnServerNote(s.NotOnServer) +
-                           (s.TextsUnsupported ? Strings.Common_TextsOldServer : "") +
-                           (s.DescriptionsUnsupported ? Strings.Common_DescriptionsOldServer : "") + " " + Strings.Review_UploadSearch);
-        }
-        catch (UploadLockedException locked)
-        {
-            ShowUploadInfo("✗ " + locked.Text.Ui);
-        }
-        catch (ServerAuthException)
-        {
-            ShowUploadInfo(Strings.Review_TokenRejected);
-            _session.Log.Warn("Upload", "Token rejected (401)");
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-        {
-            ShowUploadInfo(Strings.Review_ServerUnreachable);
-            _session.Log.Error("Upload", "Server not reachable", ex);
-        }
-        // An unexpected server answer (JSON, missing field, duplicate id) ends the upload with a message; its English
-        // details go to the log only (no exception texts in the window)
-        catch (Exception ex) when (ex is ServerApiException or IOException
-                                       or Microsoft.Data.Sqlite.SqliteException or InvalidOperationException
-                                       or System.Text.Json.JsonException or KeyNotFoundException or ArgumentException)
-        {
-            ShowUploadInfo(Strings.Review_UploadFailed);
-            _session.Log.Error("Upload", "Upload failed", ex);
-        }
-        finally
-        {
-            UploadButton.IsEnabled = true;
-        }
-    }
+    /// <summary>The release lets the full run start; it uploads the tags (the page itself uploads nothing).</summary>
+    private void ToAnalysis_Click(object sender, RoutedEventArgs e) => _navigate("analysis#full");
 
-    private static string NotOnServerNote(int n) =>
-        n == 0 ? "" : " " + L10n.Plural(n, Strings.Review_NotOnServer_One, Strings.Review_NotOnServer_Other);
+    private void EmptyToAnalysis_Click(object sender, RoutedEventArgs e) => _navigate("analysis#trial");
 
-    private void ShowUploadInfo(string text)
+    /// <summary>What an action of the solution assistant did.</summary>
+    private void ShowResultInfo(string text)
     {
-        UploadInfo.Text = text;
-        UploadInfo.Visibility = Visibility.Visible;
+        ResultInfo.Text = text;
+        ResultInfo.Visibility = Visibility.Visible;
     }
 
     private async void FileList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -769,15 +674,25 @@ public partial class ReviewPage : UserControl, IPage
         PrevButton.IsEnabled = index > 0;
         FileName.Text = row.Name;
         SampleHint.Visibility = _all && _measured.Contains(row.File.Id) ? Visibility.Visible : Visibility.Collapsed;
-        var type = row.File.Kind == MediaKind.Video ? L10n.Format(Strings.Review_TypeVideo, AnalysisRunner.VideoFrameCount) : Strings.Review_TypeImage;
-        FileMeta.Text = L10n.Format(Strings.Review_Meta, type, row.Result.ImageType ?? Strings.Review_TypeUnclear, row.Path);
+        // a video says so (and how many frames the AI saw); for a picture the recognised type says enough ("Foto · … Foto")
+        var recognised = row.Result.ImageType ?? Strings.Review_TypeUnclear;
+        FileMeta.Text = row.File.Kind == MediaKind.Video
+            ? L10n.Format(Strings.Review_Meta, L10n.Format(Strings.Review_TypeVideo, AnalysisRunner.VideoFrameCount), recognised, row.Path)
+            : L10n.Format(Strings.Review_MetaImage, recognised, row.Path);
         FileMeta.ToolTip = row.Path;
         OcrText.Text = row.Result.Text is { } t ? L10n.Format(Strings.Review_ReadText, t.ReplaceLineEndings(" / ")) : "";
         OcrText.ToolTip = row.Result.Text is null ? null : OcrText.Text; // two lines at most on the page, the whole text here
         OcrText.Visibility = row.Result.Text is null ? Visibility.Collapsed : Visibility.Visible;
-        BuildChips(row);
-        MissingInput.Text = "";
-        MissingInfo.Text = "";
+        // the same file shown again (the page loaded afresh: a link to it, another view): what is typed for it stays, and
+        // the lines saying what the last action did
+        var sameFile = _shownFile == row.File.Id;
+        BuildChips(row, sameFile);
+        if (!sameFile)
+        {
+            MissingInput.Text = "";
+            MissingInfo.Text = "";
+        }
+        _shownFile = row.File.Id;
 
         FrameView.ItemsSource = null;
         FrameInfo.Text = Strings.Review_LoadingPreview;
@@ -787,6 +702,7 @@ public partial class ReviewPage : UserControl, IPage
             return; // the user moved on meanwhile
         }
         FrameView.ItemsSource = PreviewFrame.Of(frames);
+        Glow.Background = GlowOf(frames is [var first, ..] ? first : null);
         FrameInfo.Text = error is null ? "" : L10n.Format(Strings.Review_NoPreview, error);
         if (index + 1 < _rows.Count)
         {
@@ -794,9 +710,13 @@ public partial class ReviewPage : UserControl, IPage
         }
     }
 
-    private void BuildChips(ReviewRow row)
+    private void BuildChips(ReviewRow row, bool sameFile = false)
     {
         TagPanel.Children.Clear();
+        if (!sameFile)
+        {
+            TagFeedback.Text = "";
+        }
         var n = 0;
         foreach (var tag in row.Result.Tags)
         {
@@ -816,12 +736,24 @@ public partial class ReviewPage : UserControl, IPage
                 System.Windows.Automation.AutomationProperties.SetItemStatus(chip, Strings.Review_New); // also for screen readers
             }
             // Checked/Unchecked (not Click): one path for mouse, Space and UI Automation.
-            chip.Checked += async (_, _) => await SetWrongAsync(row, tag, true);
-            chip.Unchecked += async (_, _) => await SetWrongAsync(row, tag, false);
+            var marked = L10n.Format(Strings.Review_TagMarkedWrong, tag);
+            chip.Checked += async (_, _) =>
+            {
+                TagFeedback.Text = marked; // what the click did and how to take it back
+                await SetWrongAsync(row, tag, true);
+            };
+            chip.Unchecked += async (_, _) =>
+            {
+                if (TagFeedback.Text == marked)
+                {
+                    TagFeedback.Text = "";
+                }
+                await SetWrongAsync(row, tag, false);
+            };
             TagPanel.Children.Add(chip);
         }
         BuildMissing(row);
-        BuildSentence(row);
+        BuildSentence(row, sameFile: sameFile);
     }
 
     /// <summary>
@@ -830,7 +762,7 @@ public partial class ReviewPage : UserControl, IPage
     /// (view "Alle Funktionen", switch "Eigene Beschreibungen" on) also "Bearbeiten", and the user's own sentence instead of the
     /// models'; the sample shows the models' sentence only - it measures them.
     /// </summary>
-    private void BuildSentence(ReviewRow row, string? info = null)
+    private void BuildSentence(ReviewRow row, string? info = null, bool sameFile = false)
     {
         _sentenceRow = row;
         var ctx = _session.Context;
@@ -838,7 +770,7 @@ public partial class ReviewPage : UserControl, IPage
         SentenceHost.Show(row.CheckOnly && row.OwnSentence is { } own
                 ? new SentenceView(own, Own: true, Markable: false, Wrong: false, editable, row.OwnWaiting, _session.ManualSync.OwnDescriptionsNeedServerApp)
             : row.Sentence is { } text ? new SentenceView(text, Own: false, Markable: true, row.SentenceWrong, editable)
-            : null, info);
+            : null, info, sameFile);
     }
 
     /// <summary>The row whose sentence the panel shows (its events save for this file).</summary>
@@ -985,8 +917,22 @@ public partial class ReviewPage : UserControl, IPage
         if (await SetMissingAsync(row, tag, true))
         {
             MissingInput.Text = "";
-            MissingInfo.Text = _terms.Count > 0 && !_terms.Contains(tag) ? L10n.Format(Strings.Review_NotInVocabulary, tag) : "";
+            MissingInfo.Text = NotInTermList(tag);
         }
+    }
+
+    /// <summary>
+    /// The line under an own tag that is no term: the AI does not give it; when the term list page suggests it
+    /// (<see cref="TermGaps.Suggested"/>), also that it can be added there.
+    /// </summary>
+    private string NotInTermList(string tag)
+    {
+        if (_terms.Count == 0 || _terms.Contains(tag))
+        {
+            return "";
+        }
+        var text = L10n.Format(Strings.Review_NotInVocabulary, tag);
+        return _vocab is { } v && TermGaps.Suggested(tag, v) ? text + "\n" + Strings.Review_TermListSuggests : text;
     }
 
     private async Task<bool> SetMissingAsync(ReviewRow row, string tag, bool missing)
@@ -1145,6 +1091,24 @@ public partial class ReviewPage : UserControl, IPage
             e.Handled = true;
             await AddMissingAsync();
         }
+    }
+
+    /// <summary>
+    /// The glow behind the picture on the stage: the picture shrunk to <see cref="GlowEdge"/> pixels. Stretched with linear
+    /// scaling (style StageGlow) it is a smooth play of its colours - no effect, nothing computed while the page scrolls.
+    /// </summary>
+    internal static ImageBrush? GlowOf(BitmapSource? picture)
+    {
+        if (picture is null || picture.PixelWidth == 0 || picture.PixelHeight == 0)
+        {
+            return null;
+        }
+        var scale = GlowEdge / (double)Math.Max(picture.PixelWidth, picture.PixelHeight);
+        var small = new CachedBitmap(new TransformedBitmap(picture, new ScaleTransform(scale, scale)), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        small.Freeze();
+        var brush = new ImageBrush(small) { Stretch = Stretch.UniformToFill };
+        brush.Freeze();
+        return brush;
     }
 
     /// <summary>Decodes the frames off the UI thread; a few recent files stay cached (also while still loading).</summary>

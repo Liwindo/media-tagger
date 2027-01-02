@@ -1238,6 +1238,24 @@ public sealed partial class Catalog : IDisposable
         return Convert.ToInt32(q.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    /// <summary>The analysed files, newest analysis first, at most <paramref name="count"/> (the page "Start" shows the
+    /// tagged ones of the selection among them).</summary>
+    public IReadOnlyList<long> AnalysedLast(int count)
+    {
+        using var q = Cmd("""
+            SELECT a.file FROM analyses a JOIN files f ON f.id = a.file
+            WHERE f.status = 'done' ORDER BY a.analyzed_at DESC, a.file DESC LIMIT $n
+            """, null, "$n");
+        q.Parameters["$n"].Value = count;
+        using var r = q.ExecuteReader();
+        var ids = new List<long>();
+        while (r.Read())
+        {
+            ids.Add(r.GetInt64(0));
+        }
+        return ids;
+    }
+
     /// <summary>"Try failed files again": every failed file gets new attempts, also for its sentence; returns how many.</summary>
     public int ResetFailedAttempts()
     {
@@ -2309,7 +2327,9 @@ public sealed partial class Catalog : IDisposable
     {
         var ts = at.ToUnixTimeMilliseconds();
         using var tx = _db.BeginTransaction();
-        using (var s = Cmd("INSERT INTO vocab_snapshots(hash, terms, first_seen) VALUES ($h, $t, $at) ON CONFLICT DO NOTHING", tx, "$h", "$t", "$at"))
+        // one fingerprint can stand for several groupings of the same terms: the latest is kept (for "Add back")
+        using (var s = Cmd("INSERT INTO vocab_snapshots(hash, terms, first_seen) VALUES ($h, $t, $at) ON CONFLICT(hash) DO UPDATE SET terms = excluded.terms",
+                   tx, "$h", "$t", "$at"))
         {
             Run(s, fingerprint, snapshot, ts);
         }

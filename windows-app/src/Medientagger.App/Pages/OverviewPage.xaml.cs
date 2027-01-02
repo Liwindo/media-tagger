@@ -7,11 +7,6 @@ using Medientagger.Core.Texts;
 
 namespace Medientagger.App.Pages;
 
-public sealed record ConnectionRow(string Label, string Detail, Geometry Icon, Brush Brush)
-{
-    public override string ToString() => $"{Label}: {Detail}"; // UI Automation name (the icon repeats the state)
-}
-
 /// <summary>What the overview offers as the next step: the way through setup, trial run, review and full run.</summary>
 public enum NextStep
 {
@@ -48,6 +43,10 @@ public enum NextStep
 
     /// <summary>Released, and sentences of the sample have no judgement yet (e.g. after the update that brought them).</summary>
     ReviewSentences,
+
+    /// <summary>A box above asks for a decision first (terms missing from the term list, another PC analysing the account):
+    /// nothing is analysed until then, so the card names that decision and has no button.</summary>
+    Decide,
 }
 
 /// <summary>What the overview says about the memory of an Ollama started elsewhere.</summary>
@@ -67,7 +66,6 @@ public partial class OverviewPage : UserControl, IPage
 {
     private readonly AppSession _session;
     private readonly Action<string> _navigate;
-    private (DateTime At, string Detail, bool Ok)? _serverCheck;
     private string _nextTarget = "analysis";
 
     public OverviewPage(AppSession session, Action<string> navigate)
@@ -75,33 +73,41 @@ public partial class OverviewPage : UserControl, IPage
         _session = session;
         _navigate = navigate;
         InitializeComponent();
-        // texts with the chosen error limit are set in code, not by x:Static
-        RateTarget.Text = L10n.Format(Strings.Review_RateTarget, session.ErrorLimit.Text());
-        AccuracyText.Text = Strings.Overview_GateLocked;
+        // small headings in capitals (WPF cannot space or capitalise a font by itself)
+        var culture = CultureInfo.CurrentUICulture;
+        NextHeading.Text = Strings.Overview_NextHeading.ToUpper(culture);
+        StandHeading.Text = Strings.Overview_StandHeading.ToUpper(culture);
+        RecentHeading.Text = Strings.Overview_RecentHeading.ToUpper(culture);
+        TypingHint.SetFormat(SearchBox, Strings.Overview_SearchHint);
+        TypingHint.SetExamples(SearchBox, SampleSearches);
+        TextLink.Show(AllFilesLine, "", Strings.Overview_AllFiles, "files", navigate, "AllFilesLink");
         session.UpdatesChanged += ShowUpdates;
         session.OtherPcsChanged += ShowOtherPcs;
     }
 
+    /// <summary>Examples for the search hint until tags of the user's own collection are uploaded.</summary>
+    private static string[] SampleSearches => Strings.Overview_SearchSamples.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    /// <summary>How many picture cards "tagged recently" shows at most, and how many analysed files it looks through.</summary>
+    private const int TileCount = 4;
+
+    private const int TileCandidates = 64;
+
+    /// <summary>The previews of the picture cards: small, kept in memory, without a log line for a file that has none.</summary>
+    private PreviewCache? _tilePreviews;
 
     /// <summary>The missing terms shown in the box - exactly these are accepted or added back.</summary>
     private IReadOnlyList<string> _missing = [];
+    private NextStep? _plannedStep;
 
     /// <summary>How many missing terms the box lists by name.</summary>
     private const int ListedTerms = 40;
 
-    /// <summary>Set by <see cref="Detach"/>: checks still waiting end without a log line.</summary>
-    private bool _detached;
-
-    /// <summary>Cancels the Ollama checks still waiting (the token sources stay local: CA1001).</summary>
-    private Action? _cancelChecks;
-
-    /// <summary>The window is rebuilt (language change): no updates for the old page, its pending checks end.</summary>
+    /// <summary>The window is rebuilt (language change): no updates for the old page.</summary>
     public void Detach()
     {
         _session.UpdatesChanged -= ShowUpdates;
         _session.OtherPcsChanged -= ShowOtherPcs;
-        _detached = true;
-        _cancelChecks?.Invoke();
     }
 
     /// <summary>
@@ -118,6 +124,7 @@ public partial class OverviewPage : UserControl, IPage
         var others = _session.UnacceptedOtherPcs;
         OtherPcBox.Visibility = others.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         OtherPcText.Text = others.Count > 0 ? L10n.Format(Strings.Overview_OtherPcText, OtherPcs.Describe(others)) : "";
+        ShowStep(_plannedStep);
     }
 
     private void OtherPcAccept_Click(object sender, RoutedEventArgs e)
@@ -142,44 +149,34 @@ public partial class OverviewPage : UserControl, IPage
     /// <summary>How many of the user's most frequent tags the search help shows as examples.</summary>
     private const int SearchExampleCount = 8;
 
+    /// <summary>The next step and the memory hint depend on Ollama and its models; the search field keeps its text.</summary>
+    public void OnOllamaReady() => OnShown();
+
     public async void OnShown()
     {
         var ctx = _session.Context;
-        SearchText.Text = L10n.Format(Strings.Overview_SearchText, Strings.App_Name);
-        OpenNextcloudButton.IsEnabled = ctx is not null;
+        // the same terms work in Nextcloud's own search; the link opens the user's Nextcloud (only with an account)
+        var searchLine = L10n.Format(Strings.Overview_SearchLine, Strings.App_Name);
+        TextLink.Show(SearchLine, searchLine, ctx is null ? null : Strings.Overview_OpenNextcloud, "nextcloud", _ => OpenNextcloud(), "OpenNextcloudButton");
+        System.Windows.Automation.AutomationProperties.SetName(SearchLine, searchLine); // a text with a link has no name of its own
         ShowProblem(_session.Problem);
         ShowUpdates();
         ShowOtherPcs();
-        LocalPath.Text = MedientaggerPaths.LocalHome;
-        AccountLine.Text = ctx is null ? Strings.Overview_NoAccount
-            : L10n.Format(Strings.Overview_AccountLine, ctx.Account.User, ctx.Account.Url.Host,
+        AccountLine.Text = ctx is null ? Strings.Overview_NoAccount : L10n.Format(Strings.Overview_AccountChip, ctx.Account.User, ctx.Account.Url.Host);
+        // the folder selection and its link only with an account (without one there is no selection to change)
+        TextLink.Show(FolderLine, ctx is null ? ""
+            : L10n.Format(Strings.Overview_FolderLine,
                 L10n.Plural(ctx.Config.SelectedFolders.Count, Strings.Overview_Folders_One, Strings.Overview_Folders_Other),
-                L10n.Plural(ctx.Config.ExcludedFolders.Count, Strings.Overview_Exclusions_One, Strings.Overview_Exclusions_Other));
+                L10n.Plural(ctx.Config.ExcludedFolders.Count, Strings.Overview_Exclusions_One, Strings.Overview_Exclusions_Other)),
+            ctx is null ? null : Strings.Overview_ChangeFolders, "folders", _navigate, "ChangeFoldersLink");
         if (ctx is null)
         {
-            ShowNext(NextStep.Setup);
+            ShowStep(NextStep.Setup);
         }
-        ShowTechnique();
+        ShowMemoryHint();
 
         await LoadStatsAsync();
         await ShowNamesWaitingAsync();
-        await LoadConnectionsAsync();
-    }
-
-    /// <summary>A connection shows an error (no token, server, Ollama, models) - as last checked.</summary>
-    private bool _connectionFailed;
-
-    /// <summary>
-    /// The cards "Connections" and "Local on this PC": the view "Simple" shows the connections only while one fails
-    /// (something to act on), the local data not at all.
-    /// </summary>
-    private void ShowTechnique()
-    {
-        var simple = _session.View == AppView.Simple;
-        ConnectionsCard.Visibility = !simple || _connectionFailed ? Visibility.Visible : Visibility.Collapsed;
-        LocalCard.Visibility = simple ? Visibility.Collapsed : Visibility.Visible;
-        TechRow.Visibility = ConnectionsCard.Visibility == Visibility.Visible || LocalCard.Visibility == Visibility.Visible
-            ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>View "Simple": new names waiting for a decision - the page "Approvals" is not in the navigation then.</summary>
@@ -247,6 +244,7 @@ public partial class OverviewPage : UserControl, IPage
         VocabBox.Visibility = missing.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         VocabTitle.Text = L10n.Plural(missing.Count, Strings.Overview_VocabMissing_One, Strings.Overview_VocabMissing_Other);
         VocabList.Text = Listed(missing);
+        ShowStep(_plannedStep);
     }
 
     private static string Listed(IReadOnlyList<string> terms) =>
@@ -287,6 +285,7 @@ public partial class OverviewPage : UserControl, IPage
                                  $"{(shown.Count > 20 ? ", …" : "")})");
             return Strings.Overview_VocabAccepted;
         });
+        _session.Background.CompareSoon(); // their AI tags come off the server with the next run, also in the background
     }
 
     /// <summary>"Add back": writes the terms shown back into the term list from the state last applied.</summary>
@@ -349,7 +348,8 @@ public partial class OverviewPage : UserControl, IPage
             var limit = _session.ErrorLimit;
             var ctx = _session.Context;
             var now = DateTimeOffset.Now;
-            var (counts, onServer, review, fresh, trialAgain, top, givenUp, missing, pastYear, sentences, judged, (withoutTags, termGaps)) = await Task.Run(() =>
+            var termHint = ctx is not null && TermPrompt.HintPossible(_session.Settings, _session.RunActive, now); // counting the words takes a moment
+            var (counts, onServer, review, fresh, trialAgain, top, givenUp, missing, pastYear, sentences, (withoutTags, termGaps), recent, termWords) = await Task.Run(() =>
             {
                 using var catalog = Catalog.Open(MedientaggerPaths.Database);
                 // Only what the full run takes (now or after the RAW review round) - not a format switched off,
@@ -363,14 +363,17 @@ public partial class OverviewPage : UserControl, IPage
                     pipeline is not null && TagUploader.NeedsTrialRun(catalog, pipeline),
                     catalog.TopUploadedTags(SearchExampleCount), GivenUp(catalog, ctx), MissingTerms(catalog, ctx),
                     catalog.AnalysedSince(DonationAsk.YearBefore(now)), ctx is null ? null : SentenceWork.Of(catalog, ctx, limit),
-                    ctx is null ? null : DescriptionReviewStats.Of(catalog, limit, ctx.DescriptionVersion), Untagged(catalog, ctx, planned));
+                    Untagged(catalog, ctx, planned), ctx is null ? [] : RecentlyTagged(catalog, ctx, planned, uploaded),
+                    termHint ? TermWords(catalog, ctx!) : []);
             });
             ShowMissingTerms(missing);
-            ShowAccuracy(review);
-            ShowSentences(judged);
             StatOnServer.Text = N0(onServer);
-            SearchExamples.Text = top.Count == 0 ? Strings.Overview_SearchNoTags
-                : L10n.Format(Strings.Overview_SearchExamples, string.Join(" · ", top.Select(t => t.Tag)));
+            // the search hint types the user's own most frequent tags once there are some, fixed examples before; screen
+            // readers get the own tags as the field's help text (the typing hint is no element of its own)
+            TypingHint.SetExamples(SearchBox, top.Count == 0 ? SampleSearches : [.. top.Select(t => t.Tag)]);
+            System.Windows.Automation.AutomationProperties.SetHelpText(SearchBox, top.Count == 0 ? ""
+                : L10n.Format(Strings.Overview_SearchExamples, string.Join(" · ", top.Select(t => t.Tag))));
+            ShowRecent(recent);
             int Sum(Func<FileStatus, MediaKind, bool> pick) => counts.Where(kv => pick(kv.Key.Status, kv.Key.Kind)).Sum(kv => kv.Value);
             var present = Sum((s, _) => s != FileStatus.Missing);
             StatTotal.Text = N0(present);
@@ -386,6 +389,7 @@ public partial class OverviewPage : UserControl, IPage
             ShowCaption(StatPendingSub, describeOnly == 0 ? null : L10n.Format(Strings.Overview_PendingSubSentences, describeOnly,
                 sentences!.DescribeOnlyTime is { } t ? $" ({RunEstimate.Text(t)})" : ""));
             ShowNamesHint(sentences);
+            ShowTermsHint(termWords, now);
             StatSkipped.Text = N0(Sum((s, _) => s is FileStatus.Skipped or FileStatus.Error));
             StatSkippedSub.Text = givenUp > 0
                 ? L10n.Format(Strings.Overview_SkippedSubGivenUp, givenUp, Catalog.MaxAttempts)
@@ -395,7 +399,7 @@ public partial class OverviewPage : UserControl, IPage
                 // files that miss only their sentence are work of the full run too (nothing is "done" before they have it)
                 var step = Next(review, pending + describeOnly, _session.Settings.FullRunStarted, _session.RunActive, fresh, trialAgain,
                     sentences?.ToJudge ?? 0);
-                ShowNext(step);
+                ShowStep(step);
                 ShowThanks(step, done, pastYear, now);
             }
         }
@@ -430,6 +434,20 @@ public partial class OverviewPage : UserControl, IPage
         }
     }
 
+    /// <summary>The words missing from the term list, as its page suggests them (<see cref="TermGaps.For"/>). Off the UI thread.</summary>
+    private static IReadOnlyList<string> TermWords(Catalog catalog, AppContextInfo ctx)
+    {
+        try
+        {
+            var vocab = ctx.LoadVocabulary();
+            return [.. TermGaps.For(catalog, RunController.InSelection(catalog, ctx.Config), ctx.DescriptionVersion, vocab).Select(g => g.Word)];
+        }
+        catch (Exception e) when (e is ConfigException or IOException or System.Text.Json.JsonException)
+        {
+            return []; // the term list page says what is wrong with the file
+        }
+    }
+
     /// <summary>
     /// Under "Analysed": "no run yet", or how many of them have no tag, with links to go through them (the review view's
     /// option "all analysed files" exists only in the view "Alle Funktionen") and to the missing terms.
@@ -448,7 +466,7 @@ public partial class OverviewPage : UserControl, IPage
         }
         if (termGaps)
         {
-            links.Add((Strings.Overview_ShowTermGaps, "terms#gaps", "ShowTermGaps"));
+            links.Add((Strings.Overview_ShowTermGaps, "approvals#gaps", "ShowTermGaps"));
         }
         TextLink.Show(StatDoneSub, L10n.Plural(withoutTags, Strings.Overview_WithoutTags_One, Strings.Overview_WithoutTags_Other), links, _navigate);
         StatDoneSub.Visibility = Visibility.Visible;
@@ -482,10 +500,26 @@ public partial class OverviewPage : UserControl, IPage
             : NextStep.Trial;
     }
 
+    /// <summary>
+    /// Shows the step the state of the analysis calls for, unless a box above asks for a decision first (terms missing
+    /// from the term list, another PC analysing the account): nothing is analysed until then, so the card names that
+    /// decision. Called again when one of the boxes comes or goes; null before the first step is known.
+    /// </summary>
+    private void ShowStep(NextStep? planned)
+    {
+        _plannedStep = planned;
+        if (planned is { } step)
+        {
+            ShowNext(VocabBox.Visibility == Visibility.Visible || OtherPcBox.Visibility == Visibility.Visible ? NextStep.Decide : step);
+        }
+    }
+
     private void ShowNext(NextStep step)
     {
         (NextTitle.Text, NextText.Text, var button) = step switch
         {
+            NextStep.Decide when VocabBox.Visibility == Visibility.Visible => (Strings.Overview_NextTermsTitle, Strings.Overview_NextTermsText, (string?)null),
+            NextStep.Decide => (Strings.Overview_NextOtherPcTitle, Strings.Overview_NextOtherPcText, (string?)null),
             NextStep.Setup => (Strings.Overview_NextSetupTitle, Strings.Overview_NextSetupText, Strings.Overview_ToWizard),
             NextStep.Trial => (Strings.Overview_NextTrialTitle, Strings.Overview_NextTrialText, Strings.Overview_ToAnalysis),
             NextStep.Review => (Strings.Overview_NextReviewTitle, Strings.Overview_NextReviewText, Strings.Overview_ToReview),
@@ -508,9 +542,13 @@ public partial class OverviewPage : UserControl, IPage
             NextStep.Review or NextStep.Assistant or NextStep.ReviewSentences => "IconReview",
             NextStep.Done => "IconCheck",
             NextStep.Running when _session.Runs.Waiting is not null => "IconClock",
+            NextStep.Decide => "IconArrowUp",
             _ => "IconPlay",
         });
-        NextCard.Visibility = Visibility.Visible;
+        // a decision above: the colour of the box that asks for it, pointing up to it
+        NextIconTile.Style = (Style)FindResource(step == NextStep.Decide ? "StepIconCaution" : "StepIcon");
+        NextCard.Style = (Style)FindResource(step == NextStep.Decide ? "GlowCardCaution" : "GlowCard");
+        NextSection.Visibility = Visibility.Visible;
         ShownStep = step;
     }
 
@@ -612,6 +650,50 @@ public partial class OverviewPage : UserControl, IPage
 
     private void NamesHintShow_Click(object sender, RoutedEventArgs e) => _navigate("setup#analysis");
 
+    /// <summary>The words of the hint on the term list shown now (empty while it is hidden).</summary>
+    private IReadOnlyList<string> _termWords = [];
+
+    /// <summary>
+    /// Words missing from the term list (<see cref="TermPrompt.HintDue"/>): three of them as examples and the way to the
+    /// suggestions; any button ends the hint.
+    /// </summary>
+    private void ShowTermsHint(IReadOnlyList<string> words, DateTimeOffset now)
+    {
+        var show = TermPrompt.HintDue(_session.Settings, words, _session.RunActive, now);
+        _termWords = show ? words : [];
+        TermsHintBox.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (show)
+        {
+            TermsHintText.Text = L10n.Format(Strings.Overview_TermsHintText, string.Join(", ", words.Take(TermPrompt.HintExamples)));
+        }
+    }
+
+    private void TermsHintShow_Click(object sender, RoutedEventArgs e)
+    {
+        EndTermsHint(forGood: false, "opened");
+        _navigate("approvals#gaps");
+    }
+
+    private void TermsHintLater_Click(object sender, RoutedEventArgs e) => EndTermsHint(forGood: false, "later");
+
+    private void TermsHintOff_Click(object sender, RoutedEventArgs e) => EndTermsHint(forGood: true, "turned off");
+
+    private void EndTermsHint(bool forGood, string how)
+    {
+        TermPrompt.EndHint(_session.Settings, _termWords, DateTimeOffset.Now, forGood);
+        TermsHintBox.Visibility = Visibility.Collapsed;
+        try
+        {
+            _session.SaveSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _session.Log.Warn("Overview", "Hint on words for the term list: not saved as ended: " + ex.Message);
+        }
+        _session.Log.Info("Overview", $"Hint on {_termWords.Count} words for the term list {how}");
+        _termWords = [];
+    }
+
     private void NamesHintDone_Click(object sender, RoutedEventArgs e)
     {
         _session.Settings.NamesHintDone = true;
@@ -641,7 +723,7 @@ public partial class OverviewPage : UserControl, IPage
     };
 
     /// <summary>Opens the user's own Nextcloud in the browser (the https address from the Nextcloud client, nothing else).</summary>
-    private void OpenNextcloud_Click(object sender, RoutedEventArgs e)
+    private void OpenNextcloud()
     {
         if (_session.Context?.Account.Url is { Scheme: "https" } url)
         {
@@ -650,153 +732,92 @@ public partial class OverviewPage : UserControl, IPage
         }
     }
 
-    /// <summary>The sample with the figures of the review page and a short state; what to do about it says the next step.</summary>
-    private void ShowAccuracy(ReleaseState release)
+    /// <summary>Enter in the search: the page "Dateien" with these words (the same search: name, folder, tag, description).</summary>
+    private void SearchBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
-        var s = release.Stats;
-        var limit = s.Limit.Text();
-        RateTarget.Text = L10n.Format(Strings.Review_RateTarget, limit);
-        var any = s.ToReview > 0;
-        SampleReviewed.Text = any ? $"{s.Reviewed} / {s.ToReview}" : "–";
-        SampleWrong.Text = any ? $"{s.Wrong} / {s.Tags}" : "–";
-        AccuracyValue.Text = s.ErrorRate is { } rate ? _session.Rate(rate) : "–"; // never rounded across the chosen limit
-        var passed = release.Released;
-        AccuracyGate.Style = (Style)FindResource(passed ? "SuccessBox" : s.Complete ? "CautionBox" : "InfoBox");
-        AccuracyIcon.Data = (Geometry)FindResource(passed ? "IconCheck" : s.Complete ? "IconWarning" : "IconLock");
-        AccuracyIcon.Stroke = (Brush)FindResource(passed ? "SystemFillColorSuccessBrush" : s.Complete ? "SystemFillColorCautionBrush" : "AccentTextFillColorPrimaryBrush");
-        AccuracyText.Text = s.Passed ? L10n.Format(Strings.Overview_GatePassed, limit)
-            : release.OverrideValid ? L10n.Format(Strings.Overview_GateOverride, limit)
-            : s.Complete ? L10n.Format(Strings.Overview_GateComplete, limit)
-            : !any ? Strings.Overview_GateLocked
-            : L10n.Plural(s.ToReview - s.Reviewed, Strings.Overview_GateRemaining_One, Strings.Overview_GateRemaining_Other);
+        if (e.Key == System.Windows.Input.Key.Enter)
+        {
+            e.Handled = Search();
+        }
+    }
+
+    /// <summary>"Search" beside the field: like Enter; with an empty field the line below says what to type.</summary>
+    private void Search_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Search())
+        {
+            SearchBox.Focus();
+        }
+    }
+
+    /// <summary>Opens the page "Dateien" with the words of the field; false when it holds none.</summary>
+    internal bool Search()
+    {
+        if (SearchBox.Text.Trim() is not { Length: > 0 } words)
+        {
+            return false;
+        }
+        _navigate(FilesPage.SearchTarget(words));
+        return true;
     }
 
     /// <summary>
-    /// The descriptions' own error rate under the tags' (they are released apart from them): what is still to review,
-    /// passed or not - hidden while the sample has no sentence.
+    /// The files analysed last that keep a tag (none marked wrong), of what the full run takes, newest first, at most
+    /// <see cref="TileCount"/>; each with whether its tags are in Nextcloud. Off the UI thread.
     /// </summary>
-    private void ShowSentences(DescriptionReviewStats? d)
+    private static List<RecentTile> RecentlyTagged(Catalog catalog, AppContextInfo ctx, Func<CatalogFile, bool> planned, IReadOnlySet<long> uploaded)
     {
-        SentenceBox.Visibility = d is { ToReview: > 0 } ? Visibility.Visible : Visibility.Collapsed;
-        if (d is not { ToReview: > 0 })
+        var ids = catalog.AnalysedLast(TileCandidates);
+        if (ids.Count == 0)
         {
-            return;
+            return [];
         }
-        var limit = d.Limit.Text();
-        SentenceText.Text = !d.Complete
-            ? L10n.Plural(d.ToReview - d.Reviewed, Strings.Overview_SentencesOpen_One, Strings.Overview_SentencesOpen_Other)
-            : L10n.Format(d.Passed ? Strings.Overview_SentencesPassed : Strings.Overview_SentencesFailed, d.Wrong, d.ToReview, _session.Rate(d.ErrorRate ?? 0), limit);
-        SentenceBox.Style = (Style)FindResource(d.Passed ? "SuccessBox" : d.Complete ? "CautionBox" : "InfoBox");
-        SentenceIcon.Data = (Geometry)FindResource(d.Passed ? "IconCheck" : d.Complete ? "IconWarning" : "IconLock");
-        SentenceIcon.Stroke = (Brush)FindResource(d.Passed ? "SystemFillColorSuccessBrush" : d.Complete ? "SystemFillColorCautionBrush" : "AccentTextFillColorPrimaryBrush");
+        var wanted = ids.ToHashSet();
+        var files = FileSelection.InFolders(catalog.Files().Where(f => wanted.Contains(f.Id)), ctx.Config).Where(planned).ToDictionary(f => f.Id);
+        var results = catalog.Results(ids);
+        var wrong = catalog.WrongTags(ids);
+        var tiles = new List<RecentTile>();
+        foreach (var id in ids)
+        {
+            if (!files.TryGetValue(id, out var file) || results.GetValueOrDefault(id) is not { } result)
+            {
+                continue;
+            }
+            var tags = result.Tags.Where(t => wrong.GetValueOrDefault(id)?.Contains(t) != true).ToList();
+            if (tags.Count == 0)
+            {
+                continue;
+            }
+            tiles.Add(new RecentTile(file, Path.GetFileName(file.RemotePath), string.Join(" · ", tags),
+                uploaded.Contains(id) ? Strings.Overview_TileInNextcloud : Strings.Overview_TileNotUploaded));
+            if (tiles.Count == TileCount)
+            {
+                break;
+            }
+        }
+        return tiles;
     }
 
-    private async Task LoadConnectionsAsync()
+    /// <summary>The picture cards: the section only when there is a tagged file; previews follow as they are decoded.</summary>
+    private async void ShowRecent(List<RecentTile> tiles)
     {
-        var ok = (Brush)FindResource("SystemFillColorSuccessBrush");
-        var warn = (Brush)FindResource("SystemFillColorCautionBrush");
-        var bad = (Brush)FindResource("SystemFillColorCriticalBrush");
-        var check = (Geometry)FindResource("IconCheck");
-        var cross = (Geometry)FindResource("IconCross");
-        var info = (Geometry)FindResource("IconInfo");
-        var ctx = _session.Context;
-        var rows = new List<ConnectionRow>();
-
-        if (ctx is null)
+        RecentTiles.ItemsSource = tiles;
+        RecentSection.Visibility = tiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _tilePreviews ??= new PreviewCache(_session, "Overview", capacity: TileCount * 2, edge: TileEdge, quiet: true);
+        foreach (var tile in tiles)
         {
-            rows.Add(new("Nextcloud", Strings.Overview_NoConfig, cross, bad));
-        }
-        else
-        {
-            string? token = null;
-            try
+            var (frames, _) = await _tilePreviews.Get(tile.File);
+            if (frames is { Count: > 0 })
             {
-                token = _session.Vault.Load(ctx.Account.Url);
-            }
-            catch (CredentialException e)
-            {
-                _session.Log.Error("Overview", "Stored token not readable", e); // shown as "no token" below
-            }
-            if (token is null)
-            {
-                rows.Add(new(Strings.Overview_Server, Strings.Overview_NoToken, cross, bad));
-            }
-            else
-            {
-                if (_serverCheck is not { } c || DateTime.UtcNow - c.At > TimeSpan.FromMinutes(5))
-                {
-                    try
-                    {
-                        using var client = new ServerClient(ctx.Account.Url, token);
-                        var me = await client.WhoAmIAsync();
-                        _serverCheck = (DateTime.UtcNow, L10n.Format(Strings.Overview_ServerApp, me.AppVersion), true);
-                        await _session.NoteDevicesAsync(client, me);
-                        if (me.ReportsLanguage)
-                        {
-                            _session.NoteAccountLanguage(me.Language); // may rebuild the window in the account's language
-                        }
-                    }
-                    catch (Exception e) when (e is ServerApiException or HttpRequestException or TaskCanceledException)
-                    {
-                        if (_detached)
-                        {
-                            return;
-                        }
-                        _session.Log.Warn("Overview", $"Nextcloud server not reachable: {e.Message}");
-                        _serverCheck = (DateTime.UtcNow, Strings.Overview_Unreachable, false);
-                    }
-                }
-                rows.Add(new(Strings.Overview_Server, _serverCheck.Value.Detail, _serverCheck.Value.Ok ? check : cross, _serverCheck.Value.Ok ? ok : bad));
+                var picture = new ImageBrush(frames[0]) { Stretch = Stretch.UniformToFill };
+                picture.Freeze();
+                tile.Picture = picture;
             }
         }
-
-        var state = _session.OllamaState;
-        ShowMemoryHint();
-        var ollamaDetail = state switch
-        {
-            OllamaStart.AlreadyRunning => Strings.Overview_OllamaRunning,
-            OllamaStart.Started => Strings.Overview_OllamaStarted,
-            OllamaStart.NotInstalled => Strings.Overview_OllamaNotInstalled,
-            OllamaStart.Failed => Strings.Overview_OllamaFailed,
-            _ => Strings.Overview_OllamaChecking,
-        };
-        var ollamaOk = state is OllamaStart.AlreadyRunning or OllamaStart.Started;
-        if (ollamaOk && ctx is not null)
-        {
-            using var cts = new CancellationTokenSource();
-            _cancelChecks += cts.Cancel;
-            try
-            {
-                using var ollama = new OllamaClient(ctx.Config.Ollama.Host);
-                var models = await ollama.ListModelsAsync(cts.Token);
-                var needed = new[] { ctx.Config.Ollama.ProposeModel, ctx.Config.Ollama.VerifyModel };
-                var missing = needed.Where(m => !models.Contains(m)).ToList();
-                ollamaDetail = missing.Count == 0 ? L10n.Format(Strings.Overview_ModelsPresent, ollamaDetail)
-                    : L10n.Format(Strings.Overview_ModelsMissing, ollamaDetail, string.Join(", ", missing));
-                ollamaOk = missing.Count == 0;
-            }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
-            {
-                if (_detached)
-                {
-                    return;
-                }
-                _session.Log.Warn("Overview", $"Ollama does not answer: {e.Message}");
-                ollamaDetail = L10n.Format(Strings.Overview_NoAnswer, ollamaDetail);
-                ollamaOk = false;
-            }
-            finally
-            {
-                _cancelChecks -= cts.Cancel;
-            }
-        }
-        rows.Add(new(Strings.Overview_Ollama, ollamaDetail, ollamaOk ? check : state is null ? info : cross, ollamaOk ? ok : state is null ? warn : bad));
-        Connections.ItemsSource = rows;
-        _connectionFailed = rows.Any(r => ReferenceEquals(r.Brush, bad));
-        ShowTechnique();
     }
 
-    private void Folders_Click(object sender, RoutedEventArgs e) => _navigate("folders");
+    /// <summary>Edge of a card's preview: about twice the card, sharp on a high-resolution screen.</summary>
+    private const int TileEdge = 400;
 
     /// <summary>
     /// <see cref="OllamaMemory"/>: an Ollama that runs outside Media Tagger without the limit gets
@@ -857,4 +878,37 @@ public partial class OverviewPage : UserControl, IPage
         _session.Log.Info("Ollama", "LLAMA_ARG_CACHE_RAM=0 set for the Windows account by the user - takes effect when Ollama restarts");
         ShowMemoryHint();
     }
+}
+
+/// <summary>
+/// A picture card of "tagged recently": file name, tags, whether they are in Nextcloud, and the preview once decoded
+/// (kept in memory on this PC only). A class with identity: the card stays the same object while its picture arrives.
+/// </summary>
+internal sealed class RecentTile(CatalogFile file, string name, string tags, string badge) : System.ComponentModel.INotifyPropertyChanged
+{
+    private ImageBrush? _picture;
+
+    public CatalogFile File { get; } = file;
+
+    public string Name { get; } = name;
+
+    public string Tags { get; } = tags;
+
+    public string Badge { get; } = badge;
+
+    /// <summary>The preview; null while it loads or when the file has none.</summary>
+    public ImageBrush? Picture
+    {
+        get => _picture;
+        set
+        {
+            _picture = value;
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Picture)));
+        }
+    }
+
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Name for screen readers.</summary>
+    public override string ToString() => $"{Name}, {Tags}, {Badge}";
 }

@@ -1,0 +1,43 @@
+/* Media Tagger - administration settings. Nextcloud's own variables, so light/dark themes and contrast settings apply.
+   One column as wide as Nextcloud's own settings sections (900 px), headings and lists like the personal section. */
+#medientagger-admin {
+	max-width: 900px;
+}
+
+#medientagger-admin h3 {
+	margin: 24px 0 8px;
+	font-size: calc(var(--default-font-size) * 1.1);
+	font-weight: bold;
+}
+
+/* Nextcloud resets list markers and draws links like plain text */
+#medientagger-admin .medientagger-list {
+	margin: 0 0 1em;
+	padding-inline-start: 24px;
+	list-style: disc;
+}
+
+#medientagger-admin a {
+	text-decoration: underline;
+}
+
+/* Nextcloud greys every paragraph of a section; only the introduction is a hint, the rest is content like the table */
+#medientagger-admin p:not(.settings-hint) {
+	color: var(--color-main-text);
+}
+
+/* a command is not wrapped: it moves to the next line as a whole */
+#medientagger-admin code {
+	font-family: var(--font-face-monospace, monospace);
+	white-space: nowrap;
+}
+
+#medientagger-admin .medientagger-commands {
+	margin: 0 0 1em;
+	border-collapse: collapse;
+}
+
+#medientagger-admin .medientagger-commands td {
+	padding: 4px 24px 4px 0;
+	vertical-align: top;
+}

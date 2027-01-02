@@ -103,6 +103,23 @@ public static class ReviewScope
         })];
     }
 
+    /// <summary>
+    /// The order of the option in the review view: files not checked yet first, otherwise random. The place of a file
+    /// comes from <paramref name="seed"/> (one per program start) and its id alone, so a filter keeps the order of the
+    /// files it lets through, and the same seed gives the same order.
+    /// </summary>
+    public static IReadOnlyList<T> Shuffled<T>(IEnumerable<T> items, Func<T, long> id, Func<T, bool> done, ulong seed) =>
+        [.. items.OrderBy(done).ThenBy(i => Mix(seed ^ (ulong)id(i))).ThenBy(id)];
+
+    /// <summary>SplitMix64: spreads neighbouring ids over the whole range (a place in the order, not a secret).</summary>
+    private static ulong Mix(ulong x)
+    {
+        x += 0x9E3779B97F4A7C15;
+        x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9;
+        x = (x ^ (x >> 27)) * 0x94D049BB133111EB;
+        return x ^ (x >> 31);
+    }
+
     /// <summary>The figures over <paramref name="items"/> (their "reviewed" = checked, see <see cref="Items"/>).</summary>
     public static CheckStats Stats(IReadOnlyCollection<ReviewItem> items) => new(
         items.Count(i => i.Reviewed), items.Count, items.Sum(i => i.Result.Tags.Count(i.Wrong.Contains)), items.Sum(i => i.Missing.Count));

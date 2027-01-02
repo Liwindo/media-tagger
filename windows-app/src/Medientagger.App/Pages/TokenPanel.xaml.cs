@@ -13,7 +13,21 @@ public partial class TokenPanel : UserControl
 {
     private AppSession? _session;
 
-    public TokenPanel() => InitializeComponent();
+    public TokenPanel()
+    {
+        InitializeComponent();
+        WithPurpose = true;
+    }
+
+    /// <summary>
+    /// Whether the hint above the field starts with what the token is for; the setup assistant says that in the
+    /// introduction of its step, the hint then only says where the token comes from.
+    /// </summary>
+    public bool WithPurpose
+    {
+        get => WhereText.Text.StartsWith(Strings.Setup_TokenPurpose, StringComparison.Ordinal);
+        set => WhereText.Text = value ? Strings.Setup_TokenPurpose + "\n" + Strings.Setup_TokenWhere : Strings.Setup_TokenWhere;
+    }
 
     /// <summary>A token was saved or removed.</summary>
     public event Action? TokenChanged;
@@ -93,6 +107,7 @@ public partial class TokenPanel : UserControl
             ShowStatus(TokenStatus.Text + "\n" + L10n.Format(Strings.Setup_TokenChecked, user, appVersion)); // a paragraph of its own
             _session.Log.Info("Setup", $"Token saved (user {user}, server app {appVersion})");
             await _session.NoteDevicesAsync(client, me); // the token's PC gets the computer name on the server (while unnamed)
+            _session.Connections.NoteServer(ctx.Account.Url, token, appVersion); // the side bar: connected, without asking again
             TokenChanged?.Invoke();
             if (me.ReportsLanguage)
             {
@@ -119,11 +134,13 @@ public partial class TokenPanel : UserControl
     {
         var ctx = _session?.Context;
         if (_session is not null && ctx is not null
-            && AppDialog.Confirm(Window.GetWindow(this), DialogTone.Question, Strings.Setup_TokenDeleteQuestion, "", Strings.Dialog_RemoveToken))
+            && AppDialog.Confirm(Window.GetWindow(this), DialogTone.Question, Strings.Setup_TokenDeleteQuestion, Strings.Setup_TokenDeleteText,
+                Strings.Dialog_RemoveToken))
         {
             _session.Vault.Delete(ctx.Account.Url);
             _session.Log.Info("Setup", "Token removed from this PC");
             RefreshTokenStatus();
+            _ = _session.Connections.RefreshAsync(askServer: true); // the side bar: no token
             TokenChanged?.Invoke();
         }
     }

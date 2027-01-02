@@ -40,7 +40,7 @@
 
     <!-- the page fills the window; only when the window is too low for the preview's minimum height does it scroll as a
          whole (like the review page) -->
-    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <ScrollViewer x:Name="PageScroll" Style="{StaticResource PageScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
     <Border Padding="{StaticResource PageMargin}" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
     <Grid>
         <Grid.RowDefinitions>
@@ -51,7 +51,7 @@
 
         <StackPanel>
             <TextBlock Text="{x:Static s:Strings.Files_Title}" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="{x:Static s:Strings.Files_Subtitle}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
+            <TextBlock Text="{x:Static s:Strings.Files_Subtitle}" Style="{StaticResource PageSubtitle}" />
         </StackPanel>
 
         <StackPanel Grid.Row="1">
@@ -89,6 +89,8 @@
                 <TextBlock Text="{x:Static s:Strings.Files_EmptyTitle}" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" Margin="{StaticResource SpaceBlock}" />
                 <TextBlock x:Name="EmptyText" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" TextAlignment="Center"
                            AutomationProperties.AutomationId="EmptyText" Text="{x:Static s:Strings.Files_EmptyText}" />
+                <Button x:Name="EmptyToFoldersButton" Content="{x:Static s:Strings.Files_ToFolders}" Style="{DynamicResource AccentButtonStyle}" HorizontalAlignment="Center"
+                        Margin="{StaticResource SpaceBlock}" Click="EmptyToFolders_Click" AutomationProperties.AutomationId="EmptyToFoldersButton" />
             </StackPanel>
         </Border>
 
@@ -102,7 +104,7 @@
 
             <!-- search + list (the list scrolls by itself and builds only the rows in view; it never makes the page taller) -->
             <app:FillDecorator>
-            <Border Style="{StaticResource Card}" Padding="4">
+            <Border Style="{StaticResource ListCard}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="{StaticResource InsetListHeader}">
                         <!-- what the box searches, visible without a mouse over it (the tool tip adds "all words must match") -->
@@ -120,14 +122,8 @@
                     <Grid>
                         <ListBox x:Name="FileList" BorderThickness="0" Background="Transparent" SelectionChanged="FileList_SelectionChanged" HorizontalContentAlignment="Stretch"
                                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                 AutomationProperties.AutomationId="FileList" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
-                                    <Setter Property="Padding" Value="8,4" />
-                                    <Setter Property="MinHeight" Value="0" />
-                                    <Setter Property="Margin" Value="{StaticResource SpaceListItem}" />
-                                </Style>
-                            </ListBox.ItemContainerStyle>
+                                 AutomationProperties.AutomationId="FileList" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ItemContainerStyle="{StaticResource ListRow}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <!-- name and own tags in the first line, the folder below -->
@@ -161,7 +157,7 @@
                           AutomationProperties.AutomationId="ListSplitter" />
 
             <!-- the chosen file -->
-            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
+            <Border Grid.Column="2" Style="{StaticResource Card}">
                 <Grid>
                     <TextBlock x:Name="ChooseInfo" Style="{StaticResource BodySecondary}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
                                Text="{x:Static s:Strings.Files_ChooseFile}" AutomationProperties.AutomationId="ChooseInfo" />

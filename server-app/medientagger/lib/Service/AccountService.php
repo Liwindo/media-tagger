@@ -51,20 +51,28 @@ class AccountService {
 					: $this->l10n->t('Token created on %1$s, last used on %2$s.', [$this->date($d['created_at']), $this->date($d['last_used_at'])]),
 				'ai' => $d['last_ai_upload_at'] === null
 					? ''
-					: $this->l10n->t('Last uploaded AI tags on %s.', [$this->date($d['last_ai_upload_at'])]),
+					: $this->l10n->t('AI tags last uploaded on %s.', [$this->date($d['last_ai_upload_at'])]),
 			];
 		}
 		$aiTags = $this->tags->countForUser($userId, TagMapper::SOURCE_AI);
 		$descriptions = $this->descriptions->countAiForUser($userId);
 		$texts = $this->texts->countForUser($userId);
+		$hasAiData = $aiTags + $descriptions + $texts > 0;
 		return [
 			'hasToken' => $devices !== [],
-			'tokenStatus' => $devices === [] ? $this->l10n->t('No token yet.') : '',
+			'tokenStatus' => $devices === [] ? $this->l10n->t('No PC is connected to your account yet.') : '',
 			'devices' => $devices,
-			'hasAiData' => $aiTags + $descriptions + $texts > 0,
-			'aiDataStatus' => $this->l10n->t('Stored on the server: %1$s, %2$s and %3$s.',
-				[$this->aiTags($aiTags), $this->descriptionCount($descriptions), $this->imageTexts($texts)]),
+			'hasAiData' => $hasAiData,
+			'aiDataStatus' => $hasAiData
+				? $this->l10n->t('Stored on the server: %1$s, %2$s and %3$s.',
+					[$this->aiTags($aiTags), $this->descriptionCount($descriptions), $this->imageTexts($texts)])
+				: $this->l10n->t('No AI data on the server.'),
 		];
+	}
+
+	/** Why a session signed in with an app password changes nothing on the page, and what the user can do. */
+	public function appPasswordRefused(): string {
+		return $this->l10n->t('This session is signed in with an app password. To change tokens or AI data, sign in to Nextcloud with your password instead.');
 	}
 
 	/**
@@ -94,7 +102,7 @@ class AccountService {
 	}
 
 	public function invalidName(): string {
-		return $this->l10n->t('The name needs 1 to %s characters.', [(string)TokenService::MAX_NAME]);
+		return $this->l10n->t('The name must be 1 to %s characters long.', [(string)TokenService::MAX_NAME]);
 	}
 
 	/**
@@ -121,14 +129,39 @@ class AccountService {
 	}
 
 	private function aiTags(int $n): string {
-		return $this->l10n->n('%n AI tag', '%n AI tags', $n);
+		return $this->grouped($this->l10n->n('%n AI tag', '%n AI tags', $n), $n);
 	}
 
 	private function descriptionCount(int $n): string {
-		return $this->l10n->n('%n description', '%n descriptions', $n);
+		return $this->grouped($this->l10n->n('%n description', '%n descriptions', $n), $n);
 	}
 
 	private function imageTexts(int $n): string {
-		return $this->l10n->n('%n image text', '%n image texts', $n);
+		return $this->grouped($this->l10n->n('%n text from an image', '%n texts from images', $n), $n);
+	}
+
+	/**
+	 * The count in a plural text with digits grouped like the user's locale ("1,240", "1.240"). Nextcloud picks the plural
+	 * form by %n and writes the plain number there, so the grouped number replaces it afterwards (the texts hold no
+	 * other digits).
+	 */
+	private function grouped(string $text, int $n): string {
+		if ($n < 1000) {
+			return $text;
+		}
+		$locale = $this->l10n->getLocaleCode();
+		$digits = self::groupDigits($n, $locale !== '' ? $locale : $this->l10n->getLanguageCode(), extension_loaded('intl'));
+		return (string)preg_replace_callback('/(?<!\d)' . $n . '(?!\d)/', static fn (): string => $digits, $text, 1);
+	}
+
+	/** $n with grouped digits for a locale; without PHP's intl extension right for German and English only. */
+	public static function groupDigits(int $n, string $locale, bool $intl): string {
+		if ($intl) {
+			$formatted = (new \NumberFormatter($locale, \NumberFormatter::DECIMAL))->format($n);
+			if (is_string($formatted)) {
+				return $formatted;
+			}
+		}
+		return number_format($n, 0, '', str_starts_with(strtolower($locale), 'de') ? '.' : ',');
 	}
 }

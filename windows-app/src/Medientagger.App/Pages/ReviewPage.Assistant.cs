@@ -24,12 +24,12 @@ public partial class ReviewPage
             _assistantWired = true;
             AssistantSettings.Saved += async msg =>
             {
-                ShowUploadInfo(msg);
+                ShowResultInfo(msg);
                 await LoadAsync();
             };
             AssistantLimit.Saved += async msg =>
             {
-                ShowUploadInfo(msg);
+                ShowResultInfo(msg);
                 await LoadAsync();
             };
         }
@@ -153,7 +153,7 @@ public partial class ReviewPage
         }
         if (_session.RunActive)
         {
-            ShowAssistantInfo(Strings.Assistant_NotWhileRunning);
+            ShowAssistantInfo(Strings.Settings_NotWhileRunning);
             return;
         }
         var terms = _blockBoxes.Where(kv => kv.Value.IsChecked == true).Select(kv => kv.Key).ToList();
@@ -187,6 +187,7 @@ public partial class ReviewPage
                 return SolutionAssistant.BlockAndResample(c, ctx.VocabularyFile, ctx.CreatePipeline, sample, terms, DateTimeOffset.UtcNow, log, FileSelection.FilterFor(c, ctx.Config).Allows);
             });
             _keepTerms.Clear();
+            _session.Background.CompareSoon(); // their tags come off the server with the next run, also in the background
             var text = L10n.Format(Strings.Assistant_Blocked, string.Join(", ", result.Blocked)) + " " + (result.SampleFiles > 0
                 ? L10n.Format(Strings.Assistant_BlockedNewSample, result.Round, L10n.Plural(result.SampleFiles, Strings.Common_Files_One, Strings.Common_Files_Other))
                 : Strings.Assistant_BlockedNoSample);
@@ -197,7 +198,7 @@ public partial class ReviewPage
             }
             else
             {
-                ShowUploadInfo(text);
+                ShowResultInfo(text);
             }
         }
         catch (Exception ex) when (ex is ConfigException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException

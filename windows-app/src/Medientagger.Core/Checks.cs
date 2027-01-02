@@ -6,9 +6,10 @@ using Medientagger.Core.Texts;
 namespace Medientagger.Core;
 
 /// <summary>One line of a check report: translated for the window, English for the log. Ok = null means informational.</summary>
-public sealed record CheckStep(bool? Ok, LocalText Message)
+/// <param name="Key">The resource key of the text (null for a raw line) - lets the page tell which test a line belongs to.</param>
+public sealed record CheckStep(bool? Ok, LocalText Message, string? Key = null)
 {
-    public static CheckStep Of(bool? ok, string key, params object?[] args) => new(ok, LocalText.Of(key, args));
+    public static CheckStep Of(bool? ok, string key, params object?[] args) => new(ok, LocalText.Of(key, args), key);
 
     /// <summary>A line that is the same in every language (model output, paths).</summary>
     public static CheckStep Raw(bool? ok, string text) => new(ok, LocalText.Raw(text));
@@ -51,8 +52,15 @@ public sealed record AppContextInfo(AppLocations Locations, AppConfig Config, Ne
     /// The vocabulary in effect as it would be after adding <paramref name="term"/> to <paramref name="place"/> (nothing is
     /// written) - to count the files it would analyse again before asking.
     /// </summary>
-    public Vocabulary VocabularyWithAdded(string term, TermPlace place) =>
-        Core.VocabularyFile.WithAdded(VocabularyFile, term, place).WithDisabled(Config.Analysis.DisabledAreas);
+    public Vocabulary VocabularyWithAdded(string term, TermPlace place) => VocabularyWithAdded([(term, place)]);
+
+    /// <summary>The vocabulary in effect as it would be after adding all of <paramref name="items"/> (nothing is written).</summary>
+    public Vocabulary VocabularyWithAdded(IReadOnlyList<(string Term, TermPlace Place)> items) =>
+        Core.VocabularyFile.WithAdded(VocabularyFile, items).WithDisabled(Config.Analysis.DisabledAreas);
+
+    /// <summary>The vocabulary in effect as it would be after moving <paramref name="term"/> to <paramref name="to"/> (nothing is written).</summary>
+    public Vocabulary VocabularyWithMoved(string term, TermPlace to) =>
+        Core.VocabularyFile.WithMoved(VocabularyFile, term, to).WithDisabled(Config.Analysis.DisabledAreas);
 
     /// <summary>
     /// Ollama's digests of the installed models as last read on this PC (settings.json, "modelDigests"; a run reads

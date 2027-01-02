@@ -6,6 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Medientagger – Fotos in Nextcloud nach ihrem Inhalt finden, mit lokaler KI</title>
 <meta name="description" content="Tausende Fotos in Nextcloud, und die Suche kennt nur ihre Dateinamen. Der Medientagger ergänzt Tags, eine Beschreibung und den Text im Bild – mit KI auf deinem eigenen Windows-PC; danach findet die Nextcloud-Suche sie. Die Bilder bleiben auf deinem PC.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0C0E">
 <link rel="canonical" href="https://liwindo.github.io/media-tagger/de/">
 <link rel="alternate" hreflang="en" href="https://liwindo.github.io/media-tagger/">
 <link rel="alternate" hreflang="de" href="https://liwindo.github.io/media-tagger/de/">
@@ -23,9 +25,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Medientagger","alternateName":"Media Tagger",
-"applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11","inLanguage":"de","softwareVersion":"1.1.0",
+"applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11","inLanguage":"de","softwareVersion":"1.2.0",
 "description":"Taggt Fotos, Videos und Memes in Nextcloud mit lokalen KI-Modellen auf dem eigenen PC und macht sie über die Nextcloud-Suche auffindbar.",
-"url":"https://liwindo.github.io/media-tagger/de/","downloadUrl":"https://github.com/Liwindo/media-tagger/releases/download/v1.1.0/Medientagger-Setup-1.1.0.exe",
+"url":"https://liwindo.github.io/media-tagger/de/","downloadUrl":"https://github.com/Liwindo/media-tagger/releases/download/v1.2.0/Medientagger-Setup-1.2.0.exe",
 "screenshot":"https://liwindo.github.io/media-tagger/assets/app-review-de.png",
 "license":"https://www.gnu.org/licenses/agpl-3.0.html","isAccessibleForFree":true,
 "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
@@ -35,32 +37,35 @@
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="topbar">
-      <a class="brand" href="./"><img src="../assets/icon.svg" alt="" width="36" height="36">Medientagger</a>
-      <nav class="topnav" aria-label="Abschnitte">
-        <a href="#why">Warum</a>
-        <a href="#search">Was die Suche findet</a>
-        <a href="#app">Die App</a>
-        <a href="#privacy">Datenschutz</a>
-        <a href="#requirements">Voraussetzungen</a>
-        <a href="#questions">Fragen</a>
-        <a href="../" hreflang="en" lang="en">English</a>
-      </nav>
-    </div>
+<header class="site-bar">
+  <div class="wrap topbar">
+    <a class="brand" href="./"><img src="../assets/icon.svg" alt="" width="30" height="30">Medientagger</a>
+    <nav class="topnav" aria-label="Abschnitte">
+      <a href="#why">Warum</a>
+      <a href="#search">Was die Suche findet</a>
+      <a href="#app">Die App</a>
+      <a href="#privacy">Datenschutz</a>
+      <a href="#requirements">Voraussetzungen</a>
+      <a href="#questions">Fragen</a>
+      <a href="../" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
 
-    <div class="hero-grid">
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div class="wrap hero-grid">
       <div>
-        <h1>Tausende Fotos in Nextcloud – und die Suche kennt nur ihre Dateinamen</h1>
+        <p class="badge"><span class="dot" aria-hidden="true"></span>Nextcloud · Windows · lokale KI</p>
+        <h1 id="title">Tausende Fotos in Nextcloud – <span class="grad">und die Suche kennt nur ihre Dateinamen</span></h1>
         <p class="lead">Der Medientagger beschreibt jedes Foto, Video und Meme mit KI auf deinem eigenen PC. Dann findet
           die Suche nach „Hund Strand“ IMG_2041.jpg – im Browser und in der Nextcloud-App für Android.</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/download/v1.1.0/Medientagger-Setup-1.1.0.exe">
+          <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/download/v1.2.0/Medientagger-Setup-1.2.0.exe">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
             Für Windows herunterladen</a>
         </div>
-        <p class="meta">Version <span class="version">1.1.0</span> · kostenlos und quelloffen · installiert für deinen
+        <p class="meta">Version <span class="version">1.2.0</span> · kostenlos und quelloffen · installiert für deinen
           Windows-Benutzer, ohne Administratorrechte</p>
         <p class="needs">Braucht einen PC mit Windows 10 oder 11 und einer Grafikkarte mit mindestens 16 GB
           Grafikspeicher, dazu die <a href="https://apps.nextcloud.com/apps/medientagger">Server-App Medientagger</a> auf
@@ -73,27 +78,25 @@
       </div>
 
       <div class="wall" role="img" aria-label="Beispiel: neun gezeichnete Fotos, die Nextcloud nur unter ihren Dateinamen kennt; die Suche nach „Hund Strand“ findet über die Tags die zwei Fotos eines Hundes am Strand">
-        <div class="mock-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-          Hund Strand
+        <div class="mock-search" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          <span class="typer"><span class="p p1"><span>H</span><span>u</span><span>n</span><span>d</span><span> </span><span>S</span><span>t</span><span>r</span><span>a</span><span>n</span><span>d</span></span><span class="p p2"><span>G</span><span>e</span><span>b</span><span>u</span><span>r</span><span>t</span><span>s</span><span>t</span><span>a</span><span>g</span><span> </span><span>T</span><span>o</span><span>r</span><span>t</span><span>e</span></span><span class="p p3"><span>H</span><span>a</span><span>m</span><span>b</span><span>u</span><span>r</span><span>g</span><span> </span><span>0</span><span>8</span><span>:</span><span>1</span><span>5</span></span><span class="caret"></span></span>
         </div>
         <ul class="tiles">
-          <li><img src="../assets/tiles/cake.svg" alt="" width="320" height="240"><span>IMG_1877.jpg</span></li>
-          <li class="hit"><img src="../assets/tiles/dog-beach.svg" alt="" width="320" height="240"><span>IMG_2041.jpg</span><span class="tags"><b>Hund</b><b>Strand</b></span></li>
-          <li><img src="../assets/tiles/snow.svg" alt="" width="320" height="240"><span>IMG_1930.jpg</span></li>
-          <li><img src="../assets/tiles/cat.svg" alt="" width="320" height="240"><span>IMG_1988.jpg</span></li>
-          <li><img src="../assets/tiles/meme-de.svg" alt="" width="320" height="240"><span>IMG_2003.jpg</span></li>
-          <li class="hit"><img src="../assets/tiles/dog-sunset.svg" alt="" width="320" height="240"><span>IMG_1712.jpg</span><span class="tags"><b>Hund</b><b>Strand</b></span></li>
-          <li><img src="../assets/tiles/screenshot.svg" alt="" width="320" height="240"><span>Screenshot_20261104.png</span></li>
-          <li><img src="../assets/tiles/city.svg" alt="" width="320" height="240"><span>IMG_2027.jpg</span></li>
-          <li><img src="../assets/beach.svg" alt="" width="360" height="240"><span>IMG_2038.jpg</span></li>
+          <li class="q2"><img src="../assets/tiles/cake.svg" alt="" width="320" height="240"><span class="tags"><b>Geburtstag</b><b>Torte</b></span><span class="name">IMG_1877.jpg</span></li>
+          <li class="q1"><img src="../assets/tiles/dog-beach.svg" alt="" width="320" height="240"><span class="tags"><b>Hund</b><b>Strand</b></span><span class="name">IMG_2041.jpg</span></li>
+          <li><img src="../assets/tiles/snow.svg" alt="" width="320" height="240"><span class="name">IMG_1930.jpg</span></li>
+          <li><img src="../assets/tiles/cat.svg" alt="" width="320" height="240"><span class="name">IMG_1988.jpg</span></li>
+          <li><img src="../assets/tiles/meme-de.svg" alt="" width="320" height="240"><span class="name">IMG_2003.jpg</span></li>
+          <li class="q1"><img src="../assets/tiles/dog-sunset.svg" alt="" width="320" height="240"><span class="tags"><b>Hund</b><b>Strand</b></span><span class="name">IMG_1712.jpg</span></li>
+          <li class="q3"><img src="../assets/tiles/screenshot.svg" alt="" width="320" height="240"><span class="tags"><b class="txt">Hamburg 08:15</b></span><span class="name">Screenshot_20261104.png</span></li>
+          <li><img src="../assets/tiles/city.svg" alt="" width="320" height="240"><span class="name">IMG_2027.jpg</span></li>
+          <li><img src="../assets/beach.svg" alt="" width="360" height="240"><span class="name">IMG_2038.jpg</span></li>
         </ul>
       </div>
     </div>
-  </div>
-</header>
+  </section>
 
-<main id="main">
   <section id="why">
     <div class="wrap">
       <h2>Warum der Medientagger</h2>
@@ -128,16 +131,18 @@
     </div>
   </section>
 
-  <section id="search">
+  <section id="search" class="alt">
     <div class="wrap">
       <h2>Wonach du suchen kannst</h2>
       <p class="intro">Zu jeder Datei bekommt dein Nextcloud-Server Tags, eine Beschreibung in einem Satz und den im Bild
         gelesenen Text. Die Suche findet die Datei über jedes davon.</p>
       <div class="uses">
         <div class="use">
-          <img src="../assets/tiles/dog-beach.svg" alt="Zeichnung eines braunen Hundes, der über einen Strand läuft" width="320" height="240">
-          <div class="use-body">
+          <div class="use-media">
+            <img src="../assets/tiles/dog-beach.svg" alt="Zeichnung eines braunen Hundes, der über einen Strand läuft" width="320" height="240">
             <span class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Hund Strand</span>
+          </div>
+          <div class="use-body">
             <span class="kind">Tags</span>
             <ul class="chips"><li>Hund</li><li>Strand</li><li>Meer</li></ul>
             <p>Begriffe aus einer festen Liste, auf Deutsch oder Englisch. Namen von Prominenten, Serien oder
@@ -145,27 +150,33 @@
           </div>
         </div>
         <div class="use">
-          <img src="../assets/tiles/screenshot.svg" alt="Zeichnung eines Screenshots mit Zügen nach Hamburg um 08:15, 08:42 und 09:15" width="320" height="240">
-          <div class="use-body">
+          <div class="use-media">
+            <img src="../assets/tiles/screenshot.svg" alt="Zeichnung eines Screenshots mit Zügen nach Hamburg um 08:15, 08:42 und 09:15" width="320" height="240">
             <span class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Hamburg 08:15</span>
+          </div>
+          <div class="use-body">
             <span class="kind">Text im Bild</span>
             <p class="quote"><span class="read">RE 5 Hamburg 08:15 …</span></p>
             <p>Screenshots findet die Suche über die Wörter und Zahlen darin.</p>
           </div>
         </div>
         <div class="use">
-          <img src="../assets/tiles/meme-de.svg" alt="Zeichnung eines Memes: eine Tasse Kaffee mit der Aufschrift SCHON WIEDER MONTAG?" width="320" height="240">
-          <div class="use-body">
+          <div class="use-media">
+            <img src="../assets/tiles/meme-de.svg" alt="Zeichnung eines Memes: eine Tasse Kaffee mit der Aufschrift SCHON WIEDER MONTAG?" width="320" height="240">
             <span class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>schon wieder Montag</span>
+          </div>
+          <div class="use-body">
             <span class="kind">Text im Bild</span>
             <p class="quote"><span class="read">SCHON WIEDER MONTAG?</span></p>
             <p>Ein Meme findet die Suche über seine Aufschrift und über den Tag <em>Meme</em>.</p>
           </div>
         </div>
         <div class="use">
-          <img src="../assets/tiles/cake.svg" alt="Zeichnung eines Geburtstagskuchens mit fünf Kerzen auf einem Tisch" width="320" height="240">
-          <div class="use-body">
+          <div class="use-media">
+            <img src="../assets/tiles/cake.svg" alt="Zeichnung eines Geburtstagskuchens mit fünf Kerzen auf einem Tisch" width="320" height="240">
             <span class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Geburtstagskuchen</span>
+          </div>
+          <div class="use-body">
             <span class="kind">Beschreibung</span>
             <p class="quote">Ein Geburtstagskuchen mit fünf Kerzen auf einem Tisch.</p>
             <p>Ein Satz je Datei dazu, was das Bild zeigt; die Suche findet seine Wörter.</p>
@@ -184,27 +195,27 @@
         Dateien selbst. Die Bilder zeigen die App mit erfundenen Dateien.</p>
       <div class="shots">
         <figure>
-          <img src="../assets/app-review-de.png" alt="Die Prüf-Ansicht der App: ein gezeichnetes Strandbild mit den Tags Strand, Meer, Eis, Schild und Sonne, seiner Beschreibung und dem darin gelesenen Text GELATO" width="964" height="980">
+          <div class="screen"><img src="../assets/app-review-de.png" alt="Die Prüf-Ansicht der App: ein gezeichnetes Strandbild mit den Tags Strand, Meer, Eis, Schild und Sonne, seiner Beschreibung und dem darin gelesenen Text GELATO" width="976" height="980"></div>
           <figcaption><strong>Deine Stichprobe</strong>Du klickst die falschen Tags von etwa 50 zufälligen Dateien an. Nur
             wenn der Anteil falscher Tags unter deiner Grenze liegt, lädt die App etwas hoch.</figcaption>
         </figure>
         <figure>
-          <img src="../assets/app-setup-de.png" alt="Der Einrichtungs-Assistent der App bei Schritt 6 von 6, dem Probelauf" width="964" height="510">
+          <div class="screen"><img src="../assets/app-setup-de.png" alt="Der Einrichtungs-Assistent der App bei Schritt 6 von 6, dem Probelauf" width="976" height="491"></div>
           <figcaption><strong>Einrichtungs-Assistent</strong>Sechs Schritte: Sprache und Ansicht, Nextcloud-Konto, Token,
             KI &amp; Hardware, Ordner, Probelauf. Er installiert Ollama und die beiden KI-Modelle, falls sie
             fehlen.</figcaption>
         </figure>
         <figure>
-          <img src="../assets/app-overview-de.png" alt="Die Übersicht der App nach der bestandenen Stichprobe: nächster Schritt vollständiger Lauf, die Zahl der getaggten und in Nextcloud findbaren Dateien" width="964" height="643">
-          <figcaption><strong>Übersicht</strong>Zeigt, was getaggt und in Nextcloud findbar ist. Nach dem ersten
-            vollständigen Lauf taggt die App neue Dateien, wenn der PC ruht, zu einer festen Zeit oder wenn du sie
-            startest.</figcaption>
+          <div class="screen"><img src="../assets/app-overview-de.png" alt="Die Startseite der App nach der bestandenen Stichprobe: das Suchfeld, nächster Schritt vollständiger Lauf, die Zahl der getaggten und in Nextcloud findbaren Dateien" width="976" height="786"></div>
+          <figcaption><strong>Start</strong>Sucht deine Dateien nach Tag, Beschreibung, Datei- oder Ordnername und
+            zeigt, was getaggt und in Nextcloud findbar ist. Nach dem ersten vollständigen Lauf taggt die App neue
+            Dateien, wenn der PC ruht, zu einer festen Zeit oder wenn du sie startest.</figcaption>
         </figure>
       </div>
     </div>
   </section>
 
-  <section id="privacy">
+  <section id="privacy" class="alt">
     <div class="wrap">
       <h2>Die Bilder bleiben auf deinem PC</h2>
       <p class="intro">Die Analyse läuft auf deinem eigenen Computer. Dein Nextcloud-Server bekommt nur Text.</p>
@@ -221,8 +232,8 @@
           </ul>
         </div>
         <div class="arrow">
-          <svg viewBox="0 0 72 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h60"/><path d="M54 4l10 8-10 8"/></svg>
-          nur Text: Tags, Beschreibung, Bildtext
+          <svg viewBox="0 0 72 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="line" d="M4 12h56"/><path d="M54 4l10 8-10 8"/></svg>
+          nur Text: Tags, Beschreibung, Text im Bild
         </div>
         <div class="box cloud">
           <div class="box-head">
@@ -268,7 +279,7 @@
     </div>
   </section>
 
-  <section id="how">
+  <section id="how" class="alt">
     <div class="wrap">
       <h2>So fängst du an</h2>
       <p class="intro">Der Medientagger besteht aus zwei Teilen: einer App für deinen Nextcloud-Server, die die Tags
@@ -304,7 +315,7 @@
             enthalten; der Einrichtungs-Assistent fragt nach dem Token aus den persönlichen Einstellungen von Nextcloud
             unter <em>Medientagger</em>.</p>
         </div>
-        <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/download/v1.1.0/Medientagger-Setup-1.1.0.exe">
+        <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/download/v1.2.0/Medientagger-Setup-1.2.0.exe">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
           Für Windows herunterladen</a>
       </div>
@@ -312,9 +323,11 @@
   </section>
 
   <section id="requirements">
-    <div class="wrap">
-      <h2>Voraussetzungen</h2>
-      <p class="intro">Die Windows-App braucht eine Grafikkarte mit genug Grafikspeicher für die beiden KI-Modelle.</p>
+    <div class="wrap split">
+      <div>
+        <h2>Voraussetzungen</h2>
+        <p class="intro">Die Windows-App braucht eine Grafikkarte mit genug Grafikspeicher für die beiden KI-Modelle.</p>
+      </div>
       <table class="req">
         <tr><th scope="row">System</th><td>Windows 10 (ab Version 2004) oder Windows 11, 64 Bit</td></tr>
         <tr><th scope="row">Grafikkarte</th><td>Mindestens 16 GB Grafikspeicher, empfohlen 24 GB. Mit 16 bis 24 GB
@@ -330,13 +343,13 @@
     </div>
   </section>
 
-  <section id="questions">
-    <div class="wrap">
+  <section id="questions" class="alt">
+    <div class="wrap split">
       <h2>Fragen</h2>
       <div class="faq">
         <details>
           <summary>Verändert der Medientagger meine Dateien?</summary>
-          <p>Nein. Tags, Beschreibungen und Bildtexte liegen getrennt auf deinem Nextcloud-Server. Die Originaldateien
+          <p>Nein. Tags, Beschreibungen und Texte aus Bildern liegen getrennt auf deinem Nextcloud-Server. Die Originaldateien
             bleiben, wie sie sind.</p>
         </details>
         <details>
@@ -378,7 +391,7 @@
         </details>
         <details>
           <summary>Funktioniert die Server-App ohne die Windows-App?</summary>
-          <p>Nein. Die Server-App speichert Tags, Beschreibungen und Bildtexte und nimmt sie in die Suche auf. Analysiert
+          <p>Nein. Die Server-App speichert Tags, Beschreibungen und Texte aus Bildern und nimmt sie in die Suche auf. Analysiert
             werden die Dateien nur von der Windows-App, auf einem PC mit passender Grafikkarte.</p>
         </details>
         <details>
@@ -388,25 +401,25 @@
         </details>
         <details>
           <summary>Wie entferne ich die Tags wieder?</summary>
-          <p>Mit <em>Einrichtung → Alle KI-Daten entfernen</em> in der App oder <em>Alle KI-Daten entfernen</em> in den
-            persönlichen Einstellungen von Nextcloud. Deine eigenen Tags bleiben.</p>
+          <p>Mit <em>Einstellungen → Nextcloud → Alle KI-Daten entfernen</em> in der App oder <em>Alle KI-Daten
+            entfernen</em> in den persönlichen Einstellungen von Nextcloud. Deine eigenen Tags bleiben.</p>
         </details>
       </div>
     </div>
   </section>
 
-  <section>
+  <section aria-labelledby="download">
     <div class="wrap">
       <div class="band">
         <div>
-          <h2>Medientagger für Windows herunterladen</h2>
-          <p>Version <span class="version">1.1.0</span> · kostenlos und quelloffen · installiert für deinen
+          <h2 id="download">Medientagger für Windows herunterladen</h2>
+          <p>Version <span class="version">1.2.0</span> · kostenlos und quelloffen · installiert für deinen
             Windows-Benutzer, ohne Administratorrechte. Versionshinweise und Prüfsummen stehen auf der
             <a href="https://github.com/Liwindo/media-tagger/releases/latest">Release-Seite</a>.</p>
           <p>Braucht Windows 10 oder 11, eine Grafikkarte mit mindestens 16 GB Grafikspeicher und die Server-App
             Medientagger auf deinem Nextcloud.</p>
         </div>
-        <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/download/v1.1.0/Medientagger-Setup-1.1.0.exe">
+        <a class="button primary" href="https://github.com/Liwindo/media-tagger/releases/download/v1.2.0/Medientagger-Setup-1.2.0.exe">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
           Für Windows herunterladen</a>
       </div>

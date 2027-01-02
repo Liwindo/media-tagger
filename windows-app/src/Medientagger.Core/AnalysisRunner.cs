@@ -6,7 +6,14 @@ using Medientagger.Core.Texts;
 namespace Medientagger.Core;
 
 public sealed record AnalysisProgress(int Done, int Total, int Tagged, int Skipped, int Errors, string? Current, string? LastFile,
-    IReadOnlyList<string>? LastTags, TimeSpan Elapsed);
+    IReadOnlyList<string>? LastTags, TimeSpan Elapsed)
+{
+    /// <summary>How <see cref="LastFile"/> came out: analysed (its tags in <see cref="LastTags"/>), skipped or failed.</summary>
+    public FileStatus? LastStatus { get; init; }
+
+    /// <summary>Why <see cref="LastFile"/> was skipped or failed (null when it was analysed).</summary>
+    public string? LastDetail { get; init; }
+}
 
 public sealed record RunSummary(int Total, int Analyzed, int Skipped, int Errors, bool Cancelled, string? AbortReason, TimeSpan Elapsed)
 {
@@ -161,6 +168,15 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
         var cancelled = false;
         string? lastFile = null;
         IReadOnlyList<string>? lastTags = null;
+        FileStatus? lastStatus = null;
+        string? lastDetail = null;
+        void Last(CatalogFile f, FileStatus status, IReadOnlyList<string>? tags, string? detail)
+        {
+            lastFile = f.RemotePath;
+            lastTags = tags;
+            lastStatus = status;
+            lastDetail = detail;
+        }
         var batch = new List<CatalogFile>();
         // failures not yet counted against their files: counted once the system is shown to work, dropped when it does not
         var pending = new List<PendingFailure>();
@@ -203,7 +219,9 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                 }
                 errors++;
                 var model = p.Error is VisionException or TaskCanceledException;
-                catalog.MarkFailed(p.File.Id, model ? "AI: " + p.Error.Message : $"Unexpected: {p.Error.GetType().Name}: {p.Error.Message}", pipeline.Version);
+                var failure = model ? "AI: " + p.Error.Message : $"Unexpected: {p.Error.GetType().Name}: {p.Error.Message}";
+                catalog.MarkFailed(p.File.Id, failure, pipeline.Version);
+                Last(p.File, FileStatus.Error, null, model ? Strings.Run_FailedAi : Strings.Run_FailedUnexpected);
                 log.Error("Analysis", model ? $"AI error at {p.File.RemotePath}" : $"Unexpected error at {p.File.RemotePath}", p.Error);
             }
             pending.Clear();
@@ -272,9 +290,10 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
             }
             switch (e)
             {
-                case ImageException when !sentence:
+                case ImageException image when !sentence:
                     skipped++;
                     catalog.MarkFile(file.Id, FileStatus.Skipped, e.Message);
+                    Last(file, FileStatus.Skipped, null, image.Text.Ui);
                     log.Warn("Analysis", $"Skipped: {file.RemotePath} - {e.Message}");
                     return Verdict.Next;
                 case ImageException or IOException or UnauthorizedAccessException when sentence && e is not HttpIOException:
@@ -295,6 +314,7 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                 case IOException or UnauthorizedAccessException:
                     errors++;
                     catalog.MarkFailed(file.Id, e.Message, pipeline.Version);
+                    Last(file, FileStatus.Error, null, Strings.Run_FailedUnreadable);
                     log.Error("Analysis", $"File not readable: {file.RemotePath}", e);
                     return Verdict.Next;
                 // too long for the model: prompts and picture sizes are fixed, so it is not this file's fault
@@ -388,8 +408,7 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                         catalog.SaveAnalysis(file.Id, result, pipeline.Version, DateTimeOffset.UtcNow, sw.ElapsedMilliseconds, file.Size, file.MtimeUnixMs,
                             pipeline.VocabularyFingerprint);
                         tagged++;
-                        lastFile = file.RemotePath;
-                        lastTags = result.Tags;
+                        Last(file, FileStatus.Done, result.Tags, null);
                         imageType = result.ImageType;
                         batch.Add(file);
                         Succeeded();
@@ -475,7 +494,11 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
                 cancelled = true;
                 break;
             }
-            progress?.Report(new(done, todo.Count, tagged, skipped, errors, file.RemotePath, lastFile, lastTags, clock.Elapsed));
+            progress?.Report(new(done, todo.Count, tagged, skipped, errors, file.RemotePath, lastFile, lastTags, clock.Elapsed)
+            {
+                LastStatus = lastStatus,
+                LastDetail = lastDetail,
+            });
             BeforeFile?.Invoke();
             if (await WorkOnAsync(file).ConfigureAwait(false))
             {
@@ -512,7 +535,11 @@ public sealed class AnalysisRunner(NextcloudAccount account, TagPipeline pipelin
 
         await FlushAsync().ConfigureAwait(false); // also after a pause or abort: what was analysed goes up
         var summary = new RunSummary(todo.Count, tagged, skipped, errors, cancelled, abort?.Ui, clock.Elapsed) { Described = described, Systemic = abort is not null };
-        progress?.Report(new(done, todo.Count, tagged, skipped, errors, null, lastFile, lastTags, clock.Elapsed));
+        progress?.Report(new(done, todo.Count, tagged, skipped, errors, null, lastFile, lastTags, clock.Elapsed)
+        {
+            LastStatus = lastStatus,
+            LastDetail = lastDetail,
+        });
         var text = $"Run {(cancelled ? "cancelled" : abort is null ? "finished" : "stopped (error)")}: {tagged} analysed, " +
                    (describe ? $"{described} described, " : "") +
                    $"{skipped} skipped, {errors} errors, {clock.Elapsed:hh\\:mm\\:ss}" + (abort is null ? "" : " - " + abort.English);

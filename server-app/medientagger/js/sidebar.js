@@ -1,6 +1,5 @@
 /**
- * Media Tagger - "Media Tagger" tab in the Files sidebar (server app 0.4.0). Plain JavaScript, no build step,
- * no packages.
+ * Media Tagger - "Media Tagger" tab in the Files sidebar. Plain JavaScript, no build step, no packages.
  *
  * Registration: Nextcloud 33's Files app (@nextcloud/files v4) keeps its sidebar tabs in the global Map
  * window._nc_files_scope.v4_0.filesSidebarTabs (id -> tab); it renders a tab as the custom element named by tagName and
@@ -10,7 +9,7 @@
  * Texts and addresses come from the server (initial state "medientagger"/"sidebar", translated there). Everything is
  * put into the page with textContent - tags, the description and the image text are user/AI content and are never
  * parsed as HTML. Every tag can be removed here, added tags are the user's own, description and image text are
- * read-only (server app 0.6.0: the description, one sentence about what the image shows, above the image text).
+ * read-only (the description, one sentence about what the image shows, above the image text).
  */
 (function (root) {
 	'use strict'
@@ -54,6 +53,12 @@
 		return scope.filesSidebarTabs
 	}
 
+	/** The first character a tag may not contain, or null - only to name it: whether a tag is valid, the server decides. */
+	function invalidChar(tag) {
+		const m = /[^\p{L}\p{N} -]/u.exec(tag)
+		return m ? m[0] : null
+	}
+
 	function withQuery(url, key, value) {
 		return url + (url.includes('?') ? '&' : '?') + encodeURIComponent(key) + '=' + encodeURIComponent(String(value))
 	}
@@ -61,7 +66,9 @@
 	/**
 	 * The tab's logic for one element.
 	 * @param {object} view  showTags(list), showDescription(text|null), showText(text|null), message(text), setBusy(bool),
-	 *   clearInput(), showAppHint(bool)
+	 *   clearInput(), showAppHint(bool), showRemoveHint(bool), inputError(text; '' = none, lines split by \n),
+	 *   showAdd(bool): the field to add a tag, only for a file that is there; showRemoved(tag|null): the offer to add a
+	 *   removed tag back (as an own tag)
 	 *   list entries: {tag, ai, title, removeLabel}
 	 * @param {object} deps  request(method, url, body?) -> Promise<{status, data}>
 	 * @param {object} texts translated texts; urls: {file, add, remove}
@@ -69,7 +76,12 @@
 	 */
 	function createPanel(view, deps, texts, urls, options) {
 		const noToken = !!options && options.hasToken === false
-		const state = { fileId: null, seq: 0, busy: false }
+		const state = { fileId: null, seq: 0, busy: false, removed: null }
+
+		function offerBack(tag) {
+			state.removed = tag
+			view.showRemoved(tag)
+		}
 
 		function failure(status) {
 			if (status === 404) {
@@ -84,6 +96,12 @@
 			return texts.failed
 		}
 
+		/** What went wrong with an added tag, for the line under the field. */
+		function addFailure(status, tag) {
+			const ch = status === 400 ? invalidChar(tag) : null
+			return ch === null ? failure(status) : texts.invalidChar.replace('{char}', () => ch) + '\n' + texts.invalidTag
+		}
+
 		function show(info) {
 			const tags = Array.isArray(info.tags) ? info.tags : []
 			view.showTags(tags.filter((t) => t && typeof t.tag === 'string').map((t) => ({
@@ -96,10 +114,15 @@
 			view.showText(typeof info.text === 'string' && info.text !== '' ? info.text : null)
 			view.message(tags.length === 0 ? texts.noTags : '')
 			view.showAppHint(tags.length === 0 && noToken)
+			view.showRemoveHint(tags.some((t) => t && t.source === 'ai'))
+			view.showAdd(true)
 		}
 
-		/** One request for the current file; answers are ignored once another file is shown. */
-		async function send(method, url, body) {
+		/**
+		 * One request for the current file; answers are ignored once another file is shown. A failure is shown by onError
+		 * (status, 0 without an answer), else in the status line; a file that is gone always in the status line.
+		 */
+		async function send(method, url, body, onError) {
 			const seq = ++state.seq
 			const fileId = state.fileId
 			state.busy = true
@@ -114,15 +137,25 @@
 						view.showTags([])
 						view.showDescription(null)
 						view.showText(null)
+						view.showRemoveHint(false)
+						view.showAdd(false)
 					}
-					view.message(failure(r.status))
+					if (onError && r.status !== 404) {
+						onError(r.status)
+					} else {
+						view.message(failure(r.status))
+					}
 					return null
 				}
 				show(r.data)
 				return r.data
 			} catch (e) {
 				if (seq === state.seq) {
-					view.message(texts.failed)
+					if (onError) {
+						onError(0)
+					} else {
+						view.message(texts.failed)
+					}
 				}
 				return null
 			} finally {
@@ -136,11 +169,15 @@
 		function load(fileId) {
 			state.fileId = fileId
 			view.showAppHint(false)
+			view.showRemoveHint(false)
+			view.inputError('')
+			offerBack(null)
 			view.showTags([])
 			view.showDescription(null)
 			view.showText(null)
 			if (fileId === null) {
 				state.seq++ // forget answers for the previous file
+				view.showAdd(false)
 				view.message(texts.notAvailable)
 				return Promise.resolve(null)
 			}
@@ -153,21 +190,40 @@
 			if (tag === '' || state.fileId === null || state.busy) {
 				return null
 			}
-			const data = await send('POST', urls.add, { fileId: state.fileId, tag })
+			view.inputError('')
+			const data = await send('POST', urls.add, { fileId: state.fileId, tag }, (status) => view.inputError(addFailure(status, tag)))
 			if (data !== null) {
 				view.clearInput()
+				offerBack(null)
 			}
 			return data
 		}
 
-		function remove(tag) {
+		async function remove(tag) {
 			if (state.fileId === null || state.busy) {
-				return Promise.resolve(null)
+				return null
 			}
-			return send('POST', urls.remove, { fileId: state.fileId, tag })
+			const data = await send('POST', urls.remove, { fileId: state.fileId, tag })
+			if (data !== null) {
+				offerBack(tag)
+			}
+			return data
 		}
 
-		return { load, add, remove, state }
+		/** The tag removed last comes back through the normal way to add: as an own tag (the AI does not set it again). */
+		async function addBack() {
+			if (state.removed === null || state.fileId === null || state.busy) {
+				return null
+			}
+			const tag = state.removed
+			const data = await send('POST', urls.add, { fileId: state.fileId, tag }, (status) => view.inputError(addFailure(status, tag)))
+			if (data !== null) {
+				offerBack(null)
+			}
+			return data
+		}
+
+		return { load, add, remove, addBack, state }
 	}
 
 	if (typeof module === 'object' && module.exports) {
@@ -280,9 +336,20 @@
 			}
 			this._built = true
 			const box = el('div', 'medientagger-tab')
+			// the Files app shows Nextcloud's own (shared) tags too: say that these are private
+			const privacy = el('p', 'medientagger-hint', texts.privacyHint)
 			this._tags = el('ul', 'medientagger-tags')
 			this._tags.setAttribute('aria-label', texts.tabName)
-			const hint = el('p', 'medientagger-hint', texts.removeHint)
+			this._removeHint = el('p', 'medientagger-hint', texts.removeHint)
+			this._removeHint.hidden = true
+			this._removed = el('p', 'medientagger-removed')
+			this._removed.setAttribute('role', 'status')
+			this._removedText = el('span')
+			this._backButton = el('button', '', texts.addBack)
+			this._backButton.type = 'button'
+			this._backButton.addEventListener('click', () => this._panel.addBack())
+			this._removed.append(this._removedText, ' ', this._backButton)
+			this._removed.hidden = true
 			const form = el('form', 'medientagger-add')
 			this._input = el('input')
 			this._input.type = 'text'
@@ -292,15 +359,22 @@
 			this._addButton = el('button', 'primary', texts.addButton)
 			this._addButton.type = 'submit'
 			form.append(this._input, this._addButton)
+			this._inputError = el('p', 'medientagger-message medientagger-error')
+			this._inputError.setAttribute('role', 'alert')
 			this._message = el('p', 'medientagger-message')
 			this._message.setAttribute('role', 'status')
 			this._message.setAttribute('aria-live', 'polite')
-			this._appHint = el('p', 'medientagger-hint medientagger-app-hint', texts.appHint + ' ')
-			const appLink = el('a', '', texts.appLink)
-			appLink.href = state.urls.windowsApp
-			appLink.target = '_blank'
-			appLink.rel = 'noreferrer noopener'
-			this._appHint.append(appLink)
+			this._appHint = el('div', 'medientagger-app-hint')
+			const links = el('p', 'medientagger-links')
+			const link = (text, href) => {
+				const a = el('a', '', text)
+				a.href = href
+				a.target = '_blank'
+				a.rel = 'noreferrer noopener'
+				return a
+			}
+			links.append(link(texts.appLink, state.urls.windowsApp), ' · ', link(texts.settingsLink, state.urls.settings))
+			this._appHint.append(el('p', 'medientagger-hint', texts.appHint), links)
 			this._appHint.hidden = true
 			this._descriptionBox = el('section', 'medientagger-text medientagger-description')
 			this._descriptionBox.hidden = true
@@ -310,7 +384,8 @@
 			this._textBox.hidden = true
 			this._text = el('p', 'medientagger-text-body')
 			this._textBox.append(el('h3', '', texts.textTitle), this._text)
-			box.append(this._tags, this._message, this._appHint, form, hint, this._descriptionBox, this._textBox)
+			box.append(privacy, this._tags, this._removed, this._removeHint, this._message, this._appHint, form, this._inputError, this._descriptionBox,
+				this._textBox)
 			this.replaceChildren(box)
 
 			const view = {
@@ -328,6 +403,7 @@
 				},
 				setBusy: (busy) => {
 					this._addButton.disabled = busy
+					this._backButton.disabled = busy
 					for (const b of this._tags.querySelectorAll('button')) {
 						b.disabled = busy
 					}
@@ -337,6 +413,20 @@
 				},
 				showAppHint: (on) => {
 					this._appHint.hidden = !on
+				},
+				showRemoveHint: (on) => {
+					this._removeHint.hidden = !on
+				},
+				inputError: (text) => {
+					this._inputError.textContent = text ? '✗ ' + text : ''
+					this._input.setAttribute('aria-invalid', text ? 'true' : 'false')
+				},
+				showAdd: (on) => {
+					form.hidden = !on
+				},
+				showRemoved: (tag) => {
+					this._removedText.textContent = tag === null ? '' : texts.removedTag.replace('{tag}', () => tag)
+					this._removed.hidden = tag === null
 				},
 			}
 			this._panel = createPanel(view, { request }, texts, state.urls, { hasToken: state.hasToken })

@@ -109,6 +109,29 @@ public sealed class LocalSettings
     [JsonPropertyName("donationAskOff")]
     public bool DonationAskOff { get; set; }
 
+    /// <summary>The first full run by hand asked about the words missing from the term list (<see cref="TermPrompt"/>).</summary>
+    [JsonPropertyName("termQuestionDone")]
+    public bool TermQuestionDone { get; set; }
+
+    /// <summary>When the overview's hint on words missing from the term list was last ended by one of its buttons.</summary>
+    [JsonPropertyName("termHintAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? TermHintAt { get; set; }
+
+    /// <summary>The words that hint had then: it comes again only for enough words not among them. Never null.</summary>
+    [JsonPropertyName("termHintWords")]
+    public List<string> TermHintWords
+    {
+        get => _termHintWords;
+        set => _termHintWords = value ?? [];
+    }
+
+    private List<string> _termHintWords = [];
+
+    /// <summary>"Don't show again" on that hint: it never comes back.</summary>
+    [JsonPropertyName("termHintOff")]
+    public bool TermHintOff { get; set; }
+
     /// <summary>
     /// Other PCs of the Nextcloud account that uploaded AI data and that the user accepted for this PC ("analyse on this
     /// PC anyway"): <see cref="OtherPcs.Key"/> per PC. Per PC on purpose - each PC decides for itself. Never null
@@ -210,11 +233,6 @@ public sealed class LocalSettings
     [JsonPropertyName("diagnoseSeenAt")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? DiagnoseSeenAt { get; set; }
-
-    /// <summary>Width of the file list on the review page in px, as the user dragged it; null = the default.</summary>
-    [JsonPropertyName("reviewListWidth")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public double? ReviewListWidth { get; set; }
 
     /// <summary>Width of the file list on the "Files" page in px, as the user dragged it; null = the default.</summary>
     [JsonPropertyName("filesListWidth")]

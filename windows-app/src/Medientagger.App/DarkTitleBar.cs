@@ -6,8 +6,9 @@ using Microsoft.Win32;
 namespace Medientagger.App;
 
 /// <summary>
-/// Windows 10 keeps the title bar light even when the Fluent theme is dark. This asks the window manager for a dark
-/// title bar whenever Windows apps use the dark theme (and switches back when the user changes the setting).
+/// The window is always dark (Fluent dark theme with the app's palette), but Windows draws the title bar after its own
+/// setting for apps. This asks the window manager for a dark title bar - except in the high-contrast mode of Windows,
+/// where the system colours apply - and follows a switch of that mode while the program runs.
 /// </summary>
 internal static class DarkTitleBar
 {
@@ -19,7 +20,7 @@ internal static class DarkTitleBar
         window.SourceInitialized += (_, _) => Apply(window);
         void OnChanged(object? s, UserPreferenceChangedEventArgs e)
         {
-            if (e.Category == UserPreferenceCategory.General)
+            if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Accessibility)
             {
                 window.Dispatcher.BeginInvoke(() => Apply(window));
             }
@@ -28,11 +29,8 @@ internal static class DarkTitleBar
         window.Closed += (_, _) => SystemEvents.UserPreferenceChanged -= OnChanged;
     }
 
-    private static bool AppsUseDarkTheme()
-    {
-        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-        return key?.GetValue("AppsUseLightTheme") is int light && light == 0;
-    }
+    /// <summary>Dark unless Windows shows its high-contrast colours.</summary>
+    internal static bool UseDark(bool highContrast) => !highContrast;
 
     private static void Apply(Window window)
     {
@@ -41,7 +39,7 @@ internal static class DarkTitleBar
         {
             return;
         }
-        var dark = AppsUseDarkTheme() ? 1 : 0;
+        var dark = UseDark(SystemParameters.HighContrast) ? 1 : 0;
         if (DwmSetWindowAttribute(hwnd, DwmUseImmersiveDarkMode, ref dark, sizeof(int)) != 0)
         {
             _ = DwmSetWindowAttribute(hwnd, DwmUseImmersiveDarkModeOld, ref dark, sizeof(int));

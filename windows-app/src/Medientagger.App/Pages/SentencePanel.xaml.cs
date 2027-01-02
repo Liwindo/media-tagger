@@ -49,10 +49,20 @@ public partial class SentencePanel : UserControl
 
     /// <summary>
     /// Shows <paramref name="view"/> (null: no sentence - the panel collapses) with <paramref name="info"/> under it (what
-    /// the last action did); an open text box closes.
+    /// the last action did); an open text box closes. <paramref name="sameFile"/>: the page shows the same file again
+    /// (it reloaded) - an open text box stays with what is typed, the line under the panel stays when no new one comes.
     /// </summary>
-    public void Show(SentenceView? view, string? info = null)
+    public void Show(SentenceView? view, string? info = null, bool sameFile = false)
     {
+        if (sameFile && view is not null)
+        {
+            if (IsEditing && view.Editable)
+            {
+                _view = view; // applying compares with the sentence as stored now
+                return;
+            }
+            info ??= Info.Length > 0 ? Info : null;
+        }
         _view = view;
         InfoText.Text = info ?? "";
         InfoText.Visibility = info is null ? Visibility.Collapsed : Visibility.Visible;

@@ -20,6 +20,8 @@ public enum NameKind
 /// </summary>
 public static class VocabularyFile
 {
+    // for the log when the vocabulary file could not be written and checked (the window shows its own text)
+    private const string VocabularyNotSaved = "The term list could not be saved safely";
 
     public static string ListName(NameKind kind) => kind switch
     {
@@ -179,44 +181,74 @@ public static class VocabularyFile
     internal static void Restore(string path, IReadOnlyList<Restored> items)
     {
         var vocab = Vocabulary.LoadFile(path);
-        static string Items(IEnumerable<Restored> r) => string.Join(", ", r.Select(i => Json(i.Term)));
+        static CandidateKind KindOf(string kind) => kind switch
+        {
+            "content" => CandidateKind.Content,
+            "topic" => CandidateKind.Topic,
+            "franchise" => CandidateKind.Franchise,
+            "celebrity" => CandidateKind.Celebrity,
+            "template" => CandidateKind.Template,
+            _ => throw new ArgumentException("no list to write back to: " + kind, nameof(items)),
+        };
+        var places = items.Select(i => (i.Term, new TermPlace(KindOf(i.Kind), i.Kind == "content" ? i.Group : null))).ToList();
         Change(path, vocab, text =>
         {
-            var edits = new List<JsonFileEdit.Edit>();
-            foreach (var (list, kind) in new[] { ("franchises", "franchise"), ("celebrities", "celebrity"), ("memeTopics", "topic"), ("memeTemplates", "template") })
-            {
-                var some = items.Where(i => i.Kind == kind).ToList();
-                if (some.Count > 0)
-                {
-                    edits.Add(JsonFileEdit.Append(text, list, Items(some)));
-                }
-            }
-            var content = items.Where(i => i.Kind == "content").ToList();
-            var newGroups = new List<string>();
-            foreach (var g in content.GroupBy(i => i.Group, StringComparer.Ordinal))
-            {
-                if (vocab.Categories.ContainsKey(g.Key))
-                {
-                    edits.Add(JsonFileEdit.AppendToMember(text, "categories", g.Key, Items(g)));
-                }
-                else
-                {
-                    newGroups.Add($"{Json(g.Key)}: [{Items(g)}]");
-                }
-            }
-            if (newGroups.Count > 0)
-            {
-                edits.Add(JsonFileEdit.AppendProperty(text, "categories", string.Join(", ", newGroups)));
-            }
-            var sensitive = content.Where(i => i.Sensitive).ToList();
+            var edits = AppendEdits(text, vocab, places);
+            var sensitive = items.Where(i => i.Kind == "content" && i.Sensitive).ToList();
             if (sensitive.Count > 0)
             {
-                edits.Add(JsonFileEdit.Append(text, "sensitive", Items(sensitive)));
+                edits.Add(JsonFileEdit.Append(text, "sensitive", string.Join(", ", sensitive.Select(i => Json(i.Term)))));
             }
             return edits;
         }, check => items.All(i => check.DefinedTerms.Contains(i.Term)
                                    && (i.Kind != "content" || check.Categories.GetValueOrDefault(i.Group)?.Contains(i.Term) == true)
                                    && (!i.Sensitive || i.Kind != "content" || check.SensitiveTerms.Contains(i.Term))));
+    }
+
+    /// <summary>The lists of the kinds other than content, as named in the file.</summary>
+    private static readonly (CandidateKind Kind, string List)[] KindLists =
+    [
+        (CandidateKind.Topic, "memeTopics"),
+        (CandidateKind.Franchise, "franchises"),
+        (CandidateKind.Celebrity, "celebrities"),
+        (CandidateKind.Template, "memeTemplates"),
+    ];
+
+    private static string ListOf(CandidateKind kind) => KindLists.First(k => k.Kind == kind).List;
+
+    /// <summary>
+    /// The edits that append <paramref name="items"/> to their lists: one edit per list, content terms to their group;
+    /// groups that are not there yet are created in one edit at the end of "categories".
+    /// </summary>
+    private static List<JsonFileEdit.Edit> AppendEdits(string text, Vocabulary vocab, IReadOnlyList<(string Term, TermPlace Place)> items)
+    {
+        static string Items(IEnumerable<(string Term, TermPlace Place)> some) => string.Join(", ", some.Select(i => Json(i.Term)));
+        var edits = new List<JsonFileEdit.Edit>();
+        foreach (var (kind, list) in KindLists)
+        {
+            var some = items.Where(i => i.Place.Kind == kind).ToList();
+            if (some.Count > 0)
+            {
+                edits.Add(JsonFileEdit.Append(text, list, Items(some)));
+            }
+        }
+        var newGroups = new List<string>();
+        foreach (var g in items.Where(i => i.Place.Kind == CandidateKind.Content).GroupBy(i => i.Place.Group!, StringComparer.Ordinal))
+        {
+            if (vocab.Categories.ContainsKey(g.Key))
+            {
+                edits.Add(JsonFileEdit.AppendToMember(text, "categories", g.Key, Items(g)));
+            }
+            else
+            {
+                newGroups.Add($"{Json(g.Key)}: [{Items(g)}]");
+            }
+        }
+        if (newGroups.Count > 0)
+        {
+            edits.Add(JsonFileEdit.AppendProperty(text, "categories", string.Join(", ", newGroups)));
+        }
+        return edits;
     }
 
     /// <summary>
@@ -242,41 +274,57 @@ public static class VocabularyFile
 
     private static bool IsName(CandidateKind kind) => kind is CandidateKind.Franchise or CandidateKind.Celebrity or CandidateKind.Template;
 
-    /// <summary>The term as it will be written, after the same checks as the file and the approval page.</summary>
-    private static string CheckNew(Vocabulary vocab, string term, TermPlace place)
+    /// <summary>
+    /// A place a term can be added or moved to: a group (created if it is not there; its name checked like
+    /// <see cref="AddGroup"/>), the meme topics or a list of names. Throws for any other list.
+    /// </summary>
+    private static void CheckPlace(Vocabulary vocab, TermPlace place)
     {
         if (place.Kind is not (CandidateKind.Content or CandidateKind.Topic) && !IsName(place.Kind)
-            || place.Kind == CandidateKind.Content && (place.Group is null || !vocab.Categories.ContainsKey(place.Group)))
+            || place.Kind == CandidateKind.Content && place.Group is null)
         {
             throw new ArgumentException("no list the term list page edits: " + place, nameof(place));
         }
-        var name = term.Trim();
-        if (!Vocabulary.IsValidTag(name))
+        if (place.Kind == CandidateKind.Content && !vocab.Categories.ContainsKey(place.Group!))
         {
-            throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_InvalidTag), name, Vocabulary.MaxLength));
+            CheckGroupName(vocab, place.Group!);
         }
-        if (vocab.Canonical(name) is { } existing)
-        {
-            throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_AlreadyThere), name, existing));
-        }
-        return name;
     }
 
-    private static List<JsonFileEdit.Edit> AddEdits(string text, Vocabulary vocab, string name, TermPlace place)
+    /// <summary>
+    /// The terms as they will be written, after the same checks as the file and the approval page: each place one the
+    /// page edits, each term a valid tag, no term or other word for one yet, and no word twice.
+    /// </summary>
+    private static List<(string Term, TermPlace Place)> CheckNew(Vocabulary vocab, IReadOnlyList<(string Term, TermPlace Place)> items)
     {
-        var edits = new List<JsonFileEdit.Edit>
+        var result = new List<(string Term, TermPlace Place)>();
+        foreach (var (term, place) in items)
         {
-            place.Kind switch
+            ArgumentNullException.ThrowIfNull(place);
+            CheckPlace(vocab, place);
+            var name = term.Trim();
+            if (!Vocabulary.IsValidTag(name))
             {
-                CandidateKind.Content => JsonFileEdit.AppendToMember(text, "categories", place.Group!, Json(name)),
-                CandidateKind.Topic => JsonFileEdit.Append(text, "memeTopics", Json(name)),
-                CandidateKind.Franchise => JsonFileEdit.Append(text, "franchises", Json(name)),
-                CandidateKind.Celebrity => JsonFileEdit.Append(text, "celebrities", Json(name)),
-                _ => JsonFileEdit.Append(text, "memeTemplates", Json(name)),
-            },
-        };
+                throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_InvalidTag), name, Vocabulary.MaxLength));
+            }
+            if (vocab.Canonical(name) is { } existing)
+            {
+                throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_AlreadyThere), name, existing));
+            }
+            if (result.Exists(r => string.Equals(r.Term, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_Twice), name));
+            }
+            result.Add((name, place));
+        }
+        return result;
+    }
+
+    private static List<JsonFileEdit.Edit> AddEdits(string text, Vocabulary vocab, IReadOnlyList<(string Term, TermPlace Place)> items)
+    {
+        var edits = AppendEdits(text, vocab, items);
         // a declined name may not be a term at the same time: taking it up undoes the decline
-        var declined = vocab.DeclinedNames.Where(d => !string.Equals(d, name, StringComparison.OrdinalIgnoreCase)).ToList();
+        var declined = vocab.DeclinedNames.Where(d => !items.Any(i => string.Equals(d, i.Term, StringComparison.OrdinalIgnoreCase))).ToList();
         if (declined.Count != vocab.DeclinedNames.Count)
         {
             edits.Add(JsonFileEdit.Replace(text, "declinedNames", JsonFileEdit.JsonArray(declined)));
@@ -285,29 +333,166 @@ public static class VocabularyFile
     }
 
     /// <summary>
-    /// Adds <paramref name="term"/> to the list of <paramref name="place"/> (term list page). Refused with a text for the
-    /// user: not a valid tag, already a term or another word for one. A declined name leaves "declinedNames".
+    /// Adds <paramref name="term"/> to the list of <paramref name="place"/> (term list page); a group that is not there
+    /// is created. Refused with a text for the user: not a valid tag, already a term or another word for one. A declined
+    /// name leaves "declinedNames".
     /// </summary>
-    public static void Add(string path, string term, TermPlace place)
+    public static void Add(string path, string term, TermPlace place) => Add(path, [(term, place)]);
+
+    /// <summary>
+    /// Several terms in one change of the file (page of suggestions; vocabulary.json is synced), each as
+    /// <see cref="Add(string, string, TermPlace)"/> would add it. Refused as a whole, before anything is written, if one
+    /// of them cannot be added or two of them are the same word.
+    /// </summary>
+    public static void Add(string path, IReadOnlyList<(string Term, TermPlace Place)> items)
     {
-        ArgumentNullException.ThrowIfNull(place);
+        ArgumentNullException.ThrowIfNull(items);
         var vocab = Vocabulary.LoadFile(path);
-        var name = CheckNew(vocab, term, place);
-        Change(path, vocab, text => AddEdits(text, vocab, name, place),
-            check => PlaceOf(check, name) == place && check.DefinedCount == vocab.DefinedCount + 1);
+        var added = CheckNew(vocab, items);
+        if (added.Count == 0)
+        {
+            return;
+        }
+        Change(path, vocab, text => AddEdits(text, vocab, added),
+            check => added.All(a => PlaceOf(check, a.Term) == a.Place) && check.DefinedCount == vocab.DefinedCount + added.Count);
     }
 
     /// <summary>
-    /// The term list in effect as it would be after <see cref="Add"/> (nothing is written; blocked terms left out) - to
-    /// count before asking which files it would analyse again.
+    /// The term list in effect as it would be after <see cref="Add(string, string, TermPlace)"/> (nothing is written;
+    /// blocked terms left out) - to count before asking which files it would analyse again.
     /// </summary>
-    internal static Vocabulary WithAdded(string path, string term, TermPlace place)
+    internal static Vocabulary WithAdded(string path, string term, TermPlace place) => WithAdded(path, [(term, place)]);
+
+    /// <summary>The term list in effect as it would be after adding all of <paramref name="items"/> (nothing is written).</summary>
+    internal static Vocabulary WithAdded(string path, IReadOnlyList<(string Term, TermPlace Place)> items)
     {
-        ArgumentNullException.ThrowIfNull(place);
+        ArgumentNullException.ThrowIfNull(items);
         var vocab = Vocabulary.LoadFile(path);
-        var name = CheckNew(vocab, term, place);
+        var added = CheckNew(vocab, items);
         var text = JsonFileEdit.Read(path);
-        return Vocabulary.FromText(JsonFileEdit.Render(text, AddEdits(text, vocab, name, place)));
+        return Vocabulary.FromText(JsonFileEdit.Render(text, AddEdits(text, vocab, added)));
+    }
+
+    /// <summary>
+    /// A group name as it will be written: trimmed, 1 to <see cref="Vocabulary.MaxLength"/> characters without control
+    /// characters, and no other group of that name (letter case ignored; <paramref name="renamed"/> is the group being
+    /// renamed). Refused with a text for the user.
+    /// </summary>
+    private static string CheckGroupName(Vocabulary vocab, string name, string? renamed = null)
+    {
+        var n = (name ?? "").Trim();
+        if (n.Length == 0 || n.Length > Vocabulary.MaxLength || n.Any(char.IsControl))
+        {
+            throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_InvalidGroup), Vocabulary.MaxLength));
+        }
+        if (vocab.Categories.Keys.FirstOrDefault(k => k != renamed && string.Equals(k, n, StringComparison.OrdinalIgnoreCase)) is { } taken)
+        {
+            throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_GroupThere), taken));
+        }
+        return n;
+    }
+
+    /// <summary>A group of content terms is only a folder of the list; the greetings group also changes the analysis.</summary>
+    private static void CheckOwnGroup(Vocabulary vocab, string group)
+    {
+        if (!vocab.Categories.ContainsKey(group) || group == vocab.GreetingsGroup)
+        {
+            throw new ArgumentException("not a group the term list page edits: " + group, nameof(group));
+        }
+    }
+
+    /// <summary>Adds an empty group at the end of "categories". Refused with a text for the user: see <see cref="CheckGroupName"/>.</summary>
+    public static void AddGroup(string path, string name)
+    {
+        var vocab = Vocabulary.LoadFile(path);
+        var n = CheckGroupName(vocab, name);
+        Change(path, vocab, text => [JsonFileEdit.AppendProperty(text, "categories", $"{Json(n)}: []")],
+            check => check.Categories.TryGetValue(n, out var terms) && terms.Count == 0);
+    }
+
+    /// <summary>
+    /// Renames a group in place: its terms, their marks and its position stay. The greetings group is not renamed (it is
+    /// named in "greetingsGroup"). Refused with a text for the user: see <see cref="CheckGroupName"/>.
+    /// </summary>
+    public static void RenameGroup(string path, string group, string name)
+    {
+        var vocab = Vocabulary.LoadFile(path);
+        CheckOwnGroup(vocab, group);
+        var n = CheckGroupName(vocab, name, renamed: group);
+        if (n == group)
+        {
+            return;
+        }
+        var terms = vocab.Categories[group];
+        Change(path, vocab, text => [JsonFileEdit.RenameMember(text, "categories", group, n) ?? throw new ConfigException(VocabularyNotSaved)],
+            check => !check.Categories.ContainsKey(group) && check.Categories.TryGetValue(n, out var now) && now.SequenceEqual(terms));
+    }
+
+    /// <summary>Removes an empty group; a group with terms is refused with a text for the user, the greetings group always.</summary>
+    public static void RemoveGroup(string path, string group)
+    {
+        var vocab = Vocabulary.LoadFile(path);
+        CheckOwnGroup(vocab, group);
+        if (vocab.Categories[group].Count > 0)
+        {
+            throw new ConfigException(LocalText.Of(nameof(Strings.Vocab_GroupNotEmpty), group));
+        }
+        Change(path, vocab, text => [JsonFileEdit.RemoveMember(text, "categories", group) ?? throw new ConfigException(VocabularyNotSaved)],
+            check => !check.Categories.ContainsKey(group));
+    }
+
+    /// <summary>
+    /// Moves <paramref name="term"/> to <paramref name="to"/>: another group (created if it is not there) or another kind.
+    /// Its other words and its block stay with it; the "sensitive" mark only stays on a content term (names are always
+    /// sensitive, topics never). Only into or out of the greetings group, or to another kind, changes the analysis (see
+    /// <see cref="VocabularyChanges"/>).
+    /// </summary>
+    public static void Move(string path, string term, TermPlace to)
+    {
+        ArgumentNullException.ThrowIfNull(to);
+        var vocab = Vocabulary.LoadFile(path);
+        var from = CheckMove(vocab, term, to);
+        Change(path, vocab, text => MoveEdits(text, vocab, term, from, to), check => PlaceOf(check, term) == to);
+    }
+
+    /// <summary>The term list in effect as it would be after <see cref="Move"/> (nothing is written) - to count the files it analyses again.</summary>
+    internal static Vocabulary WithMoved(string path, string term, TermPlace to)
+    {
+        ArgumentNullException.ThrowIfNull(to);
+        var vocab = Vocabulary.LoadFile(path);
+        var from = CheckMove(vocab, term, to);
+        var text = JsonFileEdit.Read(path);
+        return Vocabulary.FromText(JsonFileEdit.Render(text, MoveEdits(text, vocab, term, from, to)));
+    }
+
+    private static TermPlace CheckMove(Vocabulary vocab, string term, TermPlace to)
+    {
+        if (PlaceOf(vocab, term) is not { } from)
+        {
+            throw new ArgumentException("not a term the term list page edits: " + term, nameof(term));
+        }
+        CheckPlace(vocab, to);
+        if (from == to)
+        {
+            throw new ArgumentException("the term is there already: " + term, nameof(to));
+        }
+        return from;
+    }
+
+    private static List<JsonFileEdit.Edit> MoveEdits(string text, Vocabulary vocab, string term, TermPlace from, TermPlace to)
+    {
+        var edits = new List<JsonFileEdit.Edit?>
+        {
+            from.Kind == CandidateKind.Content
+                ? JsonFileEdit.RemoveItem(text, "categories", from.Group, term)
+                : JsonFileEdit.RemoveItem(text, ListOf(from.Kind), null, term),
+        };
+        edits.AddRange(AppendEdits(text, vocab, [(term, to)]));
+        if (to.Kind != CandidateKind.Content && vocab.SensitiveTerms.Contains(term))
+        {
+            edits.Add(JsonFileEdit.RemoveItem(text, "sensitive", null, term));
+        }
+        return edits.Any(e => e is null) ? throw new ConfigException(VocabularyNotSaved) : [.. edits.Select(e => e!)];
     }
 
     /// <summary>
@@ -353,7 +538,7 @@ public static class VocabularyFile
                     edits.Add(JsonFileEdit.Append(text, "declinedNames", string.Join(", ", decline.Select(Json))));
                 }
             }
-            return edits.Any(e => e is null) ? throw new ConfigException(Strings.Vocab_NotSaved) : [.. edits.Select(e => e!)];
+            return edits.Any(e => e is null) ? throw new ConfigException(VocabularyNotSaved) : [.. edits.Select(e => e!)];
         }, check => !check.DefinedTerms.Contains(term) && aliases.All(a => !check.Aliases.ContainsKey(a)),
         removing: term);
     }
@@ -378,7 +563,7 @@ public static class VocabularyFile
                 ? check.DefinedCount >= before.DefinedCount
                 : check.DefinedTerms.SetEquals(before.DefinedTerms.Where(t => t != removing));
             return check.Version == before.Version + 1 && applied(check) && kept;
-        }, Strings.Vocab_NotSaved);
+        }, VocabularyNotSaved);
 }
 
 /// <summary>A place in the term list: the kind of term and, for a content term, its group.</summary>

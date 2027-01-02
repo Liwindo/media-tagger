@@ -61,12 +61,19 @@ public partial class DiagnosePage : UserControl, IPage
 {
     private const int MaxLogRows = 1000;
     private readonly AppSession _session;
+    private readonly Action<string>? _navigate;
     private Action? _cancel;
     private bool _loadingLog;
+    private bool _tokenMissing;
 
-    public DiagnosePage(AppSession session)
+    /// <summary>The font of the log's entries (the hint before an entry is chosen keeps the page's font).</summary>
+    private static readonly System.Windows.Media.FontFamily CodeFont = new("Cascadia Mono, Consolas");
+
+    /// <param name="navigate">Opens another place of the app ("setup#token"); null: the outcome shows no links.</param>
+    public DiagnosePage(AppSession session, Action<string>? navigate = null)
     {
         _session = session;
+        _navigate = navigate;
         InitializeComponent();
         SetBusy(false);
     }
@@ -91,6 +98,7 @@ public partial class DiagnosePage : UserControl, IPage
     private Progress<CheckStep> Reporter(string name) => new(step =>
     {
         var mark = step.Ok switch { true => "✓", false => "✗", null => "•" };
+        _tokenMissing |= step.Key == nameof(Strings.Check_NoToken);
         Results.Items.Add($"{mark} {step.Text}");
         Results.ScrollIntoView(Results.Items[^1]);
         ShowResult(null);
@@ -112,6 +120,7 @@ public partial class DiagnosePage : UserControl, IPage
     {
         Tabs.SelectedItem = ResultsTab;
         Results.Items.Clear();
+        _tokenMissing = false;
         StatusBox.Show(ResultBox, ResultText, "");
         var ctx = _session.Context;
         if (ctx is null)
@@ -131,6 +140,11 @@ public partial class DiagnosePage : UserControl, IPage
         {
             var ok = await Task.Run(() => work(ctx, report, cts.Token));
             ShowResult(ok ? Strings.Diagnose_Passed : Strings.Diagnose_Failed);
+            if (!ok && _tokenMissing)
+            {
+                // the other tests need the token: the way to the card where it is entered
+                TextLink.Show(ResultText, Strings.Diagnose_Failed, Strings.Common_ToSetting, "setup#token", _navigate, "TokenLink");
+            }
             _session.Log.Write(ok ? LogLevel.Info : LogLevel.Error, "Diagnostics", $"{name} finished: {(ok ? "passed" : "NOT passed")}");
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -236,10 +250,13 @@ public partial class DiagnosePage : UserControl, IPage
         if (LogList.SelectedItem is LogRow row)
         {
             LogDetail.Text = row.Full;
+            LogDetail.FontFamily = CodeFont;
             CopyEntryButton.IsEnabled = true;
         }
         else
         {
+            LogDetail.Text = Strings.Diagnose_LogDetailHint;
+            LogDetail.ClearValue(FontFamilyProperty);
             CopyEntryButton.IsEnabled = false;
         }
     }

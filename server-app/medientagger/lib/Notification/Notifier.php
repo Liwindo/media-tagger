@@ -47,12 +47,12 @@ final class Notifier implements INotifier {
 
 		$notification
 			->setParsedSubject($l->t('Media Tagger is installed – the tags come from the Windows app'))
-			->setParsedMessage($l->t('This server app does not analyse any files itself. Each user who wants to use it needs the Media Tagger app for Windows on their PC, with a graphics card with at least 16 GB of video memory. The app analyses the photos and videos there with local AI and stores the tags, descriptions and image texts here; only that user can see them. It signs in with a token from the personal settings.'))
+			->setParsedMessage($l->t('This server app does not analyse any files itself. Each user needs the Windows app on a PC whose graphics card has at least 16 GB of video memory, and a token from the personal settings. The Windows app analyses photos, videos and memes there with local AI and stores tags, descriptions and texts from images here; only that user can see them.'))
 			->setLink($page)
 			->setIcon($this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(Application::APP_ID, 'app-dark.svg')));
 
 		$download = $notification->createAction();
-		$download->setParsedLabel($l->t('Get the Windows app'))->setLink($page, IAction::TYPE_WEB)->setPrimary(true);
+		$download->setParsedLabel($l->t('Download the Windows app'))->setLink($page, IAction::TYPE_WEB)->setPrimary(true);
 		$notification->addParsedAction($download);
 		$token = $notification->createAction();
 		$token->setParsedLabel($l->t('Open the personal settings'))->setLink($settings, IAction::TYPE_WEB);

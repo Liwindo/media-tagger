@@ -3,10 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
              xmlns:app="clr-namespace:Medientagger.App">
-    <!-- Where to find what: the way through the app in five steps, the guide and the problem reports on GitHub, the
-         privacy notice. Text styles of Assets/Styles.xaml only; the outcome of a button as a box by its sign (StatusBox). -->
-    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <StackPanel Margin="{StaticResource PageMargin}" MaxWidth="980" HorizontalAlignment="Left">
+    <!-- Where to find what: the way through the app in five steps, the guide on GitHub, what to do when something goes
+         wrong (the log, then a problem report for GitHub), the privacy notice. Text styles of Assets/Styles.xaml only; the outcome of a button as a box by its sign (StatusBox). -->
+    <ScrollViewer x:Name="PageScroll" Style="{StaticResource PageScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <app:PageColumnPanel Style="{StaticResource PageColumn}" Margin="{StaticResource PageMargin}">
             <TextBlock Text="{x:Static s:Strings.Help_Title}" Style="{StaticResource PageTitle}" />
             <TextBlock Text="{x:Static s:Strings.Help_Subtitle}" Style="{StaticResource PageSubtitle}" />
 
@@ -46,7 +46,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- the guide and the problem reports open in the browser (GitHub); the log is on the page "Diagnostics" -->
+            <!-- the guide opens in the browser (GitHub) -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{x:Static s:Strings.Help_GuideTitle}" Style="{StaticResource CardTitle}" />
@@ -54,15 +54,25 @@
                     <WrapPanel Style="{StaticResource ActionRow}">
                         <Button x:Name="GuideButton" Content="{x:Static s:Strings.Help_OpenGuide}" Margin="{StaticResource SpaceButton}" Click="Guide_Click"
                                 AutomationProperties.AutomationId="GuideButton" />
-                        <Button x:Name="ProblemButton" Content="{x:Static s:Strings.Help_ReportProblem}" Margin="{StaticResource SpaceButton}" Click="Problem_Click"
-                                AutomationProperties.AutomationId="ProblemButton" />
-                        <Button x:Name="DiagnosticsButton" Content="{x:Static s:Strings.Help_ToDiagnostics}" Margin="{StaticResource SpaceButton}" Click="ToDiagnostics_Click"
-                                AutomationProperties.AutomationId="DiagnosticsButton" />
                     </WrapPanel>
                     <TextBlock Text="{x:Static s:Strings.Help_GithubNote}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceParagraph}" />
                     <Border x:Name="GuideBox" Style="{StaticResource InfoBox}" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed">
                         <TextBlock x:Name="GuideStatus" Style="{StaticResource Body}" AutomationProperties.AutomationId="GuideStatus" />
                     </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- when something goes wrong: first the log (page "Diagnostics"), then a report for the form on GitHub -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{x:Static s:Strings.Help_ProblemTitle}" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{x:Static s:Strings.Help_ProblemText}" Style="{StaticResource Body}" Margin="{StaticResource SpaceContent}" />
+                    <WrapPanel Style="{StaticResource ActionRow}">
+                        <Button x:Name="DiagnosticsButton" Content="{x:Static s:Strings.Help_ToDiagnostics}" Margin="{StaticResource SpaceButton}" Click="ToDiagnostics_Click"
+                                AutomationProperties.AutomationId="DiagnosticsButton" />
+                        <Button x:Name="ProblemButton" Content="{x:Static s:Strings.Help_ReportProblem}" Margin="{StaticResource SpaceButton}" Click="Problem_Click"
+                                AutomationProperties.AutomationId="ProblemButton" />
+                    </WrapPanel>
                     <!-- "Report a problem": the report to paste into the form on GitHub, shown before anything opens -->
                     <StackPanel x:Name="ReportPanel" Margin="{StaticResource SpaceBlock}" Visibility="Collapsed" AutomationProperties.AutomationId="ReportPanel">
                         <TextBlock Text="{x:Static s:Strings.Help_ReportIntro}" Style="{StaticResource Body}" />
@@ -99,6 +109,6 @@
                 </StackPanel>
             </Border>
             </app:CardStack>
-        </StackPanel>
+        </app:PageColumnPanel>
     </ScrollViewer>
 </UserControl>

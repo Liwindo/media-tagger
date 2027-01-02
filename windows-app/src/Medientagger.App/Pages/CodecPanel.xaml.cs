@@ -55,7 +55,7 @@ public partial class CodecPanel : UserControl
             line.SetResourceReference(StyleProperty, "Body");
             AutomationProperties.SetAutomationId(line, "Codec" + codec);
             Lines.Children.Add(line);
-            if (!installed[codec])
+            if (need is not null) // missing and needed: no Store button for an extension no file needs
             {
                 var store = Spacing.Apply(new Button { Content = Strings.Codec_Store, HorizontalAlignment = HorizontalAlignment.Left }, Spacing.Content);
                 AutomationProperties.SetAutomationId(store, "CodecStore" + codec);

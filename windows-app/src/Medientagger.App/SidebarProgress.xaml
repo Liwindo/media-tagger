@@ -1,0 +1,27 @@
+<UserControl x:Class="Medientagger.App.SidebarProgress"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
+             Visibility="Collapsed">
+    <!-- The progress of the analysis on every page, once the full run may start: its state, the kind of run, how far, what
+         comes next. A click opens the page "Analyse", where the run is controlled. -->
+    <Button x:Name="Card" Style="{StaticResource SidebarProgressCard}" Click="Card_Click"
+            AutomationProperties.AutomationId="SidebarProgress" AutomationProperties.Name="{x:Static s:Strings.Side_Progress}">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="Dot" Style="{StaticResource StatusDot}" />
+                <TextBlock x:Name="StateText" Style="{StaticResource Overline}" Margin="{StaticResource SpaceInline}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Grid Margin="{StaticResource SpaceUnder}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="TitleText" Style="{StaticResource BodyStrong}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="PercentText" Grid.Column="1" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceInline}" />
+            </Grid>
+            <ProgressBar x:Name="Bar" Style="{StaticResource SidebarProgressBar}" Margin="{StaticResource SpaceUnder}" Focusable="False" />
+            <TextBlock x:Name="SubText" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
+        </StackPanel>
+    </Button>
+</UserControl>

@@ -30,9 +30,9 @@ use OCP\IUserSession;
  *  - Creating a token and removing the AI data need a recent password confirmation (#[PasswordConfirmationRequired],
  *    like Nextcloud's own app passwords) and are rate limited per user. Revoking does not: it only takes access away.
  *    Renaming changes only a label.
- *  - A session signed in with an app password (a desktop or mobile client) changes nothing here, as with Nextcloud's own
- *    app passwords: Nextcloud skips the password confirmation in some setups (single sign-on, backends that cannot
- *    confirm a password), and a token created that way would outlive the revoked app password.
+ *  - A session signed in with an app password (a desktop or mobile client) changes nothing here (403 with the reason), as
+ *    with Nextcloud's own app passwords: Nextcloud skips the password confirmation in some setups (single sign-on,
+ *    backends that cannot confirm a password), and a token created that way would outlive the revoked app password.
  *  - The plain token is in the answer to createToken() only - once. No route returns it or its hash afterwards
  *    (see AccountService and TokenSecrecyTest); answers are not cached.
  */
@@ -59,7 +59,7 @@ final class SettingsController extends OCSController {
 			return self::notSignedIn();
 		}
 		if ($this->signedInWithAppPassword()) {
-			return self::appPasswordRefused();
+			return $this->appPasswordRefused();
 		}
 		try {
 			$token = $this->account->createToken($uid);
@@ -79,7 +79,7 @@ final class SettingsController extends OCSController {
 			return self::notSignedIn();
 		}
 		if ($this->signedInWithAppPassword()) {
-			return self::appPasswordRefused();
+			return $this->appPasswordRefused();
 		}
 		try {
 			$renamed = $this->account->renameToken($uid, $id, $name);
@@ -98,7 +98,7 @@ final class SettingsController extends OCSController {
 			return self::notSignedIn();
 		}
 		if ($this->signedInWithAppPassword()) {
-			return self::appPasswordRefused();
+			return $this->appPasswordRefused();
 		}
 		$revoked = $this->account->revokeToken($uid, $id);
 		return self::answer(['status' => $this->account->status($uid)], $revoked ? Http::STATUS_OK : Http::STATUS_NOT_FOUND);
@@ -115,7 +115,7 @@ final class SettingsController extends OCSController {
 			return self::notSignedIn();
 		}
 		if ($this->signedInWithAppPassword()) {
-			return self::appPasswordRefused();
+			return $this->appPasswordRefused();
 		}
 		$removed = $this->account->removeAiData($uid);
 		return self::answer(['message' => $removed['message'], 'status' => $this->account->status($uid)]);
@@ -145,8 +145,12 @@ final class SettingsController extends OCSController {
 		return new DataResponse([], Http::STATUS_UNAUTHORIZED);
 	}
 
-	/** @return DataResponse<Http::STATUS_*, array, array<string, mixed>> */
-	private static function appPasswordRefused(): DataResponse {
-		return new DataResponse([], Http::STATUS_FORBIDDEN);
+	/**
+	 * With a reason: the page shows it instead of asking for the password (Nextcloud's own 403 carries none).
+	 *
+	 * @return DataResponse<Http::STATUS_*, array, array<string, mixed>>
+	 */
+	private function appPasswordRefused(): DataResponse {
+		return self::answer(['message' => $this->account->appPasswordRefused()], Http::STATUS_FORBIDDEN);
 	}
 }

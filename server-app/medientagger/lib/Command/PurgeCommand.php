@@ -15,8 +15,8 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * occ medientagger:purge --user=<uid> --force   delete all tags, descriptions, image texts + tokens of one user
- * occ medientagger:purge --all --force          delete ALL tags, descriptions, image texts and tokens (e.g. before
+ * occ medientagger:purge --user=<uid> --force   delete all tags, descriptions, texts from images + tokens of one user
+ * occ medientagger:purge --all --force          delete ALL tags, descriptions, texts from images and tokens (e.g. before
  *                                           uninstalling)
  * occ medientagger:purge --orphans              remove tags, descriptions and texts of permanently deleted files now
  *                                           (otherwise done daily by a background job)
@@ -35,10 +35,10 @@ final class PurgeCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName('medientagger:purge')
-			->setDescription('Delete private tags, descriptions and image texts (one user, all users, or orphans of deleted files)')
-			->addOption('user', null, InputOption::VALUE_REQUIRED, 'Delete all tags, descriptions, image texts and tokens of this user')
-			->addOption('all', null, InputOption::VALUE_NONE, 'Delete ALL tags, descriptions, image texts and tokens of all users')
-			->addOption('orphans', null, InputOption::VALUE_NONE, 'Delete tags, descriptions and image texts of files that no longer exist')
+			->setDescription('Delete private tags, descriptions and texts from images (one user, all users, or those of deleted files)')
+			->addOption('user', null, InputOption::VALUE_REQUIRED, 'Delete all tags, descriptions, texts from images and tokens of this user')
+			->addOption('all', null, InputOption::VALUE_NONE, 'Delete ALL tags, descriptions, texts from images and tokens of all users')
+			->addOption('orphans', null, InputOption::VALUE_NONE, 'Delete tags, descriptions and texts from images of files that no longer exist')
 			->addOption('force', null, InputOption::VALUE_NONE, 'Required for --user and --all');
 	}
 

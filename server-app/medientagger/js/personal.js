@@ -7,6 +7,9 @@
  * SECURITY: a token appears only in the answer to "Create token" and is only put into
  * the token field. It is not stored anywhere (no storage, no cookie, no URL) and the field is cleared when a token is
  * revoked; after leaving the page nothing can show it again. The list of PCs holds only names and times.
+ * When Nextcloud asks for the password before a change (HTTP 403 without a message of the app), the page asks for it
+ * next to the button, sends it only to Nextcloud's own confirmation route (the address comes from the server) and
+ * forgets it at once; then it repeats the change once.
  *
  * The logic is createSettings(view, deps) so it can be tested with node --test (tests/js); the bottom part wires it to
  * the browser.
@@ -43,49 +46,58 @@
 		return q < 0 ? base + '/' + id : base.slice(0, q) + '/' + id + base.slice(q)
 	}
 
+	/** The app's own reason in an answer (a refusal of the app itself carries one; Nextcloud's password check does not). */
+	function reason(data) {
+		return data && typeof data === 'object' && typeof data.message === 'string' && data.message !== '' ? data.message : null
+	}
+
 	/**
 	 * @param {object} view
-	 *   view.el(id)  -> element with textContent, hidden, value, disabled (ids without the "medientagger-" prefix)
+	 *   view.el(id)  -> element with textContent, hidden, value, disabled, className (ids without the "medientagger-" prefix)
 	 *   view.text(key) -> translated text from the data attributes (confirmRevoke, msgFailed, ...)
 	 *   view.url(key)  -> "token" | "aiData"
-	 *   view.showDevices(devices) -> shows the list of PCs (id, name, named, details, ai)
+	 *   view.showDevices(devices, newIds) -> shows the list of PCs (id, name, named, details, ai); newIds: ids to mark as new
 	 *   view.devices -> the initial list (from the page)
 	 * @param {object} deps
 	 *   deps.request(method, url, body) -> Promise<{status: number, data: any}>
 	 *   deps.confirm(text) -> boolean
-	 *   deps.withPassword(action, onCancel) -> runs action after Nextcloud's password confirmation (if needed)
+	 *   deps.askPassword(area, error) -> Promise<string|null> the password typed next to the area's button, null = cancelled
+	 *   deps.checkPassword(password) -> Promise<number> HTTP status of Nextcloud's password confirmation
 	 *   deps.copy(text) -> Promise
 	 */
 	function createSettings(view, deps) {
 		const state = { devices: [], busy: false }
 
-		function message(text) {
-			view.el('message').textContent = text || ''
+		/** A line under the buttons of one area ("token" or "ai"): "error", "success" or plain. */
+		function message(area, text, kind) {
+			const el = view.el(area + '-message')
+			const mark = kind === 'error' ? '✗ ' : kind === 'success' ? '✓ ' : ''
+			el.textContent = text ? mark + text : ''
+			el.className = 'medientagger-message' + (text && kind ? ' medientagger-' + kind : '')
 		}
 
 		function failure(status) {
-			if (status === 403) {
-				return view.text('msgPasswordNeeded') // password confirmation missing or too old
-			}
 			if (status === 429) {
 				return view.text('msgRate')
 			}
 			return view.text('msgFailed') // incl. 412 (request token expired: reload)
 		}
 
-		function showDevices(list) {
+		function showDevices(list, marked) {
+			const before = new Set(state.devices.map((d) => d.id))
 			state.devices = (Array.isArray(list) ? list : []).map(device).filter((d) => d !== null)
-			view.showDevices(state.devices)
+			view.showDevices(state.devices, marked ? state.devices.map((d) => d.id).filter((id) => !before.has(id)) : [])
 		}
 
-		function applyStatus(s) {
+		function applyStatus(s, markNew) {
 			if (!s || typeof s !== 'object') {
 				return
 			}
 			view.el('token-status').textContent = String(s.tokenStatus || '')
-			showDevices(s.devices)
+			showDevices(s.devices, markNew)
 			view.el('ai-status').textContent = String(s.aiDataStatus || '')
 			view.el('remove-ai').hidden = s.hasAiData !== true
+			view.el('ai-explain').hidden = s.hasAiData !== true
 		}
 
 		function hideToken() {
@@ -101,22 +113,44 @@
 			}
 		}
 
-		/** One request; answers the JSON data, or null after showing what went wrong (the server's text if it sent one). */
-		async function send(method, url, body) {
+		/**
+		 * One change; answers the JSON data, or null after showing what went wrong (the server's text if it sent one).
+		 * Nextcloud's password check (403 without a reason) asks for the password and repeats the change once.
+		 */
+		async function send(area, method, url, body) {
 			setBusy(true)
 			try {
-				const r = await deps.request(method, url, body)
+				let r = await deps.request(method, url, body)
+				let wrong = ''
+				let confirmed = false
+				while (r.status === 403 && reason(r.data) === null && !confirmed) {
+					const password = await deps.askPassword(area, wrong)
+					if (password === null) {
+						return null // cancelled: nothing changed, nothing to say
+					}
+					const check = await deps.checkPassword(password)
+					if (check === 429) {
+						message(area, view.text('msgRate'), 'error')
+						return null
+					}
+					if (check !== 200) {
+						wrong = view.text('msgPasswordWrong')
+						continue
+					}
+					confirmed = true
+					r = await deps.request(method, url, body)
+				}
 				const data = r.data && typeof r.data === 'object' ? r.data : null
 				if (r.status !== 200 || data === null) {
 					if (data !== null) {
-						applyStatus(data.status)
+						applyStatus(data.status, false)
 					}
-					message(data !== null && typeof data.message === 'string' && data.message !== '' ? data.message : failure(r.status))
+					message(area, reason(data) ?? failure(r.status), 'error')
 					return null
 				}
 				return data
 			} catch (e) {
-				message(view.text('msgFailed'))
+				message(area, view.text('msgFailed'), 'error')
 				return null
 			} finally {
 				setBusy(false)
@@ -128,27 +162,23 @@
 		}
 
 		/** A token for another PC: the other tokens stay valid, so nothing to confirm. */
-		function createToken() {
+		async function createToken() {
 			if (state.busy) {
-				return Promise.resolve()
+				return
 			}
-			message('')
+			message('token', '')
 			hideToken()
-			return new Promise((resolve) => {
-				deps.withPassword(async () => {
-					const data = await send('POST', view.url('token'))
-					if (data !== null) {
-						if (typeof data.token === 'string' && TOKEN_FORMAT.test(data.token)) {
-							view.el('token-value').value = data.token
-							view.el('new-token').hidden = false
-						} else {
-							message(view.text('msgFailed'))
-						}
-						applyStatus(data.status)
-					}
-					resolve()
-				}, resolve)
-			})
+			const data = await send('token', 'POST', view.url('token'))
+			if (data === null) {
+				return
+			}
+			if (typeof data.token === 'string' && TOKEN_FORMAT.test(data.token)) {
+				view.el('token-value').value = data.token
+				view.el('new-token').hidden = false
+			} else {
+				message('token', view.text('msgFailed'), 'error')
+			}
+			applyStatus(data.status, true)
 		}
 
 		async function revokeToken(id) {
@@ -156,12 +186,12 @@
 			if (state.busy || d === null || !deps.confirm(view.text('confirmRevoke').replace('{name}', () => d.name))) {
 				return
 			}
-			message('')
-			const data = await send('DELETE', tokenUrl(view.url('token'), d.id))
+			message('token', '')
+			const data = await send('token', 'DELETE', tokenUrl(view.url('token'), d.id))
 			if (data !== null) {
 				hideToken()
-				applyStatus(data.status)
-				message(view.text('msgRevoked'))
+				applyStatus(data.status, false)
+				message('token', view.text('msgRevoked'), 'success')
 			}
 		}
 
@@ -173,33 +203,28 @@
 			}
 			const clean = cleanName(name)
 			if (clean === null) {
-				message(view.text('msgNameInvalid'))
+				message('token', view.text('msgNameInvalid'), 'error')
 				return false
 			}
-			message('')
-			const data = await send('PUT', tokenUrl(view.url('token'), d.id), { name: clean })
+			message('token', '')
+			const data = await send('token', 'PUT', tokenUrl(view.url('token'), d.id), { name: clean })
 			if (data === null) {
 				return false
 			}
-			applyStatus(data.status)
+			applyStatus(data.status, false)
 			return true
 		}
 
-		function removeAiData() {
+		async function removeAiData() {
 			if (state.busy || !deps.confirm(view.text('confirmRemove'))) {
-				return Promise.resolve()
+				return
 			}
-			message('')
-			return new Promise((resolve) => {
-				deps.withPassword(async () => {
-					const data = await send('POST', view.url('aiData'))
-					if (data !== null) {
-						applyStatus(data.status)
-						message(String(data.message || ''))
-					}
-					resolve()
-				}, resolve)
-			})
+			message('ai', '')
+			const data = await send('ai', 'POST', view.url('aiData'))
+			if (data !== null) {
+				applyStatus(data.status, false)
+				message('ai', String(data.message || ''), 'success')
+			}
 		}
 
 		async function copyToken() {
@@ -211,11 +236,11 @@
 				await deps.copy(token)
 				view.el('copied').hidden = false
 			} catch (e) {
-				message(view.text('msgCopyFailed'))
+				message('token', view.text('msgCopyFailed'), 'error')
 			}
 		}
 
-		showDevices(view.devices)
+		showDevices(view.devices, false)
 		return { createToken, revokeToken, renameToken, removeAiData, copyToken, state }
 	}
 
@@ -230,15 +255,20 @@
 		return (document.head && document.head.dataset.requesttoken) || (root.OC && root.OC.requestToken) || ''
 	}
 
-	/** OCS request with the session: answers {status, data} with the data inside Nextcloud's OCS envelope. */
-	async function request(method, url, body) {
-		const response = await fetch(url, {
+	/** The one request of the page: the session cookie, the CSRF token, JSON both ways, never from a cache. */
+	function call(method, url, body, extraHeaders) {
+		return fetch(url, {
 			method,
 			credentials: 'same-origin',
 			cache: 'no-store',
-			headers: { requesttoken: requestToken(), 'OCS-APIRequest': 'true', Accept: 'application/json', 'Content-Type': 'application/json' },
+			headers: { requesttoken: requestToken(), ...extraHeaders, Accept: 'application/json', 'Content-Type': 'application/json' },
 			body: body === undefined ? undefined : JSON.stringify(body),
 		})
+	}
+
+	/** A route of the app (OCS): answers {status, data} with the data inside Nextcloud's OCS envelope. */
+	async function request(method, url, body) {
+		const response = await call(method, url, body, { 'OCS-APIRequest': 'true' })
 		let data = null
 		try {
 			const json = await response.json()
@@ -249,20 +279,18 @@
 		return { status: response.status, data }
 	}
 
-	/** Nextcloud's password confirmation (shown only when the last confirmation is older than 30 minutes). */
-	function withPassword(action, onCancel) {
-		const pc = root.OC && root.OC.PasswordConfirmation
-		if (pc && typeof pc.requirePasswordConfirmation === 'function') {
-			pc.requirePasswordConfirmation(action, {}, onCancel)
-		} else {
-			action() // the server still checks it (#[PasswordConfirmationRequired]) and answers 403 if needed
-		}
+	/** Nextcloud's own password confirmation (a core route, not OCS): the HTTP status only. */
+	async function checkPassword(url, password) {
+		return (await call('POST', url, { password }, {})).status
 	}
 
-	function button(text, onClick) {
+	function button(text, onClick, className) {
 		const b = document.createElement('button')
 		b.type = 'button'
 		b.textContent = text
+		if (className) {
+			b.className = className
+		}
 		b.addEventListener('click', onClick)
 		return b
 	}
@@ -274,26 +302,37 @@
 		return s
 	}
 
-	/** The list of PCs: name, times, "Rename" (edits in the row) and "Revoke". */
-	function renderDevices(list, view, settings) {
+	/** The list of PCs: name, times, "Rename" (edits in the row) and "Revoke"; a new PC marked with a word, not only a colour. */
+	function renderDevices(list, newIds, view, settings) {
 		const ul = view.el('devices')
 		ul.replaceChildren()
 		for (const d of list) {
 			const li = document.createElement('li')
-			li.className = 'medientagger-device'
+			const isNew = newIds.includes(d.id)
+			li.className = 'medientagger-device' + (isNew ? ' medientagger-new' : '')
+			const details = () => span('medientagger-device-details', d.ai ? d.details + ' ' + d.ai : d.details)
 			const show = () => {
-				const name = span('medientagger-device-name' + (d.named ? '' : ' medientagger-unnamed'), d.name)
-				const details = span('medientagger-device-details', d.ai ? d.details + ' ' + d.ai : d.details)
+				const title = document.createElement('span')
+				title.className = 'medientagger-device-title'
+				title.append(span('medientagger-device-name' + (d.named ? '' : ' medientagger-unnamed'), d.name))
+				if (isNew) {
+					title.append(span('medientagger-badge', view.text('newLabel')))
+				}
 				const rename = button(view.text('rename'), edit)
-				const revoke = button(view.text('revoke'), () => settings().revokeToken(d.id))
-				li.replaceChildren(name, details, rename, revoke)
+				const revoke = button(view.text('revoke'), () => settings().revokeToken(d.id), 'medientagger-danger')
+				li.replaceChildren(title, details(), rename, revoke)
 			}
 			const edit = () => {
+				const id = 'medientagger-name-' + d.id
+				const label = document.createElement('label')
+				label.className = 'medientagger-name-label'
+				label.htmlFor = id
+				label.textContent = view.text('nameLabel')
 				const input = document.createElement('input')
 				input.type = 'text'
+				input.id = id
 				input.maxLength = MAX_NAME
 				input.value = d.named ? d.name : ''
-				input.setAttribute('aria-label', view.text('nameLabel'))
 				const save = async () => {
 					if (!(await settings().renameToken(d.id, input.value))) {
 						input.focus()
@@ -308,12 +347,53 @@
 						show()
 					}
 				})
-				li.replaceChildren(input, button(view.text('save'), save), button(view.text('cancel'), show))
+				li.replaceChildren(label, input, button(view.text('save'), save, 'primary'), button(view.text('cancel'), show), details())
 				input.focus()
 			}
 			show()
 			ul.appendChild(li)
 		}
+	}
+
+	/** Asks for the password next to the buttons of an area; answers the typed password, or null when cancelled. */
+	function askPassword(view, area, error) {
+		const box = view.el('password')
+		const input = view.el('password-value')
+		view.el(area + '-buttons').after(box)
+		view.el('password-error').textContent = error ? '✗ ' + error : ''
+		box.hidden = false
+		input.value = ''
+		input.focus()
+		return new Promise((resolve) => {
+			const done = (value) => {
+				box.hidden = true
+				input.value = '' // never kept
+				confirm.removeEventListener('click', onConfirm)
+				cancel.removeEventListener('click', onCancel)
+				input.removeEventListener('keydown', onKey)
+				resolve(value)
+			}
+			const confirm = view.el('password-confirm')
+			const cancel = view.el('password-cancel')
+			const onConfirm = () => {
+				if (input.value !== '') {
+					done(input.value)
+				}
+			}
+			const onCancel = () => done(null)
+			const onKey = (e) => {
+				if (e.key === 'Enter') {
+					e.preventDefault()
+					onConfirm()
+				} else if (e.key === 'Escape') {
+					e.preventDefault()
+					onCancel()
+				}
+			}
+			confirm.addEventListener('click', onConfirm)
+			cancel.addEventListener('click', onCancel)
+			input.addEventListener('keydown', onKey)
+		})
 	}
 
 	function start() {
@@ -332,13 +412,14 @@
 			el: (id) => document.getElementById('medientagger-' + id),
 			text: (key) => box.dataset[key] || '',
 			url: (key) => box.dataset['url' + key.charAt(0).toUpperCase() + key.slice(1)] || '',
-			showDevices: (list) => renderDevices(list, view, () => settings),
+			showDevices: (list, newIds) => renderDevices(list, newIds, view, () => settings),
 			devices,
 		}
 		settings = createSettings(view, {
 			request,
 			confirm: (text) => root.confirm(text),
-			withPassword,
+			askPassword: (area, error) => askPassword(view, area, error),
+			checkPassword: (password) => checkPassword(view.url('confirm'), password),
 			copy: (text) => navigator.clipboard.writeText(text),
 		})
 		view.el('create').addEventListener('click', () => settings.createToken())

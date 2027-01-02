@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Medientagger.Core.Texts;
@@ -149,6 +150,46 @@ public sealed partial class AppDialog : Window
     /// <summary>A message with an OK button.</summary>
     public static void Inform(Window? owner, DialogTone tone, string title, string message) =>
         Show(owner, tone, title, message, Strings.Common_Ok);
+
+    /// <summary>
+    /// Test bench only: answers the text questions (<see cref="AskText"/>) shown on this thread - called with the title and
+    /// the message, returns the text entered or null for Cancel.
+    /// </summary>
+    [ThreadStatic]
+    internal static Func<string, string, string?>? TestText;
+
+    /// <summary>
+    /// Asks for a name (<paramref name="label"/> above the field, <paramref name="initial"/> in it): the trimmed text, or
+    /// null for Cancel. <paramref name="confirm"/> works once the field holds more than spaces; Enter presses it.
+    /// </summary>
+    public static string? AskText(Window? owner, string title, string message, string label, string initial, string confirm)
+    {
+        if (TestText is { } answer)
+        {
+            return answer(title, message)?.Trim();
+        }
+        var dialog = new AppDialog(DialogTone.Question, title, message, confirm, null, Strings.Common_Cancel, DialogChoice.Primary);
+        dialog.InputLabel.Text = label;
+        AutomationProperties.SetName(dialog.Input, label);
+        dialog.Input.Text = initial;
+        dialog.InputPanel.Visibility = Visibility.Visible;
+        dialog.Input.SelectAll();
+        dialog.PrimaryButton.IsEnabled = initial.Trim().Length > 0;
+        dialog.Loaded += (_, _) => dialog.Input.Focus();
+        owner ??= Application.Current?.MainWindow is { IsVisible: true } main ? main : null;
+        if (owner is not null)
+        {
+            dialog.Owner = owner;
+        }
+        else
+        {
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        }
+        dialog.ShowDialog();
+        return dialog.Choice == DialogChoice.Primary ? dialog.Input.Text.Trim() : null;
+    }
+
+    private void Input_TextChanged(object sender, TextChangedEventArgs e) => PrimaryButton.IsEnabled = Input.Text.Trim().Length > 0;
 
     private static void Set(Button button, string? label)
     {

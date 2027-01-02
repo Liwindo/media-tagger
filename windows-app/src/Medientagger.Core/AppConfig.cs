@@ -57,7 +57,7 @@ public sealed record OllamaSettings(string Host, string ProposeModel, string Ver
             File.WriteAllText(configPath, "{\n}\n");
         }
         JsonFileEdit.Apply(configPath, text => [JsonFileEdit.Replace(text, "ollama", settings.ToJson())],
-            tmp => AppConfig.Load(tmp).Ollama == settings, Texts.Strings.Config_NotSaved);
+            tmp => AppConfig.Load(tmp).Ollama == settings, AppConfig.NotSaved);
     }
 }
 
@@ -86,6 +86,9 @@ public sealed record TrialSettings(string? MemeFolder, IReadOnlyList<string> Pho
 /// <summary>Project configuration (config.json, synced and versioned). Never contains secrets or local paths.</summary>
 public sealed partial record AppConfig(Uri? ServerUrl, OllamaSettings Ollama, IReadOnlyList<string> SelectedFolders, IReadOnlyList<string> ExcludedFolders)
 {
+    /// <summary>For the log when config.json could not be written and checked (the window shows its own text).</summary>
+    internal const string NotSaved = "The settings could not be saved safely";
+
     public TrialSettings Trial { get; init; } = TrialSettings.Default;
 
     /// <summary>Strictness and switched-off areas (solution assistant / setup).</summary>

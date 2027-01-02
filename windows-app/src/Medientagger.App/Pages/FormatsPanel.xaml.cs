@@ -80,18 +80,37 @@ public partial class FormatsPanel : UserControl
         _ => Strings.Formats_Group_Raw,
     };
 
-    /// <summary>Shows the settings in effect (config.json → files).</summary>
+    /// <summary>The settings shown last and what the boxes held right after (null: nothing shown yet).</summary>
+    private (string Settings, string Boxes)? _shown;
+
+    /// <summary>The formats ticked and the three limits as the boxes hold them now.</summary>
+    private string Boxes() => string.Concat(_formats.Values.Select(cb => cb.IsChecked == true ? '1' : '0'))
+        + "|" + PhotoLimit.Text + "|" + RawLimit.Text + "|" + VideoLimit.Text;
+
+    private string Key(FileSettings files) => string.Concat(_formats.Keys.Select(f => files.IsOn(f) ? '1' : '0'))
+        + "|" + files.PhotoMegabytes.ToString(CultureInfo.InvariantCulture) + "|" + files.RawMegabytes.ToString(CultureInfo.InvariantCulture)
+        + "|" + files.VideoMegabytes.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Shows the settings in effect (config.json → files). Shown again while they are still the ones shown, boxes the
+    /// user changed and did not apply yet stay as they are (the page reloads also without the user's doing).
+    /// </summary>
     public async void Show(AppSession session)
     {
         _session = session;
         var files = session.Context?.Config.Files ?? FileSettings.Default;
-        foreach (var (f, cb) in _formats)
+        var key = Key(files);
+        if (_shown is not { } shown || shown.Settings != key || Boxes() == shown.Boxes)
         {
-            cb.IsChecked = files.IsOn(f);
+            foreach (var (f, cb) in _formats)
+            {
+                cb.IsChecked = files.IsOn(f);
+            }
+            PhotoLimit.Text = LimitText(files.PhotoMegabytes);
+            RawLimit.Text = LimitText(files.RawMegabytes);
+            VideoLimit.Text = LimitText(files.VideoMegabytes);
+            _shown = (key, Boxes());
         }
-        PhotoLimit.Text = LimitText(files.PhotoMegabytes);
-        RawLimit.Text = LimitText(files.RawMegabytes);
-        VideoLimit.Text = LimitText(files.VideoMegabytes);
         IsEnabled = session.Context is not null;
         Refresh();
         CheckingCodec = true;

@@ -36,7 +36,7 @@ body:
     id: app-version
     attributes:
       label: Windows app version
-      description: If the problem involves the Windows app (Setup → Updates shows it).
+      description: If the problem involves the Windows app (Settings → Updates shows it).
       placeholder: "0.7.0 (public)"
   - type: textarea
     id: what-happened

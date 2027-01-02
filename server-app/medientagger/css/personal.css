@@ -1,15 +1,67 @@
-/* Media Tagger - personal settings. Nextcloud's own variables, so light/dark themes and contrast settings apply. */
+/* Media Tagger - personal settings. Nextcloud's own variables, so light/dark themes and contrast settings apply.
+   One column as wide as Nextcloud's own settings sections (900 px); headings below the section title (20 px). */
+#medientagger-settings {
+	max-width: 900px;
+}
+
+#medientagger-settings h3 {
+	margin: 24px 0 8px;
+	font-size: calc(var(--default-font-size) * 1.1);
+	font-weight: bold;
+}
+
 /* Nextcloud draws links like plain text; the download link has to look like one. */
 #medientagger-settings .settings-hint a {
 	text-decoration: underline;
 }
 
-#medientagger-settings .medientagger-new-token {
+/* spaced like Nextcloud's paragraphs in a section (1em below) */
+#medientagger-settings .medientagger-steps {
+	margin: 0 0 1em;
+	padding-inline-start: 24px;
+	list-style: decimal;
+}
+
+#medientagger-settings .medientagger-hint {
+	color: var(--color-text-maxcontrast);
+}
+
+#medientagger-settings .medientagger-new-token,
+#medientagger-settings .medientagger-password {
 	margin: 12px 0;
 	padding: 12px;
-	border: 2px solid var(--color-warning);
 	border-radius: var(--border-radius-large);
-	max-width: 720px;
+}
+
+#medientagger-settings .medientagger-new-token > :last-child,
+#medientagger-settings .medientagger-password > :last-child {
+	margin-bottom: 0;
+}
+
+#medientagger-settings #medientagger-password-value {
+	width: 240px;
+	max-width: 100%;
+}
+
+/* Nextcloud's warning colours: the background of a warning and the colour of its frame */
+#medientagger-settings .medientagger-new-token {
+	border: 2px solid var(--color-element-warning);
+	background-color: var(--color-warning);
+	color: var(--color-warning-text);
+}
+
+/* Nextcloud greys every paragraph of a section: inside the warning its own text colour */
+#medientagger-settings .medientagger-new-token p {
+	color: var(--color-warning-text);
+}
+
+#medientagger-settings .medientagger-password {
+	border: 2px solid var(--color-border-maxcontrast);
+}
+
+#medientagger-settings .medientagger-password label {
+	display: block;
+	font-weight: bold;
 }
 
 #medientagger-settings .medientagger-warning {
@@ -27,13 +79,28 @@
 	margin-inline-end: 8px;
 }
 
-#medientagger-settings #medientagger-message:empty {
+/* what cannot be taken back: Nextcloud's error colours */
+#medientagger-settings button.medientagger-danger {
+	border: 1px solid var(--color-element-error);
+	color: var(--color-text-error);
+}
+
+#medientagger-settings .medientagger-message:empty {
 	display: none;
 }
 
+#medientagger-settings .medientagger-error {
+	color: var(--color-text-error);
+	font-weight: bold;
+}
+
+#medientagger-settings .medientagger-success {
+	color: var(--color-text-success);
+	font-weight: bold;
+}
+
 #medientagger-settings .medientagger-devices {
-	margin: 8px 0;
-	max-width: 720px;
+	margin: 8px 0 1em;
 }
 
 #medientagger-settings .medientagger-device {
@@ -41,14 +108,35 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 4px 8px;
-	padding: 8px 0;
+	padding: 8px;
 	border-bottom: 1px solid var(--color-border);
 }
 
-#medientagger-settings .medientagger-device-name {
+/* a PC whose token was created just now: a bar and the word "New" (no background: Nextcloud's buttons have the light
+   primary colour) */
+#medientagger-settings .medientagger-device.medientagger-new {
+	box-shadow: inset 4px 0 0 var(--color-primary-element);
+}
+
+#medientagger-settings .medientagger-device-title {
+	display: flex;
 	flex: 1 1 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+}
+
+#medientagger-settings .medientagger-device-name {
 	font-weight: bold;
 	overflow-wrap: anywhere;
+}
+
+#medientagger-settings .medientagger-badge {
+	padding: 0 8px;
+	border-radius: var(--border-radius-pill);
+	background-color: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+	font-weight: bold;
 }
 
 #medientagger-settings .medientagger-unnamed {
@@ -60,6 +148,11 @@
 	flex: 1 1 100%;
 	order: 3;
 	color: var(--color-text-maxcontrast);
+}
+
+#medientagger-settings .medientagger-name-label {
+	flex: 1 1 100%;
+	font-weight: bold;
 }
 
 #medientagger-settings .medientagger-device input {

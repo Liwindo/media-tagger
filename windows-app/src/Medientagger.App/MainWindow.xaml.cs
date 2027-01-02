@@ -11,6 +11,15 @@ public interface IPage
 {
     void OnShown();
 
+    /// <summary>
+    /// Ollama has started and its models are read, while this page is open: the page refreshes only what depends on
+    /// Ollama or the models. It comes without the user's doing, so nothing typed or chosen on the page may change. A page
+    /// that shows nothing of Ollama leaves it empty.
+    /// </summary>
+    void OnOllamaReady()
+    {
+    }
+
     /// <summary>The window is replaced (language change): stop listening to the session's events.</summary>
     void Detach()
     {
@@ -39,6 +48,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         DarkTitleBar.Attach(this);
         SupportLink.Visibility = _session.SponsorPage is null ? Visibility.Collapsed : Visibility.Visible;
+        SetGroupHeading(PhotosGroup, GroupPhotos, Strings.Main_Group_Photos);
+        SetGroupHeading(AiGroup, GroupAi, Strings.Main_Group_Ai);
         _factories = new()
         {
             [NavOverview] = () => new OverviewPage(_session, Navigate),
@@ -47,14 +58,16 @@ public partial class MainWindow : Window
             [NavReview] = () => new ReviewPage(_session, Navigate),
             [NavApprovals] = () => new ApprovalsPage(_session, Navigate),
             [NavTerms] = () => new TermListPage(_session, Navigate),
-            [NavFiles] = () => new FilesPage(_session),
-            [NavDiagnose] = () => new DiagnosePage(_session),
+            [NavFiles] = () => new FilesPage(_session, Navigate),
+            [NavDiagnose] = () => new DiagnosePage(_session, Navigate),
             [NavSetup] = () => new SetupPage(_session, Navigate),
             [NavHelp] = () => new HelpPage(_session, Navigate),
             [NavWizard] = () => new WizardPage(_session, Navigate),
         };
         _session.ViewChanged += OnViewChanged;
         _session.Log.ProblemWritten += OnProblemWritten;
+        RunProgressBox.Attach(_session, Navigate);
+        ConnectionsBox.Attach(_session, Navigate);
         Loaded += async (_, _) =>
         {
             Navigate(startPage ?? "overview");
@@ -75,7 +88,22 @@ public partial class MainWindow : Window
         NavApprovals.Visibility = !simple || NavApprovals.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         NavTerms.Visibility = !simple || NavTerms.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         NavDiagnose.Visibility = !simple || NavDiagnose.IsChecked == true || NewProblem ? Visibility.Visible : Visibility.Collapsed;
+        ShowGroup(PhotosGroup, NavFolders, NavFiles, NavTerms);
+        ShowGroup(AiGroup, NavAnalysis, NavReview, NavApprovals);
     }
+
+    /// <summary>A group of the side bar: its heading shown in capitals; screen readers read the plain word, for the heading
+    /// and as the name of the group.</summary>
+    private static void SetGroupHeading(GroupBox group, TextBlock heading, string text)
+    {
+        heading.Text = text.ToUpper(System.Globalization.CultureInfo.CurrentUICulture);
+        System.Windows.Automation.AutomationProperties.SetName(heading, text);
+        System.Windows.Automation.AutomationProperties.SetName(group, text);
+    }
+
+    /// <summary>A group shows while at least one of its entries does.</summary>
+    private static void ShowGroup(GroupBox group, params RadioButton[] entries) =>
+        group.Visibility = entries.Any(e => e.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
 
     private void OnViewChanged()
     {
@@ -197,6 +225,8 @@ public partial class MainWindow : Window
     {
         _session.ViewChanged -= OnViewChanged;
         _session.Log.ProblemWritten -= OnProblemWritten;
+        RunProgressBox.Detach();
+        ConnectionsBox.Detach();
         foreach (var page in _pages.Values.OfType<IPage>())
         {
             page.Detach();
@@ -214,6 +244,8 @@ public partial class MainWindow : Window
             page = _factories[rb]();
             _pages[rb] = page;
         }
+        _ = _session.Runs.RefreshFullAsync(); // what was done on the page before (a review, a setting) may change the full run
+        _ = _session.Connections.RefreshAsync(); // the server at most every few minutes, Ollama each time
         if (rb == NavDiagnose)
         {
             NoteDiagnoseSeen();
@@ -234,10 +266,12 @@ public partial class MainWindow : Window
         {
             await _session.TryReadModelsAsync(); // the pages' pipeline version with the digests of this Ollama
         }
-        if (PageHost.Content is IPage p)
-        {
-            p.OnShown(); // e.g. the overview shows the Ollama state
-        }
+        NotifyOllamaReady(PageHost.Content);
+        await _session.Connections.RefreshAsync(); // the side bar: the result of the check, the models of this Ollama
     }
+
+    /// <summary>The open page after the Ollama start: only its parts that depend on Ollama (e.g. the analysis page's Ollama
+    /// state), never a full reload - the user may be typing there.</summary>
+    internal static void NotifyOllamaReady(object? page) => (page as IPage)?.OnOllamaReady();
 
 }

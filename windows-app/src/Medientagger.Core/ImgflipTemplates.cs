@@ -1,7 +1,5 @@
 using System.Text.Json;
 
-using Medientagger.Core.Texts;
-
 namespace Medientagger.Core;
 
 /// <summary>
@@ -39,7 +37,7 @@ public static class ImgflipTemplates
     {
         if (json.Length > MaxBytes)
         {
-            throw new InvalidDataException(Strings.Imgflip_TooLarge);
+            throw new InvalidDataException("imgflip: answer too large");
         }
         using var doc = JsonDocument.Parse(json.ToArray(), new JsonDocumentOptions { MaxDepth = 16 });
         var root = doc.RootElement;
@@ -47,7 +45,7 @@ public static class ImgflipTemplates
             || !root.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object
             || !data.TryGetProperty("memes", out var memes) || memes.ValueKind != JsonValueKind.Array)
         {
-            throw new InvalidDataException(Strings.Imgflip_Unexpected);
+            throw new InvalidDataException("imgflip: unexpected answer");
         }
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var names = new List<string>();

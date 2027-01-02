@@ -19,7 +19,8 @@ use OCP\Util;
  * Puts the "Media Tagger" tab into the Files sidebar: on the Files app's page (signed in) it adds
  * js/sidebar.js + css/sidebar.css and hands the script its translated texts and the OCS addresses as initial state
  * ("medientagger" / "sidebar"). The script translates nothing itself and gets no other data from the page. Whether the
- * user has a token yet (hasToken): without one, an empty tab names the Windows app that brings the tags.
+ * user has a token yet (hasToken): without one, an empty tab names the Windows app that brings the tags and links the
+ * personal settings, where the token is created.
  *
  * @template-implements IEventListener<Event>
  * @psalm-suppress ClassMustBeFinal Not final: the unit test replaces addAssets() (Util needs a running Nextcloud).
@@ -52,9 +53,12 @@ class FilesSidebarListener implements IEventListener {
 		return [
 			'hasToken' => $uid !== null && $this->tokens->findForUser($uid) !== [],
 			'urls' => ['file' => $url('file'), 'add' => $url('addTag'), 'remove' => $url('removeTag'),
-				'windowsApp' => Application::windowsAppPage($this->l10n->getLanguageCode())],
+				'windowsApp' => Application::windowsAppPage($this->l10n->getLanguageCode()),
+				// the personal settings, where a token for the Windows app is created
+				'settings' => $this->urlGenerator->linkToRouteAbsolute('settings.PersonalSettings.index', ['section' => Application::APP_ID])],
 			'texts' => [
 				'tabName' => $this->l10n->t('Media Tagger'),
+				'privacyHint' => $this->l10n->t('Only you can see what this tab shows.'),
 				'loading' => $this->l10n->t('Loading …'),
 				'noTags' => $this->l10n->t('No tags yet.'),
 				'sourceAi' => $this->l10n->t('Tag from the AI'),
@@ -62,16 +66,20 @@ class FilesSidebarListener implements IEventListener {
 				'aiMark' => $this->l10n->t('AI'),
 				'remove' => $this->l10n->t('Remove tag {tag}'),
 				'removeHint' => $this->l10n->t('Media Tagger does not add back AI tags that you remove here.'),
+				'removedTag' => $this->l10n->t('“{tag}” removed.'),
+				'addBack' => $this->l10n->t('Add back as own tag'),
 				'addLabel' => $this->l10n->t('New tag'),
 				'addButton' => $this->l10n->t('Add'),
 				'descriptionTitle' => $this->l10n->t('Description'),
-				'textTitle' => $this->l10n->t('Text read in the image'),
-				'invalidTag' => $this->l10n->t('Tags may contain letters, digits, spaces and hyphens (at most 64 characters).'),
-				'notAvailable' => $this->l10n->t('This file is not available.'),
+				'textTitle' => $this->l10n->t('Text in the image'),
+				'invalidTag' => $this->l10n->t('Allowed: letters, digits, spaces and hyphens; a letter or digit at the start and end; at most 64 characters.'),
+				'invalidChar' => $this->l10n->t('“{char}” is not allowed in tags.'),
+				'notAvailable' => $this->l10n->t('This file is no longer in your files (deleted or no longer shared). Reload the page.'),
 				'rate' => $this->l10n->t('Too many attempts – please wait a few minutes.'),
 				'failed' => $this->l10n->t('Something went wrong – please reload the page and try again.'),
-				'appHint' => $this->l10n->t('Tags, descriptions and image texts come from the Media Tagger app for Windows on your PC. No PC is connected to your account yet.'),
-				'appLink' => $this->l10n->t('Get the Windows app'),
+				'appHint' => $this->l10n->t('Tags, descriptions and texts from images come from the Windows app on your PC. No PC is connected to your account yet.'),
+				'appLink' => $this->l10n->t('Download the Windows app'),
+				'settingsLink' => $this->l10n->t('Create token'),
 			],
 		];
 	}

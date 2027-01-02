@@ -136,6 +136,6 @@ public sealed record FileSettings(IReadOnlySet<string> Formats, int PhotoMegabyt
             File.WriteAllText(configPath, "{\n}\n");
         }
         JsonFileEdit.Apply(configPath, text => [JsonFileEdit.Replace(text, "files", settings.ToJson())],
-            tmp => AppConfig.Load(tmp).Files.Equals(settings), Strings.Config_NotSaved);
+            tmp => AppConfig.Load(tmp).Files.Equals(settings), AppConfig.NotSaved);
     }
 }

@@ -49,14 +49,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- The user's own sentence or a sentence only to read: the card of the sentence without the marking. -->
-        <Style x:Key="SentenceCard" TargetType="Border">
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="12,8" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
-        </Style>
     </UserControl.Resources>
 
     <!-- the gap after the whole sentence block, once: its buttons sit under the card like every row of buttons -->

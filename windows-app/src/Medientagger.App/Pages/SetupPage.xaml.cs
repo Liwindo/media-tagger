@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using Medientagger.Core;
 using Medientagger.Core.Texts;
 
@@ -21,8 +22,8 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         _session = session;
         _navigate = navigate;
         InitializeComponent();
-        BuildJumpBar();
-        TextLink.Show(AnalysisText, Strings.Setup_AnalysisText, Strings.Common_ToApprovals, "approvals", navigate, "AnalysisTextLink");
+        BuildTabs();
+        TextLink.Show(AnalysisText, Strings.Setup_AnalysisText, Strings.Common_ToTerms, "terms", navigate, "AnalysisTextLink");
         LanguagePanel.TagLanguageSaved += () => AnalysisPanel.Show(_session);
         TokenPanel.TokenChanged += () => LanguagePanel.Show(_session); // the "like my account" entry may know the language now
         ExpertPanel.ModelsSaved += ShowModels; // the models in effect
@@ -62,14 +63,18 @@ public partial class SetupPage : UserControl, IPage, IInstallView
     /// <summary>
     /// A button elsewhere leads here (not to where the page was scrolled last): "places" - the
     /// assistant's "Change storage locations", with the way back above the card; "updates" - the overview's hint of a
-    /// new version; "about" - the sidebar entry "Support" when the browser did not start. The card is put at the top of
-    /// the view once the page is laid out (the last card as far up as the page scrolls).
+    /// new version; "about" - the sidebar entry "Support" when the browser did not start; "account", "ollama" - the side
+    /// bar's lines of the connections. The card's tab is chosen and the card put at the top of the view once the page is
+    /// laid out (the last card of a tab as far up as the page scrolls).
     /// </summary>
     public void ShowSection(string section)
     {
         FrameworkElement? target = section switch
         {
-            "places" => WizardBox.Visibility == Visibility.Visible ? WizardBox : PlacesCard,
+            "places" => _session.WizardReturn == "setup" ? WizardBox : PlacesCard,
+            "account" => AccountCard, // the side bar's line of the Nextcloud server
+            "token" => TokenCard, // the diagnostics' check that stopped for want of a token
+            "ollama" => OllamaCard, // the side bar's line of Ollama
             "updates" => UpdatesCard,
             "analysis" => AnalysisCard, // the overview's hint on names on every image type
             "formats" => FormatsCard, // the folders page's note on the formats that count
@@ -80,22 +85,112 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         {
             return;
         }
-        if (Cards.FirstOrDefault(c => c.Section == section) is { Card: Border card } && card.Visibility != Visibility.Visible)
+        var card = Cards.FirstOrDefault(c => c.Section == section);
+        SelectTab(card.Tab);
+        if (card.Card is Border b && b.Visibility != Visibility.Visible)
         {
-            RevealHidden(card); // a link leads to a card the view hides: shown until the page is shown again
+            RevealHidden(b); // a link leads to a card the view hides: shown until the page or a tab is shown again
         }
         _ = Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => ScrollToTop(target));
     }
 
-    /// <summary>Sections of the cards the view "Simple" hides (with their link in the jump bar).</summary>
+    /// <summary>Sections of the cards the view "Simple" hides.</summary>
     internal static readonly IReadOnlySet<string> HiddenInSimple = new HashSet<string>(StringComparer.Ordinal) { "ollama", "analysis", "formats", "places" };
 
     /// <summary>The line in a card that a link opened although the view hides it; null while none is shown.</summary>
     internal TextBlock? ShownByLinkNote { get; private set; }
 
-    private readonly Dictionary<string, FrameworkElement> _jumpLinks = new(StringComparer.Ordinal);
+    internal const string TabGeneral = "general";
+    internal const string TabNextcloud = "nextcloud";
+    internal const string TabAnalysis = "analysis";
+    internal const string TabAbout = "about";
 
-    /// <summary>Shows or hides the cards and details of the view in effect; a card a link revealed is hidden again.</summary>
+    /// <summary>The tabs of the page in their order: name, title.</summary>
+    internal static IReadOnlyList<(string Tab, string Title)> Tabs =>
+    [
+        (TabGeneral, Strings.Setup_TabGeneral),
+        (TabNextcloud, Strings.Setup_TabNextcloud),
+        (TabAnalysis, Strings.Setup_TabAnalysis),
+        (TabAbout, Strings.Setup_TabAbout),
+    ];
+
+    /// <summary>The cards of the page with their tab, in the order the page shows them.</summary>
+    internal IReadOnlyList<(string Section, string Tab, FrameworkElement Card)> Cards =>
+    [
+        ("view", TabGeneral, ViewCard),
+        ("language", TabGeneral, LanguageCard),
+        ("start", TabGeneral, StartCard),
+        ("updates", TabGeneral, UpdatesCard),
+        ("wizard", TabGeneral, WizardCard),
+        ("account", TabNextcloud, AccountCard),
+        ("token", TabNextcloud, TokenCard),
+        ("remove", TabNextcloud, RemoveCard),
+        ("newphotos", TabAnalysis, NewPhotosCard),
+        ("ollama", TabAnalysis, OllamaCard),
+        ("analysis", TabAnalysis, AnalysisCard),
+        ("formats", TabAnalysis, FormatsCard),
+        ("places", TabAnalysis, PlacesCard),
+        ("about", TabAbout, AboutCard),
+    ];
+
+    private readonly Dictionary<string, PageTab> _tabButtons = new(StringComparer.Ordinal);
+    private bool _selecting;
+
+    /// <summary>The tab shown (kept by the session until the program ends).</summary>
+    internal string Tab => _session.SetupTab;
+
+    /// <summary>The tab buttons by tab name.</summary>
+    internal IReadOnlyDictionary<string, PageTab> TabButtons => _tabButtons;
+
+    /// <summary>One button per tab above the cards: a click shows that tab's cards from the top (also a click on the tab
+    /// shown).</summary>
+    private void BuildTabs()
+    {
+        foreach (var (tab, title) in Tabs)
+        {
+            var button = new PageTab { Content = title, Style = (Style)FindResource("PageTab") };
+            AutomationProperties.SetAutomationId(button, "Tab_" + tab);
+            button.Checked += (_, _) =>
+            {
+                if (!_selecting)
+                {
+                    SelectTab(tab);
+                    PageScroll.ScrollToVerticalOffset(0);
+                }
+            };
+            button.Click += (_, _) => PageScroll.ScrollToVerticalOffset(0);
+            _tabButtons[tab] = button;
+            TabBar.Children.Add(button);
+        }
+        if (Tabs.All(t => t.Tab != _session.SetupTab))
+        {
+            _session.SetupTab = TabGeneral;
+        }
+    }
+
+    /// <summary>Shows the cards of <paramref name="tab"/> (a card a link revealed is hidden again).</summary>
+    internal void SelectTab(string tab)
+    {
+        _session.SetupTab = tab;
+        _selecting = true;
+        try
+        {
+            if (_tabButtons.TryGetValue(tab, out var button))
+            {
+                button.IsChecked = true;
+            }
+        }
+        finally
+        {
+            _selecting = false;
+        }
+        ApplyView();
+    }
+
+    /// <summary>
+    /// Shows the cards of the tab in effect and of the view in effect, and the tabs that have a card in this view; a card
+    /// a link revealed is hidden again.
+    /// </summary>
     private void ApplyView()
     {
         var simple = _session.View == AppView.Simple;
@@ -104,15 +199,22 @@ public partial class SetupPage : UserControl, IPage, IInstallView
             holder.Children.Remove(ShownByLinkNote);
         }
         ShownByLinkNote = null;
-        foreach (var (section, _, card) in Cards)
+        bool InView(string section) => !(simple && HiddenInSimple.Contains(section));
+        foreach (var (section, tab, card) in Cards)
         {
-            var shown = !(simple && HiddenInSimple.Contains(section));
-            card.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-            if (_jumpLinks.TryGetValue(section, out var link))
+            card.Visibility = tab == Tab && InView(section) ? Visibility.Visible : Visibility.Collapsed;
+        }
+        foreach (var (tab, button) in _tabButtons)
+        {
+            button.Visibility = Cards.Any(c => c.Tab == tab && InView(c.Section)) ? Visibility.Visible : Visibility.Collapsed;
+            if (tab == Tab && button.IsChecked != true)
             {
-                link.Visibility = card.Visibility;
+                _selecting = true;
+                button.IsChecked = true;
+                _selecting = false;
             }
         }
+        WizardBox.Visibility = Tab == TabAnalysis && _session.WizardReturn == "setup" ? Visibility.Visible : Visibility.Collapsed; // the way back
         IdleRow.Visibility = AtRow.Visibility = simple ? Visibility.Collapsed : Visibility.Visible;
         ViewPanel.Show(_session);
     }
@@ -128,44 +230,7 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         }
     }
 
-    /// <summary>The cards of the page in their order, as the jump bar lists them: section name, title, card.</summary>
-    internal IReadOnlyList<(string Section, string Title, FrameworkElement Card)> Cards =>
-    [
-        ("view", Strings.View_Title, ViewCard),
-        ("account", Strings.Setup_Account, AccountCard),
-        ("language", Strings.Setup_Language, LanguageCard),
-        ("token", Strings.Setup_Token, TokenCard),
-        ("start", Strings.Setup_Start, StartCard),
-        ("updates", Strings.Setup_UpdatesTitle, UpdatesCard),
-        ("newphotos", Strings.Setup_NewPhotos, NewPhotosCard),
-        ("ollama", Strings.Setup_Ollama, OllamaCard),
-        ("analysis", Strings.Setup_Analysis, AnalysisCard),
-        ("formats", Strings.Setup_Formats, FormatsCard),
-        ("places", Strings.Setup_Places, PlacesCard),
-        ("remove", Strings.Setup_RemoveTitle, RemoveCard),
-        ("about", Strings.About_Title, AboutCard),
-    ];
-
-    /// <summary>One link per card above the cards: a click puts that card at the top of the view.</summary>
-    private void BuildJumpBar()
-    {
-        foreach (var (section, title, card) in Cards)
-        {
-            var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(title));
-            link.Click += (_, _) => ScrollToTop(card);
-            AutomationProperties.SetAutomationId(link, "Jump_" + section);
-            var item = Spacing.Apply(new TextBlock(link) { Style = (Style)FindResource("Body") }, Spacing.FlowItem);
-            _jumpLinks[section] = item;
-            JumpBar.Children.Add(item);
-        }
-    }
-
-    private void ScrollToTop(FrameworkElement element)
-    {
-        PageScroll.UpdateLayout();
-        var top = element.TransformToAncestor(PageScroll).Transform(new Point(0, 0)).Y;
-        PageScroll.ScrollToVerticalOffset(Math.Max(0, PageScroll.VerticalOffset + top - 16));
-    }
+    private void ScrollToTop(FrameworkElement element) => PageScrolling.ToTop(PageScroll, element);
 
     /// <summary>
     /// Moving the local data restarts the program: coming from the assistant, it continues at its step after the restart
@@ -190,6 +255,23 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         }
     }
 
+    /// <summary>Only the card "Ollama" (state, version, update) and the models of the expert mode: every other card may
+    /// hold something typed or chosen and not applied yet.</summary>
+    public void OnOllamaReady()
+    {
+        _loading = true;
+        try
+        {
+            OllamaStartText.Text = OllamaText(_session.OllamaState);
+            _ = ShowOllamaVersionAsync();
+            ExpertPanel.Show(_session);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
     public void OnShown()
     {
         _loading = true;
@@ -209,7 +291,6 @@ public partial class SetupPage : UserControl, IPage, IInstallView
             var folders = ctx?.Account.Folders.Select(SyncFolderRow.Of).ToList() ?? [];
             FolderList.ItemsSource = folders;
             FolderArea.Visibility = folders.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            WizardBox.Visibility = _session.WizardReturn == "setup" ? Visibility.Visible : Visibility.Collapsed; // the way back
             // left in the middle (sidebar), the assistant continues at its step - the button says so
             StartWizardButton.Content = _session.WizardStep > 0
                 ? L10n.Format(Strings.Setup_WizardContinue, _session.WizardStep + 1, Enum.GetValues<SetupStep>().Length)
@@ -225,7 +306,7 @@ public partial class SetupPage : UserControl, IPage, IInstallView
             TrayStatus.Text = TrayHint(_session.Settings.CloseToTray);
             UpdateToggle.IsChecked = _session.Settings.UpdateCheck;
             ShowUpdates();
-            OllamaVersionText.Text = "–";
+            OllamaVersionText.Text = OllamaCardVersion.Text = "–";
             _ = ShowOllamaVersionAsync();
             ShowNewPhotos();
             BindOllamaToggle.IsChecked = _session.Settings.BindOllama;
@@ -434,6 +515,7 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         OllamaVersionText.Text = version is null
             ? Strings.Setup_OllamaVersionNone
             : L10n.Format(Strings.Setup_VersionValue, version.Build >= 0 ? version.ToString(3) : version.ToString());
+        OllamaCardVersion.Text = version is null ? Strings.Setup_OllamaVersionNone : version.Build >= 0 ? version.ToString(3) : version.ToString();
         ShowUpdates(); // an Ollama updated since the last check is up to date
     }
 
@@ -501,13 +583,27 @@ public partial class SetupPage : UserControl, IPage, IInstallView
         NewPhotosManual.IsChecked = s.Mode == NewPhotosMode.Manual;
         IdleMinutesBox.Text = ((int)s.IdleNeeded.TotalMinutes).ToString(System.Globalization.CultureInfo.InvariantCulture);
         AtBox.Text = BackgroundPolicy.Clock(s.At);
-        // one paragraph each (joined with a space they made one block of 249 characters)
-        NewPhotosHint.Text = string.Join("\n", new[]
+        // one paragraph each (joined with a space they made one block of 249 characters); "not active yet" with the way to
+        // the analysis page, where the full run starts (the tab of this page has the same name)
+        var running = s.Mode == NewPhotosMode.Manual ? "" : _autostart?.IsEnabled == true ? Strings.Setup_OnlyWhileRunning : Strings.Setup_OnlyWhileRunningAutostart;
+        NewPhotosHint.Inlines.Clear();
+        if (!s.FullRunStarted)
         {
-            s.FullRunStarted ? "" : Strings.Setup_NotActiveYet,
-            s.Mode == NewPhotosMode.Manual ? "" : _autostart?.IsEnabled == true ? Strings.Setup_OnlyWhileRunning : Strings.Setup_OnlyWhileRunningAutostart,
-        }.Where(t => t.Length > 0));
-        NewPhotosHintBox.Visibility = NewPhotosHint.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            var link = new Hyperlink(new Run(Strings.Overview_ToAnalysis));
+            link.Click += (_, _) => _navigate("analysis#full");
+            AutomationProperties.SetAutomationId(link, "NewPhotosAnalysisLink");
+            NewPhotosHint.Inlines.Add(new Run(Strings.Setup_NotActiveYet + " "));
+            NewPhotosHint.Inlines.Add(link);
+        }
+        if (running.Length > 0)
+        {
+            if (NewPhotosHint.Inlines.Count > 0)
+            {
+                NewPhotosHint.Inlines.Add(new LineBreak());
+            }
+            NewPhotosHint.Inlines.Add(new Run(running));
+        }
+        NewPhotosHintBox.Visibility = NewPhotosHint.Inlines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowNewPhotosStatus();
     }
 
@@ -620,6 +716,34 @@ public partial class SetupPage : UserControl, IPage, IInstallView
 
     // ---- stop using it: all AI tags off the server -----------------------------------------------------
 
+    /// <summary>
+    /// The result of "remove all AI data" for the status of the card: what was removed in one line, then tags the user had
+    /// set or deleted, files not reachable and errors - one line each - and last that the background waits for the full
+    /// run. A server app without texts or descriptions holds none of ours, so nothing is said about them.
+    /// </summary>
+    internal static string RemovalText(RemovalSummary s)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        var more = (s.Texts > 0 ? ", " + L10n.Plural(s.Texts, Strings.Common_ImageTexts_One, Strings.Common_ImageTexts_Other) : "")
+            + (s.Descriptions > 0 ? ", " + L10n.Plural(s.Descriptions, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other) : "");
+        List<string> lines = [(s.NotAccessible > 0 || s.Errors > 0 ? "⚠ " : "✓ ") + L10n.Format(Strings.Setup_RemoveSummary,
+            L10n.Plural(s.Removed, Strings.Common_AiTags_One, Strings.Common_AiTags_Other), L10n.Plural(s.Files, Strings.Common_Files_One, Strings.Common_Files_Other), more)];
+        if (s.Kept > 0)
+        {
+            lines.Add(L10n.Format(Strings.Setup_RemoveKept, s.Kept));
+        }
+        if (s.NotAccessible > 0)
+        {
+            lines.Add(L10n.Format(Strings.Setup_RemoveNotAccessible, L10n.Plural(s.NotAccessible, Strings.Common_Files_One, Strings.Common_Files_Other)));
+        }
+        if (s.Errors > 0)
+        {
+            lines.Add(L10n.Format(Strings.Setup_RemoveErrors, s.Errors));
+        }
+        lines.Add(Strings.Setup_RemoveDone);
+        return string.Join("\n", lines);
+    }
+
     private async void RemoveAiTags_Click(object sender, RoutedEventArgs e)
     {
         var ctx = _session.Context;
@@ -696,20 +820,11 @@ public partial class SetupPage : UserControl, IPage, IInstallView
                 using var client = new ServerClient(ctx.Account.Url, token);
                 return await new AiTagRemoval(c, client).RemoveAllAsync(DateTimeOffset.UtcNow, progress);
             });
-            var summary = L10n.Format(Strings.Setup_RemoveSummary, L10n.Plural(s.Removed, Strings.Common_AiTags_One, Strings.Common_AiTags_Other), L10n.Plural(s.Files, Strings.Common_Files_One, Strings.Common_Files_Other)) +
-                          (s.Kept > 0 ? L10n.Format(Strings.Setup_RemoveKept, s.Kept) : "") +
-                          (s.NotAccessible > 0 ? L10n.Format(Strings.Setup_RemoveNotAccessible, L10n.Plural(s.NotAccessible, Strings.Common_Files_One, Strings.Common_Files_Other)) : "") +
-                          (s.Texts > 0 ? L10n.Format(Strings.Setup_RemoveTextsDone, L10n.Plural(s.Texts, Strings.Common_ImageTexts_One, Strings.Common_ImageTexts_Other)) : "") +
-                          (s.TextsUnsupported ? Strings.Setup_RemoveTextsOldServer : "") +
-                          (s.Descriptions > 0 ? L10n.Format(Strings.Setup_RemoveTextsDone, L10n.Plural(s.Descriptions, Strings.Common_Descriptions_One, Strings.Common_Descriptions_Other)) : "") +
-                          (s.DescriptionsUnsupported ? Strings.Setup_RemoveDescriptionsOldServer : "") +
-                          (s.Errors > 0 ? L10n.Format(Strings.Setup_RemoveErrors, s.Errors) : "");
             _session.Log.Info("Upload", $"Remove all AI tags: {s.Removed} AI tags removed from {s.Files} files; {s.Kept} kept (taken over or deleted by the user); " +
                 $"{s.Texts} image texts removed{(s.TextsUnsupported ? " (server app older than 0.4.0: texts not removed)" : "")}; " +
                 $"{s.Descriptions} descriptions removed{(s.DescriptionsUnsupported ? " (server app older than 0.6.0: descriptions not removed)" : "")}; " +
                 $"{s.NotAccessible} files not reachable; {s.Errors} errors");
-            RemoveStatus((s.NotAccessible > 0 || s.Errors > 0 ? "⚠ " : "✓ ") + summary +
-                                      Strings.Setup_RemoveDone);
+            RemoveStatus(RemovalText(s));
         }
         catch (ServerAuthException)
         {

@@ -10,6 +10,9 @@
         "symfony/console": "^6.4.50",
         "vimeo/psalm": "^7.0"
     },
+    "suggest": {
+        "ext-intl": "Large counts on the settings page with digits grouped like the locale of the user (without it: German and English only)"
+    },
     "autoload-dev": {
         "psr-4": {
             "OCA\\Medientagger\\": "medientagger/lib/",

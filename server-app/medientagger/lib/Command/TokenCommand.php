@@ -34,7 +34,7 @@ final class TokenCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName('medientagger:token')
-			->setDescription('List, create or revoke the API tokens of a user for the Media Tagger desktop app (one per PC)')
+			->setDescription('List, create or revoke the tokens of a user for the Media Tagger Windows app (one per PC)')
 			->addArgument('user', InputArgument::REQUIRED, 'User id')
 			->addOption('list', null, InputOption::VALUE_NONE, 'List the tokens (id, name, created, last used, last AI upload)')
 			->addOption('create', null, InputOption::VALUE_NONE, 'Create another token (the other ones stay valid)')
@@ -93,11 +93,11 @@ final class TokenCommand extends Command {
 			$output->writeln('<error>The user already has ' . TokenService::MAX_TOKENS . ' tokens - revoke one first</error>');
 			return 1;
 		}
-		$output->writeln('New API token (shown only once; the user\'s other tokens stay valid):');
+		$output->writeln('New token (shown only once; the user\'s other tokens stay valid):');
 		$output->writeln('');
 		$output->writeln($token, OutputInterface::OUTPUT_RAW);
 		$output->writeln('');
-		$output->writeln('Enter it on the PC in the Media Tagger window (German: Medientagger): Setup (Einrichtung) > Token.');
+		$output->writeln('Paste it into the Media Tagger Windows app on that PC: Settings > Nextcloud > Token (German: Einstellungen > Nextcloud > Token).');
 		return 0;
 	}
 

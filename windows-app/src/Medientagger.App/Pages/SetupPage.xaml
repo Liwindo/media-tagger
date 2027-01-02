@@ -7,18 +7,19 @@
     <!-- Text styles of Assets/Styles.xaml only; labels take the width they need (no fixed columns); the sync
          folders as rows (path, below it server folder and state) instead of a table with fixed columns that cut the path
          off; without an account a message box at the top; the outcome of an action as a box by its sign (StatusBox). -->
-    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="{StaticResource PageMargin}" MaxWidth="980" HorizontalAlignment="Left">
+    <ScrollViewer x:Name="PageScroll" Style="{StaticResource PageScroll}" VerticalScrollBarVisibility="Auto">
+        <app:PageColumnPanel Style="{StaticResource PageColumn}" Margin="{StaticResource PageMargin}">
             <TextBlock Text="{x:Static s:Strings.Setup_Title}" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}" Text="{x:Static s:Strings.Setup_Subtitle}" />
-            <!-- one link per card (the page is several screens long): filled in code, a click puts the card at the top -->
-            <WrapPanel x:Name="JumpBar" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="JumpBar">
-                <TextBlock Text="{x:Static s:Strings.Setup_JumpLabel}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="{StaticResource SpaceFlowItem}" />
-            </WrapPanel>
+            <!-- the tabs (filled in code): the page shows the cards of the chosen tab only; a link to a card chooses its tab -->
+            <Border Style="{StaticResource PageTabStrip}">
+                <WrapPanel x:Name="TabBar" AutomationProperties.AutomationId="SettingsTabs" />
+            </Border>
 
-            <!-- the cards and boxes: CardStack puts CardGap between the shown ones -->
+            <!-- the cards and boxes in the order of their tabs (General, Nextcloud, Analysis, Developer, About): CardStack
+                 puts CardGap between the shown ones -->
             <app:CardStack Margin="{StaticResource SpacePage}" Spacing="{StaticResource CardGap}">
-            <!-- no Nextcloud account: what is missing, instead of the reason squeezed into the "user" field -->
+            <!-- no Nextcloud account: what is missing, instead of the reason squeezed into the "user" field (every tab) -->
             <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed">
                 <TextBlock x:Name="ProblemText" Style="{StaticResource Body}" AutomationProperties.AutomationId="SetupProblem" />
             </Border>
@@ -30,18 +31,6 @@
                     <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.View_Text}" />
                     <local:ViewPanel x:Name="ViewPanel" />
                 </StackPanel>
-            </Border>
-
-            <!-- Setup assistant: step by step through what a first start needs -->
-            <Border Style="{StaticResource Card}">
-                <DockPanel>
-                    <Button x:Name="StartWizardButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource SpaceAside}" Content="{x:Static s:Strings.Setup_WizardButton}"
-                            Click="Wizard_Click" AutomationProperties.AutomationId="StartWizardButton" />
-                    <StackPanel>
-                        <TextBlock Text="{x:Static s:Strings.Setup_WizardTitle}" Style="{StaticResource CardTitle}" />
-                        <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_WizardText}" />
-                    </StackPanel>
-                </DockPanel>
             </Border>
 
             <!-- Account -->
@@ -95,10 +84,10 @@
                 </StackPanel>
             </Border>
 
-            <!-- Start -->
+            <!-- Program start: with Windows, and closing to the notification area -->
             <Border x:Name="StartCard" Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="{x:Static s:Strings.Setup_Start}" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{x:Static s:Strings.Setup_ProgramStart}" Style="{StaticResource CardTitle}" />
                     <CheckBox x:Name="AutostartToggle" Margin="{StaticResource SpaceContent}" Checked="Autostart_Changed" Unchecked="Autostart_Changed"
                               AutomationProperties.Name="{x:Static s:Strings.Setup_Autostart}">
                         <StackPanel>
@@ -179,6 +168,18 @@
                 </StackPanel>
             </Border>
 
+            <!-- Setup assistant: step by step through what a first start needs -->
+            <Border x:Name="WizardCard" Style="{StaticResource Card}">
+                <DockPanel>
+                    <Button x:Name="StartWizardButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="{StaticResource SpaceAside}" Content="{x:Static s:Strings.Setup_WizardButton}"
+                            Click="Wizard_Click" AutomationProperties.AutomationId="StartWizardButton" />
+                    <StackPanel>
+                        <TextBlock Text="{x:Static s:Strings.Setup_WizardTitle}" Style="{StaticResource CardTitle}" />
+                        <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_WizardText}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
             <!-- New photos without a click (also continues the full run once started by hand) -->
             <Border x:Name="NewPhotosCard" Style="{StaticResource Card}">
                 <StackPanel>
@@ -229,7 +230,7 @@
                             <ColumnDefinition />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Text="{x:Static s:Strings.Setup_Stage1}" Style="{StaticResource FieldLabel}" />
                         <TextBlock x:Name="ProposeModel" Grid.Column="1" Style="{StaticResource Body}" />
@@ -237,9 +238,13 @@
                         <TextBlock x:Name="VerifyModel" Grid.Row="1" Grid.Column="1" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" />
                         <TextBlock Text="{x:Static s:Strings.Setup_Address}" Grid.Row="2" Style="{StaticResource FieldLabel}" />
                         <TextBlock x:Name="OllamaHost" Grid.Row="2" Grid.Column="1" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}" />
-                        <TextBlock Text="{x:Static s:Strings.Setup_Start}" Grid.Row="3" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Text="{x:Static s:Strings.Setup_OllamaState}" Grid.Row="3" Style="{StaticResource FieldLabel}" />
                         <TextBlock x:Name="OllamaStartText" Grid.Row="3" Grid.Column="1" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}"
                                    AutomationProperties.AutomationId="OllamaStartText" />
+                        <!-- the running Ollama's version, as on the card "Updates" (in "Simple" this card is hidden) -->
+                        <TextBlock Text="{x:Static s:Strings.Setup_OllamaVersion}" Grid.Row="4" Style="{StaticResource FieldLabel}" />
+                        <TextBlock x:Name="OllamaCardVersion" Grid.Row="4" Grid.Column="1" Style="{StaticResource Body}" Margin="{StaticResource SpaceRow}"
+                                   AutomationProperties.AutomationId="OllamaCardVersion" />
                     </Grid>
                     <TextBlock Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Setup_OllamaNote}" />
                     <local:ExpertPanel x:Name="ExpertPanel" Margin="{StaticResource SpaceBlock}" />
@@ -253,11 +258,11 @@
                 </StackPanel>
             </Border>
 
-            <!-- Analysis: strictness + switched-off areas, descriptions and image texts, acceptable error rate (strictness,
+            <!-- Recognition: strictness + switched-off areas, descriptions and image texts, acceptable error rate (strictness,
                  areas and the error rate also offered by the solution assistant) -->
             <Border x:Name="AnalysisCard" Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="{x:Static s:Strings.Setup_Analysis}" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{x:Static s:Strings.Setup_Recognition}" Style="{StaticResource CardTitle}" />
                     <TextBlock x:Name="AnalysisText" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="AnalysisText" />
                     <local:AnalysisSettingsPanel x:Name="AnalysisPanel" Margin="{StaticResource SpaceBlock}" />
                     <local:ContentSwitchPanel x:Name="ContentPanel" Margin="{StaticResource SpaceSection}" />
@@ -294,7 +299,7 @@
             <!-- Storage locations (three selectable places): the label above its path, the path takes
                  the width that is left (shortened with "…", whole as tooltip), the buttons after it -->
             <Border x:Name="PlacesCard" Style="{StaticResource Card}">
-                <StackPanel>
+                <StackPanel x:Name="PlacesLines">
                     <TextBlock Text="{x:Static s:Strings.Setup_Places}" Style="{StaticResource CardTitle}" />
                     <TextBlock Text="{x:Static s:Strings.Setup_PlaceConfig}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceContent}" />
                     <Grid Margin="{StaticResource SpaceUnder}">
@@ -368,6 +373,6 @@
             <!-- license, notices and the donation page: always the last card -->
             <local:AboutCard x:Name="AboutCard" />
             </app:CardStack>
-        </StackPanel>
+        </app:PageColumnPanel>
     </ScrollViewer>
 </UserControl>

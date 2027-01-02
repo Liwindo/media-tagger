@@ -5,7 +5,7 @@ using System.Windows.Documents;
 namespace Medientagger.App;
 
 /// <summary>
-/// A text that names a place of the program ("Setup → Analysis", the page "Approvals") with a link to it right after
+/// A text that names a place of the program ("Settings → Analysis", the page "Approvals") with a link to it right after
 /// the text, so the reference leads there also when the view hides that place.
 /// </summary>
 public static class TextLink

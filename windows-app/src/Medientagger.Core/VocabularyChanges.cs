@@ -25,11 +25,16 @@ public sealed record VocabularyChangeSummary(IReadOnlyList<string> Added, IReadO
 /// <list type="bullet">
 /// <item>new franchise / celebrity / meme template: files where a model already named it (unknown names, or the term
 ///       itself as a candidate) - also for names approved on the approval page;</item>
-/// <item>new content term: files where a model proposed any term of the same group (rejected proposals count too) or
-///       the term itself; for the greetings group also files whose text contains it as whole words;</item>
+/// <item>new content term: files where a model proposed the term itself, files whose description (the models', also an
+///       outdated one, or the user's own) or own tags name it (<see cref="TermGaps.Mentions"/>); files without a
+///       description where a model proposed any term of the same group (rejected proposals count too);</item>
+/// <item>new greeting (the greetings group): files with a proposal of another greeting, and files whose text contains
+///       it as whole words;</item>
 /// <item>new meme topic: memes/comics with any topic candidate or the topic word in their text;</item>
 /// <item>new image type: every file;</item>
-/// <item>changed rules of a term (sensitive, group, kind): files where it was a candidate;</item>
+/// <item>changed rules of a term (sensitive, kind, into or out of the greetings group): files where it was a candidate.
+///       The other groups of content terms only order the term list: moving a term between them or renaming one changes
+///       no analysis (<see cref="Fingerprint"/>);</item>
 /// <item>removed term: never tagged again, accepted tags are dropped at once (the next upload removes our own AI tags
 ///       from the server; manual tags never) - but only once the user agreed: a term of the vocabulary last applied
 ///       that is missing from the file holds the whole change back (see <see cref="Apply"/>).</item>
@@ -77,12 +82,24 @@ public static partial class VocabularyChanges
             _ => null, // greetings: found again through the text (new terms of that group); image type tags: "notag"
         } : null;
 
-    /// <summary>Canonical text of the terms and their rules (one sorted line per term).</summary>
-    public static string Snapshot(Vocabulary v) =>
-        string.Join('\n', Entries(v).Select(e => $"{e.Kind}\t{e.Group}\t{e.Term}\t{(e.Sensitive ? 1 : 0)}").Order(StringComparer.Ordinal));
+    private static string Line(Entry e) => $"{e.Kind}\t{e.Group}\t{e.Term}\t{(e.Sensitive ? 1 : 0)}";
 
-    /// <summary>Short fingerprint of <see cref="Snapshot"/>: equal terms and rules = equal fingerprint (the version number does not matter).</summary>
-    public static string Fingerprint(Vocabulary v) => "h" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Snapshot(v))))[..16];
+    /// <summary>
+    /// The entry as the analysis sees it: the group of a content term only counts for the greetings group (its terms are
+    /// also found in the text of the image); the other groups only order the term list.
+    /// </summary>
+    private static Entry Compared(Entry e, string? greetingsGroup) => e.Kind == "content" && e.Group != greetingsGroup ? e with { Group = "" } : e;
+
+    /// <summary>Canonical text of the terms, their rules and their groups (one sorted line per term) - stored to compare and to add terms back.</summary>
+    public static string Snapshot(Vocabulary v) => string.Join('\n', Entries(v).Select(Line).Order(StringComparer.Ordinal));
+
+    /// <summary>
+    /// Short fingerprint of what the analysis depends on: <see cref="Snapshot"/> without the groups of content terms
+    /// (<see cref="Compared"/>). Equal terms and rules = equal fingerprint; the version number and moving a term to
+    /// another group do not matter.
+    /// </summary>
+    public static string Fingerprint(Vocabulary v) => "h" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
+        string.Join('\n', Entries(v).Select(e => Line(Compared(e, v.GreetingsGroup))).Order(StringComparer.Ordinal)))))[..16];
 
     private static Dictionary<string, Entry> Parse(string snapshot) =>
         snapshot.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split('\t'))
@@ -129,9 +146,11 @@ public static partial class VocabularyChanges
         SentenceNames.Apply(catalog, vocab, log);
         if (plan.Old.Count == 0)
         {
-            if (catalog.VocabularySnapshot(plan.Fingerprint) is null || catalog.AppliedVocabulary(vocab.Language) != plan.Fingerprint)
+            // also when only groups changed: the stored state keeps them for "Add back"
+            var snapshot = Snapshot(vocab);
+            if (catalog.VocabularySnapshot(plan.Fingerprint) != snapshot || catalog.AppliedVocabulary(vocab.Language) != plan.Fingerprint)
             {
-                catalog.ApplyVocabularyChange(plan.Fingerprint, Snapshot(vocab), vocab.Language, [.. vocab.AllTerms], pipelineVersion, [], new Dictionary<long, string>(), now);
+                catalog.ApplyVocabularyChange(plan.Fingerprint, snapshot, vocab.Language, [.. vocab.AllTerms], pipelineVersion, [], new Dictionary<long, string>(), now);
             }
             return new VocabularyChangeSummary([], [], [], catalog.PendingReanalysis());
         }
@@ -196,6 +215,10 @@ public static partial class VocabularyChanges
 
         List<(long File, string Tag, string Kind)>? candidates = null;
         List<(long File, string Name, CandidateKind Kind)>? unknown = null;
+        Dictionary<long, string>? sentences = null;
+        IReadOnlyDictionary<long, IReadOnlySet<string>>? ownTags = null;
+        var greetingsGroup = vocab.GreetingsGroup;
+        var german = vocab.Language == Vocabulary.German;
         foreach (var key in old)
         {
             var files = groups[key];
@@ -264,13 +287,30 @@ public static partial class VocabularyChanges
                         case "type":
                             Queue(files.Select(f => f.File), reason);
                             break;
+                        case "content" when e.Group == greetingsGroup:
+                            // a greeting: files with a proposal of another greeting, and files whose text contains it
+                            var greetings = before.Values.Where(b => b.Kind == "content" && b.Group == e.Group).Select(b => b.Term).ToHashSet(StringComparer.Ordinal);
+                            Queue(WithCandidate(c => greetings.Contains(c.Tag)), reason);
+                            Queue(files.Where(f => f.Text is not null && TagPipeline.HasWords(f.Text, term)).Select(f => f.File), reason);
+                            break;
                         case "content":
-                            var related = before.Values.Where(b => b.Kind == "content" && b.Group == e.Group).Select(b => b.Term).ToHashSet(StringComparer.Ordinal);
-                            Queue(WithCandidate(c => related.Contains(c.Tag)), reason);
-                            if (e.Group == vocab.GreetingsGroup)
+                            // files with a description (the models' or the user's own, also an outdated one): those it
+                            // names; files without one: those where a model proposed a term of the same group. Own tags
+                            // of the user that name it count either way.
+                            if (sentences is null)
                             {
-                                Queue(files.Where(f => f.Text is not null && TagPipeline.HasWords(f.Text, term)).Select(f => f.File), reason);
+                                var all = groups.Values.SelectMany(g => g.Select(f => f.File)).ToList();
+                                sentences = catalog.Descriptions(all).Where(d => d.Value.Text.Length > 0).ToDictionary(d => d.Key, d => d.Value.Text);
+                                foreach (var (f, text) in catalog.OwnDescriptions(all))
+                                {
+                                    sentences[f] = sentences.TryGetValue(f, out var theirs) ? theirs + "\n" + text : text;
+                                }
+                                ownTags = catalog.MissingTags(all);
                             }
+                            var related = (vocab.Categories.GetValueOrDefault(e.Group) ?? []).ToHashSet(StringComparer.Ordinal);
+                            Queue(candidates.Where(c => related.Contains(c.Tag) && !sentences.ContainsKey(c.File)).Select(c => c.File), reason);
+                            Queue(sentences.Where(s => TermGaps.Mentions(s.Value, term, german)).Select(s => s.Key), reason);
+                            Queue(ownTags!.Where(o => o.Value.Any(t => TermGaps.Mentions(t, term, german))).Select(o => o.Key), reason);
                             break;
                         case "topic":
                             var memes = files.Where(f => f.ImageType is not null && vocab.TopicTypes.Contains(f.ImageType)).Select(f => f.File).ToHashSet();
@@ -283,7 +323,7 @@ public static partial class VocabularyChanges
                             break;
                     }
                 }
-                else if (was != e)
+                else if (Compared(was, greetingsGroup) != Compared(e, greetingsGroup))
                 {
                     changed.Add(term);
                     if (e.Kind == "type" && e.Group == NoTag)
@@ -291,7 +331,7 @@ public static partial class VocabularyChanges
                         continue; // no longer a tag: dropped at once (not in AllTerms), nothing to analyse
                     }
                     Queue(WithCandidate(c => c.Tag == term), $"rule changed: {term}");
-                    if (e.Kind == "content" && e.Group == vocab.GreetingsGroup && was.Group != e.Group)
+                    if (e.Kind == "content" && e.Group == greetingsGroup && was.Group != e.Group)
                     {
                         Queue(files.Where(f => f.Text is not null && TagPipeline.HasWords(f.Text, term)).Select(f => f.File), $"rule changed: {term}");
                     }

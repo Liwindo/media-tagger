@@ -19,6 +19,19 @@ internal sealed class CardStack : Panel
         set => SetValue(SpacingProperty, value);
     }
 
+    public static readonly DependencyProperty FillLastProperty = DependencyProperty.Register(
+        nameof(FillLast), typeof(bool), typeof(CardStack), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsArrange));
+
+    /// <summary>
+    /// The last child, while it is shown, takes the rest of the height the stack is given (the folder tree above the
+    /// page's footer); a box shown in its place keeps its own height.
+    /// </summary>
+    public bool FillLast
+    {
+        get => (bool)GetValue(FillLastProperty);
+        set => SetValue(FillLastProperty, value);
+    }
+
     private static bool Shown(UIElement child) => child.Visibility != Visibility.Collapsed && child.DesiredSize.Height > 0;
 
     protected override Size MeasureOverride(Size availableSize)
@@ -44,16 +57,18 @@ internal sealed class CardStack : Panel
     {
         double y = 0;
         var any = false;
-        foreach (UIElement child in InternalChildren)
+        for (var i = 0; i < InternalChildren.Count; i++)
         {
+            var child = InternalChildren[i];
             if (!Shown(child))
             {
                 child.Arrange(new Rect(0, y, finalSize.Width, 0));
                 continue;
             }
             y += any ? Spacing : 0;
-            child.Arrange(new Rect(0, y, finalSize.Width, child.DesiredSize.Height));
-            y += child.DesiredSize.Height;
+            var height = FillLast && i == InternalChildren.Count - 1 ? Math.Max(child.DesiredSize.Height, finalSize.Height - y) : child.DesiredSize.Height;
+            child.Arrange(new Rect(0, y, finalSize.Width, height));
+            y += height;
             any = true;
         }
         return finalSize;

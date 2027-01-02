@@ -5,9 +5,10 @@
     <!-- Window language and tag language. Used in the setup (card "Sprache") and
          in the setup assistant. Text styles of Assets/Styles.xaml only. -->
     <StackPanel>
+        <TextBlock Text="{x:Static s:Strings.Setup_WindowLanguage}" Style="{StaticResource BodyStrong}" Margin="{StaticResource SpaceContent}" />
         <!-- wide enough for every entry in every language, also with a known account language (tests\ui\layout.ps1) -->
-        <ComboBox x:Name="LanguageBox" Width="460" HorizontalAlignment="Left" Margin="{StaticResource SpaceContent}" SelectionChanged="Language_Changed"
-                  AutomationProperties.AutomationId="LanguageBox" AutomationProperties.Name="{x:Static s:Strings.Setup_Language}" />
+        <ComboBox x:Name="LanguageBox" Width="460" HorizontalAlignment="Left" Margin="{StaticResource SpaceUnder}" SelectionChanged="Language_Changed"
+                  AutomationProperties.AutomationId="LanguageBox" AutomationProperties.Name="{x:Static s:Strings.Setup_WindowLanguage}" />
         <TextBlock x:Name="LanguageStatus" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}"
                    Text="{x:Static s:Strings.Setup_LanguageHint}" AutomationProperties.AutomationId="LanguageStatus" />
         <!-- Tag language: set once on the first start, changing it analyses everything again -->

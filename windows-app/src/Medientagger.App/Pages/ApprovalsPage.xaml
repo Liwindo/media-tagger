@@ -3,51 +3,77 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:s="clr-namespace:Medientagger.Core.Texts;assembly=Medientagger.Core"
              xmlns:app="clr-namespace:Medientagger.App">
-    <!-- The shared text styles (type ramp of Assets/Styles.xaml) and the 4 px grid; a name row gives way in
-         a small window (the name shrinks, the number of files moves below it) instead of pushing "Decline" out; the result
-         of an action is a message box; no account: a critical box instead of the cards. The page scrolls as a whole. -->
+    <!-- The page of suggestions: what could come into the term list - a line whether anything waits, then the words of
+         the descriptions and own tags, the names the analysis found, the imgflip templates. In every card each row has a
+         box to tick and "Don't suggest"; one "Add (n)" below the card adds what is ticked (a word with its kind and, for
+         content, its group - the group only orders the term list). The shared text styles (type ramp of
+         Assets/Styles.xaml) and the 4 px grid; a name row gives way in a small window (the name shrinks, the number of files
+         moves below it) instead of pushing its buttons out; the result of an action is a message box; no account: a
+         critical box instead of the cards. The page scrolls as a whole. -->
     <UserControl.Resources>
-        <!-- one row: editable name with the number of files below, kind, approve / decline -->
+        <!-- an entry of a box of kinds: the name and, in the open list only, what the kind means -->
+        <DataTemplate x:Key="KindItem">
+            <StackPanel>
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock x:Name="KindText" Text="{Binding Text}" Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="320" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" Value="{x:Null}">
+                    <Setter TargetName="KindText" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- one row: the box to tick, editable name, kind, don't suggest (the same look as the rows of the words); below
+             them over the whole width the number of files and why a name is no valid tag -->
         <DataTemplate x:Key="NameRow">
             <Grid Margin="{StaticResource SpaceAfterItem}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="160" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MinWidth="150" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="64"
-                             AutomationProperties.Name="{Binding Original, StringFormat={x:Static s:Strings.Approvals_NameFor}}"
-                             ToolTip="{x:Static s:Strings.Approvals_NameTip}" />
-                    <TextBlock Text="{Binding FilesText}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
-                </StackPanel>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <CheckBox MinWidth="0" Margin="{StaticResource SpaceColumn}" VerticalAlignment="Center" IsChecked="{Binding Ticked, Mode=TwoWay}" AutomationProperties.Name="{Binding TickName}" />
+                <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="64"
+                         AutomationProperties.Name="{Binding Original, StringFormat={x:Static s:Strings.Approvals_NameFor}}"
+                         ToolTip="{x:Static s:Strings.Approvals_NameTip}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding FilesText}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
                 <!-- every kind must fit in every language (tests\ui\layout.ps1) -->
-                <ComboBox Grid.Column="1" Width="192" Margin="{StaticResource SpaceInline}" SelectedIndex="{Binding KindIndex}" VerticalAlignment="Top"
-                          IsEnabled="{Binding KindEditable}" AutomationProperties.Name="{Binding Original, StringFormat={x:Static s:Strings.Approvals_KindFor}}">
-                    <ComboBoxItem Content="{x:Static s:Strings.Approvals_KindFranchise}" />
-                    <ComboBoxItem Content="{x:Static s:Strings.Approvals_KindCelebrity}" />
-                    <ComboBoxItem Content="{x:Static s:Strings.Approvals_KindTemplate}" />
-                </ComboBox>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="{StaticResource SpaceInline}" VerticalAlignment="Top">
-                    <Button Content="{x:Static s:Strings.Approvals_Approve}" Style="{DynamicResource AccentButtonStyle}" Click="Approve_Click"
-                            AutomationProperties.Name="{Binding Original, StringFormat={x:Static s:Strings.Approvals_ApproveFor}}" />
-                    <Button Content="{x:Static s:Strings.Approvals_Decline}" Margin="{StaticResource SpaceInline}" Click="Decline_Click"
-                            AutomationProperties.Name="{Binding Original, StringFormat={x:Static s:Strings.Approvals_DeclineFor}}" />
-                </StackPanel>
+                <ComboBox Grid.Column="2" Width="192" Margin="{StaticResource SpaceInline}" ItemsSource="{Binding Kinds}" SelectedIndex="{Binding KindIndex}"
+                          ItemTemplate="{StaticResource KindItem}" VerticalAlignment="Top" IsEnabled="{Binding KindEditable}"
+                          AutomationProperties.Name="{Binding Original, StringFormat={x:Static s:Strings.Approvals_KindFor}}" />
+                <Button Grid.Column="3" Content="{x:Static s:Strings.Approvals_Decline}" Margin="{StaticResource SpaceInline}" Style="{StaticResource QuietButton}"
+                        VerticalAlignment="Top" Click="Decline_Click" AutomationProperties.Name="{Binding Original, StringFormat={x:Static s:Strings.Approvals_DeclineFor}}" />
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
 
-    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <StackPanel Margin="{StaticResource PageMargin}">
+    <ScrollViewer x:Name="PageScroll" Style="{StaticResource PageScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <app:PageColumnPanel Style="{StaticResource PageColumn}" Margin="{StaticResource PageMargin}">
             <TextBlock Text="{x:Static s:Strings.Approvals_Title}" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="{x:Static s:Strings.Approvals_Subtitle}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
-            <!-- every term of the list, to add or remove one: the page "Term list" -->
-            <TextBlock x:Name="TermsNote" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceParagraph}" AutomationProperties.AutomationId="ApprovalsTermsNote" />
+            <TextBlock Text="{x:Static s:Strings.Approvals_Subtitle}" Style="{StaticResource PageSubtitle}" />
 
             <!-- boxes and cards: CardStack puts CardGap between the shown ones -->
             <app:CardStack Margin="{StaticResource SpacePage}" Spacing="{StaticResource CardGap}">
-            <!-- no account, approvals not readable -->
+            <!-- whether anything waits: words for the term list and names, or nothing to do -->
+            <Border x:Name="StateBox" Style="{StaticResource InfoBox}" HorizontalAlignment="Left" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                          StrokeThickness="1.8" Margin="{StaticResource SpaceIcon}" VerticalAlignment="Top" />
+                    <TextBlock x:Name="StateText" Grid.Column="1" Style="{StaticResource Body}" AutomationProperties.AutomationId="ApprovalsState" />
+                </Grid>
+            </Border>
+
+            <!-- no account, not readable, or terms missing from the file (decided on the overview first) -->
             <Border x:Name="ProblemBox" Style="{StaticResource CriticalBox}" Visibility="Collapsed">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -66,55 +92,110 @@
             </Border>
 
             <app:CardStack x:Name="Cards" Spacing="{StaticResource CardGap}">
-                <!-- names collected by the analysis -->
-                <Border Style="{StaticResource Card}" Padding="16">
+                <!-- own tags and words of the descriptions that are no term (TermGaps), each with a box to tick, its kind and
+                 (for content) its group; only while a word is suggested or left out -->
+                <app:CardBorder x:Name="GapsCard" Style="{StaticResource HighlightCard}" Visibility="Collapsed" AutomationProperties.AutomationId="GapsCard">
                     <StackPanel>
-                        <TextBlock Text="{x:Static s:Strings.Approvals_NewNames}" Style="{StaticResource CardTitle}" />
-                        <TextBlock x:Name="PendingInfo" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="PendingInfo" />
-                        <ItemsControl x:Name="PendingList" ItemTemplate="{StaticResource NameRow}" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="PendingList" />
-                    </StackPanel>
-                </Border>
-
-                <!-- blocked terms (solution assistant step 1) -->
-                <Border Style="{StaticResource Card}" Padding="16">
-                    <StackPanel>
-                        <TextBlock Text="{x:Static s:Strings.Approvals_Blocked}" Style="{StaticResource CardTitle}" />
-                        <TextBlock x:Name="BlockedInfo" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="BlockedInfo" />
-                        <ItemsControl x:Name="BlockedList" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="BlockedList">
+                        <TextBlock Text="{x:Static s:Strings.Terms_GapsTitle}" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{x:Static s:Strings.Terms_GapsText}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" />
+                        <TextBlock x:Name="GapsNone" Text="{x:Static s:Strings.Terms_GapsNone}" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceBlock}"
+                                   Visibility="Collapsed" AutomationProperties.AutomationId="GapsNone" />
+                        <!-- the box to tick, the two boxes and the button of every row in columns of one width -->
+                        <ItemsControl x:Name="GapList" Margin="{StaticResource SpaceBlock}" Grid.IsSharedSizeScope="True" AutomationProperties.AutomationId="GapList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Grid Margin="{StaticResource SpaceAfterItem}">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="GapKind" />
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="GapGroup" />
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="GapHide" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Term}" Style="{StaticResource Body}" VerticalAlignment="Center" />
-                                        <Button Grid.Column="1" Margin="{StaticResource SpaceAside}" Content="{x:Static s:Strings.Approvals_Unblock}" Click="Unblock_Click"
-                                                AutomationProperties.Name="{Binding Term, StringFormat={x:Static s:Strings.Approvals_UnblockFor}}" />
+                                        <CheckBox MinWidth="0" Margin="{StaticResource SpaceColumn}" VerticalAlignment="Center" IsChecked="{Binding Ticked, Mode=TwoWay}" AutomationProperties.Name="{Binding TickName}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Word}" Style="{StaticResource BodyStrong}" />
+                                            <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="2" Margin="{StaticResource SpaceAside}" MinWidth="150" VerticalAlignment="Center" ItemsSource="{Binding Kinds}"
+                                                  SelectedItem="{Binding Kind, Mode=TwoWay}" ItemTemplate="{StaticResource KindItem}" AutomationProperties.Name="{Binding KindName}" />
+                                        <ComboBox Grid.Column="3" Margin="{StaticResource SpaceInline}" MinWidth="160" VerticalAlignment="Center" ItemsSource="{Binding GroupChoices}"
+                                                  SelectedItem="{Binding ShownGroup, Mode=TwoWay}" IsEnabled="{Binding GroupEnabled}" AutomationProperties.Name="{Binding GroupName}" />
+                                        <Button Grid.Column="4" Margin="{StaticResource SpaceInline}" VerticalAlignment="Center" Style="{StaticResource QuietButton}"
+                                                Content="{x:Static s:Strings.Terms_GapHide}" Click="GapHide_Click" AutomationProperties.Name="{Binding HideName}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <!-- what is ticked and the one button that adds it -->
+                        <Grid x:Name="GapsFooter" Margin="{StaticResource SpaceContent}" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="GapsTicked" Style="{StaticResource BodySecondary}" VerticalAlignment="Center" AutomationProperties.AutomationId="GapsTicked" />
+                            <Button x:Name="GapsAddButton" Grid.Column="1" Margin="{StaticResource SpaceAside}" Style="{DynamicResource AccentButtonStyle}" VerticalAlignment="Center"
+                                    Click="GapsAdd_Click" AutomationProperties.AutomationId="GapsAdd" />
+                        </Grid>
+                        <TextBlock x:Name="GapHideNote" Text="{x:Static s:Strings.Terms_GapHideNote}" Style="{StaticResource Caption}" Margin="{StaticResource SpaceContent}"
+                                   AutomationProperties.AutomationId="GapHideNote" />
+                        <!-- the words left out, and the way back -->
+                        <WrapPanel x:Name="GapsHiddenRow" Margin="{StaticResource SpaceContent}" Visibility="Collapsed">
+                            <TextBlock x:Name="GapsHidden" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="{StaticResource SpaceColumn}"
+                                       AutomationProperties.AutomationId="GapsHidden" />
+                            <Button x:Name="GapsShowAgainButton" Style="{StaticResource QuietButton}" Content="{x:Static s:Strings.Terms_GapsShowAgain}"
+                                    Click="GapsShowAgain_Click" AutomationProperties.AutomationId="GapsShowAgain" />
+                        </WrapPanel>
+                    </StackPanel>
+                </app:CardBorder>
+
+                <!-- names collected by the analysis -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static s:Strings.Approvals_NewNames}" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="PendingInfo" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="PendingInfo" />
+                        <ItemsControl x:Name="PendingList" ItemTemplate="{StaticResource NameRow}" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="PendingList" />
+                        <Grid x:Name="PendingFooter" Margin="{StaticResource SpaceContent}" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="PendingTicked" Style="{StaticResource BodySecondary}" VerticalAlignment="Center" AutomationProperties.AutomationId="PendingTicked" />
+                            <Button x:Name="PendingAddButton" Grid.Column="1" Margin="{StaticResource SpaceAside}" Style="{DynamicResource AccentButtonStyle}" VerticalAlignment="Center"
+                                    Click="PendingAdd_Click" AutomationProperties.AutomationId="PendingAdd" />
+                        </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- imgflip template list -->
-                <Border Style="{StaticResource Card}" Padding="16">
+                <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="{x:Static s:Strings.Approvals_ImgflipTitle}" Style="{StaticResource CardTitle}" />
                         <TextBlock Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceUnder}" Text="{x:Static s:Strings.Approvals_ImgflipText}" />
                         <WrapPanel Style="{StaticResource ActionRow}">
                             <Button x:Name="ImgflipButton" Content="{x:Static s:Strings.Approvals_ImgflipFetch}" Margin="{StaticResource SpaceButton}" Click="Imgflip_Click"
                                     AutomationProperties.AutomationId="ImgflipButton" />
-                            <Button x:Name="ImgflipApproveAllButton" Content="{x:Static s:Strings.Approvals_ImgflipAll}" Margin="{StaticResource SpaceButton}" Visibility="Collapsed"
-                                    Click="ApproveAll_Click" AutomationProperties.AutomationId="ImgflipApproveAllButton" />
+                            <Button x:Name="ImgflipTickAllButton" Content="{x:Static s:Strings.Approvals_TickAll}" Margin="{StaticResource SpaceButton}" Visibility="Collapsed"
+                                    Click="TickAll_Click" AutomationProperties.AutomationId="ImgflipTickAll" />
                         </WrapPanel>
                         <TextBlock x:Name="ImgflipInfo" Style="{StaticResource BodySecondary}" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="ImgflipInfo" />
                         <ItemsControl x:Name="ImgflipList" ItemTemplate="{StaticResource NameRow}" Margin="{StaticResource SpaceBlock}" AutomationProperties.AutomationId="ImgflipList" />
+                        <Grid x:Name="ImgflipFooter" Margin="{StaticResource SpaceContent}" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ImgflipTicked" Style="{StaticResource BodySecondary}" VerticalAlignment="Center" AutomationProperties.AutomationId="ImgflipTicked" />
+                            <Button x:Name="ImgflipAddButton" Grid.Column="1" Margin="{StaticResource SpaceAside}" Style="{DynamicResource AccentButtonStyle}" VerticalAlignment="Center"
+                                    Click="ImgflipAdd_Click" AutomationProperties.AutomationId="ImgflipAdd" />
+                        </Grid>
                     </StackPanel>
                 </Border>
+
+                <!-- every term of the list, to remove one or add one by hand: the page "Term list" -->
+                <TextBlock x:Name="TermsNote" Style="{StaticResource BodySecondary}" AutomationProperties.AutomationId="ApprovalsTermsNote" />
             </app:CardStack>
             </app:CardStack>
-        </StackPanel>
+        </app:PageColumnPanel>
     </ScrollViewer>
 </UserControl>

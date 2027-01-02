@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -43,7 +44,7 @@ public static class VideoFrames
         }
         catch (AggregateException e) when (e.InnerException is COMException or InvalidCastException or ArgumentException)
         {
-            throw ImageException.Of(nameof(Strings.Video_Unreadable), e.InnerException.GetType().Name, e.InnerException.HResult);
+            throw ImageException.WithDetail(nameof(Strings.Video_Unreadable), Code(e.InnerException.GetType().Name + ": ", e.InnerException.HResult));
         }
         return work.Result;
     }
@@ -62,7 +63,7 @@ public static class VideoFrames
             var hr = Mf.MFCreateSourceReaderFromURL(Path.GetFullPath(path), attrs, out reader);
             if (hr < 0)
             {
-                throw ImageException.Of(nameof(Strings.Video_FormatUnsupported), hr);
+                throw ImageException.WithDetail(nameof(Strings.Video_FormatUnsupported), Code("", hr));
             }
             reader.SetStreamSelection(Mf.AllStreams, false);
             reader.SetStreamSelection(Mf.FirstVideoStream, true);
@@ -85,7 +86,7 @@ public static class VideoFrames
             }
             if (hr < 0)
             {
-                throw ImageException.Of(nameof(Strings.Video_NoDecoder), hr);
+                throw ImageException.WithDetail(nameof(Strings.Video_NoDecoder), Code("", hr));
             }
 
             reader.GetCurrentMediaType(Mf.FirstVideoStream, out current);
@@ -95,7 +96,7 @@ public static class VideoFrames
             var height = (int)(packed & 0xFFFFFFFF);
             if (width <= 0 || height <= 0 || (long)width * height > ImagePreparer.MaxPixels)
             {
-                throw ImageException.Of(nameof(Strings.Video_BadSize), width, height);
+                throw ImageException.WithDetail(nameof(Strings.Video_Unreadable), string.Create(CultureInfo.InvariantCulture, $"invalid size {width}x{height}"));
             }
             var strideKey = Mf.MtDefaultStride;
             var stride = current.GetUINT32(ref strideKey, out var s) >= 0 ? s : width * 4;
@@ -131,6 +132,9 @@ public static class VideoFrames
             Mf.ReleaseCom(attrs);
         }
     }
+
+    // an error code of Media Foundation for the log, written as Windows writes it
+    private static string Code(string prefix, int hr) => string.Create(CultureInfo.InvariantCulture, $"{prefix}0x{hr:X8}");
 
     private static long Duration(IMFSourceReader reader)
     {
@@ -217,7 +221,7 @@ public static class VideoFrames
                 var abs = Math.Abs(stride);
                 if ((long)abs * height > length || abs < width * 4)
                 {
-                    throw ImageException.Of(nameof(Strings.Video_UnexpectedFormat));
+                    throw ImageException.WithDetail(nameof(Strings.Video_Unreadable), "unexpected frame format");
                 }
                 var pixels = new byte[abs * height];
                 Marshal.Copy(data, pixels, 0, pixels.Length);

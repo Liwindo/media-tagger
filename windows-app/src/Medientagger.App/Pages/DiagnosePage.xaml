@@ -9,7 +9,7 @@
          app's messages send the user to "the log"); log rows without fixed columns, their texts computed in the page's
          language; the outcome of a test as a message box; the tabs keep at least 360 px and a low window lets the page
          scroll. -->
-    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <ScrollViewer x:Name="PageScroll" Style="{StaticResource PageScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <Border Padding="{StaticResource PageMargin}" MinHeight="{Binding ViewportHeight, ElementName=PageScroll}">
             <Grid>
                 <Grid.RowDefinitions>
@@ -50,14 +50,13 @@
                 </DockPanel>
 
                 <app:FillDecorator Grid.Row="3" Margin="{StaticResource SpaceCard}" MinHeight="360">
-                    <TabControl x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged" Background="Transparent">
+                    <TabControl x:Name="Tabs" Style="{StaticResource PageTabControl}" SelectionChanged="Tabs_SelectionChanged">
                         <!-- the log first: the app's messages say "details are in the log" -->
                         <TabItem x:Name="LogTab" AutomationProperties.AutomationId="LogTab">
                             <TabItem.Header>
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{x:Static s:Strings.Diagnose_LogTab}" VerticalAlignment="Center" />
-                                    <Border x:Name="LogBadge" Visibility="Collapsed" CornerRadius="8" Padding="8,0" Margin="{StaticResource SpaceInline}" VerticalAlignment="Center"
-                                            Background="{DynamicResource SystemFillColorCriticalBackgroundBrush}">
+                                    <TextBlock Text="{x:Static s:Strings.Diagnose_LogTab}" Style="{StaticResource TabHeaderText}" />
+                                    <Border x:Name="LogBadge" Style="{StaticResource CountBadge}" Visibility="Collapsed" Margin="{StaticResource SpaceInline}">
                                         <TextBlock x:Name="LogBadgeText" Style="{StaticResource Caption}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
                                     </Border>
                                 </StackPanel>
@@ -78,11 +77,11 @@
                                         </ComboBox>
                                         <Button x:Name="LogRefreshButton" Content="{x:Static s:Strings.Common_Refresh}" Margin="{StaticResource SpaceTool}" Click="LogRefresh_Click"
                                                 AutomationProperties.AutomationId="LogRefreshButton" />
-                                        <Button x:Name="LogFolderButton" Content="{x:Static s:Strings.Common_OpenFolder}" Margin="{StaticResource SpaceTool}" Click="LogFolder_Click" />
+                                        <Button x:Name="LogFolderButton" Content="{x:Static s:Strings.Diagnose_OpenLogFolder}" Margin="{StaticResource SpaceTool}" Click="LogFolder_Click" />
                                     </WrapPanel>
                                     <TextBlock x:Name="LogInfo" Style="{StaticResource Caption}" Margin="{StaticResource SpaceUnder}" AutomationProperties.AutomationId="LogInfo" />
                                 </StackPanel>
-                                <Border Grid.Row="1" Style="{StaticResource Card}" Padding="4" Margin="{StaticResource SpaceContent}">
+                                <Border Grid.Row="1" Style="{StaticResource ListCard}" Margin="{StaticResource SpaceContent}">
                                     <Grid>
                                         <TextBlock x:Name="LogEmpty" Text="{x:Static s:Strings.Diagnose_LogEmpty}" Style="{StaticResource BodySecondary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
@@ -90,15 +89,8 @@
                                              the message wraps -->
                                         <ListBox x:Name="LogList" BorderThickness="0" Background="Transparent" SelectionChanged="LogList_SelectionChanged"
                                                  AutomationProperties.AutomationId="LogList" Grid.IsSharedSizeScope="True"
-                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
-                                            <ListBox.ItemContainerStyle>
-                                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
-                                                    <Setter Property="Padding" Value="8,4" />
-                                                    <Setter Property="MinHeight" Value="0" />
-                                                    <Setter Property="Margin" Value="{StaticResource SpaceListItem}" />
-                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                                </Style>
-                                            </ListBox.ItemContainerStyle>
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
+                                                 ItemContainerStyle="{StaticResource ListRow}">
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate>
                                                     <Grid AutomationProperties.Name="{Binding AutomationText}">
@@ -131,9 +123,9 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
+                                    <!-- the hint in the page's font; an entry in the log's monospaced font (set with the entry) -->
                                     <TextBox x:Name="LogDetail" IsReadOnly="True" TextWrapping="Wrap" Height="120" VerticalScrollBarVisibility="Auto"
-                                             FontFamily="Cascadia Mono, Consolas" AutomationProperties.AutomationId="LogDetail"
-                                             Text="{x:Static s:Strings.Diagnose_LogDetailHint}" />
+                                             AutomationProperties.AutomationId="LogDetail" Text="{x:Static s:Strings.Diagnose_LogDetailHint}" />
                                     <StackPanel Grid.Column="1" Margin="{StaticResource SpaceInline}" MaxWidth="180">
                                         <Button x:Name="CopyEntryButton" Content="{x:Static s:Strings.Common_Copy}" IsEnabled="False" Click="CopyEntry_Click"
                                                 HorizontalAlignment="Stretch" AutomationProperties.AutomationId="CopyEntryButton" />
@@ -143,7 +135,7 @@
                             </Grid>
                         </TabItem>
                         <TabItem x:Name="ResultsTab" Header="{x:Static s:Strings.Diagnose_ResultsTab}" AutomationProperties.AutomationId="ResultsTab">
-                            <Border Style="{StaticResource Card}" Padding="8" Margin="{StaticResource SpaceContent}">
+                            <Border Style="{StaticResource ListCard}" Margin="{StaticResource SpaceContent}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
